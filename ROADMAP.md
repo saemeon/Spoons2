@@ -73,6 +73,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] feel whether typing is fast enough now, on the owner's own fingers; the time from key to letter was not measured
 - [x] the look `vivid`: the owner likes it
 - [x] `standard` in orange and gold with an outline and a bronze highlight, as the look of our own; `vivid` in a violet of its own
+- [x] a look made from a theme for VS Code, by its name
 - [ ] take the picture of `standard` for the README again, in the new colours
 - [ ] step 3 of the review: what `layers/index.js` has in common with KeyPanel, and which helpers of `drawing/` are public
 

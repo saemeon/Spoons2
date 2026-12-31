@@ -572,4 +572,10 @@ Command Layer 0.123.0 draws with the Spoon and holds tab itself, so each opening
 ## [2026-12-31] decision | RichChooser 0.19.0: the default look is orange and gold
 The owner wanted a view of our own as the default: a mix of amber, gold and copper, with an outline. It is in `standard`, with a highlight in bronze: a bright orange one was "too bright". `vivid` keeps its violet, moved a little towards blue so that it is not that of another product. The other looks are as before, since they build on the basic colours and not on `standard`.
 Seen in the app as a demo, dark and light. Not seen: the menu of actions in these colours, and Command Layer with them. The cursor in the field stays blue, as macOS draws it.
-On the highlight the matched letters, the description and a disabled row have colours of their own, so `matched` in a mark can also name a colour. A test holds the contrast of the texts at 4.5 or more.
+On the highlight the matched letters, the description and a disabled row have colours of their own, by `selectedMatch` and `selectedDim`. A test holds the contrast of the texts at 4.5 or more.
+
+## [2026-12-31] done | RichChooser 0.20.0: looks from themes for VS Code
+Asked by the owner. `lookFromTheme(name)` reads the theme from VS Code or its extensions on this Mac, and `themes()` lists them. None is shipped: that would bring names and licences of others, and copies that get old.
+- Themes leave much open. The rest is mixed from what they have, or is VS Code's default, which `compact` is near to. A text with a contrast below 3 gets another colour of the theme, or white or black.
+- `selectedText`, `selectedDim` and `selectedMatch` work in every look now, also for key caps and the menu: a theme can put white text on a strong blue. `layers/rows.js` swaps them in, so no look has to describe its marks twice.
+- All 19 themes of VS Code on this Mac can be read as looks. Themes in the old format (`.tmTheme`) cannot.

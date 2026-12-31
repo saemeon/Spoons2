@@ -73,7 +73,6 @@ declare const _exports: {
      *
      * - a mark in a slot: `{ text, size, weight, design, color, matched }`, `{ image, size }`, `{ keys }` or
      *   `{ badge }`. `text`, `image`, `keys` and `badge` name a field of the row, or are a function of the row
-     *   (`matched: true` draws the matched letters in the colour `match`, a name or value in that colour)
      * - `{ first: [mark, ...] }`: the first mark that has something to draw
      * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out.
      *   With `align: "center"` they are in the middle of the whole width
@@ -141,6 +140,8 @@ declare const _exports: {
      */
     layers: Record<string, Function>;
     create: typeof create;
+    themes: typeof themes;
+    lookFromTheme: typeof lookFromTheme;
     onRows: typeof rowLayer;
     demo: typeof demo;
     shutdown: typeof shutdown;
@@ -207,6 +208,38 @@ declare function rowLayer(where: (row: any, index: number) => boolean, draw: (pl
  * @returns {ReturnType<typeof chooserModule.create>} The chooser
  */
 declare function demo(look?: string | Record<string, any>, options?: Record<string, any>): ReturnType<typeof chooserModule.create>;
+/**
+ * The themes for VS Code that are on this Mac, for `lookFromTheme()`. None without VS Code.
+ *
+ * ```js
+ * for (const { name } of spoon.themes()) spoon.looks[name] = spoon.lookFromTheme(name)
+ * ```
+ * @returns {{ name: string, type: "dark" | "light" }[]}
+ */
+declare function themes(): {
+    name: string;
+    type: "dark" | "light";
+}[];
+/**
+ * Makes a look with the colours of a theme for VS Code. It reads the themes that are on this Mac: those of
+ * VS Code and of the extensions in `~/.vscode/extensions`, by the name that VS Code shows, or any file by its path.
+ *
+ * ```js
+ * spoon.looks.code = spoon.lookFromTheme("Dark Modern")
+ * spoon.looks.both = spoon.lookFromTheme({ dark: "Dark Modern", light: "Light Modern" }, "standard")
+ * ```
+ *
+ * One theme stays the same when macOS changes between light and dark. A colour that the theme does not have is
+ * mixed from its others, and a text that could hardly be read gets another colour of the theme, or white or black.
+ * An unknown name throws, and says which there are. It reads files, so call it once and keep the look.
+ * @param {string | { dark: string, light: string }} name The name of a theme or the path of its JSON file, or one for dark and one for light
+ * @param {string | Record<string, any>} [look] The look that has the sizes and the parts
+ * @returns {Record<string, any>} A look, for `looks` or for the option `look`
+ */
+declare function lookFromTheme(name: string | {
+    dark: string;
+    light: string;
+}, look?: string | Record<string, any>): Record<string, any>;
 /**
  * Closes every chooser. Called by Hammerspoon 2 when your config is reloaded or it quits.
  */

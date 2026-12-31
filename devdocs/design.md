@@ -16,6 +16,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 ## What each part may know
 | Part | Does | Must not |
 | --- | --- | --- |
+| `lib/theme.js`, with `lib/host/themes.js` for the files | make a look from a theme for VS Code: find it, read it, choose colours that can be read | draw, or bring a theme along |
 | `lib/options.js`, `rows.js`, `looks.js`, `rowcheck.js`, `shortcut.js` | check options and rows, fill in a look, check what it says about rows, read the keys of a button | touch `hs` |
 | `lib/model.js` | all rules about the highlight, scrolling and hovering | touch `hs`, draw |
 | `lib/menu.js` | the menu of actions, and the button that opens it | touch `hs`, draw |
@@ -36,6 +37,8 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | The list jumps, or the highlighted row is out of sight | `model.js`, `geometry.js` (`reveal`) |
 | A rectangle has the wrong place or size | `geometry.js` (`measure`), then the look |
 | A colour, a size or an order is wrong | `looks.js` |
+| The highlighted row has the wrong text colours | `selectedText`, `selectedDim` and `selectedMatch` of the look; `onHighlight()` in `layers/rows.js` |
+| A look made from a theme has a wrong colour | `colorsFrom()` in `theme.js` |
 | A row has the wrong parts | `row` of the look in `looks.js` |
 | A key cap or a badge is drawn wrongly | `drawing/elements.js` (what it is made of), `drawing/objects.js` (how that is drawn), `looks.js` (`keycap`, `badge`) |
 | All rows of all looks are drawn wrongly, or a slot of the header, the footer or the field | `layers/slots.js` (where a slot goes), `layers/marks.js` (what is in it) |

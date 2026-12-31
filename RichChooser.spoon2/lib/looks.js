@@ -16,10 +16,10 @@ const SECTION = { text: "section", when: "starts", size: "sectionSize", color: "
 const HOVER = { when: "hovered", fill: "hover", radius: "rowRadius" }
 const SELECTION = { when: "selected", fill: "selection", radius: "rowRadius" }
 
-/** A mark in two colours, for a highlight that is a strong colour itself. */
-const onSelection = (mark, color, selected) => [{ ...mark, color, when: (_row, place) => !place.selected }, { ...mark, color: selected, when: "selected" }]
-
 const DIVIDER = { when: "divides", line: "line" }
+
+// A highlight in a strong colour can bring its own `selectedText`, `selectedDim` and `selectedMatch`, for what is
+// `text`, `dim` and `match` in the other rows. Without them these stay.
 
 // Colours of texts and lines. The others are areas, and can be a list for a gradient.
 const PLAIN = ["border", "shadow", "text", "dim", "hint", "accent", "match"]
@@ -103,19 +103,7 @@ const looks = {
                 selection: "#F0C38A", selectedDim: "#5C4020", selectedMatch: "#7A3E06", line: "#E8DDCE", hover: "#9A54100D", keycap: "#9A54101C", chip: "#9A541026", scrollbar: "#9A541050",
             },
         },
-        row: {
-            slots: [
-                ICON,
-                { lines: [[
-                    { ...LABEL, when: (_row, place) => !place.selected },
-                    { ...LABEL, matched: "selectedMatch", when: (row, place) => place.selected && row.enabled !== false },
-                    { ...LABEL, matched: "selectedMatch", color: "selectedDim", when: (row, place) => place.selected && row.enabled === false },
-                    ...onSelection({ ...DESCRIPTION, gap: 8 }, "dim", "selectedDim"),
-                ]] },
-                { first: [KEYS, ...onSelection(ACCESSORY, "dim", "selectedDim")], gap: 10 },
-            ],
-        },
-        menu: { colors: { dark: { background: "#2A2420", border: "#C98536", selection: "#4D3419" }, light: { background: "#FFFDF9", selection: "#F6E3C8" } } },
+        menu: { colors: { dark: { background: "#2A2420", border: "#C98536", selection: "#4D3419", selectedDim: "#B5A797" }, light: { background: "#FFFDF9", selection: "#F6E3C8", selectedDim: "#6F6254" } } },
     },
     // The least there is: a panel, a label for each row and the highlight.
     plain: {
@@ -130,19 +118,7 @@ const looks = {
         iconSize: 32, labelSize: 16, labelWeight: "regular", descriptionSize: 11, headerHeight: 0, footerHeight: 0, headingHeight: 0,
         keycap: { size: 14, height: 18, gap: 1, padding: 0, color: "dim", fill: null },
         layers: ["panel", "fieldSlots", "chips", "placeholder", "hint", "empty", "rows", "scrollbar"],
-        row: {
-            behind: [HOVER, SELECTION],
-            slots: [
-                { ...ICON, gap: 12 },
-                { lines: [[
-                    // Without a colour of its own a label is dim when its row is not enabled.
-                    { ...LABEL, matched: false, when: (_row, place) => !place.selected },
-                    { ...LABEL, matched: false, color: "selectedText", when: (row, place) => place.selected && row.enabled !== false },
-                    { ...LABEL, matched: false, color: "selectedDim", when: (row, place) => place.selected && row.enabled === false },
-                ], onSelection(DESCRIPTION, "dim", "selectedDim")] },
-                { first: [KEYS, ...onSelection(ACCESSORY, "dim", "selectedDim")], gap: 10 },
-            ],
-        },
+        row: { slots: [{ ...ICON, gap: 12 }, { lines: [[{ ...LABEL, matched: false }], [DESCRIPTION]] }, { first: [KEYS, ACCESSORY], gap: 10 }] },
         colors: {
             dark: { background: "#2A2A31", border: "#4B4B55", accent: "#A9A4E4", match: "#BDB8F2", selection: "#5A54A6", selectedText: "#FFFFFF", selectedDim: "#DAD8F2", dim: "#A2A2AA" },
             light: { background: "#F3F3F6", border: "#C8C8D0", accent: "#5A54A6", match: "#5A54A6", selection: "#5A54A6", selectedText: "#FFFFFF", selectedDim: "#DEDCF5" },
@@ -150,7 +126,10 @@ const looks = {
         menu: {
             keycap: { size: 11, padding: 5, fill: "keycap", color: "text" },
             row: { slots: [{ ...ICON, when: (row) => Boolean(row.icon) }, { lines: [[{ ...LABEL, matched: false }]] }, { ...KEYS, gap: 10 }] },
-            colors: { dark: { selection: "#FFFFFF1C" }, light: { selection: "#5A54A626" } },
+            colors: {
+                dark: { selection: "#FFFFFF1C", selectedText: "#F2F2F2", selectedDim: "#A2A2AA" },
+                light: { selection: "#5A54A626", selectedText: "#1D1D1F", selectedDim: "#6E6E75" },
+            },
         },
     },
     // Rows of two lines, a large icon, no header and no footer.

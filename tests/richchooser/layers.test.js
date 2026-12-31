@@ -283,6 +283,18 @@ describe("the look standard", () => {
     })
 })
 
+describe("the colours for the highlight", () => {
+    const rows = ["a", "b"].map((label) => ({ label, keys: ["K"] }))
+    const colorsOf = (look) => texts(draw({ rows, title: "" }, look).elements).map((one) => one.textColor)
+    it("work in every look, also on key caps, and only for the highlighted row", () => {
+        const look = resolve({ extends: "compact", colors: { text: "#111111", selectedText: "#222222" } }, "dark")
+        assert.deepEqual(colorsOf(look), ["#222222", "#222222", "#111111", "#111111"])
+    })
+    it("are those of the other rows when a look has none", () => {
+        assert.deepEqual(colorsOf(resolve({ extends: "compact", colors: { text: "#111111" } }, "dark")), Array(4).fill("#111111"))
+    })
+})
+
 describe("the look vivid", () => {
     it("writes on its strong highlight in a colour of its own", () => {
         const look = resolve("vivid", "light")
