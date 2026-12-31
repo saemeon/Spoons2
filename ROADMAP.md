@@ -15,6 +15,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
 - [ ] [First version of MediaStack](#first-version-of-mediastack) (owner)
 - [ ] [MediaStack changes something](#mediastack-changes-something)
+- [ ] [First version of Timers](#first-version-of-timers) (owner)
 ## Review
 ## Ideas
 - A detail pane.
@@ -226,3 +227,22 @@ done when: each of these asks first and works on a real server
 - [ ] search now for a missing film, episode or season
 - [ ] remove a download from the queue, with or without blocking the release
 - [ ] add a magnet link to qBittorrent
+
+### Timers
+
+#### First version of Timers
+done when: the owner has used it for a day and says what to change (owner)
+- [x] timers, Pomodoro, menu bar, actions, the list in Command Layer, tests with a made-up clock
+- [ ] the notification and the sound at the end, also during a Focus
+- [ ] the menu bar item: its icon, its width while it counts, its menu, and its place after a reload
+- [ ] the dialog of Start Timer… opens in front and takes the keyboard
+- [ ] a timer that runs while the Mac sleeps, and one over a reload
+- [ ] the prefix `timer ` in Command Layer
+- Q: Does `1:30` mean a minute and a half?
+  - why: the time left is shown in the same way, but some people mean an hour and a half
+  - options: 1 min 30 s | 1 h 30 min
+  - proposed: 1 min 30 s, as it is now
+- Q: Does the work after a break wait until you resume it?
+  - why: otherwise it runs, and sounds, while nobody is there
+  - options: it waits | it begins by itself | a setting
+  - proposed: it waits, as it is now
