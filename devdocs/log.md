@@ -592,3 +592,18 @@ Owner: "how complex is it now? For example, to define the greyhound race?", and 
 ## [2026-12-31] finding | The beat finder heard a real song, and needed parts of a beat, 0.14.2
 In Hammerspoon, with the owner's music: it hears without gaps (960 numbers each 0.02 seconds), and the disco started 11.4 seconds after `listen()`. Two of four hearings gave 120, two gave 150: the song hits ten times a second, which is 150 with four hits to a beat, but 120 with five fitted as well.
 So a beat also has to fit its half and its quarter. On the same 320 mixes of Apple's loops as before, wrong tempos went from 9 to 0. Which half of the beat is the strong one is still not found better: that was no part of this.
+
+## [2026-12-31] decision | A letter without a tile does nothing in KeyPanel
+The owner's answer: "Nothing, as now". The panel takes all letters and digits while it is open, so such a letter reaches nobody. Turned down: closing the panel, and letting the letter reach the app in front.
+
+## [2026-12-31] decision | Levels and key sequences stay outside KeyPanel
+The owner's answer: "Stay outside". Whoever uses the panel shows the next tiles: `onPick` calls `update()`, and `onBack` goes up. Command Layer has levels of its own, so building them in would put the same logic in two places. To look at again when somebody wants to write menus with KeyPanel directly in a config.
+
+## [2026-12-31] done | A held key types nothing into the app in front
+The owner held `s` in the demo of KeyPanel 0.4.1 with an empty TextEdit document in front, and let it go. The document was "still empty". A key that repeats (`k` under Media) was not reported.
+
+## [2026-12-31] done | A chooser gets its letters after `pause()`
+The owner opened `demo("guide")` of KeyPanel 0.4.1, paused, with an `hs.chooser` over it: a typed `n`, which is also the key of a tile, appeared in the search field. Whether Escape then closed the chooser first and the panel after `resume()` was asked for, but not reported.
+
+## [2026-12-31] done | First version of KeyPanel
+Closed by the owner ("Yes, close it") at KeyPanel 0.4.1. The owner saw both looks in the app and named no change to them; a held key and a chooser after `pause()` work there. `npm test`: 1207 of 1207 tests pass, for all Spoons. Not tried in the app: a click beside the panel, and light and dark each on purpose.
