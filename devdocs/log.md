@@ -402,3 +402,11 @@ Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and 
 - Read in the source of both: they fetch the details of a title themselves, so its number, name, quality and folder are enough, and they answer 400 with a list of errors when they turn one down. That its text is in `errorMessage` was not seen in the source; without it the message has the error number only.
 - An added title can take long, so it has 30 seconds. After silence the message says to look before adding again.
 Tried in a copy of Command Layer 0.119.0, with its form and without. Not tried: Hammerspoon and a real server.
+
+## [2026-12-31] finding | Paper dancers stutter when Hammerspoon does something else
+Twelve paper dances on the MacBook's screen, with a 20 ms timer and the system's log. No cause was found in ScreenEffects, and nothing was changed.
+- Eight dances with no sign of a text field in the log: no delay over 50 ms, longest 33 to 44 ms. Four dances in which a text field became active in Hammerspoon, as when a launcher opens: 15 delays over 50 ms, longest 255 ms.
+- Eight of the 15 fall into the seconds of that activity; five of them within 0.1 s of the field opening. The other seven, all in one dance and 4 to 15 seconds after a field had opened, are not explained.
+- The tick is not what is slow: in the delays it took 14 ms at most, as in the good dances, or no tick ran at all. Paper dancers reach 30 to 44 ms without any disturbance (drawn ones under 30, one run), so little is needed to pass 50.
+- Not the cause: garbage collection (6 to 9 ms when forced) and the time of the run (delays came from 3 to 22 s). Four `node` processes at 100 % ran in good and bad dances alike.
+The two bad runs of 0.10.0 were not compared, as their times are not known.
