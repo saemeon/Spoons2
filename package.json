@@ -21,7 +21,8 @@
     "docs": "node tools/generate-docs.js",
     "template-updates": "node tools/check-template-updates.js",
     "test": "node --test \"tools/tests/*.test.js\" \"tests/**/*.test.js\"",
-    "test:screen": "node tests/screen/run.js"
+    "test:screen": "node tests/screen/run.js",
+    "price": "node tests/price/run.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

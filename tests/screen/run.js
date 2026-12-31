@@ -30,6 +30,7 @@ if (unknown.length) {
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "richchooser-"))
 fs.cpSync(path.join(__dirname, "../../RichChooser.spoon2"), path.join(dir, "RichChooser.spoon2"), { recursive: true })
 fs.copyFileSync(path.join(__dirname, "check.js"), path.join(dir, "check.js"))
+fs.copyFileSync(path.join(__dirname, "../price/variants.js"), path.join(dir, "variants.js"))
 fs.writeFileSync(path.join(dir, "parts.json"), JSON.stringify(parts))
 
 const result = path.join(dir, "result.json")

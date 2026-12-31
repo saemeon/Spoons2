@@ -186,6 +186,29 @@ parts.speed = [
         time("move by a row, 30", () => chooser.select(1))
         chooser.hide()
     }],
+    // What opening costs: the chooser of Hammerspoon alone, then ours with little and with much in it.
+    [0.3, () => {
+        const { variants, stateOf } = require(`${__dirname}/variants.js`)
+        const native = hs.chooser.create()
+        native.setChoices(stateOf({}).rows.map(({ label }) => ({ text: label })))
+        const ways = { "hs.chooser itself": { show: () => native.show(), hide: () => native.hide() } }
+        for (const name of ["small", "look large, all used", "look standard, all used"]) {
+            const one = variants.find((variant) => variant.name === name)
+            const { rows, title, logo, placeholder, footer } = stateOf(one)
+            const own = spoon.create({ look: one.look, appearance: "dark", screen: () => screen, rows, title, placeholder, ...logo ? { logo } : {}, ...footer ? { footer } : {} })
+            ways[name] = { show: () => own.show(), hide: () => own.hide() }
+        }
+        for (const [name, { show, hide }] of Object.entries(ways)) {
+            const spent = []
+            for (let n = 0; n < 9; n++) {
+                const before = now()
+                show()
+                spent.push(now() - before)
+                hide()
+            }
+            times[`open, median of 9: ${name}`] = Math.round(spent.sort((a, b) => a - b)[4] * 10) / 10
+        }
+    }],
 ]
 
 parts.looks = [
