@@ -21,7 +21,16 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] field, list, sections, separators, matched letters, keys, footer, completion, mouse, wheel
 - [x] looks `raycast` and `vscode`, light and dark
 - [ ] an input method (Japanese, Chinese) and VoiceOver
-- [ ] a text longer than the field, and a text given to `show()`: the field selects it
+- [ ] `npm run test:screen` with 0.2.0: the caret behind a given text, a text longer than the field, all looks, light and dark
+- [ ] measure the opening of 0.2.0; before it: 22 ms the first time and 34 ms later (30 rows), 47 ms (5000 rows)
+- Q: Does scrolling feel right on a trackpad?
+  - why: an event gives whole lines, and we take a line for 10 points; slow movements can give no line at all
+  - options: keep 10 | another number | ask Hammerspoon for the exact distance
+  - proposed: try the demo, then name a number
+- Q: What does Return do when there are no rows, or none yet?
+  - why: the native field closes then, and `onDismiss` is called
+  - options: keep it | stay open, as VS Code and Raycast do
+  - proposed: stay open
 - Q: Is a dark rim around the typed text acceptable in light mode?
   - why: macOS draws the shadow of a clear window around its letters, and Hammerspoon has no switch for it
   - options: accept it for now | ask Hammerspoon for a switch | draw the text ourselves, which hides what an input method composes
@@ -34,5 +43,7 @@ done when: a presenter in CommandLayer draws its lists with RichChooser, and the
 #### Requests to Hammerspoon
 done when: each is proposed or dropped (owner)
 - [ ] a chooser without its shadow, its line below the field and its magnifying glass, or better: a text field in `hs.canvas`
-- [ ] scroll events in `hs.canvas`
+- [ ] scroll events in `hs.canvas`, and the exact distance in the scroll events of `hs.eventtap`
+- [ ] the documentation of `scrollWheel()`: negative scrolls down, not positive
+- [ ] to Spoons2Template: `tools/build.js` did not rebuild the declarations of a changed file; the fix and its test are here
 - [ ] several styles in one text of `hs.canvas`

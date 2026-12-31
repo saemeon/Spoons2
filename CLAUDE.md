@@ -9,9 +9,12 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 
 ## Commands
 - `npm run lint`, `npm test`, `npm run typecheck`, `npm run build`, `npm run readme`
+- Run `npm run build` before `npm run typecheck`: the type check reads the built declarations.
+- `npm run test:screen`: RichChooser in the running app, about 30 seconds. One session at a time.
 
 ## RichChooser
-- `lib/geometry.js`, `lib/layers.js` and `lib/looks.js` never touch `hs`; everything that does is in `lib/chooser.js`.
+- Which part does what, and where to look when something is wrong: `devdocs/design.md`.
+- Only `lib/host/` and `lib/chooser.js` touch `hs`. A file in `lib/host/` requires no other file.
 - Everything that is drawn is a layer. A look is data: a new look needs no code.
 - It filters and ranks nothing: the rows come from whoever uses it.
 

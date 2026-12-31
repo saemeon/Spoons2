@@ -1,0 +1,54 @@
+# RichChooser: which part does what
+
+`hs.chooser` with no visible rows is the text field. One canvas right below it draws everything else.
+
+```
+init.js  ->  lib/chooser.js  connects the parts, knows the order of things
+               |-- options.js, rows.js, looks.js   check and complete what was given
+               |-- model.js                        text, rows, highlight, scroll position
+               |     `-- geometry.js               where everything goes
+               |-- layers/                         what is drawn there
+               |-- report.js                       runs code that is not ours
+               `-- host/                           one file for each piece of Hammerspoon
+```
+
+## What each part may know
+| Part | Does | Must not |
+| --- | --- | --- |
+| `lib/options.js`, `rows.js`, `looks.js` | check options and rows, fill in a look | touch `hs` |
+| `lib/model.js` | all rules about the highlight, scrolling and hovering | touch `hs`, draw |
+| `lib/geometry.js` | rectangles from a state and a look, and what is at a point | touch `hs`, draw |
+| `lib/layers/` | canvas elements from a context | touch `hs`, change the state |
+| `lib/report.js` | names a mistake once for each opening | know what it runs |
+| `lib/host/` | one piece of Hammerspoon in each file, with its oddities | require any other file |
+| `lib/chooser.js` | connects the parts; the only file that knows all of them | hold rules of its own |
+
+`tests/richchooser/host.test.js` checks two of these rules: the pure parts do not name `hs`, and the files in `host/` require nothing.
+
+## When something is wrong, look there
+| What you see | File |
+| --- | --- |
+| Return picks another row than the highlighted one | `host/field.js` (`selected`, `quietly`) |
+| The typed text is too high, too low, or not in line with the completion | `host/field.js` (`GLASS`, `place`) |
+| The caret is at the wrong place, or the next key replaces the text | `host/field.js` (`show`, `waiting`) |
+| The list jumps, or the highlighted row is out of sight | `model.js`, `geometry.js` (`reveal`) |
+| A rectangle has the wrong place or size | `geometry.js` (`measure`), then the look |
+| A colour, a size or an order is wrong | `looks.js` |
+| One thing is drawn wrongly | its layer: `panel.js`, `field.js`, `list.js` or `footer.js` in `layers/` |
+| One thing is missing | the console: a layer or callback that failed is named there once |
+| A click hits the wrong thing | `geometry.js` (`at`) |
+| The wheel is too fast, too slow or dead | `host/wheel.js`, or the Accessibility permission |
+| Page keys or Tab do nothing | `host/keys.js`, or the Accessibility permission for the page keys |
+| Old rows appear | `chooser.js` (`ask`) |
+| Something stays on the screen, or a key stays taken | `chooser.js` (`release`) |
+
+## Order of an opening
+1. A chooser that is still open is dismissed.
+2. The keys and the wheel are taken.
+3. The rows are asked for, once, with the given text. If they come late, the panel is drawn without rows.
+4. The field gets its place, the canvas is shown, then the field, empty.
+5. One tick later the field gets the given text.
+
+## Tests
+- `tests/richchooser/`: against `fake-hs.js`, which follows `HSChooser.swift` of Hammerspoon 2.0.1. When the app does something else than the stand-in, correct the stand-in first and see a test fail.
+- `tests/screen/`: `npm run test:screen`, in the running app.

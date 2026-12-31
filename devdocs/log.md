@@ -9,4 +9,37 @@ A field of our own would lose input methods, the caret and the keyboard without 
 ## [2026-12-31] done | RichChooser 0.1.0
 Tried on the MacBook's screen in Hammerspoon 2.0.1 with posted keys and clicks: typing, tab for the completion, arrows, page down (nine rows), the wheel, a click on a row, return, escape. The app in front stayed in front. `demo()` returned after 34 to 66 ms, four openings; when the screen has drawn is not measured.
 Found on the way: single matched letters were not drawn, and the page keys moved by one row. Both have a test.
-One of the clicks closed the chooser instead of picking. It did not happen again in two more tries; the cause is not known.
+One of the clicks closed the chooser instead of picking. It did not happen again in two more tries; the cause is not known. (Very likely found, see below.)
+
+## [2026-12-31] decision | RichChooser is split into parts that fail on their own
+Pure parts in `lib/`, one file for each piece of Hammerspoon in `lib/host/`, and `lib/chooser.js` connects them (`devdocs/design.md`). A callback or a layer that fails is named once in the console and left out; the rest goes on.
+
+## [2026-12-31] decision | Only one RichChooser is open
+Opening another one dismisses the first, before it takes any keys. The first would lose the keyboard anyway, but until then it held Tab, and the second one did not get it.
+
+## [2026-12-31] finding | The click that closed the chooser was very likely a mistake in the test
+The first test called `leftClick({ x, y })`, but the function takes `leftClick(x, y)`. This corrects "the cause is not known" above.
+
+## [2026-12-31] finding | The scroll wheel event counts lines, not points
+`scrollingDeltaY` reads the line field of the event. `lib/host/wheel.js` takes a line for 10 points.
+
+## [2026-12-31] finding | `scrollWheel()` scrolls down with negative numbers
+Its documentation says that positive is down.
+
+## [2026-12-31] finding | The template's `tools/build.js` kept old declarations
+It did not rebuild the declarations of a changed file. Fixed here with a test. Worth reporting to Hammerspoon/Spoons2Template; nothing is posted.
+
+## [2026-12-31] done | RichChooser 0.2.0, not yet tried in the app
+Found by comparing the stand-in with `HSChooser.swift`; each has a test that failed first:
+- a given text was selected, so the next key replaced it
+- after `setText()` with late rows, Return picked the first row and not the highlighted one
+- `onHighlight` was told an old row when a text was typed
+- `select()` from `onHighlight` was lost while opening
+- the text was 1 point higher from the second opening on
+- a second chooser did not get Tab while the first was open
+- one bad element of a layer stopped the drawing
+- a label with a line break was measured and drawn as several lines
+- images of icons were remembered without end
+
+The rows are now handed over before the field gets its window, which should make opening faster; this is not measured.
+The screen test ran once, before these changes: 21 passed, 1 failed (the caret behind a given text). It has more checks now, which have not run.
