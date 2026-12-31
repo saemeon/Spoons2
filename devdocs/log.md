@@ -102,3 +102,6 @@ Owner: a person holds an object, uses it, and can pass it on, so a sign should b
 - the arms move with them, such as with the drum, the trombone and the trumpet at the mouth;
 - a sign is at the same height and as large whoever holds it, so its points depend on the size of the holder.
 One way for all would add logic for each of these. Signs, flags and the megaphone, which lie still in the hand, would be the smaller step.
+
+## [2026-12-31] done | ScreenEffects 0.6.1: titles of the actions
+CommandLayer lists the actions of a Spoon and dropped its own effects for ours (owner's decision, as the session of CommandLayer reported it). It shows `message`, and also reads `icon` and `keywords` of a binding. Hammerspoon 2.0.1 ignores those two (`hs.spoons.js`), but our rule `spoon/valid-hotkeys` refuses them, so they wait for the owner. The names of the 14 actions and `play(name, { text })` stay stable, as settings there use them.

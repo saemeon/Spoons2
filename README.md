@@ -32,7 +32,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | Spoon | Version | What it does |
 | --- | --- | --- |
 | [RichChooser](#richchooser) | 0.1.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
-| [ScreenEffects](#screeneffects) | 0.6.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
+| [ScreenEffects](#screeneffects) | 0.6.1 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 
 ### RichChooser
 

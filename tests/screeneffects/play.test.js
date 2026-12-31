@@ -218,9 +218,15 @@ describe("playing an effect", () => {
         assert.throws(() => effects.play([{ name: "snow" }, { name: "hail" }]), /no effect "hail"/)
         assert.equal(world.canvases.length, 0)
     })
+    it("gives each action a title of its own, for a launcher", () => {
+        const titles = Object.values(effects.bindings).map(({ message }) => message)
+        assert.equal(new Set(titles).size, 14)
+        assert.ok(titles.every((title) => /^[A-Z]/.test(title)), titles.join())
+        assert.equal(effects.bindings.emoji.message, "Emoji Rain")
+    })
     it("has a hotkey action for each effect", () => {
         assert.deepEqual(Object.keys(effects.bindings), Object.keys(known))
-        for (const action of Object.values(effects.bindings)) action()
+        for (const { pressed } of Object.values(effects.bindings)) pressed()
         assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "image", "segments", "segments"])
     })
 })

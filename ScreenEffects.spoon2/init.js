@@ -60,33 +60,33 @@ const effects = module.exports = {
 
     bindings: {
         /** Throws confetti up from the lower corners. */
-        confetti: () => play("confetti"),
+        confetti: { pressed: () => play("confetti"), message: "Confetti" },
         /** Lets ten rockets climb and burst over a dark sky. */
-        fireworks: () => play("fireworks"),
+        fireworks: { pressed: () => play("fireworks"), message: "Fireworks" },
         /** Lets snow fall. */
-        snow: () => play("snow"),
+        snow: { pressed: () => play("snow"), message: "Snow" },
         /** Lets rain fall. */
-        rain: () => play("rain"),
+        rain: { pressed: () => play("rain"), message: "Rain" },
         /** Plays a storm with three strikes of lightning. */
-        thunder: () => play("thunder"),
+        thunder: { pressed: () => play("thunder"), message: "Thunderstorm" },
         /** Lets the emoji of the setting `emoji` fall. */
-        emoji: () => play("emoji"),
+        emoji: { pressed: () => play("emoji"), message: "Emoji Rain" },
         /** Lets a flock of birds fly over the screen. */
-        birds: () => play("birds"),
+        birds: { pressed: () => play("birds"), message: "Flock of Birds" },
         /** Lets some horses gallop along the lower edge. */
-        horses: () => play("horses"),
+        horses: { pressed: () => play("horses"), message: "Galloping Horses" },
         /** Lets a beaver walk along the lower edge. */
-        beaver: () => play("beaver"),
+        beaver: { pressed: () => play("beaver"), message: "Beaver" },
         /** Lets some people walk along the lower edge, and wave. */
-        people: () => play("people"),
+        people: { pressed: () => play("people"), message: "People Walking By" },
         /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-        protest: () => play("protest"),
+        protest: { pressed: () => play("protest"), message: "Protest" },
         /** Lets a dog run after a cat. */
-        chase: () => play("chase"),
+        chase: { pressed: () => play("chase"), message: "Dog Chases Cat" },
         /** Lets someone give a present to someone else. */
-        gift: () => play("gift"),
+        gift: { pressed: () => play("gift"), message: "Gift" },
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-        banner: () => play("banner"),
+        banner: { pressed: () => play("banner"), message: "Banner" },
     },
 
     play, stop, shutdown,
