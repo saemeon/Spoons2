@@ -314,3 +314,6 @@ Only posted keys were tried, not F6 on the keyboard. The event tap does not say 
 - All 16 pictures were looked at. 15 are right, among them `compact` in dark, `standard` in light and the menus of the three looks. The menu of a short panel was not seen: its picture was taken when the next part had begun. The test waits there now, but was not run again.
 - The pictures in the README look the same as the looks now.
 - Known and still so: symbols are white on a light panel while macOS is dark, and the typed text has a dark rim in light mode.
+
+## [2026-12-31] decision | Return without rows leaves the chooser open
+The owner agreed to the proposal in the roadmap, and to work on all open points of RichChooser. `stayOpenWhenEmpty: false` closes it as before. Version 0.11.0.

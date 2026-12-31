@@ -128,7 +128,8 @@ module.exports = {
  * **How it behaves:**
  * - `wrap`: with true, the arrow keys go on from the last row to the first, and back. An input
  *   method loses these keys on the first and last row. Needs the Accessibility permission
- * - `stayOpenWhenEmpty`: with true, Return does not close the chooser when there are no rows
+ * - `stayOpenWhenEmpty`: with false, Return closes the chooser when there are no rows, or none yet.
+ *   By default it stays open
  * - `scrollSpeed`: the points to scroll for a line of the mouse wheel, 10 by default
  *
  * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`,

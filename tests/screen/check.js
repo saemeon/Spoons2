@@ -222,7 +222,7 @@ parts.looks = [
 ]
 
 parts.settings = [
-    [0, () => open({ wrap: true, stayOpenWhenEmpty: true, footer: { buttons: [{ id: "f", label: "F", keys: ["F6"] }] } })],
+    [0, () => open({ wrap: true, footer: { buttons: [{ id: "f", label: "F", keys: ["F6"] }] } })],
     [0.3, () => key("up")],
     [0.3, () => { expect("up wraps to the last row", selected(), "row 29"); key("down") }],
     [0.3, () => { expect("down wraps to the first row", selected(), "alpha"); key("q") }],

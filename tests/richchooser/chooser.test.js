@@ -422,15 +422,15 @@ describe("options for the behaviour", () => {
         const dismissed = []
         const options = { onDismiss: () => dismissed.push(1), onPick: () => dismissed.push("pick") }
         for (const rows of [[], () => new Promise(() => {})]) {
-            const chooser = create({ ...options, rows, stayOpenWhenEmpty: true }).show()
+            const chooser = create({ ...options, rows }).show()
             world.native.press("return")
             assert.deepEqual([chooser.isVisible, chooser.selected, dismissed], [true, null, []])
             chooser.hide()
         }
-        const chooser = create({ ...options, rows: [], stayOpenWhenEmpty: true }).show()
+        const chooser = create({ ...options, rows: [] }).show()
         world.native.press("escape")
         assert.deepEqual([chooser.isVisible, dismissed], [false, [1]])
-        create({ ...options, rows: [] }).show()
+        create({ ...options, rows: [], stayOpenWhenEmpty: false }).show()
         world.native.press("return")
         assert.deepEqual(dismissed, [1, 1])
     })
@@ -577,7 +577,8 @@ describe("any order of what a person does", () => {
                 await steps[name]()
                 const where = `seed ${seed}, step ${step}, ${name}`
                 const label = chooser.selected?.label ?? null
-                assert.equal(world.native.items[world.native.selectedRow]?.text ?? null, label, where)
+                // Without rows the field has one that cannot be picked.
+                assert.equal(world.native.items[world.native.selectedRow]?.text || null, label, where)
                 if (label !== null) assert.ok(world.texts.includes(label), where)
                 for (const { frame } of world.canvas.elements) if (frame) assert.ok([frame.x, frame.y, frame.w, frame.h].every(Number.isFinite) && frame.w >= 0, where)
                 // Scrolling may take the highlighted row out of sight, so it comes after the look.

@@ -72,7 +72,7 @@ function create(options) {
             else call("onPick", rows[index], guard("modifiers", heldModifiers, []))
         },
         onDismiss: () => call("onDismiss"),
-    }, options.stayOpenWhenEmpty)
+    }, options.stayOpenWhenEmpty ?? true)
 
     // --- Rows
 
