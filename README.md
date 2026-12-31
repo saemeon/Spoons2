@@ -6,11 +6,15 @@ The launcher has a repository of its own: [CommandLayer.spoon2](https://github.c
 
 They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, the servers of a media stack to ask, text to read from the screen, timers, a lock to clean the keyboard, and apps that quit when you do not use them. They are young, so a new version may rename an option.
 
-| `standard` | `large` | `compact` |
-| --- | --- | --- |
-| ![RichChooser with the look standard: a dark panel with sections, icons and a footer](pictures/richchooser-standard.png) | ![RichChooser with the look large: large rows and a menu of actions](pictures/richchooser-large.png) | ![RichChooser with the look compact: narrow rows with lines between the sections](pictures/richchooser-compact.png) |
+| `standard` | `large`, with the menu of actions |
+| --- | --- |
+| ![RichChooser with the look standard: a dark panel with sections, icons and a footer](pictures/richchooser-standard.png) | ![RichChooser with the look large: large rows and a menu of actions](pictures/richchooser-large.png) |
 
-The three looks of RichChooser, with made-up rows.
+| `compact` | `vivid` |
+| --- | --- |
+| ![RichChooser with the look compact: narrow rows with lines between the sections](pictures/richchooser-compact.png) | ![RichChooser with the look vivid: a large search field and a violet highlight](pictures/richchooser-vivid.png) |
+
+Four looks of [RichChooser](#richchooser), with made-up rows. Each has a light and a dark version. There is a fifth, `plain`, and you can make your own.
 
 ![The elements of CanvasElements, in light and dark: texts, icons, key caps, bars, boxes, rows, columns and a sign built from layers](pictures/canvaselements.png)
 
@@ -53,7 +57,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [KeyboardLock](#keyboardlock) | 0.1.0 | Blocks the keyboard for some seconds, so that you can clean it. |
 | [KeyPanel](#keypanel) | 0.4.2 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
-| [RichChooser](#richchooser) | 0.21.2 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
+| [RichChooser](#richchooser) | 0.21.3 | A list with a search field for launchers: icons, sections, completions, a menu of actions, and looks of your own. |
 | [ScreenEffects](#screeneffects) | 0.18.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [ScreenText](#screentext) | 0.1.0 | Copies the text in an area of the screen that you draw, or gives it to your own code. |
 | [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
@@ -224,13 +228,19 @@ hs.spoons.use("MediaStack", {
 
 ### RichChooser
 
-A list with a search field whose look you can shape as you like. A look is data: sizes,
-colours, what a row is made of, and the names of the layers that are drawn. You give the rows for a text; the
-chooser draws them with sections, separators, matched letters, keys and buttons.
+A list with a search field, to build a launcher, a picker or a command palette with. You give the rows for a
+text and say what happens with the one that is picked; the chooser draws them and takes the keys and the mouse.
 
-It is a building block for a config or another Spoon, and filters nothing itself. The search
-field is Hammerspoon's own Chooser, so typing and the arrow keys work as there. Tab takes the
-completion that is shown. The mouse wheel and the page keys need the Accessibility permission.
+- **Rows** with an icon, a description, key caps, matched letters and sections
+- **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
+- **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
+- **Five looks**, light and dark: `standard`, `large`, `compact`, `vivid` and `plain`
+- **Looks of your own**, as data: sizes, colours, and what a row, the header, the footer and the field are made of. Or take the colours of a theme for VS Code
+- **A picture** of any look without opening it, for a preview in your settings
+
+It filters and ranks nothing: which rows fit a text is up to you. The search field is Hammerspoon's own
+Chooser, so typing, accents, input methods and the arrow keys work as there. The mouse wheel, the page keys and `wrap` need the
+Accessibility permission; typing, the arrow keys and picking work without it. VoiceOver cannot read the rows yet.
 
 ```js
 hs.spoons.use("RichChooser", {
@@ -239,10 +249,32 @@ hs.spoons.use("RichChooser", {
         const fruits = ["Apple", "Banana", "Cherry"]
         const chooser = spoon.create({
             look: "compact",
-            rows: (text) => fruits.filter((name) => name.toLowerCase().includes(text.toLowerCase())).map((label) => ({ label })),
+            rows: (text) => fruits.filter((name) => name.toLowerCase().includes(text.toLowerCase())),
             onPick: (row) => hs.ui.alert(row.label).show(),
         })
         hs.hotkey.bind(["cmd", "alt"], "f", () => chooser.show())
+    },
+})
+
+// or a small launcher, with icons, sections, a completion and actions:
+hs.spoons.use("RichChooser", {
+    source: "saemeon/Spoons2",
+    fn: (spoon) => {
+        const all = [
+            { label: "Safari", icon: { app: "com.apple.Safari" }, section: "apps", app: "com.apple.Safari" },
+            { label: "Notes", icon: { app: "com.apple.Notes" }, section: "apps", app: "com.apple.Notes" },
+            { label: "Lock the screen", icon: { symbol: "lock" }, section: "commands", run: () => hs.caffeinate.lockScreen() },
+        ]
+        const begins = (row, text) => row.label.toLowerCase().startsWith(text.toLowerCase())
+        const launcher = spoon.create({
+            placeholder: "Open an app or run a command",
+            rows: (text) => all.filter((row) => begins(row, text)).map((row) => ({ ...row, positions: [...text].map((_, index) => index) })),
+            hint: (text, row) => row?.label,
+            onPick: (row) => row.app ? hs.application.launchOrFocus(row.app) : row.run(),
+            actions: () => [{ id: "copy", label: "Copy the name", icon: { symbol: "doc.on.doc" }, keys: ["⌥", "C"] }],
+            onAction: (id, row) => hs.pasteboard.writeString(row.label),
+        })
+        hs.hotkey.bind(["cmd", "alt"], "space", () => launcher.show())
     },
 })
 
