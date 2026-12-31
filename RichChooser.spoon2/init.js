@@ -129,7 +129,7 @@ module.exports = {
      * - `place`: `"row"` for level with the highlighted row, but not lower than above the footer, or `"corner"` for
      *   always the lower right corner
      * - `shift`: `{ x, y }`, how far it is moved from there, to the right and down. In the looks here
-     *   a fifth of it is over the right edge of the panel: `{ x: 68, y: 0 }` for a menu 300 wide. For the corner
+     *   20 points of it are over the right edge of the panel: `{ x: 28, y: 0 }` in most. For the corner
      *   `{ x: 16, y: 16 }` looks good, and with `{ x: 0, y: 0 }` it stays inside. It never leaves the screen at the
      *   right, and goes no further than `margin` has room in the other directions
      *
