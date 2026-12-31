@@ -45,6 +45,7 @@ done when: each is proposed or dropped (owner)
 done when: each line was tried on a speaker, with the owner's yes, since a command can change what plays (owner)
 - [x] the state is right for the optical input; volume steps, mute and unmute arrive
 - [ ] it is found with Bonjour from Hammerspoon, and the state is right for Wi-Fi, HDMI and Line In
+- [ ] play, next, previous, a preset, another input or output, and each way to repeat, while music plays
 - [ ] a volume key that repeats feels as quick as today: the first step reads five answers, not one (about 170 ms instead of 80 ms, measured outside Hammerspoon)
 - [x] what a speaker answers to a command it does not know: `unknown command`
 - [x] what a speaker answers to `restart()`: a WiiM Pro Plus refuses it with `unknown command`

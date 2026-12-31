@@ -3,11 +3,14 @@
 
 "use strict"
 
-const { STATE_QUESTIONS, stateOf, refused, inputsOf, equalisersOf, presetsOf } = require("./answers.js")
+const { STATE_QUESTIONS, stateOf, unknownCommand, refused, modelOf, tellsPresets, inputsOf, equalisersOf, presetsOf } = require("./answers.js")
 const { commands, volumeWithin } = require("./commands.js")
 
 // A state older than this, in seconds, is read again before a command that depends on it.
 const FRESH = 3
+
+// The models that answer `reboot` with "unknown command", although WiiM's document has it.
+const CANNOT_RESTART = ["WiiM_Pro_Plus"]
 
 /**
  * @param {string} name
@@ -25,6 +28,10 @@ function createSpeaker(name, { address, ask, onState, now = Date.now }) {
     let reading = null
     // Counts the commands. A state that was asked for before a command is dropped.
     let changes = 0
+
+    let model = ""
+    /** @type {Set<string>} What the speaker did not know. It is not sent again. */
+    const unknown = new Set()
 
     async function askNow(questions) {
         const place = address()
@@ -60,12 +67,14 @@ function createSpeaker(name, { address, ask, onState, now = Date.now }) {
 
     /** Sends a command and shows its value at once. Resolves with whether the speaker took it. */
     async function send(command, change) {
+        if (unknown.has(command)) return false
         const at = ++changes
         // What is being read now was asked for before the command.
         reading = null
         if (state && change) keep({ ...state, ...change }, change)
         const answers = await askNow([command])
         const taken = Boolean(answers) && !refused(answers[0])
+        if (answers && unknownCommand(answers[0])) unknown.add(command)
         if (!taken && at === changes) {
             if (answers) await read() // The value that was shown is not the speaker's.
             else keep(null, null)
@@ -121,16 +130,31 @@ function createSpeaker(name, { address, ask, onState, now = Date.now }) {
 
     const answerTo = async (question) => (await askNow([question]))?.[0] ?? ""
 
-    return {
-        name,
-        get address() { return address() },
-        get state() { return state },
-        read,
+    // What a speaker can say about a command before it is sent. One that does not tell gets the command.
+    const checks = {
+        restart: async () => {
+            model ||= modelOf(await answerTo("getStatusEx"))
+            return !CANNOT_RESTART.includes(model) && !unknown.has(commands.restart())
+        },
+        setInput: async (input) => inputsOf(await answerTo("getAudioInputCapbility")).some((each) => each.toLowerCase() === String(input).toLowerCase()),
+        setEqualiser: async (equaliser) => {
+            const names = equaliser ? equalisersOf(await answerTo("EQGetList")) : []
+            return !names.length || names.includes(equaliser)
+        },
+        playPreset: async (number) => {
+            const answer = await answerTo("getPresetInfo")
+            return !tellsPresets(answer) || presetsOf(answer).some((each) => each.number === Math.round(number))
+        },
+    }
 
+    /** Sends a command, unless the speaker says that it cannot do it. */
+    const tellIf = async (check, command, change) => await check ? tell(command, change) : false
+
+    const orders = {
         playPause: () => flip("playing", commands.playPause),
         next: () => tell(commands.next()),
         previous: () => tell(commands.previous()),
-        playPreset: (number) => tell(commands.preset(number)),
+        playPreset: (number) => tellIf(checks.playPreset(number), commands.preset(number)),
 
         setVolume: (volume) => tell(commands.volume(volume), { volume: volumeWithin(volume) }),
         changeVolume,
@@ -138,12 +162,26 @@ function createSpeaker(name, { address, ask, onState, now = Date.now }) {
         toggleMuted: () => flip("muted", commands.muted),
 
         // Not shown at once: the speaker takes a while, and what plays changes with it.
-        setInput: (input) => tell(commands.input(input)),
-        setEqualiser: (equaliser) => tell(commands.equaliser(equaliser), { equaliser: equaliser || "" }),
+        setInput: (input) => tellIf(checks.setInput(input), commands.input(input)),
+        setEqualiser: (equaliser) => tellIf(checks.setEqualiser(equaliser), commands.equaliser(equaliser), { equaliser: equaliser || "" }),
         setRepeat: (repeat) => tell(commands.repeat(repeat), { repeat }),
         setOutput: (output) => tell(commands.output(output), { output }),
         setSleepTimer: (minutes) => tell(commands.sleepMinutes(minutes), { sleepMinutes: Math.ceil(Math.max(0, minutes)) }),
-        restart: () => tell(commands.restart()),
+        restart: () => tellIf(checks.restart(), commands.restart()),
+    }
+
+    return {
+        name,
+        get address() { return address() },
+        get state() { return state },
+        read,
+        ...orders,
+
+        /** Whether the speaker can do a command. True when nothing speaks against it. */
+        async supports(command, value) {
+            if (!Object.hasOwn(orders, command)) throw new Error(`[WiiM] there is no command "${command}"`)
+            return checks[command]?.(value) ?? true
+        },
 
         inputs: async () => inputsOf(await answerTo("getAudioInputCapbility")),
         presets: async () => presetsOf(await answerTo("getPresetInfo")),

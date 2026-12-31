@@ -32,3 +32,8 @@ Tried on one speaker on its optical input, with the owner's yes. The Spoon ran o
 ## [2026-12-31] done | WiiM 0.1.1: a refused command resolves with false
 `restart()` on a WiiM Pro Plus (firmware 4.8) is answered with `unknown command`, and the speaker does not restart: it answered for 150 seconds without a gap. WiiM's document names `reboot` (2.5.1) with the answer `{"status":"OK"}`, so the command is kept.
 0.1.0 resolved with true, since the speaker answered. Now `unknown command` and `{"status":"Failed"}` resolve with false, and the state is read again. Seen on the speaker too: `restart()` gives false, a mute command true.
+
+## [2026-12-31] done | WiiM 0.2.0: what a speaker cannot do is not sent to it
+- `setInput()`, `setEqualiser()` and `playPreset()` look at the speaker's own lists first, `restart()` at its model, and a command that was an `unknown command` is not sent again. `supports(command, value)` tells the caller. A speaker that does not tell gets the command. This costs one more question for these four commands (the model is asked for once), none for the volume.
+- Fixed: `setRepeat("off")` set Repeat All. WiiM's document sets with 0 (off) and -1 (all), but the speaker answers with the number it was given, and reads 0 as "all" and 4 as "off". The number that is read now also sets.
+- Tried on a WiiM Pro Plus: 19 commands, each with its answer, the state after it and what was sent. Not tried: play, next, previous, another input or output, and how the repeat plays, since nothing was playing from the network.

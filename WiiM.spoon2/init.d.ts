@@ -32,10 +32,15 @@
  * (`""` for off), `setRepeat(repeat)`, `setOutput(output)`, `setSleepTimer(minutes)` (0 for off) and
  * `restart()`.
  *
- * Each command resolves with whether the speaker took it: false when it did not answer, or refused.
- * Not every speaker takes every command: a WiiM Pro Plus refuses `restart()`. The new value is in `state` at once,
- * except for `setInput()`, and is read again when the speaker has it. `changeVolume()` adds up the
- * steps that come faster than the speaker answers, so a key can repeat.
+ * Each command resolves with whether the speaker took it: false when it did not answer, refused, or
+ * cannot do it. The new value is in `state` at once, except for `setInput()`, and is read again when
+ * the speaker has it. `changeVolume()` adds up the steps that come faster than the speaker answers,
+ * so a key can repeat.
+ *
+ * **What a speaker cannot do is not sent to it:** an input, an equaliser or a preset that is not in
+ * its lists, `restart()` on a model that does not know it (WiiM Pro Plus), and a command that it did
+ * not know before. `supports(command, value)` resolves with whether a command can be sent, such as
+ * `supports("restart")` or `supports("setInput", "HDMI")`.
  *
  * **Lists**, asked from the speaker each time: `inputs()`, `equalisers()` and `presets()`, which
  * are `{ number, name, source }`.
@@ -62,8 +67,8 @@ declare const _exports: {
      */
     inputs: Record<string, string>;
     /**
-     * The ways to repeat, with a label for each: `off`, `all`, `one`, `shuffle`, and `shuffleOnce`,
-     * which can be read but not set.
+     * The ways to repeat, with a label for each: `off`, `all`, `one`, `shuffle` and
+     * `shuffleOnce`.
      * @type {Record<string, string>}
      */
     repeats: Record<string, string>;

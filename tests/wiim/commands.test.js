@@ -8,8 +8,10 @@ describe("the commands", () => {
     it("say what WiiM's document says", () => {
         assert.deepEqual([commands.playPause(), commands.next(), commands.previous(), commands.restart()], ["setPlayerCmd:onepause", "setPlayerCmd:next", "setPlayerCmd:prev", "reboot"])
         assert.deepEqual([commands.muted(true), commands.muted(false), commands.input("line-in"), commands.preset(6)], ["setPlayerCmd:mute:1", "setPlayerCmd:mute:0", "setPlayerCmd:switchmode:line-in", "MCUKeyShortClick:6"])
-        assert.deepEqual(["off", "all", "one", "shuffle"].map(commands.repeat), [0, -1, 1, 2].map((number) => `setPlayerCmd:loopmode:${number}`))
         assert.deepEqual(["optical", "lineOut", "coaxial"].map(commands.output), [1, 2, 3].map((number) => `setAudioOutputHardwareMode:${number}`))
+    })
+    it("set the repeat with the number that a speaker answers for it, not with the document's", () => {
+        assert.deepEqual(["off", "all", "one", "shuffle", "shuffleOnce"].map(commands.repeat), [4, 0, 1, 2, 3].map((number) => `setPlayerCmd:loopmode:${number}`))
     })
     it("keep the volume within 0 and 100, in whole numbers", () => {
         assert.deepEqual([-5, 33.4, 130].map(commands.volume), ["setPlayerCmd:vol:0", "setPlayerCmd:vol:33", "setPlayerCmd:vol:100"])
@@ -23,7 +25,7 @@ describe("the commands", () => {
     it("throw for a value that no speaker takes", () => {
         assert.throws(() => commands.volume(NaN), /volume must be a number/)
         assert.throws(() => commands.sleepMinutes(undefined), /sleep timer must be a number/)
-        assert.throws(() => commands.repeat("shuffleOnce"), /"shuffleOnce" cannot be set as the repeat/)
+        assert.throws(() => commands.repeat("random"), /"random" cannot be set as the repeat/)
         assert.throws(() => commands.output("toString"), /"toString" cannot be set as the output/)
     })
 })

@@ -82,6 +82,57 @@ describe("a command that is refused", () => {
     })
 })
 
+describe("what a speaker cannot do", () => {
+    const LISTS = {
+        EQGetList: '["Flat","R&B"]', getAudioInputCapbility: '{"audioInput":[{"mode":"wifi"},{"mode":"optical"}]}',
+        getPresetInfo: '{"preset_num":1,"preset_list":[{"number":2,"name":"Radio"}]}', getStatusEx: '{"project":"WiiM_Pro_Plus"}',
+    }
+    const CANNOT = [["restart"], ["setInput", "HDMI"], ["setEqualiser", "Jazz"], ["playPreset", 1]]
+    const CAN = [["setInput", "optical"], ["setInput", "WIFI"], ["setEqualiser", "R&B"], ["setEqualiser", ""], ["playPreset", 2], ["setOutput", "coaxial"], ["next"]]
+
+    for (const [name, value] of CANNOT) it(`is not sent: ${name} ${value ?? ""}`, async () => {
+        Object.assign(device.answers, LISTS)
+        await speaker.read()
+        assert.deepEqual([await speaker.supports(name, value), await speaker[name](value), device.told, seen.length], [false, false, [], 1])
+    })
+    it("leaves out nothing that it can do", async () => {
+        Object.assign(device.answers, LISTS)
+        for (const [name, value] of CAN) assert.deepEqual([await speaker.supports(name, value), await speaker[name](value)], [true, true], name)
+        assert.equal(device.told.length, CAN.length)
+    })
+    it("knows that a speaker without presets has none", async () => {
+        device.answers.getPresetInfo = '{ "preset_num": 0, "preset_list": [ ] }'
+        assert.deepEqual([await speaker.playPreset(1), device.told], [false, []])
+    })
+    it("is tried when the speaker does not tell", async () => {
+        for (const [name, value] of CANNOT) assert.deepEqual([await speaker.supports(name, value), await speaker[name](value)], [true, true], name)
+        assert.equal(device.told.length, CANNOT.length)
+    })
+    it("depends on the model, which is asked for once", async () => {
+        device.answers.getStatusEx = '{"project":"Other"}'
+        assert.deepEqual([await speaker.restart(), await speaker.restart()], [true, true])
+        assert.equal(device.asked.filter((question) => question === "getStatusEx").length, 1)
+    })
+    it("is not sent again once it was an unknown command, and shows no value then", async () => {
+        await speaker.read()
+        device.refusal = "unknown command"
+        assert.deepEqual([await speaker.restart(), await speaker.restart(), await speaker.supports("restart")], [false, false, false])
+        assert.deepEqual([await speaker.setMuted(true), await speaker.setMuted(true)], [false, false])
+        assert.deepEqual(device.told, ["reboot", "setPlayerCmd:mute:1"])
+        assert.deepEqual(seen.map(([, change]) => change), [null, { muted: true }, null])
+    })
+    it("is sent again after it only failed", async () => {
+        device.refusal = '{"status":"Failed"}'
+        await speaker.restart()
+        await speaker.restart()
+        assert.equal(device.told.length, 2)
+    })
+    it("throws for a command that does not exist", async () => {
+        await assert.rejects(speaker.supports("restrat"), /no command "restrat"/)
+        await assert.rejects(speaker.supports("toString"), /no command "toString"/)
+    })
+})
+
 describe("a command", () => {
     it("shows its value at once, and reads again when the speaker has it", async () => {
         await speaker.read()

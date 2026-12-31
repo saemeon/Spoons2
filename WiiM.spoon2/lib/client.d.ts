@@ -5,9 +5,23 @@ declare const _exports: {
 export = _exports;
 declare function createClient(options?: {}): {
     speakers: () => {
+        playPause: () => Promise<boolean>;
+        next: () => Promise<boolean>;
+        previous: () => Promise<boolean>;
+        playPreset: (number: any) => Promise<boolean>;
+        setVolume: (volume: any) => Promise<boolean>;
+        changeVolume: (by: any) => Promise<boolean>;
+        setMuted: (muted: any) => Promise<boolean>;
+        toggleMuted: () => Promise<boolean>;
+        setInput: (input: any) => Promise<boolean>;
+        setEqualiser: (equaliser: any) => Promise<boolean>;
+        setRepeat: (repeat: any) => Promise<boolean>;
+        setOutput: (output: any) => Promise<boolean>;
+        setSleepTimer: (minutes: any) => Promise<boolean>;
+        restart: () => Promise<boolean>;
         name: string;
-        readonly address: string | null;
-        readonly state: {
+        address: string | null;
+        state: {
             volume: number;
             muted: boolean;
             playing: boolean;
@@ -33,20 +47,7 @@ declare function createClient(options?: {}): {
             output: string;
             sleepMinutes: number;
         } | null>;
-        playPause: () => Promise<boolean>;
-        next: () => Promise<boolean>;
-        previous: () => Promise<boolean>;
-        playPreset: (number: any) => Promise<boolean>;
-        setVolume: (volume: any) => Promise<boolean>;
-        changeVolume: (by: any) => Promise<boolean>;
-        setMuted: (muted: any) => Promise<boolean>;
-        toggleMuted: () => Promise<boolean>;
-        setInput: (input: any) => Promise<boolean>;
-        setEqualiser: (equaliser: any) => Promise<boolean>;
-        setRepeat: (repeat: any) => Promise<boolean>;
-        setOutput: (output: any) => Promise<boolean>;
-        setSleepTimer: (minutes: any) => Promise<boolean>;
-        restart: () => Promise<boolean>;
+        supports(command: any, value: any): Promise<any>;
         inputs: () => Promise<any[]>;
         presets: () => Promise<{
             number: number;
@@ -56,9 +57,23 @@ declare function createClient(options?: {}): {
         equalisers: () => Promise<any[]>;
     }[];
     speaker: (name: any) => {
+        playPause: () => Promise<boolean>;
+        next: () => Promise<boolean>;
+        previous: () => Promise<boolean>;
+        playPreset: (number: any) => Promise<boolean>;
+        setVolume: (volume: any) => Promise<boolean>;
+        changeVolume: (by: any) => Promise<boolean>;
+        setMuted: (muted: any) => Promise<boolean>;
+        toggleMuted: () => Promise<boolean>;
+        setInput: (input: any) => Promise<boolean>;
+        setEqualiser: (equaliser: any) => Promise<boolean>;
+        setRepeat: (repeat: any) => Promise<boolean>;
+        setOutput: (output: any) => Promise<boolean>;
+        setSleepTimer: (minutes: any) => Promise<boolean>;
+        restart: () => Promise<boolean>;
         name: string;
-        readonly address: string | null;
-        readonly state: {
+        address: string | null;
+        state: {
             volume: number;
             muted: boolean;
             playing: boolean;
@@ -84,20 +99,7 @@ declare function createClient(options?: {}): {
             output: string;
             sleepMinutes: number;
         } | null>;
-        playPause: () => Promise<boolean>;
-        next: () => Promise<boolean>;
-        previous: () => Promise<boolean>;
-        playPreset: (number: any) => Promise<boolean>;
-        setVolume: (volume: any) => Promise<boolean>;
-        changeVolume: (by: any) => Promise<boolean>;
-        setMuted: (muted: any) => Promise<boolean>;
-        toggleMuted: () => Promise<boolean>;
-        setInput: (input: any) => Promise<boolean>;
-        setEqualiser: (equaliser: any) => Promise<boolean>;
-        setRepeat: (repeat: any) => Promise<boolean>;
-        setOutput: (output: any) => Promise<boolean>;
-        setSleepTimer: (minutes: any) => Promise<boolean>;
-        restart: () => Promise<boolean>;
+        supports(command: any, value: any): Promise<any>;
         inputs: () => Promise<any[]>;
         presets: () => Promise<{
             number: number;
@@ -108,9 +110,23 @@ declare function createClient(options?: {}): {
     } | null;
     /** Resolves with the speakers as soon as there is one, or after some seconds. */
     waitForSpeakers(seconds?: number): Promise<{
+        playPause: () => Promise<boolean>;
+        next: () => Promise<boolean>;
+        previous: () => Promise<boolean>;
+        playPreset: (number: any) => Promise<boolean>;
+        setVolume: (volume: any) => Promise<boolean>;
+        changeVolume: (by: any) => Promise<boolean>;
+        setMuted: (muted: any) => Promise<boolean>;
+        toggleMuted: () => Promise<boolean>;
+        setInput: (input: any) => Promise<boolean>;
+        setEqualiser: (equaliser: any) => Promise<boolean>;
+        setRepeat: (repeat: any) => Promise<boolean>;
+        setOutput: (output: any) => Promise<boolean>;
+        setSleepTimer: (minutes: any) => Promise<boolean>;
+        restart: () => Promise<boolean>;
         name: string;
-        readonly address: string | null;
-        readonly state: {
+        address: string | null;
+        state: {
             volume: number;
             muted: boolean;
             playing: boolean;
@@ -136,20 +152,7 @@ declare function createClient(options?: {}): {
             output: string;
             sleepMinutes: number;
         } | null>;
-        playPause: () => Promise<boolean>;
-        next: () => Promise<boolean>;
-        previous: () => Promise<boolean>;
-        playPreset: (number: any) => Promise<boolean>;
-        setVolume: (volume: any) => Promise<boolean>;
-        changeVolume: (by: any) => Promise<boolean>;
-        setMuted: (muted: any) => Promise<boolean>;
-        toggleMuted: () => Promise<boolean>;
-        setInput: (input: any) => Promise<boolean>;
-        setEqualiser: (equaliser: any) => Promise<boolean>;
-        setRepeat: (repeat: any) => Promise<boolean>;
-        setOutput: (output: any) => Promise<boolean>;
-        setSleepTimer: (minutes: any) => Promise<boolean>;
-        restart: () => Promise<boolean>;
+        supports(command: any, value: any): Promise<any>;
         inputs: () => Promise<any[]>;
         presets: () => Promise<{
             number: number;
