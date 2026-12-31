@@ -34,7 +34,9 @@ function summary(description) {
 
 /**
  * What tools/readme.json says: which Spoons come first, and which pictures each one shows.
- * @returns {{ first?: string[], pictures?: Record<string, { file: string, alt: string, caption?: string, width?: number }[]> }}
+ * Pictures in a list of their own stand side by side.
+ * @typedef {{ file: string, alt: string, caption?: string, width?: number }} Picture
+ * @returns {{ first?: string[], pictures?: Record<string, (Picture | Picture[])[]> }}
  */
 function readSettings(root) {
     const file = path.join(root, "tools", "readme.json")
@@ -52,9 +54,15 @@ function escapeAttribute(text) {
     return String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
 }
 
-function picture({ file, alt, caption, width }) {
-    const image = `<img src="${escapeAttribute(file)}" alt="${escapeAttribute(alt)}"${width ? ` width="${width}"` : ""}>`
-    return caption ? `${caption}:\n\n${image}` : image
+function image({ file, alt, width }) {
+    return `<img src="${escapeAttribute(file)}" alt="${escapeAttribute(alt)}"${width ? ` width="${width}"` : ""}>`
+}
+
+/** A picture below its caption, or for a list of them a table with one row. */
+function picture(one) {
+    if (!Array.isArray(one)) return one.caption ? `${one.caption}:\n\n${image(one)}` : image(one)
+    const row = (cells) => `| ${cells.map(escapeTableCell).join(" | ")} |`
+    return [row(one.map(({ caption }) => caption ?? "")), row(one.map(() => "---")), row(one.map(image))].join("\n")
 }
 
 function escapeTableCell(text) {

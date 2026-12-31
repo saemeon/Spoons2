@@ -310,6 +310,13 @@ describe("playing an effect", () => {
         assert.match(overview, new RegExp(`all ${named.length} effects`))
         assert.match(require("../../ScreenEffects.spoon2/spoon.json").description, new RegExp(`^${named.length} effects`))
     })
+    it("shows pictures of real effects in the README, and has no others", () => {
+        const root = `${__dirname}/../..`
+        const shown = [...fs.readFileSync(`${root}/README.md`, "utf8").matchAll(/pictures\/screeneffects\/([a-z]+)\.jpg/g)].map(([, name]) => name)
+        assert.ok(shown.includes("confetti"))
+        assert.deepEqual(shown.filter((name) => !Object.hasOwn(known, name)), [])
+        assert.deepEqual(fs.readdirSync(`${root}/pictures/screeneffects`).sort(), shown.sort().map((name) => `${name}.jpg`))
+    })
     it("gives each action a title of its own, for a launcher", () => {
         const titles = Object.values(effects.bindings).map(({ message }) => message)
         assert.equal(new Set(titles).size, 41)

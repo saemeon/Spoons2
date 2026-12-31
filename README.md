@@ -117,9 +117,17 @@ Two things need a permission for Hammerspoon 2, and all else works without: Acce
 windows for the snow and the animals on them, and Screen & System Audio Recording to hear the beat of your
 music. The sound is not kept.
 
-Twelve of the effects, over made-up windows:
+| `confetti` | `balloons` | `fruit` | `disco` |
+| --- | --- | --- | --- |
+| <img src="pictures/screeneffects/confetti.jpg" alt="confetti: paper in many colours" width="180"> | <img src="pictures/screeneffects/balloons.jpg" alt="balloons: balloons that rise" width="180"> | <img src="pictures/screeneffects/fruit.jpg" alt="fruit: fruit cut in halves" width="180"> | <img src="pictures/screeneffects/disco.jpg" alt="disco: a disco ball, a DJ and dancers" width="180"> |
 
-<img src="pictures/screeneffects.png" alt="Twelve effects of ScreenEffects over two made-up windows: confetti, fireworks, people who carry a banner, a zoo, a disco, a concert, broken glass, a spider in its web, beer, snow on the windows, animals that walk on the windows, and parrots">
+| `zoo` | `spider` | `horserace` | `blizzard` |
+| --- | --- | --- | --- |
+| <img src="pictures/screeneffects/zoo.jpg" alt="zoo: an elephant, a crocodile, kangaroos, penguins and fish" width="180"> | <img src="pictures/screeneffects/spider.jpg" alt="spider: a spider in its web" width="180"> | <img src="pictures/screeneffects/horserace.jpg" alt="horserace: jockeys at the finish, with a cup" width="180"> | <img src="pictures/screeneffects/blizzard.jpg" alt="blizzard: snow on the windows and high on the ground" width="180"> |
+
+| `glass` | `beer` | `concert` | `rocket` |
+| --- | --- | --- | --- |
+| <img src="pictures/screeneffects/glass.jpg" alt="glass: a hole in broken glass" width="180"> | <img src="pictures/screeneffects/beer.jpg" alt="beer: beer that rises, with foam" width="180"> | <img src="pictures/screeneffects/concert.jpg" alt="concert: a band on a stage, before a crowd" width="180"> | <img src="pictures/screeneffects/rocket.jpg" alt="rocket: a rocket in its smoke" width="180"> |
 
 ```js
 hs.spoons.use("ScreenEffects", {

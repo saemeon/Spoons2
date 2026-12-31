@@ -721,3 +721,7 @@ Owner: "the readme is way too long", and it was "really hard to read", with prev
 - The heading is inside `<summary>`, so links such as `#richchooser`, which Command Layer uses, still work.
 - Order and pictures are in `tools/readme.json`. What is for developers moved to `CONTRIBUTING.md`.
 - `tools/generate-readme.js` differs from the template's now, so a change of it there has to be merged by hand.
+
+## [2026-12-31] done | Pictures of twelve effects in the README
+Asked by the owner: a selection of the best, in a collapsed section, not all 37. Pictures of about 10 KB from the running app, over made-up windows; small figures are shown larger.
+They are three rows of `tools/readme.json`, in the closed part of ScreenEffects.

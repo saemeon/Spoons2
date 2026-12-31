@@ -286,10 +286,16 @@ describe("generate-readme", () => {
         assert.match(markdown, /Here:\n\n<img src="a\.png" alt="A &quot;b&quot;" width="9">/)
     })
 
+    test("puts pictures in a list of their own side by side", () => {
+        const row = [{ file: "a.png", alt: "A", caption: "One" }, { file: "b.png", alt: "B" }]
+        const markdown = render({ root: FIXTURES, slug: null, docs: null, settings: { pictures: { Example: [row] } } })
+        assert.ok(markdown.includes('\n\n| One |  |\n| --- | --- |\n| <img src="a.png" alt="A"> | <img src="b.png" alt="B"> |\n\n'))
+    })
+
     test("names only pictures and Spoons that exist in tools/readme.json", () => {
         const { first, pictures } = require("../readme.json")
         for (const name of [...first, ...Object.keys(pictures)]) assert.ok(fs.existsSync(path.join(ROOT, `${name}.spoon2`)), name)
-        for (const { file, alt } of Object.values(pictures).flat()) assert.ok(alt && fs.existsSync(path.join(ROOT, file)), file)
+        for (const { file, alt } of Object.values(pictures).flat(2)) assert.ok(alt && fs.existsSync(path.join(ROOT, file)), file)
     })
 
     test("links to the docs site above the list of Spoons, when there is one", () => {
