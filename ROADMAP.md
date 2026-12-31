@@ -107,7 +107,8 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] tiles, keys, highlight, mouse, delay, looks `tiles` and `guide`, light and dark
 - [x] the owner tried the demo of 0.2.0 in the app: it looks right (2026-12-31)
 - [x] 0.2.0: sharp symbols, keys that wait until they are let go, `pause()` and `resume()`
-- [ ] try in the app: a held key types nothing into the app in front, and a chooser gets its letters after `pause()`
+- [x] seen in the app: a held key that closes the panel types nothing into the app in front
+- [ ] try in the app: a chooser gets its letters after `pause()`
 - [x] a letter without a tile does nothing
 - [x] levels and key sequences stay outside the Spoon
 

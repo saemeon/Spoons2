@@ -571,3 +571,6 @@ The owner's answer: "Nothing, as now". The panel takes all letters and digits wh
 
 ## [2026-12-31] decision | Levels and key sequences stay outside KeyPanel
 The owner's answer: "Stay outside". Whoever uses the panel shows the next tiles: `onPick` calls `update()`, and `onBack` goes up. Command Layer has levels of its own, so building them in would put the same logic in two places. To look at again when somebody wants to write menus with KeyPanel directly in a config.
+
+## [2026-12-31] done | A held key types nothing into the app in front
+The owner held `s` in the demo of KeyPanel 0.4.1 with an empty TextEdit document in front, and let it go. The document was "still empty". A key that repeats (`k` under Media) was not reported.
