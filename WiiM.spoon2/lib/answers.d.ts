@@ -1,6 +1,7 @@
 declare const _exports: {
     STATE_QUESTIONS: string[];
     stateOf: typeof stateOf;
+    refused: typeof refused;
     inputsOf: typeof inputsOf;
     equalisersOf: typeof equalisersOf;
     presetsOf: typeof presetsOf;
@@ -23,6 +24,8 @@ declare function stateOf(answers: string[]): {
     output: string;
     sleepMinutes: number;
 } | null;
+/** Whether the answer to a command says that the speaker did not take it. */
+declare function refused(answer: any): boolean;
 /** The inputs a speaker has. One that does not tell may have any of them. */
 declare function inputsOf(answer: any): any[];
 /** The names of the equaliser's settings. */

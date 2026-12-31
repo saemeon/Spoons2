@@ -3,7 +3,7 @@
 
 "use strict"
 
-const { STATE_QUESTIONS, stateOf, inputsOf, equalisersOf, presetsOf } = require("./answers.js")
+const { STATE_QUESTIONS, stateOf, refused, inputsOf, equalisersOf, presetsOf } = require("./answers.js")
 const { commands, volumeWithin } = require("./commands.js")
 
 // A state older than this, in seconds, is read again before a command that depends on it.
@@ -58,23 +58,27 @@ function createSpeaker(name, { address, ask, onState, now = Date.now }) {
         return state ?? null
     }
 
-    /** Sends a command and shows its value at once. */
+    /** Sends a command and shows its value at once. Resolves with whether the speaker took it. */
     async function send(command, change) {
         const at = ++changes
         // What is being read now was asked for before the command.
         reading = null
         if (state && change) keep({ ...state, ...change }, change)
-        const answered = Boolean(await askNow([command]))
-        if (!answered && at === changes) keep(null, null)
-        return answered
+        const answers = await askNow([command])
+        const taken = Boolean(answers) && !refused(answers[0])
+        if (!taken && at === changes) {
+            if (answers) await read() // The value that was shown is not the speaker's.
+            else keep(null, null)
+        }
+        return taken
     }
 
     /** Sends a command, and reads the state again when the speaker has it. */
     async function tell(command, change) {
         const at = changes + 1
-        const answered = await send(command, change)
-        if (answered && at === changes) await read()
-        return answered
+        const taken = await send(command, change)
+        if (taken && at === changes) await read()
+        return taken
     }
 
     // Steps can come faster than the speaker answers: those in the meantime are added up.
@@ -103,9 +107,9 @@ function createSpeaker(name, { address, ask, onState, now = Date.now }) {
         if (!Number.isFinite(by)) throw new Error(`[WiiM] the step must be a number, not ${by}`)
         steps += by
         stepping ??= takeSteps()
-        const answered = await stepping
-        if (answered && !stepping) await read()
-        return answered
+        const taken = await stepping
+        if (taken && !stepping) await read()
+        return taken
     }
 
     /** Flips a value that is on or off. */

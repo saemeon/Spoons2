@@ -295,3 +295,8 @@ Owner: "Yes. I think I want a spoon. It's just, I mean, it doesn't cost anything
 - `colors`: `party`, `pastel`, `gold` or `forest`, from `lib/kinds/palettes.js`. A test asks for a contrast of 3 between a text and what it stands on.
 - The engine did not change. The sprite can now turn a text: its point may have a third number, the degrees.
 Checked: 380 tests of ScreenEffects pass with Yuka in place of our engine too, and the tests find 137 faults put in on purpose. Longest delays on the MacBook's screen, one run each: signs 48 ms, cloth 29 ms, bunting 33 ms, bunting with 58 letters 31 ms, none over 50 ms.
+- A command it does not know is answered with `unknown command`. See the next entry.
+
+## [2026-12-31] done | WiiM 0.1.1: a refused command resolves with false
+`restart()` on a WiiM Pro Plus (firmware 4.8) is answered with `unknown command`, and the speaker does not restart: it answered for 150 seconds without a gap. WiiM's document names `reboot` (2.5.1) with the answer `{"status":"OK"}`, so the command is kept.
+0.1.0 resolved with true, since the speaker answered. Now `unknown command` and `{"status":"Failed"}` resolve with false, and the state is read again. Seen on the speaker too: `restart()` gives false, a mute command true.

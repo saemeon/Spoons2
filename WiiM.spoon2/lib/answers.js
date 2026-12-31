@@ -57,6 +57,11 @@ function stateOf(answers) {
     }
 }
 
+/** Whether the answer to a command says that the speaker did not take it. */
+function refused(answer) {
+    return answer.trim().toLowerCase() === "unknown command" || parse(answer)?.status === "Failed"
+}
+
 /** The inputs a speaker has. One that does not tell may have any of them. */
 function inputsOf(answer) {
     const inputs = parse(answer)?.audioInput
@@ -76,4 +81,4 @@ function presetsOf(answer) {
     return Array.isArray(presets) ? presets.map(({ number, name, source }) => ({ number: Number(number), name, source: known(source) })) : []
 }
 
-module.exports = { STATE_QUESTIONS, stateOf, inputsOf, equalisersOf, presetsOf }
+module.exports = { STATE_QUESTIONS, stateOf, refused, inputsOf, equalisersOf, presetsOf }

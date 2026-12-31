@@ -192,7 +192,7 @@ done when: each line was tried on a speaker, with the owner's yes, since a comma
 - [ ] it is found with Bonjour from Hammerspoon, and the state is right for Wi-Fi, HDMI and Line In
 - [ ] a volume key that repeats feels as quick as today: the first step reads five answers, not one (about 170 ms instead of 80 ms, measured outside Hammerspoon)
 - [x] what a speaker answers to a command it does not know: `unknown command`
-- [ ] what a speaker answers to `restart()`
+- [x] what a speaker answers to `restart()`: a WiiM Pro Plus refuses it with `unknown command`
 - [ ] how long a speaker that is off takes to be told so
 
 #### Both callers use WiiM

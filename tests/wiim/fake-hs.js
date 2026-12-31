@@ -11,6 +11,8 @@ const PLAYER = { vol: "30", mute: "0", status: "play", mode: "31", loop: "4" }
 function fakeSpeaker(over = {}) {
     const speaker = {
         player: { ...PLAYER }, told: /** @type {string[]} */ ([]), asked: /** @type {string[]} */ ([]), silent: false,
+        /** What it answers instead of doing what it is told. */
+        refusal: "",
         answers: {
             getMetaInfo: '{"metaData":{"title":"So What","artist":"Miles Davis"}}', EQGetBand: '{"EQStat":"Off","Name":"Flat","source_name":"wifi"}',
             getNewAudioOutputHardwareMode: '{"hardware":"2"}', getShutdown: "0",
@@ -21,6 +23,7 @@ function fakeSpeaker(over = {}) {
             if (question in speaker.answers) return speaker.answers[question]
             if (/^(get|EQGet)/.test(question)) return "unknown command"
             speaker.told.push(question)
+            if (speaker.refusal) return speaker.refusal
             const [, volume] = /vol:(\d+)/.exec(question) ?? []
             if (volume) speaker.player.vol = volume
             const [, mute] = /mute:(\d)/.exec(question) ?? []
