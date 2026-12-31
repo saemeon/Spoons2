@@ -272,6 +272,17 @@ describe("shapes", () => {
     })
 })
 
+describe("the look standard", () => {
+    it("writes the matched letters, the description and a row that is not enabled in colours for its highlight", () => {
+        const look = resolve("standard", "dark")
+        const { text, match, dim, selectedDim, selectedMatch } = look.colors
+        const colorsOf = (rows) => texts(draw({ rows, title: "" }, look).elements).map((one) => [one.text, one.textColor])
+        const rows = ["ab", "cd"].map((label) => ({ label, positions: [0], description: "e" }))
+        assert.deepEqual(colorsOf(rows), [["a", selectedMatch], ["b", text], ["e", selectedDim], ["c", match], ["d", text], ["e", dim]])
+        assert.deepEqual(colorsOf([{ label: "f", enabled: false }]), [["f", selectedDim]])
+    })
+})
+
 describe("the look vivid", () => {
     it("writes on its strong highlight in a colour of its own", () => {
         const look = resolve("vivid", "light")

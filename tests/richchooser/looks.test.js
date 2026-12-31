@@ -84,3 +84,29 @@ describe("looks", () => {
         assert.throws(() => resolve({ layers: "panel" }, "dark"), /"layers"/)
     })
 })
+
+describe("the look standard", () => {
+    // The contrast of WCAG: 4.5 is what small text needs.
+    const light = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+        .map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, v, n) => sum + v * [0.2126, 0.7152, 0.0722][n], 0)
+    const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05)
+
+    it("is easy to read, and its menu has the same outline", () => {
+        assert.equal(Math.round(contrast("#FFFFFF", "#000000")), 21)
+        for (const appearance of /** @type {const} */ (["dark", "light"])) {
+            const { colors, menu } = resolve("standard", appearance)
+            for (const text of ["text", "dim", "match"]) assert.ok(contrast(colors[text], colors.background) >= 4.5, `${appearance}: ${text}`)
+            for (const text of ["text", "selectedDim", "selectedMatch"]) assert.ok(contrast(colors[text], colors.selection) >= 4.5, `${appearance}: ${text} on the highlight`)
+            for (const text of ["text", "dim"]) assert.ok(contrast(colors[text], menu.colors.selection) >= 4.5, `${appearance}: ${text} on the highlight of the menu`)
+            assert.deepEqual([menu.colors.border, menu.borderWidth], [colors.border, 1.5])
+        }
+    })
+    it("is not what vivid builds on, which can be read as well", () => {
+        for (const appearance of /** @type {const} */ (["dark", "light"])) {
+            const { colors } = resolve("vivid", appearance)
+            assert.notEqual(colors.background, resolve("standard", appearance).colors.background)
+            for (const text of ["selectedText", "selectedDim"]) assert.ok(contrast(colors[text], colors.selection) >= 4.5, `${appearance}: ${text}`)
+        }
+    })
+})

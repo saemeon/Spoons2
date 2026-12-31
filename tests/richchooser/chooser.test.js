@@ -6,6 +6,7 @@ const { describe, it, beforeEach, afterEach } = require("node:test")
 const assert = require("node:assert/strict")
 const { install } = require("./fake-hs.js")
 const spoon = require("../../RichChooser.spoon2/init.js")
+const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
 const { create } = spoon
 
 /** @type {ReturnType<typeof install>} */
@@ -257,7 +258,7 @@ describe("the mouse", () => {
         world.wheel(-8, 112 + 200, 112 + ROW_1) // 80 points: two rows
         assert.ok(!world.texts.includes("row 0") && world.texts.includes("row 11"))
         assert.equal(chooser.selected.label, "row 0")
-        const hovered = world.canvas.elements.filter((one) => one.fillColor === "#FFFFFF0D")
+        const hovered = world.canvas.elements.filter((one) => one.fillColor === resolve("standard", "dark").colors.hover)
         assert.deepEqual(hovered.map((one) => one.frame.y), [148])
         world.wheel(8, 5, 5)
         assert.ok(!world.texts.includes("row 0"))

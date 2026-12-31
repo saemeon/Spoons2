@@ -106,7 +106,7 @@ function textPiece(mark, { row }, { look, width }) {
     const weight = mark.weight && (look[mark.weight] ?? mark.weight)
     const parts = runs(asText(valueOf(mark.text, row)), mark.matched ? row.positions : []).map(({ text, matched }) => {
         const style = {
-            size, height, align: mark.align, color: matched ? look.colors.match : color,
+            size, height, align: mark.align, color: matched ? colorOf(mark.matched === true ? "match" : mark.matched, look) : color,
             font: { ...matched ? { textWeight: "bold" } : weight ? { textWeight: weight } : {}, ...typeface(look, mark.design) },
         }
         const thing = textOf(text, style, width)

@@ -568,3 +568,8 @@ Asked by the owner, and decided before: no names of other products (see "neutral
 
 ## [2026-12-31] done | RichChooser 0.18.1: tab is only bound while there is a completion
 Command Layer 0.123.0 draws with the Spoon and holds tab itself, so each opening put "failed to enable hotkey" into the console: `takeKeys()` bound tab at once and switched it off afterwards. Now it binds tab when a completion comes and gives it back when it goes. When somebody else has it, it asks once for each completion, and tab goes to the other one.
+
+## [2026-12-31] decision | RichChooser 0.19.0: the default look is orange and gold
+The owner wanted a view of our own as the default: a mix of amber, gold and copper, with an outline. It is in `standard`, with a highlight in bronze: a bright orange one was "too bright". `vivid` keeps its violet, moved a little towards blue so that it is not that of another product. The other looks are as before, since they build on the basic colours and not on `standard`.
+Seen in the app as a demo, dark and light. Not seen: the menu of actions in these colours, and Command Layer with them. The cursor in the field stays blue, as macOS draws it.
+On the highlight the matched letters, the description and a disabled row have colours of their own, so `matched` in a mark can also name a colour. A test holds the contrast of the texts at 4.5 or more.

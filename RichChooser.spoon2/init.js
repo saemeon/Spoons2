@@ -30,7 +30,7 @@ const { looks } = require("./lib/looks.js")
 
 module.exports = {
     /**
-     * The looks, by name: `standard`, `compact` with small rows and a frame around the search
+     * The looks, by name: `standard` in orange and gold, `compact` with small rows and a frame around the search
      * field, `large` with rows of two lines, `vivid` with a large field and a strong highlight, and `plain`, which has
      * only labels and a highlight. Add your own; it can name another one in
      * `extends`, and then gives only what differs:
@@ -78,6 +78,7 @@ module.exports = {
      *
      * - a mark in a slot: `{ text, size, weight, design, color, matched }`, `{ image, size }`, `{ keys }` or
      *   `{ badge }`. `text`, `image`, `keys` and `badge` name a field of the row, or are a function of the row
+     *   (`matched: true` draws the matched letters in the colour `match`, a name or value in that colour)
      * - `{ first: [mark, ...] }`: the first mark that has something to draw
      * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out.
      *   With `align: "center"` they are in the middle of the whole width

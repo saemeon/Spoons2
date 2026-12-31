@@ -90,7 +90,33 @@ const BASE = {
 
 /** @type {Record<string, any>} */
 const looks = {
-    standard: {},
+    // Orange and gold on a warm ground, with an outline and a highlight in bronze.
+    standard: {
+        borderWidth: 1.5,
+        colors: {
+            dark: {
+                background: "#1F1B18", border: "#C98536", field: "#2A2420", text: "#F5EFE7", dim: "#B5A797", hint: "#7C7064", accent: "#F2AE55", match: "#F2AE55",
+                selection: "#8A5826", selectedDim: "#F6E2C6", selectedMatch: "#FFDFA8", line: "#3A322B", hover: "#FFE2B80F", keycap: "#FFE2B822", chip: "#F2AE5538", scrollbar: "#F2AE5560",
+            },
+            light: {
+                background: "#FBF7F1", border: "#D08F40", field: "#FFFFFF", text: "#241C14", dim: "#6F6254", hint: "#A09282", accent: "#9A5410", match: "#9A5410",
+                selection: "#F0C38A", selectedDim: "#5C4020", selectedMatch: "#7A3E06", line: "#E8DDCE", hover: "#9A54100D", keycap: "#9A54101C", chip: "#9A541026", scrollbar: "#9A541050",
+            },
+        },
+        row: {
+            slots: [
+                ICON,
+                { lines: [[
+                    { ...LABEL, when: (_row, place) => !place.selected },
+                    { ...LABEL, matched: "selectedMatch", when: (row, place) => place.selected && row.enabled !== false },
+                    { ...LABEL, matched: "selectedMatch", color: "selectedDim", when: (row, place) => place.selected && row.enabled === false },
+                    ...onSelection({ ...DESCRIPTION, gap: 8 }, "dim", "selectedDim"),
+                ]] },
+                { first: [KEYS, ...onSelection(ACCESSORY, "dim", "selectedDim")], gap: 10 },
+            ],
+        },
+        menu: { colors: { dark: { background: "#2A2420", border: "#C98536", selection: "#4D3419" }, light: { background: "#FFFDF9", selection: "#F6E3C8" } } },
+    },
     // The least there is: a panel, a label for each row and the highlight.
     plain: {
         headerHeight: 0, footerHeight: 0, headingHeight: 0,
@@ -118,13 +144,13 @@ const looks = {
             ],
         },
         colors: {
-            dark: { background: "#2B2B30", border: "#4A4A52", accent: "#A98BE0", match: "#C2A8F0", selection: "#6A4FA3", selectedText: "#FFFFFF", selectedDim: "#DCD0F2", dim: "#A2A2AA" },
-            light: { background: "#F3F3F5", border: "#C8C8CE", accent: "#6A4FA3", match: "#6A4FA3", selection: "#6A4FA3", selectedText: "#FFFFFF", selectedDim: "#E3D9F5" },
+            dark: { background: "#2A2A31", border: "#4B4B55", accent: "#A9A4E4", match: "#BDB8F2", selection: "#5A54A6", selectedText: "#FFFFFF", selectedDim: "#DAD8F2", dim: "#A2A2AA" },
+            light: { background: "#F3F3F6", border: "#C8C8D0", accent: "#5A54A6", match: "#5A54A6", selection: "#5A54A6", selectedText: "#FFFFFF", selectedDim: "#DEDCF5" },
         },
         menu: {
             keycap: { size: 11, padding: 5, fill: "keycap", color: "text" },
             row: { slots: [{ ...ICON, when: (row) => Boolean(row.icon) }, { lines: [[{ ...LABEL, matched: false }]] }, { ...KEYS, gap: 10 }] },
-            colors: { dark: { selection: "#FFFFFF1C" }, light: { selection: "#6A4FA326" } },
+            colors: { dark: { selection: "#FFFFFF1C" }, light: { selection: "#5A54A626" } },
         },
     },
     // Rows of two lines, a large icon, no header and no footer.
