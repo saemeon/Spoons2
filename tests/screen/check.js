@@ -219,13 +219,26 @@ parts.looks = [
     [0.4, () => picture("18-short-panel-menu")],
 ]
 
-parts.edge = [
+parts.settings = [
+    [0, () => open({ wrap: true, stayOpenWhenEmpty: true })],
+    [0.3, () => key("up")],
+    [0.3, () => { expect("up wraps to the last row", selected(), "row 29"); key("down") }],
+    [0.3, () => { expect("down wraps to the first row", selected(), "alpha"); key("q") }],
+    [0.3, () => key("return")],
+    [0.3, () => expect("return without rows leaves it open", [chooser.isVisible, events], [true, []])],
+
     [0, () => {
         chooser?.hide()
-        const edge = { borderWidth: 1.5, radius: 18, colors: { border: "#FF9500", shadow: "#FF950099" } }
+        const edge = { borderWidth: 1.5, radius: 18, shadow: 32, shadowDrop: 0, colors: { border: "#FF9500", shadow: "#FF950099" } }
         chooser = spoon.demo({ extends: "raycast", ...edge }, { screen: () => screen, appearance: "dark" })
     }],
     [0.4, () => picture("19-orange-edge")],
+    [0.5, () => {
+        chooser.hide()
+        const own = { textDesign: "monospaced", keycap: { radius: 9 }, colors: { background: ["#1C1C1F", "#3A2A1A"], selection: ["#FF950066", "#FF950011"] } }
+        chooser = spoon.demo({ extends: "raycast", ...own }, { screen: () => screen, appearance: "dark" })
+    }],
+    [0.4, () => picture("20-gradient-monospaced")],
 ]
 
 /** @type {string[]} */

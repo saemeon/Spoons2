@@ -1,13 +1,13 @@
 // The keys that the search field does not know: page up and down, tab for the completion,
-// escape for the menu, and those of buttons and actions.
+// escape for the menu, the arrow keys at the ends of the list, and those of buttons and actions.
 
 "use strict"
 
 /**
  * Takes the keys until `release()`.
- * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void, onEscape: () => void }} events
+ * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void, onEscape: () => void, onWrap: (direction: -1 | 1) => void }} events
  */
-function takeKeys({ onPage, onTab, onEscape }) {
+function takeKeys({ onPage, onTab, onEscape, onWrap }) {
     // hs.hotkey does not see the page keys. Without the Accessibility permission there is no such
     // hotkey, and the native field moves by one row.
     const pages = [
@@ -17,6 +17,13 @@ function takeKeys({ onPage, onTab, onEscape }) {
     const tab = hs.hotkey.bind([], "tab", onTab, null)
     /** @type {HSHotkey | null} */
     let escape = null
+    /** @type {Record<string, HSHotkey | null>} */
+    const ends = { up: null, down: null }
+    const setEnd = (name, on, direction) => {
+        if (on === Boolean(ends[name])) return
+        ends[name]?.destroy()
+        ends[name] = on ? hs.hotkey.bind([], name, () => onWrap(direction), null) : null
+    }
     tab?.disable()
     return {
         /** Tab is only ours while there is a completion to take. */
@@ -29,8 +36,14 @@ function takeKeys({ onPage, onTab, onEscape }) {
             escape?.destroy()
             escape = on ? hs.hotkey.bind([], "escape", onEscape, null) : null
         },
+        /** The arrow keys are only ours at the ends of the list, where the native field does nothing. */
+        setEnds(first, last) {
+            setEnd("up", first, -1)
+            setEnd("down", last, 1)
+        },
         release() {
             escape?.destroy()
+            for (const name of ["up", "down"]) ends[name]?.destroy()
             for (const key of pages) if (key) hs.eventtap.removeHotkey(key)
             tab?.destroy()
         },

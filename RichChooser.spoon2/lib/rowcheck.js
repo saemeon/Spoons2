@@ -6,7 +6,7 @@ const { STATES } = require("./layers/rows.js")
 
 const MARKS = ["text", "image", "keys"]
 const FIELDS = {
-    text: ["text", "when", "size", "weight", "color", "matched", "gap"],
+    text: ["text", "when", "size", "weight", "design", "color", "matched", "gap"],
     image: ["image", "when", "size", "gap"],
     keys: ["keys", "when", "gap"],
     behind: ["fill", "line", "radius", "when"],

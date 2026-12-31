@@ -12,6 +12,10 @@ describe("options", () => {
     it("that are misspelt or of the wrong type throw", () => {
         assert.throws(() => check({ onpick() {} }), /no option "onpick"/)
         assert.throws(() => check({ hint: "x" }), /"hint" must be: function/)
+        assert.throws(() => check({ scrollSpeed: 0 }), /"scrollSpeed" must be more than 0/)
+        assert.throws(() => check({ actionsButton: { keys: ["K"] } }), /"keys" of "actionsButton"/)
+        assert.throws(() => check({ actionsButton: { label: 5 } }), /"label" of "actionsButton"/)
+        check({ actionsButton: { keys: [] } })
         assert.throws(() => check({ appearance: "black" }), /"light" or "dark"/)
     })
 })

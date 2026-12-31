@@ -11,7 +11,7 @@ const textFrame = ({ geometry: { field }, look }) => inset(field, look.fieldPadd
 /** The frame around the field. */
 function fieldBox({ geometry: { field }, look }) {
     return [{
-        ...fill(box(field.x + look.inset, field.y + 4, field.w - 2 * look.inset, field.h - 8), look.colors.field, 3),
+        ...fill(box(field.x + look.inset, field.y + 4, field.w - 2 * look.inset, field.h - 8), look.colors.field, look.fieldRadius),
         action: "strokeAndFill",
         strokeColor: look.colors.accent,
         strokeWidth: 1,

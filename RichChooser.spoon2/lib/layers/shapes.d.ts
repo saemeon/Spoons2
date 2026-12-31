@@ -2,6 +2,7 @@ declare const _exports: {
     box: typeof box;
     inset: typeof inset;
     fill: typeof fill;
+    typeface: typeof typeface;
     text: typeof text;
     lineHeight: typeof lineHeight;
     oneLine: typeof oneLine;
@@ -29,12 +30,26 @@ declare const inset: (frame: any, left: any, right?: any) => {
     w: any;
     h: any;
 };
+/** A filled rectangle. A list of colours is a gradient from left to right. */
 declare const fill: (frame: any, color: any, radius?: number) => {
     type: string;
     action: string;
     frame: any;
-    fillColor: any;
     roundedRectRadii: number;
+    fillGradient: string;
+    fillGradientColors: any[];
+} | {
+    type: string;
+    action: string;
+    frame: any;
+    roundedRectRadii: number;
+    fillColor: any;
+};
+/** The design of the system font, for a text that is not in the field. */
+declare const typeface: (look: any, design?: any) => {
+    textDesign?: undefined;
+} | {
+    textDesign: any;
 };
 /** A text without line breaks. It keeps its length, so that places in it stay right. */
 declare const oneLine: (value: any) => string;
@@ -63,8 +78,15 @@ declare function caps(keys: any, right: any, frame: any, { look, width }: {
         type: string;
         action: string;
         frame: any;
-        fillColor: any;
         roundedRectRadii: number;
+        fillGradient: string;
+        fillGradientColors: any[];
+    } | {
+        type: string;
+        action: string;
+        frame: any;
+        roundedRectRadii: number;
+        fillColor: any;
     } | {
         type: string;
         text: string;

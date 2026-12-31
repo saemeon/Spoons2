@@ -72,7 +72,7 @@ function create(options) {
             else call("onPick", rows[index], guard("modifiers", heldModifiers, []))
         },
         onDismiss: () => call("onDismiss"),
-    })
+    }, options.stayOpenWhenEmpty)
 
     // --- Rows
 
@@ -165,11 +165,12 @@ function create(options) {
         const { text } = model.state
         const footer = typeof options.footer === "function" ? call("footer", model.row) : options.footer
         const actions = actionsNow()
-        model.dress({ completion: call("hint", text, model.row), chips: call("chips", text), footer: withButton(footer, actions) })
+        model.dress({ completion: call("hint", text, model.row), chips: call("chips", text), footer: withButton(footer, actions, options.actionsButton) })
         // One of these may have closed it.
         if (!open) return
         keys?.setTab(model.state.hint !== "")
         guard("footer", () => setShortcuts(model.state.footer?.buttons ?? [], actions))
+        setEnds()
         open.places = model.places
         const tools = { width: surface.width, image: (icon) => guard("icon", () => imageOf(icon), null) }
         const drawn = compose({ geometry: open.places, state: model.state, look, ...tools }, guard)
@@ -239,6 +240,19 @@ function create(options) {
         field.highlight(model.clamp(model.state.selected + direction * geometry.pageSize(look)))
     }
 
+    /** From the last row on to the first, and back. */
+    function wrapTo(direction) {
+        const list = front()
+        if (list) field.highlight(direction > 0 ? 0 : list.model.state.rows.length - 1)
+    }
+
+    function setEnds() {
+        const state = front()?.model.state
+        if (!options.wrap || !state) return
+        const many = state.rows.length > 1
+        open?.keys?.setEnds(many && state.selected === 0, many && state.selected === state.rows.length - 1)
+    }
+
     /** Takes the keys of buttons and actions. Of two with the same keys the first one gets them. */
     function setShortcuts(buttons, actions) {
         const name = ({ keys }) => keys.join(" ")
@@ -280,9 +294,9 @@ function create(options) {
         const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results" })
         const frame = geometry.placeOn(look, screen)
         open = { look, model, surface: createSurface(frame, onMouse), buttons: [], pressed: null }
-        open.keys = takeKeys({ onPage: movePage, onTab: takeHint, onEscape: closeMenu })
+        open.keys = takeKeys({ onPage: movePage, onTab: takeHint, onEscape: closeMenu, onWrap: wrapTo })
         open.shortcuts = takeShortcuts((run) => { if (open) run() })
-        open.wheel = watchWheel(onWheel)
+        open.wheel = watchWheel(onWheel, options.scrollSpeed ?? undefined)
         // The rows come before the place: once the field has a window, each change lays it out.
         ask()
         // The callbacks may have closed it.

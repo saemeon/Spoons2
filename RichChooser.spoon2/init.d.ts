@@ -31,7 +31,7 @@ declare const _exports: {
      * `row` in a look says what a row is made of. `slots` go from left to right, and exactly one
      * has `lines`, which take the room that the others leave. `behind` is drawn below them.
      *
-     * - a mark in a slot: `{ text, size, weight, color, matched }`, `{ image, size }` or `{ keys }`.
+     * - a mark in a slot: `{ text, size, weight, design, color, matched }`, `{ image, size }` or `{ keys }`.
      *   `text`, `image` and `keys` name a field of the row, or are a function of the row
      * - `{ first: [mark, ...] }`: the first mark that has something to draw
      * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out
@@ -40,8 +40,14 @@ declare const _exports: {
      * - `when` in a mark: `"selected"`, `"hovered"`, `"starts"` (a section), `"divides"` (a
      *   section, but not the first), or a function of the row
      *
-     * The edge of the panel: `borderWidth`, `radius`, `shadow` (how far it is blurred), and
-     * `colors.border` and `colors.shadow`. A large shadow needs a larger `margin`.
+     * The edge of the panel: `borderWidth`, `radius`, `shadow` (how far it is blurred),
+     * `shadowDrop` (how far down it falls; 0 makes a glow), `colors.border` and `colors.shadow`. A
+     * large shadow needs a larger `margin`.
+     *
+     * More of the look: `top`, the part of the screen above the panel, 0.2 by default;
+     * `fieldRadius` and `keycap.radius`; `textDesign`, which is `"default"`, `"monospaced"`,
+     * `"rounded"` or `"serif"`, for all texts but that in the search field. The colour of an area,
+     * such as `background` or `selection`, can be a list: a gradient from left to right.
      *
      * Sizes and colours are values, or names of those in the look. `menu` in a look has what is
      * different in the menu of actions.
@@ -85,7 +91,14 @@ import chooserModule = require("./lib/chooser.js");
  * - `actions(row)`: `{ id, label, icon, keys, section, enabled }` for each action on the highlighted
  *   row. ⌘K, or a button that is added to the footer, opens them as a small menu. Escape, typing or
  *   a click elsewhere closes it. The `keys` of an action run it without the menu too
+ * - `actionsButton`: `{ label, keys }` in place of "Actions" and ⌘K. An empty list is no key
  * - `screen()`: the `HSScreen` to open on
+ *
+ * **How it behaves:**
+ * - `wrap`: with true, the arrow keys go on from the last row to the first, and back. An input
+ *   method loses these keys on the first and last row
+ * - `stayOpenWhenEmpty`: with true, Return does not close the chooser when there are no rows
+ * - `scrollSpeed`: the points to scroll for a line of the mouse wheel, 10 by default
  *
  * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`,
  * `onAction(id, row)`, with the chooser closed already, and `onHighlight(row)`, for the first row

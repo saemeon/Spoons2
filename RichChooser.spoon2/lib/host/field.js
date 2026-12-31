@@ -17,11 +17,17 @@ const GLASS = { left: 28, perSize: 0.95 }
  * @property {() => void} onClose It closed, for whatever reason. Comes before the two above
  */
 
-/** @param {Events} events */
-function createField(events) {
+// The only choice when there are no rows and Return shall not close: one that cannot be picked.
+const NOTHING = { text: "", valid: false, index: 0 }
+
+/**
+ * @param {Events} events
+ * @param {boolean} [stay] Whether Return leaves it open when there are no rows
+ */
+function createField(events, stay = false) {
     const native = hs.chooser.create()
     /** @type {{ text: string, valid: boolean, index: number }[]} */
-    let choices = []
+    let choices = stay ? [NOTHING] : []
     // The highlighted row. The native one goes back to the first at every change.
     let selected = 0
     // The text that the native field had when we last knew.
@@ -109,6 +115,7 @@ function createField(events) {
         /** Hands the rows over, so that the arrow keys know them. */
         setRows(rows, index) {
             choices = rows.map((row, place) => ({ text: row.label, valid: row.enabled !== false, index: place }))
+            if (stay && !choices.length) choices = [NOTHING]
             selected = index
             quietly(() => native.refreshChoices())
         },

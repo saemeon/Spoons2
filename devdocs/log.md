@@ -75,4 +75,14 @@ Unit tests: 190 of 190. Seven mistakes put in on purpose were each found by a te
 It took the owner's keyboard for too long, and what they typed made it fail. Now only the parts that a change touches are run. 0.5.0 gets no further full run: each check passed in at least one of the two runs.
 
 ## [2026-12-31] done | RichChooser 0.6.0: the colour of the shadow and the width of the border
-`colors.shadow` and `borderWidth` in a look. The owner wants the orange of CommandLayer, whose border is `#FF9500` at 1.5 points. The built-in looks are as before. Unit tests: 191 of 191. Not seen on screen yet: `npm run test:screen -- edge`.
+`colors.shadow` and `borderWidth` in a look. The owner wants the orange of CommandLayer, whose border is `#FF9500` at 1.5 points. The built-in looks are as before. Unit tests: 191 of 191. Not seen on screen yet: `npm run test:screen -- settings`.
+
+## [2026-12-31] decision | What is a setting and what stays fixed
+A value is a setting when two good looks want it different, or when people disagree on how it behaves or what it is called. Fixed are the small spacings, how pale a disabled row is, how far the page keys move, and all that is technical. A layer can still draw anything.
+
+## [2026-12-31] done | RichChooser 0.7.0: nine more settings
+Asked by the owner. In a look: `top`, `shadowDrop`, `fieldRadius`, `keycap.radius`, `textDesign`, and a list of colours as a gradient. Options: `actionsButton`, `wrap`, `stayOpenWhenEmpty`, `scrollSpeed`. All defaults are as before, but the shadow falls 9 points and not 8.67. 8000 random panels are otherwise the same as in 0.6.0. Unit tests: 202 of 202. Not run on screen yet: `npm run test:screen -- settings`.
+With `stayOpenWhenEmpty` the native field gets one row that cannot be picked, so Return needs no hotkey. `wrap` needs hotkeys, since the native field reports nothing at the ends.
+
+## [2026-12-31] finding | Gradients go from left to right only
+`hs.canvas` spreads a linear gradient over the diagonal of the shape. From top to bottom, a wide row would show only its middle, nearly one colour. The search field cannot have another font: `hs.chooser` only takes a size.

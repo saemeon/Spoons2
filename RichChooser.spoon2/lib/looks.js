@@ -17,13 +17,20 @@ const SELECTION = { when: "selected", fill: "selection", radius: "rowRadius" }
 
 const DIVIDER = { when: "divides", line: "line" }
 
+// Colours of texts and lines. The others are areas, and can be a list for a gradient.
+const PLAIN = ["border", "shadow", "text", "dim", "hint", "accent", "match"]
+const DESIGNS = ["default", "monospaced", "rounded", "serif"]
+
 const BASE = {
-    width: 680, margin: 48, radius: 12, borderWidth: 1, shadow: 26, inset: 8,
-    headerHeight: 28, logoSize: 16, fieldHeight: 54, fieldSize: 18, fieldPadding: 20,
+    // The part of the screen's height that is above the panel.
+    top: 0.2,
+    width: 680, margin: 48, radius: 12, borderWidth: 1, shadow: 26, shadowDrop: 9, inset: 8,
+    headerHeight: 28, logoSize: 16, fieldHeight: 54, fieldSize: 18, fieldPadding: 20, fieldRadius: 3,
     listHeight: 400, listPadding: 6, rowHeight: 40, rowRadius: 8, rowPadding: 10,
     headingHeight: 28, sectionSize: 11,
     iconSize: 20, labelSize: 14, labelWeight: "medium", descriptionSize: 12.5, footerHeight: 40,
-    keycap: { size: 11, height: 18, gap: 3 },
+    textDesign: "default",
+    keycap: { size: 11, height: 18, gap: 3, radius: 4 },
     layers: [
         "panel", "title", "logo", "chips", "placeholder", "hint", "divider", "empty",
         "headings", "rows", "scrollbar", "footer",
@@ -34,7 +41,7 @@ const BASE = {
     },
     // The menu of actions: what differs from the look it is in.
     menu: {
-        width: 300, radius: 10, shadow: 18, inset: 5,
+        width: 300, radius: 10, shadow: 18, shadowDrop: 6, inset: 5,
         headerHeight: 0, fieldHeight: 0, footerHeight: 0, headingHeight: 0,
         listHeight: 270, listPadding: 5, rowHeight: 32, rowRadius: 6, rowPadding: 9, iconSize: 16, labelSize: 13,
         layers: ["panel", "headings", "rows", "scrollbar"],
@@ -103,8 +110,12 @@ function check(look) {
         if (!(look.keycap[name] >= 0)) throw new Error(`RichChooser: "keycap.${name}" of a look must be 0 or more`)
     }
     for (const name of Object.keys(BASE.colors.dark)) {
-        if (typeof look.colors[name] !== "string") throw new Error(`RichChooser: the colour "${name}" of a look must be a text such as "#FFFFFF"`)
+        const color = look.colors[name]
+        if (Array.isArray(color) && color.length > 1 && color.every((one) => typeof one === "string") && !PLAIN.includes(name)) continue
+        if (typeof color !== "string") throw new Error(`RichChooser: the colour "${name}" of a look must be a text such as "#FFFFFF"${PLAIN.includes(name) ? "" : ", or a list of two or more"}`)
     }
+    if (!DESIGNS.includes(look.textDesign)) throw new Error(`RichChooser: "textDesign" of a look must be one of: ${DESIGNS.join(", ")}`)
+    if (look.top >= 1) throw new Error('RichChooser: "top" of a look must be less than 1, as a part of the screen')
     if (!(look.rowHeight > 0)) throw new Error('RichChooser: "rowHeight" of a look must be more than 0')
     if (!Array.isArray(look.layers)) throw new Error('RichChooser: "layers" of a look must be a list')
     checkRow(look)

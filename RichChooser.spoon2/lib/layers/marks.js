@@ -3,7 +3,7 @@
 
 "use strict"
 
-const { box, text, caps, runs, lineHeight } = require("./shapes.js")
+const { box, text, typeface, caps, runs, lineHeight } = require("./shapes.js")
 
 /** A size of the look by its name, or a number as it is. */
 const sizeOf = (size, look) => typeof size === "string" ? look[size] : size
@@ -46,7 +46,7 @@ function partsOf(mark, row, { look, width }) {
     const value = asText(valueOf(mark.text, row))
     const weight = mark.weight && (look[mark.weight] ?? mark.weight)
     return runs(value, mark.matched ? row.positions : []).map(({ text: part, matched }) => {
-        const font = matched ? { textWeight: "bold" } : weight ? { textWeight: weight } : {}
+        const font = { ...matched ? { textWeight: "bold" } : weight ? { textWeight: weight } : {}, ...typeface(look, mark.design) }
         return { part, matched, font, w: width(part, { textSize: sizeOf(mark.size, look), ...font }) }
     })
 }
@@ -56,7 +56,7 @@ function drawText(mark, { row }, frame, context) {
     const { look } = context
     const size = sizeOf(mark.size, look)
     const color = colorOf(mark.color ?? (row.enabled === false ? "dim" : "text"), look)
-    if (mark.align === "right") return [text(asText(valueOf(mark.text, row)), frame, size, color, { textAlignment: "right" })]
+    if (mark.align === "right") return [text(asText(valueOf(mark.text, row)), frame, size, color, { textAlignment: "right", ...typeface(look, mark.design) })]
     const elements = []
     let { x } = frame
     for (const { part, matched, font, w } of partsOf(mark, row, context)) {

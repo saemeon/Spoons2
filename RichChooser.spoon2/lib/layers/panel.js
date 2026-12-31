@@ -2,7 +2,7 @@
 
 "use strict"
 
-const { box, fill, text } = require("./shapes.js")
+const { box, fill, text, typeface } = require("./shapes.js")
 
 function panel({ geometry, look }) {
     return [{
@@ -11,12 +11,12 @@ function panel({ geometry, look }) {
         strokeColor: look.colors.border,
         strokeWidth: look.borderWidth,
         withShadow: true,
-        shadow: { blurRadius: look.shadow, color: look.colors.shadow, offset: { x: 0, y: look.shadow / 3 } },
+        shadow: { blurRadius: look.shadow, color: look.colors.shadow, offset: { x: 0, y: look.shadowDrop } },
     }]
 }
 
 function title({ geometry: { header }, state, look }) {
-    return header && state.title ? [text(state.title, header, look.labelSize - 1, look.colors.text, { textAlignment: "center" })] : []
+    return header && state.title ? [text(state.title, header, look.labelSize - 1, look.colors.text, { textAlignment: "center", ...typeface(look) })] : []
 }
 
 /** The logo in the header, above the beginning of the field's text. */
@@ -34,7 +34,7 @@ function divider({ geometry: { field, list, message }, look }) {
 
 /** The message in place of an empty list. */
 function empty({ geometry: { message }, state, look }) {
-    return message ? [text(state.empty, message, look.labelSize, look.colors.dim, { textAlignment: "center" })] : []
+    return message ? [text(state.empty, message, look.labelSize, look.colors.dim, { textAlignment: "center", ...typeface(look) })] : []
 }
 
 module.exports = { panel, title, logo, divider, empty }

@@ -39,9 +39,32 @@ describe("compose", () => {
 describe("the panel", () => {
     it("has the border and the shadow of the look, and a black shadow without them", () => {
         const one = (look) => draw({}, { ...resolve({ layers: ["panel"], ...look }, "dark") }).elements[0]
-        const own = one({ borderWidth: 1.5, shadow: 30, colors: { border: "#FF9500", shadow: "#FF950080" } })
-        assert.deepEqual([own.strokeColor, own.strokeWidth, own.shadow], ["#FF9500", 1.5, { blurRadius: 30, color: "#FF950080", offset: { x: 0, y: 10 } }])
+        const own = one({ borderWidth: 1.5, shadow: 30, shadowDrop: 0, colors: { border: "#FF9500", shadow: "#FF950080" } })
+        assert.deepEqual([own.strokeColor, own.strokeWidth, own.shadow], ["#FF9500", 1.5, { blurRadius: 30, color: "#FF950080", offset: { x: 0, y: 0 } }])
         assert.deepEqual([one({}).strokeWidth, one({}).shadow.color], [1, "#00000066"])
+    })
+})
+
+describe("settings of the look", () => {
+    it("reach the search box and the key caps", () => {
+        const radii = (look, ...layers) => fills(draw({ rows: [{ label: "a", keys: ["b"] }] }, { ...only(...layers), ...look }).elements).map((one) => one.roundedRectRadii)
+        assert.deepEqual(radii({ fieldRadius: 9 }, "fieldBox"), [9])
+        assert.ok(radii({ keycap: { ...LOOK.keycap, radius: 7 } }, "rows").includes(7))
+    })
+    it("give all texts but those of the field another design, and measure them with it", () => {
+        const measured = []
+        const state = { text: "x", rows: [{ label: "ab", positions: [0], accessory: "c", section: "s" }], selected: 0, scroll: 0, hovered: -1, footer: { text: "f", buttons: [{ id: 1, label: "g" }] }, title: "T", hint: "h", chips: [] }
+        const look = { ...only("title", "hint", "headings", "rows", "footer"), textDesign: "monospaced" }
+        const width = (text, font) => { measured.push([text, font.textDesign]); return text.length * 10 }
+        const { elements } = compose({ geometry: geometry.measure(state, look), state, look, width, image: () => null }, (_, run) => run())
+        const designs = Object.fromEntries(texts(elements).map((one) => [one.text, one.textDesign]))
+        assert.deepEqual(designs, { T: "monospaced", h: undefined, s: "monospaced", a: "monospaced", b: "monospaced", c: "monospaced", f: "monospaced", g: "monospaced" })
+        assert.deepEqual(measured.filter(([text, design]) => text !== "x" && !design), [])
+    })
+    it("draw a list of colours as a gradient", () => {
+        const colors = { ...LOOK.colors, selection: ["#111111", "#222222"] }
+        const [one] = fills(draw({}, { ...only("rows"), colors }).elements)
+        assert.deepEqual([one.fillGradient, one.fillGradientColors, one.fillColor], ["linear", ["#111111", "#222222"], undefined])
     })
 })
 

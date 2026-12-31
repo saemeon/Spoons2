@@ -36,11 +36,11 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - Q: Does scrolling feel right on a trackpad?
   - why: an event gives whole lines, and we take a line for 10 points; slow movements can give no line at all
   - options: keep 10 | another number | ask Hammerspoon for the exact distance
-  - proposed: try the demo, then name a number
+  - proposed: try numbers with `scrollSpeed`, then name one for the default
 - Q: What does Return do when there are no rows, or none yet?
   - why: the native field closes then, and `onDismiss` is called
-  - options: keep it | stay open, as VS Code and Raycast do
-  - proposed: stay open
+  - options: keep it | stay open, as VS Code and Raycast do; `stayOpenWhenEmpty` does that now, but not by default
+  - proposed: stay open by default
 - Q: Is a dark rim around the typed text acceptable in light mode?
   - why: macOS draws the shadow of a clear window around its letters, and Hammerspoon has no switch for it
   - options: accept it for now | ask Hammerspoon for a switch | draw the text ourselves, which hides what an input method composes

@@ -6,17 +6,20 @@ declare const _exports: {
 export = _exports;
 /**
  * Takes the keys until `release()`.
- * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void, onEscape: () => void }} events
+ * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void, onEscape: () => void, onWrap: (direction: -1 | 1) => void }} events
  */
-declare function takeKeys({ onPage, onTab, onEscape }: {
+declare function takeKeys({ onPage, onTab, onEscape, onWrap }: {
     onPage: (direction: -1 | 1) => void;
     onTab: () => void;
     onEscape: () => void;
+    onWrap: (direction: -1 | 1) => void;
 }): {
     /** Tab is only ours while there is a completion to take. */
     setTab(on: any): void;
     /** Escape is only ours while the menu is open. Otherwise it closes the native field. */
     setEscape(on: any): void;
+    /** The arrow keys are only ours at the ends of the list, where the native field does nothing. */
+    setEnds(first: any, last: any): void;
     release(): void;
 };
 /**

@@ -9,10 +9,10 @@ const { createModel, identity } = require("./model.js")
 /** The button that opens the menu. No button of somebody else can have this id. */
 const BUTTON = { id: Symbol("actions"), label: "Actions", keys: ["⌘", "K"] }
 
-/** A footer with the button at its right end, when there are actions. */
-function withButton(footer, actions) {
+/** A footer with the button at its right end, when there are actions. `own` has another label or keys. */
+function withButton(footer, actions, own) {
     if (!actions.length) return footer
-    return { ...footer, buttons: [...footer?.buttons ?? [], BUTTON] }
+    return { ...footer, buttons: [...footer?.buttons ?? [], { ...BUTTON, ...own, id: BUTTON.id }] }
 }
 
 /**
