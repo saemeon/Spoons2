@@ -302,3 +302,15 @@ Checked: 380 tests of ScreenEffects pass with Yuka in place of our engine too, a
 
 ## [2026-12-31] decision | CanvasElements leaves out `chain`, `merge` and `createGuard`
 They help our own Spoons with looks and mistakes and do not draw. A name that others use is hard to take away, so they went before the first push. They stay in `drawing/index.js` for the Spoons here.
+
+## [2026-12-31] done | RichChooser 0.10.1: function keys run their button
+The screen test found it: F6 of a footer button did nothing. `hs.hotkey` took the key but did not get the posted one, as with the arrow and page keys. Function keys go through `hs.eventtap.bindHotkey` now, and through `hs.hotkey` only without the Accessibility permission. A held key runs its button once.
+Only posted keys were tried, not F6 on the keyboard. The event tap does not say when somebody else has the key, so for function keys the console no longer names that.
+
+## [2026-12-31] done | RichChooser on the screen since it draws through the shared core
+`npm run test:screen -- objects speed looks settings`: 8 of 8, to the end, with 0.10.1. The run before it stopped at F6. The parts `typing`, `list`, `buttons`, `menu` and `opening` were last run with 0.9.0.
+- Wrapping with the arrow keys, `stayOpenWhenEmpty`, F6, an edge, a gradient, badges and outlined key caps work.
+- Opening with 30 rows, median of 9: 18 ms, at a load of 7 to 8, against 28.6 ms at a load of 13. So the shared core did not make it slower. With 5000 rows: 76.5 ms.
+- All 16 pictures were looked at. 15 are right, among them `compact` in dark, `standard` in light and the menus of the three looks. The menu of a short panel was not seen: its picture was taken when the next part had begun. The test waits there now, but was not run again.
+- The pictures in the README look the same as the looks now.
+- Known and still so: symbols are white on a light panel while macOS is dark, and the typed text has a dark rim in light mode.

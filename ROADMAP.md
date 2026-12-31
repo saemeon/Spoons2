@@ -47,7 +47,8 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] a text longer than the field, and the caret behind a text given to `show()`
 - [x] a logo in the header, and keys that run the footer's buttons
 - [x] rows described as data (slots and marks), and a look `large` made only of data
-- [ ] one run of `npm run test:screen -- settings` that goes to its end
+- [x] one run of `npm run test:screen -- settings` that goes to its end
+- [ ] look at the menu of a short panel (picture 18 of the part `looks`); the last picture was taken too late
 - [x] a shared core for RichChooser and KeyPanel, see `devdocs/drawing.md`; key caps and badges are elements with settings
 - [ ] ScreenEffects draws with the shared core, one object at a time; first try signs that are drawn once as pictures, since 30 moving signs stall
 - Q: Do the footer and the line of the search field become slots?

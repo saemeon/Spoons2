@@ -217,6 +217,8 @@ parts.looks = [
     [0.5, () => { chooser.setText("notes") }],
     [0.3, () => key("k", ["cmd"])],
     [0.4, () => picture("18-short-panel-menu")],
+    // The next part may start at once.
+    [0.5, () => {}],
 ]
 
 parts.settings = [
