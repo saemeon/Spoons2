@@ -4,11 +4,12 @@
 
 const { STATES } = require("./layers/rows.js")
 
-const MARKS = ["text", "image", "keys"]
+const MARKS = ["text", "image", "keys", "badge"]
 const FIELDS = {
     text: ["text", "when", "size", "weight", "design", "color", "matched", "gap"],
     image: ["image", "when", "size", "gap"],
     keys: ["keys", "when", "gap"],
+    badge: ["badge", "when", "gap"],
     behind: ["fill", "line", "radius", "when"],
     lines: ["lines", "gap"],
     first: ["first", "gap"],
@@ -31,7 +32,7 @@ function checkMark(mark, look) {
     const kind = MARKS.find((name) => mark?.[name])
     if (!kind) return fail(`a mark needs one of: ${MARKS.join(", ")}`)
     checkFields(mark, kind)
-    if (kind !== "keys") checkSize(mark.size, look, `"${kind}"`)
+    if (mark.text || mark.image) checkSize(mark.size, look, `"${kind}"`)
 }
 
 /** @param {any} look A look with all that it extends */

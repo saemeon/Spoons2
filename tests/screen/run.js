@@ -3,7 +3,7 @@
 // and the mouse for some seconds, and says so on the screen first.
 //
 // Usage: npm run test:screen [-- <part> ... <folder for the pictures>]
-// The parts are typing, list, buttons, menu, opening, speed, looks and settings. Without one, all are run.
+// The parts are typing, list, buttons, menu, opening, speed, looks, settings and objects. Without one, all are run.
 // It stops at the first check that fails.
 
 "use strict"
@@ -14,7 +14,7 @@ const path = require("node:path")
 const { execFileSync } = require("node:child_process")
 
 const LONGEST = 60_000
-const PARTS = ["typing", "list", "buttons", "menu", "opening", "speed", "looks", "settings"]
+const PARTS = ["typing", "list", "buttons", "menu", "opening", "speed", "looks", "settings", "objects"]
 
 const given = process.argv.slice(2)
 const folder = given.find((one) => one.includes("/"))

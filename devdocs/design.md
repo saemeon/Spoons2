@@ -37,6 +37,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | A rectangle has the wrong place or size | `geometry.js` (`measure`), then the look |
 | A colour, a size or an order is wrong | `looks.js` |
 | A row has the wrong parts | `row` of the look in `looks.js` |
+| A key cap or a badge is drawn wrongly | `layers/objects.js` (what it is made of), `looks.js` (`keycap`, `badge`) |
 | All rows of all looks are drawn wrongly | `layers/rows.js` (where a slot goes), `layers/marks.js` (what is in it) |
 | One thing is drawn wrongly | its layer: `panel.js`, `field.js`, `list.js` or `footer.js` in `layers/` |
 | One thing is missing | the console: a layer or callback that failed is named there once |
@@ -59,6 +60,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 ## Tests
 - `tests/richchooser/`: against `fake-hs.js`, which follows `HSChooser.swift` of Hammerspoon 2.0.1. When the app does something else than the stand-in, correct the stand-in first and see a test fail.
 - `tests/screen/`: `npm run test:screen`, in the running app.
+- `tests/trial/`: `node tests/trial/run.js` draws a sign of ScreenEffects as an object and measures how it moves, for about 40 seconds. It takes no keyboard. Part of the trial in `design-core.md`.
 
 ## The menu of actions
 While it is open, the native field has the menu's rows in place of those of the list. So the arrow keys, Return, the page keys and a click work in it without code of their own. Only Escape is taken as a hotkey, since the native field would close. When the menu closes, the field gets the rows of the list back. The text is never changed.

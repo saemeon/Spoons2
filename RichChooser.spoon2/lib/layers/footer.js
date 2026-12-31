@@ -2,7 +2,8 @@
 
 "use strict"
 
-const { box, fill, text, typeface, caps } = require("./shapes.js")
+const { box, fill, text, typeface } = require("./shapes.js")
+const { keycaps, atRight } = require("./marks.js")
 
 const CLEAR = "#00000000"
 const GAP = 18
@@ -11,16 +12,16 @@ const GAP = 18
 function drawButton(button, right, frame, context) {
     const { state, look, width } = context
     const label = String(button.label ?? "")
-    const keys = caps(button.keys ?? [], right, frame, context)
+    const keys = keycaps(button.keys ?? [], context)
     const w = width(label, { textSize: look.descriptionSize, ...typeface(look) }) + 1
-    const left = keys.left - (button.keys?.length ? 6 : 0) - w
+    const left = right - keys.w - (button.keys?.length ? 6 : 0) - w
     const area = box(left - 6, frame.y + 4, right - left + 12, frame.h - 8)
     const color = state.hoveredButton === button.id ? look.colors.hover : CLEAR
     return {
         left,
         elements: [
             { ...fill(area, color, 6), button: button.id },
-            ...keys.elements,
+            ...atRight(keys, box(left, frame.y, right - left, frame.h)),
             text(label, box(left, frame.y, w, frame.h), look.descriptionSize, look.colors.text, typeface(look)),
         ],
     }

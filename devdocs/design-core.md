@@ -105,3 +105,26 @@ row: { slots: [..., { text: "badge", size: 11, color: "accent", box: "badge" }] 
 | 2b | footer and field line as slots, floating footer | medium: the native field moves when something is at its left | medium |
 
 `keycap` in a look and `fieldRadius` would move into `elements`. Nobody uses them yet. The test stays the same: the three looks draw the same as before, and a look like the one in the pictures is data only.
+
+## The object format (trial, 2026-12-31)
+Built on the branch claude/richchooser-0e8faa with the owner's yes to a trial. `lib/layers/objects.js`, with `lib/host/things.js` for the canvases. Whether it becomes shared is not decided.
+
+**An object** is `{ w, h, layers, shadow }`. Its layers go from the back to the front, in its own coordinates. It does not know where it goes or how it moves.
+
+| Layer | Has |
+| --- | --- |
+| `box` | a frame, `radius`, `fill`, `border`, `borderWidth` |
+| `outline` | points or curves, `fill`, `border`, `borderWidth` |
+| `text` | `frame`, `size`, `color`, `align`, `font` |
+| `image` | `frame` |
+
+**Two ways to draw it**
+- `flat(object, at)`: elements among the others of a canvas. `at` is a place, or a matrix that can be animated.
+- `whole(object, canvas, matrix)`: one element that shows a canvas of its own. It can have one shadow for all layers. `changes(before, after)` gives what differs, for an outline that waves.
+
+`label` makes a key cap or a badge, `beside` puts objects next to each other, `shaded` puts a dark copy below.
+
+**To know** (read in the app's source)
+- A nested canvas is drawn anew only when the canvas around it changes.
+- Without a shadow, `canvasAlpha` fades each layer on its own, so what is behind shows through. With one, the object fades as one.
+- Whoever made the nested canvases destroys them, after the canvas that shows them: `createThings().destroy()`.

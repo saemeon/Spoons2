@@ -4,7 +4,7 @@
 
 const { checkRow } = require("./rowcheck.js")
 
-// The marks that rows are made of. `text`, `image` and `keys` name a field of the row, sizes and
+// The marks that rows are made of. `text`, `image`, `keys` and `badge` name a field of the row, sizes and
 // colours name those of the look. See devdocs/design-core.md.
 const ICON = { image: "icon", size: "iconSize", gap: 10 }
 const LABEL = { text: "label", size: "labelSize", weight: "labelWeight", matched: true }
@@ -30,7 +30,9 @@ const BASE = {
     headingHeight: 28, sectionSize: 11,
     iconSize: 20, labelSize: 14, labelWeight: "medium", descriptionSize: 12.5, footerHeight: 40,
     textDesign: "default",
-    keycap: { size: 11, height: 18, gap: 3, radius: 4 },
+    // Objects: a short text in a box. A colour is one of the look by its name, or a value.
+    keycap: { size: 11, height: 18, gap: 3, padding: 5, radius: 4, color: "text", fill: "keycap", border: null, borderWidth: 1 },
+    badge: { size: 10.5, height: 16, padding: 7, radius: 8, color: "accent", fill: "chip", border: null, borderWidth: 1 },
     layers: [
         "panel", "title", "logo", "chips", "placeholder", "hint", "divider", "empty",
         "headings", "rows", "scrollbar", "footer",
@@ -97,6 +99,17 @@ const looks = {
     },
 }
 
+function checkObject(look, name) {
+    for (const [key, value] of Object.entries(BASE[name])) {
+        const given = look[name][key]
+        if (typeof value === "number") {
+            if (!(given >= 0)) throw new Error(`RichChooser: "${name}.${key}" of a look must be 0 or more`)
+        } else if (typeof given !== "string" && !(given === null && key !== "color")) {
+            throw new Error(`RichChooser: "${name}.${key}" of a look must be a colour, or the name of one${key === "color" ? "" : ", or null for none"}`)
+        }
+    }
+}
+
 /** Throws when a size or a colour of a look has the wrong type. Names of your own are fine. */
 function check(look) {
     for (const [name, value] of Object.entries(BASE)) {
@@ -106,9 +119,8 @@ function check(look) {
         if (name !== "labelWeight" && typeof given !== typeof value) throw new Error(`RichChooser: "${name}" of a look must be a ${typeof value}`)
         if (typeof given === "number" && !(given >= 0)) throw new Error(`RichChooser: "${name}" of a look must be 0 or more`)
     }
-    for (const name of Object.keys(BASE.keycap)) {
-        if (!(look.keycap[name] >= 0)) throw new Error(`RichChooser: "keycap.${name}" of a look must be 0 or more`)
-    }
+    checkObject(look, "keycap")
+    checkObject(look, "badge")
     for (const name of Object.keys(BASE.colors.dark)) {
         const color = look.colors[name]
         if (Array.isArray(color) && color.length > 1 && color.every((one) => typeof one === "string") && !PLAIN.includes(name)) continue
@@ -156,6 +168,7 @@ function merge(all, appearance) {
     return Object.assign({}, ...all, {
         colors: Object.assign({}, ...all.map(({ colors = {} }) => colors.light || colors.dark ? colors[appearance] : colors)),
         keycap: Object.assign({}, ...all.map(({ keycap }) => keycap)),
+        badge: Object.assign({}, ...all.map(({ badge }) => badge)),
         row: Object.assign({}, ...all.map(({ row }) => row)),
     })
 }
