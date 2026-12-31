@@ -5,12 +5,16 @@ declare const _exports: {
     cheer: Gesture;
     toss: Gesture;
     rest: Gesture;
+    carry: Gesture;
+    reach: Gesture;
+    stoop: Gesture;
 };
 export = _exports;
 export type Arm = [number, number];
 export type Gesture = (phase: number) => {
     far: Arm;
     near: Arm;
+    crouch?: number;
 };
 /** The outline of an arm, and where its hand is. */
 declare function arm(shoulder: any, [upper, lower]: [any, any], width?: number): {

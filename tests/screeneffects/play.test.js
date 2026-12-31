@@ -55,7 +55,7 @@ describe("playing an effect", () => {
             assert.equal(world.open().length, 0, name)
             assert.equal(world.waiting(), 0, name)
         }
-        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(13).fill(1))
+        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(14).fill(1))
     })
     it("plays two at once, and each ends at its own time", () => {
         effects.play("confetti").play("confetti").play("rain")
@@ -155,6 +155,21 @@ describe("playing an effect", () => {
         effects.play([{ name: "banner", text: "Well done", type: "cloth" }])
         assert.equal(letters(), "Well done")
     })
+    it("shows people in the given style, in each effect that has some", () => {
+        // Only the people of paper have cheeks.
+        const cheeks = () => world.canvases.at(-1).elements.filter(({ fillColor }) => fillColor === "#e58b7b").length
+        for (const name of ["people", "protest", "gift", "banner"]) {
+            effects.play(name)
+            assert.equal(cheeks(), 0, name)
+            effects.play(name, { style: "paper" })
+            const all = cheeks()
+            assert.ok(all >= 2, `${name}: ${all}`)
+            effects.play([{ name, style: "paper" }])
+            assert.ok(cheeks() >= 2, name)
+        }
+        effects.play("banner", { text: "Hi you", style: "paper" })
+        assert.equal(cheeks(), 5 + 3)
+    })
     it("leaves out the band when told so", () => {
         const count = () => world.canvases.at(-1).elements.filter(({ fillColor }) => fillColor === "#b03a2e").length
         effects.play("banner")
@@ -198,14 +213,30 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 0)
     })
     it("names the effects when it does not know one", () => {
-        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver, people, protest, chase, banner/)
+        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver, people, protest, chase, gift, banner/)
         assert.throws(() => effects.play("toString"), /no effect/)
         assert.throws(() => effects.play([{ name: "snow" }, { name: "hail" }]), /no effect "hail"/)
         assert.equal(world.canvases.length, 0)
     })
+    it("gives each action a title of its own, for a launcher", () => {
+        const titles = Object.values(effects.bindings).map(({ message }) => message)
+        assert.equal(new Set(titles).size, 14)
+        assert.ok(titles.every((title) => /^[A-Z]/.test(title)), titles.join())
+        assert.equal(effects.bindings.emoji.message, "Emoji Rain")
+    })
+    it("gives each action a symbol and search words, for a launcher", () => {
+        const actions = Object.entries(effects.bindings)
+        for (const [name, { icon, keywords }] of actions) {
+            assert.match(icon.symbol, /^[a-z.]+$/, name)
+            assert.ok(keywords.length && keywords.every((word) => word && word === word.toLowerCase()), name)
+        }
+        // The words that found the effects in CommandLayer
+        const found = (word) => actions.filter(([, { keywords }]) => keywords.includes(word)).map(([name]) => name)
+        assert.deepEqual(["hooray", "new year", "christmas", "storm", "hearts"].map(found), [["confetti"], ["fireworks"], ["snow"], ["thunder"], ["emoji"]])
+    })
     it("has a hotkey action for each effect", () => {
         assert.deepEqual(Object.keys(effects.bindings), Object.keys(known))
-        for (const action of Object.values(effects.bindings)) action()
-        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "image", "segments"])
+        for (const { pressed } of Object.values(effects.bindings)) pressed()
+        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "image", "segments", "segments"])
     })
 })

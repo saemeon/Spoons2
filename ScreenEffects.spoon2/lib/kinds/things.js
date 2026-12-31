@@ -30,11 +30,15 @@ const turn = (phase) => 2 * Math.PI * phase
 /** @returns {Corner[]} */
 const box = (x, y, w, h) => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]]
 
+/** How far ahead of the feet a pole is. */
+const ahead = ({ near }) => near[0] + 1 + HOLD
+
 /** Both hands around a pole. @type {{ far: Arm, near: Arm }} */
 const AROUND = { far: [118, 168], near: [112, 172] }
 
-function pole({ near }, top) {
-    return box(HOLD, (near[1] - 10 + top) / 2, 3, near[1] - 10 - top)
+function pole(pose, top) {
+    const { near } = pose
+    return box(ahead(pose), (near[1] - 10 + top) / 2, 3, near[1] - 10 - top)
 }
 
 /**
@@ -50,7 +54,7 @@ const sign = (letter) => ({
     ],
     use(phase, pose) {
         const y = -SIGN.height / pose.size
-        return { ...AROUND, frame: { pole: pole(pose, y), board: box(HOLD, y, SIGN.w / pose.size, SIGN.h / pose.size), letter: [[HOLD, y]] } }
+        return { ...AROUND, frame: { pole: pole(pose, y), board: box(ahead(pose), y, SIGN.w / pose.size, SIGN.h / pose.size), letter: [[ahead(pose), y]] } }
     },
 })
 
@@ -131,7 +135,7 @@ const placard = (text, height, beat = 0) => {
         ],
         use(phase, pose) {
             const y = -(height + beat * Math.sin(2 * turn(phase))) / pose.size
-            return { ...AROUND, frame: { pole: pole(pose, y), board: box(HOLD, y, width / pose.size, 46 / pose.size), slogan: [[HOLD, y]] } }
+            return { ...AROUND, frame: { pole: pole(pose, y), board: box(ahead(pose), y, width / pose.size, 46 / pose.size), slogan: [[ahead(pose), y]] } }
         },
     }
 }
@@ -163,8 +167,9 @@ const flag = held("🚩", [115, 170], [7, -10])
  */
 const shield = (isRaised) => ({
     limbs: () => [{ name: "shield", color: "#9fbccb" }, { name: "stripe", color: "#24344d", sharp: true }],
-    use() {
-        const [x, y, lean] = isRaised ? [25, -74, 9] : [22, -52, 1]
+    use(phase, { near }) {
+        const [away, y, lean] = isRaised ? [26, -74, 9] : [23, -52, 1]
+        const x = near[0] + away
         /** @type {(half: number, from: number, to: number) => Corner[]} */
         const board = (half, from, to) => [[x - half - lean * from / 30, y + from], [x + half - lean * from / 30, y + from], [x + half - lean * to / 30, y + to], [x - half - lean * to / 30, y + to]]
         const [upper, lower] = isRaised ? [100, 105] : [30, 80]

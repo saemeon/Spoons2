@@ -4,14 +4,14 @@
 
 "use strict"
 
-const { many, choose, signs } = require("../shapes.js")
+const { many, signs } = require("../shapes.js")
 const { worldOn } = require("../scene.js")
 const { crossing } = require("../actors/crossing.js")
 const { Missile, HITS } = require("../actors/missile.js")
 const { Meeting } = require("../actors/meeting.js")
 const { Burst } = require("../actors/burst.js")
 const { MISSILES } = require("../kinds/missiles.js")
-const { acting, BODIES } = require("../kinds/human/human.js")
+const { acting, bodyOf } = require("../kinds/human/human.js")
 const { cheer, toss, rest } = require("../kinds/human/arms.js")
 const { placard, megaphone, flag, shield } = require("../kinds/things.js")
 
@@ -29,9 +29,6 @@ const HIGH = 262
 /** Seconds until one who walks a way stands there. */
 const timeFor = (way) => way / WALK
 
-const anybody = (random) => choose(random, /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES)))
-const adult = (random) => choose(random, /** @type {(keyof typeof BODIES)[]} */ (["man", "woman"]))
-
 /** What the people do: they come, do something there, and march on when the first one does. */
 function plan(arrives, there, first) {
     const march = { speed: WALK, lasts: 60, next: ["march"] }
@@ -46,10 +43,12 @@ function plan(arrives, there, first) {
 /**
  * @param {{ w: number, h: number }} size
  * @param {() => number} random
- * @param {{ text: string }} options The slogans, with `|` between them
+ * @param {{ text: string, style?: string }} options The slogans, with `|` between them
  * @returns {import("../scene.js").Cast}
  */
-function protest(size, random, { text }) {
+function protest(size, random, { text, style }) {
+    const anybody = () => bodyOf(random, style)
+    const adult = () => bodyOf(random, style, { isAdult: true })
     const slogans = text.split("|").map((slogan) => slogan.trim()).filter(Boolean)
     const long = slogans.find((slogan) => signs(slogan).length > LONGEST)
     if (long) throw new Error(`ScreenEffects: a slogan has at most ${LONGEST} letters, not "${long}"`)
@@ -65,17 +64,17 @@ function protest(size, random, { text }) {
     const shouting = (uses) => plan(arrives, { shout: { uses, lasts: 60, next: ["shout"] } }, "shout")
 
     // The one at the front has a megaphone, and says when it goes on.
-    const leader = acting(random, { body: adult(random), has: megaphone, does: {
+    const leader = acting(random, { body: adult(), has: megaphone, does: {
         ...plan(arrives, { shout: { lasts: SHOUT, next: ["march"] } }, "shout"),
         march: { speed: WALK, lasts: 60, next: ["march"], tells: { message: "march" } },
     } })
     const withSlogan = (index) => {
         const height = index % 2 ? HIGH : LOW
         const slogan = slogans[index % slogans.length]
-        return acting(random, { body: anybody(random), has: placard(slogan, height), does: shouting(placard(slogan, height, 7)) })
+        return acting(random, { body: anybody(), has: placard(slogan, height), does: shouting(placard(slogan, height, 7)) })
     }
-    const withFlag = () => acting(random, { body: anybody(random), has: flag, does: shouting(flag) })
-    const throwing = () => acting(random, { body: adult(random), does: plan(arrives, {
+    const withFlag = () => acting(random, { body: anybody(), has: flag, does: shouting(flag) })
+    const throwing = () => acting(random, { body: adult(), does: plan(arrives, {
         shout: { gesture: cheer, lasts: [0.8, 2.4], next: ["toss"] },
         // The hand is in front after half of the 0.8 seconds.
         toss: { gesture: toss, seconds: 0.8, lasts: 0.75, next: ["shout"], tells: { message: "throw", delay: 0.4 } },
@@ -86,7 +85,7 @@ function protest(size, random, { text }) {
 
     const way = START + w * (1 - FRONT) - BETWEEN
     const police = many(5, (index) => {
-        const kind = acting(random, { body: adult(random), has: shield(false), inUniform: true, does: {
+        const kind = acting(random, { body: adult(), has: shield(false), inUniform: true, does: {
             come: { speed: WALK, lasts: timeFor(way), next: ["guard"] },
             guard: { gesture: rest, stands: true, speed: 0, lasts: 60, next: ["guard"], on: { "look out": "raise", march: "leave" } },
             raise: { uses: shield(true), stands: true, speed: 0, lasts: 0.9, next: ["guard"], on: { "look out": "raise", march: "leave" } },

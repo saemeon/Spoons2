@@ -76,6 +76,7 @@ class Actor extends Vehicle {
         super()
         this.random = random
         this.target = target
+        /** @type {any} */
         this.sprite = "pictures" in kind ? new PictureSprite(kind, facing, random) : new Sprite(kind, facing, random)
         this.maxForce = 3000
         this.fright = new FleeBehavior(new Vector(), FRIGHT)

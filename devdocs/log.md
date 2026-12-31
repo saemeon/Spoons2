@@ -225,6 +225,26 @@ Asked by the owner: no names of other products. `raycast` is `standard`, `vscode
 ## [2026-12-31] finding | The old names of the looks were published
 RichChooser 0.5.1 is in main and on GitHub with the looks `raycast`, `vscode` and `spotlight`. The neutral names of 0.8.0 are only on this branch. Somebody who uses an old name gets an error that lists the new ones.
 
+## [2026-12-31] done | ScreenEffects 0.6.0: a present that changes hands, and people of paper
+- `Prop` is a thing of its own with a holder. It hears "take" and "drop"; who gives, gets or finds is data in `gift`. The engine did not change. What a sprite calls `hand` is where the thing is.
+- `lib/kinds/props.js` lists things that are larger or held elsewhere than in their middle. Any other emoji works as well.
+- `style: "paper"` is a second set of bodies with their own outlines. The figures are our own: those of South Park are protected.
+Checked: 365 tests of ScreenEffects pass with Yuka in place of our engine too, and the tests find 122 faults put in on purpose. Longest delays on the MacBook's screen, one run each: gift 26 ms, gift found by people of paper 27 ms, protest of people of paper 39 ms, none over 50 ms.
+
+## [2026-12-31] finding | Two ways to hold something, and what one way would take
+Owner: a person holds an object, uses it, and can pass it on, so a sign should be the same as a present. Read in the code, not tried: `Prop` is of its own, while the things in `lib/kinds/things.js` are limbs of the one who uses them. Three reasons for that:
+- they lie between the body and the near arm, and the order of the elements on a canvas is fixed;
+- the arms move with them, such as with the drum, the trombone and the trumpet at the mouth;
+- a sign is at the same height and as large whoever holds it, so its points depend on the size of the holder.
+One way for all would add logic for each of these. Signs, flags and the megaphone, which lie still in the hand, would be the smaller step.
+
+## [2026-12-31] done | ScreenEffects 0.6.1: titles of the actions
+CommandLayer lists the actions of a Spoon and dropped its own effects for ours (owner's decision, as the session of CommandLayer reported it). It shows `message`, and also reads `icon` and `keywords` of a binding. Hammerspoon 2.0.1 ignores those two (`hs.spoons.js`), but our rule `spoon/valid-hotkeys` refused them. The names of the 14 actions and `play(name, { text })` stay stable, as settings there use them.
+
+## [2026-12-31] decision | An action may have an icon and keywords
+Owner: the rule `spoon/valid-hotkeys` allows `icon` and `keywords` for each Spoon here, beside what Hammerspoon knows. Any other field is still an error. `Spoons2Template` does not have this, so an update of the tools from there must keep it (`BINDING_EXTRAS` in `tools/lib/extract.js`). ScreenEffects 0.6.2 has both for its 14 actions.
+||||||| 6fec278
+
 ## [2026-12-31] done | RichChooser 0.9.0: objects, as a trial of a shared core
 Asked by the owner: elements with settings, one structure for all Spoons, and ready-made elements in it. On the branch claude/richchooser-0e8faa only. Key caps and badges are objects; a sign of ScreenEffects is drawn from the same format in `tests/trial/`. 8000 random panels are drawn as by 0.8.0. The format, the numbers and the elements that the Spoons have in common are in `design-core.md`.
 
@@ -244,3 +264,4 @@ Shared by copies that a script makes. A Spoon that the others need was turned do
 - `drawing/index.js` is the one entry with what others may use. The owner is thinking about offering the core as a Spoon; that is not decided, and nothing is built for it.
 - Lines of code without comments in `lib/`: 2,197 before; 2,101 now, 162 of them in the core. A copy of the core is in each Spoon on top of that.
 - Not seen on the screen since the change.
+||||||| 6dcbee7

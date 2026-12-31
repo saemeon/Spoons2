@@ -46,7 +46,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | --- | --- | --- |
 | [KeyPanel](#keypanel) | 0.4.0 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [RichChooser](#richchooser) | 0.10.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
-| [ScreenEffects](#screeneffects) | 0.5.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
+| [ScreenEffects](#screeneffects) | 0.6.2 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 
 ### KeyPanel
@@ -116,7 +116,7 @@ hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.d
 ### ScreenEffects
 
 Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
-falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, or a banner with your text that
+falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, a present, or a banner with your text that
 people carry or a plane pulls. An effect takes no clicks and no
 keys, so you can go on working under it. It removes itself when it is over: the animals after
 they have crossed the screen, and the others after 3 to 10 seconds.

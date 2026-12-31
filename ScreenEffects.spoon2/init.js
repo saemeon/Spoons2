@@ -1,6 +1,6 @@
 /**
  * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
- * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, or a banner with your text that
+ * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, a present, or a banner with your text that
  * people carry or a plane pulls. An effect takes no clicks and no
  * keys, so you can go on working under it. It removes itself when it is over: the animals after
  * they have crossed the screen, and the others after 3 to 10 seconds.
@@ -52,33 +52,84 @@ const effects = module.exports = {
      */
     protest: "More cake!|No Mondays|Free coffee|Longer weekends|Save the naps",
 
+    /**
+     * The present in `gift` when `play()` gets no text. It is one of these emoji.
+     * @type {string}
+     */
+    gift: "🎁🌹🎈🎂",
+
+    // `icon`, an SF Symbol, and `keywords`, other words that find the action, are for a launcher.
     bindings: {
         /** Throws confetti up from the lower corners. */
-        confetti: () => play("confetti"),
+        confetti: {
+            pressed: () => play("confetti"), message: "Confetti",
+            icon: { symbol: "party.popper" }, keywords: ["party", "celebrate", "hooray"],
+        },
         /** Lets ten rockets climb and burst over a dark sky. */
-        fireworks: () => play("fireworks"),
+        fireworks: {
+            pressed: () => play("fireworks"), message: "Fireworks",
+            icon: { symbol: "fireworks" }, keywords: ["party", "celebrate", "new year"],
+        },
         /** Lets snow fall. */
-        snow: () => play("snow"),
+        snow: {
+            pressed: () => play("snow"), message: "Snow",
+            icon: { symbol: "cloud.snow" }, keywords: ["winter", "christmas", "weather"],
+        },
         /** Lets rain fall. */
-        rain: () => play("rain"),
+        rain: {
+            pressed: () => play("rain"), message: "Rain",
+            icon: { symbol: "cloud.rain" }, keywords: ["weather"],
+        },
         /** Plays a storm with three strikes of lightning. */
-        thunder: () => play("thunder"),
+        thunder: {
+            pressed: () => play("thunder"), message: "Thunderstorm",
+            icon: { symbol: "cloud.bolt.rain" }, keywords: ["lightning", "storm", "weather"],
+        },
         /** Lets the emoji of the setting `emoji` fall. */
-        emoji: () => play("emoji"),
+        emoji: {
+            pressed: () => play("emoji"), message: "Emoji Rain",
+            icon: { symbol: "face.smiling" }, keywords: ["balloons", "hearts", "party"],
+        },
         /** Lets a flock of birds fly over the screen. */
-        birds: () => play("birds"),
+        birds: {
+            pressed: () => play("birds"), message: "Flock of Birds",
+            icon: { symbol: "bird" }, keywords: ["animals", "fly"],
+        },
         /** Lets some horses gallop along the lower edge. */
-        horses: () => play("horses"),
+        horses: {
+            pressed: () => play("horses"), message: "Galloping Horses",
+            icon: { symbol: "figure.equestrian.sports" }, keywords: ["animals", "gallop"],
+        },
         /** Lets a beaver walk along the lower edge. */
-        beaver: () => play("beaver"),
+        beaver: {
+            pressed: () => play("beaver"), message: "Beaver",
+            icon: { symbol: "pawprint" }, keywords: ["animals"],
+        },
         /** Lets some people walk along the lower edge, and wave. */
-        people: () => play("people"),
+        people: {
+            pressed: () => play("people"), message: "People Walking By",
+            icon: { symbol: "figure.walk" }, keywords: ["crowd", "wave"],
+        },
         /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-        protest: () => play("protest"),
+        protest: {
+            pressed: () => play("protest"), message: "Protest",
+            icon: { symbol: "megaphone" }, keywords: ["demonstration", "police", "tomato", "slogans"],
+        },
         /** Lets a dog run after a cat. */
-        chase: () => play("chase"),
+        chase: {
+            pressed: () => play("chase"), message: "Dog Chases Cat",
+            icon: { symbol: "cat" }, keywords: ["animals"],
+        },
+        /** Lets someone give a present to someone else. */
+        gift: {
+            pressed: () => play("gift"), message: "Gift",
+            icon: { symbol: "gift" }, keywords: ["present", "birthday"],
+        },
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-        banner: () => play("banner"),
+        banner: {
+            pressed: () => play("banner"), message: "Banner",
+            icon: { symbol: "flag" }, keywords: ["birthday", "congratulations", "sign", "band"],
+        },
     },
 
     play, stop, shutdown,
@@ -91,17 +142,19 @@ const effects = module.exports = {
  * for a name it does not know.
  *
  * The options are `text`, what falls in `"emoji"`, stands on the `"banner"` or is
- * demanded in the `"protest"` (with `|` between the slogans), in place of the
- * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, `band`, whether
+ * demanded in the `"protest"` (with `|` between the slogans), or is the `"gift"`, in place of the
+ * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, or how the gift gets to
+ * the other one: `"hand"` or `"found"`, `style`, how people look: `"drawn"`, or `"paper"` for ones that
+ * are cut out of paper, `band`, whether
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
  * `screen` only.
- * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"` or `"banner"`, or a list
- * @param {{ text?: string, type?: string, band?: boolean, screen?: HSScreen }} [options] What is shown, and where
+ * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"`, `"gift"` or `"banner"`, or a list
+ * @param {{ text?: string, type?: string, band?: boolean, style?: string, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 function play(what, options = {}) {
-    const wanted = typeof what === "string" ? [{ name: what, text: options.text, type: options.type, band: options.band }] : what
+    const wanted = typeof what === "string" ? [{ name: what, text: options.text, type: options.type, band: options.band, style: options.style }] : what
     for (const { name } of wanted) {
         if (!Object.hasOwn(known, name)) {
             throw new Error(`ScreenEffects: there is no effect "${name}", only ${Object.keys(known).join(", ")}`)
@@ -114,8 +167,8 @@ function play(what, options = {}) {
 
     const { x, y, w, h } = screen.fullFrame
     const allowed = wanted.filter(({ name }, index) => !ALONE.includes(name) || !(isPlaying(name) || wanted.slice(0, index).some((each) => each.name === name)))
-    const act = scene(allowed.map(({ name, at, when, text, type, band }) => {
-        const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type, band })
+    const act = scene(allowed.map(({ name, at, when, text, type, band, style }) => {
+        const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type, band, style })
         return { ...cast, at, when }
     }), { w, h })
     if (!act.elements.length) return effects

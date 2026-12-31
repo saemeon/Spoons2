@@ -108,6 +108,13 @@ declare class Sprite {
         x: number;
         y: number;
     }, scale: number): Record<string, any>[];
+    /**
+     * Where the first point of a limb is now, from the place of the actor. It can be a point that is
+     * not drawn, such as a hand.
+     * @param {string} name
+     * @returns {[number, number]}
+     */
+    pointOf(name: string): [number, number];
     _matrix(position: any, velocity: any, scale: any): {
         m11: number;
         m12: number;

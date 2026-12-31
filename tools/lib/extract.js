@@ -21,6 +21,9 @@ const espree = require("espree")
 const LIFECYCLE = ["init", "start", "stop", "shutdown"]
 const RESERVED = ["name", "author", "description", "version"]
 const BINDING_CALLBACKS = ["pressed", "released", "repeat"]
+// Hammerspoon ignores these. A launcher that lists the actions of a Spoon, such as CommandLayer,
+// reads them.
+const BINDING_EXTRAS = ["icon", "keywords"]
 
 /**
  * Parses init.js source text into an ESTree AST, with comments.
@@ -530,7 +533,7 @@ function analyse(ast, text) {
                             if (!(p.value.type === "Literal" && p.value.value === null)) binding.callbacks.push(key)
                         } else if (key === "message") {
                             binding.message = stringLiteral(p.value)
-                        } else {
+                        } else if (!BINDING_EXTRAS.includes(key)) {
                             binding.unknownKeys.push({ key, node: p })
                         }
                     }

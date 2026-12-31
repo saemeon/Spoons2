@@ -1,7 +1,5 @@
 export { Actor };
 import { Vector, Vehicle, State, StateMachine, FleeBehavior } from "../engine/index.js";
-import { Sprite } from "../sprites/sprite.js";
-import { PictureSprite } from "../sprites/picture-sprite.js";
 export type Doing = {
     animation: string;
     speed: import("../shapes.js").Range;
@@ -23,7 +21,8 @@ export type Kind = (import("../sprites/sprite.js").Look | import("../sprites/pic
 declare class Actor extends Vehicle {
     random: () => number;
     target: Vector;
-    sprite: PictureSprite | Sprite;
+    /** @type {any} */
+    sprite: any;
     fright: FleeBehavior;
     reach: number;
     time: number;

@@ -1,6 +1,6 @@
 /**
  * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
- * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, or a banner with your text that
+ * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, a present, or a banner with your text that
  * people carry or a plane pulls. An effect takes no clicks and no
  * keys, so you can go on working under it. It removes itself when it is over: the animals after
  * they have crossed the screen, and the others after 3 to 10 seconds.
@@ -38,643 +38,2265 @@ declare const _exports: {
      * @type {string}
      */
     protest: string;
+    /**
+     * The present in `gift` when `play()` gets no text. It is one of these emoji.
+     * @type {string}
+     */
+    gift: string;
     bindings: {
         /** Throws confetti up from the lower corners. */
-        confetti: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => /*elided*/ any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => /*elided*/ any;
-                /** Lets snow fall. */
-                snow: () => /*elided*/ any;
-                /** Lets rain fall. */
-                rain: () => /*elided*/ any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => /*elided*/ any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => /*elided*/ any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => /*elided*/ any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => /*elided*/ any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => /*elided*/ any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => /*elided*/ any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => /*elided*/ any;
-                /** Lets a dog run after a cat. */
-                chase: () => /*elided*/ any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => /*elided*/ any;
+        confetti: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets ten rockets climb and burst over a dark sky. */
-        fireworks: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        fireworks: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets snow fall. */
-        snow: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        snow: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets rain fall. */
-        rain: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        rain: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Plays a storm with three strikes of lightning. */
-        thunder: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        thunder: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets the emoji of the setting `emoji` fall. */
-        emoji: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        emoji: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets a flock of birds fly over the screen. */
-        birds: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        birds: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets some horses gallop along the lower edge. */
-        horses: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        horses: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets a beaver walk along the lower edge. */
-        beaver: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        beaver: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets some people walk along the lower edge, and wave. */
-        people: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        people: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-        protest: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        protest: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets a dog run after a cat. */
-        chase: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        chase: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
+        /** Lets someone give a present to someone else. */
+        gift: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
+            };
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-        banner: () => {
-            /**
-             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-             * @type {string}
-             */
-            emoji: string;
-            /**
-             * What stands on `banner` when `play()` gets no text.
-             * @type {string}
-             */
-            banner: string;
-            /**
-             * The slogans of `protest` when `play()` gets no text, with `|` between them.
-             * @type {string}
-             */
-            protest: string;
-            bindings: {
-                /** Throws confetti up from the lower corners. */
-                confetti: () => any;
-                /** Lets ten rockets climb and burst over a dark sky. */
-                fireworks: () => any;
-                /** Lets snow fall. */
-                snow: () => any;
-                /** Lets rain fall. */
-                rain: () => any;
-                /** Plays a storm with three strikes of lightning. */
-                thunder: () => any;
-                /** Lets the emoji of the setting `emoji` fall. */
-                emoji: () => any;
-                /** Lets a flock of birds fly over the screen. */
-                birds: () => any;
-                /** Lets some horses gallop along the lower edge. */
-                horses: () => any;
-                /** Lets a beaver walk along the lower edge. */
-                beaver: () => any;
-                /** Lets some people walk along the lower edge, and wave. */
-                people: () => any;
-                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                protest: () => any;
-                /** Lets a dog run after a cat. */
-                chase: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                banner: () => any;
+        banner: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
             };
-            play: typeof play;
-            stop: typeof stop;
-            shutdown: typeof shutdown;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
         };
     };
     play: typeof play;
@@ -698,33 +2320,138 @@ declare const effects: {
      * @type {string}
      */
     protest: string;
+    /**
+     * The present in `gift` when `play()` gets no text. It is one of these emoji.
+     * @type {string}
+     */
+    gift: string;
     bindings: {
         /** Throws confetti up from the lower corners. */
-        confetti: () => /*elided*/ any;
+        confetti: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets ten rockets climb and burst over a dark sky. */
-        fireworks: () => /*elided*/ any;
+        fireworks: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets snow fall. */
-        snow: () => /*elided*/ any;
+        snow: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets rain fall. */
-        rain: () => /*elided*/ any;
+        rain: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Plays a storm with three strikes of lightning. */
-        thunder: () => /*elided*/ any;
+        thunder: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets the emoji of the setting `emoji` fall. */
-        emoji: () => /*elided*/ any;
+        emoji: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets a flock of birds fly over the screen. */
-        birds: () => /*elided*/ any;
+        birds: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets some horses gallop along the lower edge. */
-        horses: () => /*elided*/ any;
+        horses: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets a beaver walk along the lower edge. */
-        beaver: () => /*elided*/ any;
+        beaver: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets some people walk along the lower edge, and wave. */
-        people: () => /*elided*/ any;
+        people: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-        protest: () => /*elided*/ any;
+        protest: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets a dog run after a cat. */
-        chase: () => /*elided*/ any;
+        chase: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
+        /** Lets someone give a present to someone else. */
+        gift: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-        banner: () => /*elided*/ any;
+        banner: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
     };
     play: typeof play;
     stop: typeof stop;
@@ -737,13 +2464,15 @@ declare const effects: {
  * for a name it does not know.
  *
  * The options are `text`, what falls in `"emoji"`, stands on the `"banner"` or is
- * demanded in the `"protest"` (with `|` between the slogans), in place of the
- * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, `band`, whether
+ * demanded in the `"protest"` (with `|` between the slogans), or is the `"gift"`, in place of the
+ * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, or how the gift gets to
+ * the other one: `"hand"` or `"found"`, `style`, how people look: `"drawn"`, or `"paper"` for ones that
+ * are cut out of paper, `band`, whether
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
  * `screen` only.
- * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"` or `"banner"`, or a list
- * @param {{ text?: string, type?: string, band?: boolean, screen?: HSScreen }} [options] What is shown, and where
+ * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"`, `"gift"` or `"banner"`, or a list
+ * @param {{ text?: string, type?: string, band?: boolean, style?: string, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 declare function play(what: string | {
@@ -753,10 +2482,12 @@ declare function play(what: string | {
     text?: string;
     type?: string;
     band?: boolean;
+    style?: string;
 }[], options?: {
     text?: string;
     type?: string;
     band?: boolean;
+    style?: string;
     screen?: HSScreen;
 }): typeof effects;
 /**

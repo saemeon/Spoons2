@@ -29,7 +29,7 @@ The guide covers Spoons in general. On top of that, this repository's tooling ex
 4. **Every export has a `/** */` comment**:
    - a setting: what it does, and `@type {...}` (its default comes from the code);
    - a method: on the property, or on the `function` it names (`start,` documents from `function start()`), with `@param {type} name Description` for each parameter and `@returns {type} Description`;
-   - each action in `bindings`: a comment on it, or a `message`.
+   - each action in `bindings`: a comment on it, or a `message`. It may also have `icon` (`{ symbol: "sparkles" }`, an SF Symbol) and `keywords` (a list of other words that find it): Hammerspoon ignores both, a launcher such as CommandLayer shows them.
    Exports whose names start with `_`, or whose comment has `@private`, are left out of the docs.
 
 5. **Each Spoon ships an `init.d.ts`**, built by `npm run build` (`tools/build.js`) from its code and JSDoc, and committed. It gives users whose config is written in TypeScript the Spoon's types: `hs.spoons.load("Name")`, `hs.spoons.use("Name", ...)` and `hs.spoons.Name` all know its settings, methods and actions. So that they're useful, write `@returns {typeof spoon}` (naming the variable `module.exports` is assigned through) for a method that returns the Spoon, so calls can be chained, and put `@satisfies {Record<string, HSSpoonHotkey>}` on `defaultHotkeys`. Never edit `init.d.ts` by hand.
