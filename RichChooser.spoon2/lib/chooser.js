@@ -16,6 +16,7 @@ const { createField } = require("./host/field.js")
 const { createSurface } = require("./host/surface.js")
 const { takeKeys, takeShortcuts, heldModifiers } = require("./host/keys.js")
 const { watchWheel } = require("./host/wheel.js")
+const { systemAppearance } = require("./host/page.js")
 const { imageOf } = require("./drawing/host/icons.js")
 
 /**
@@ -23,8 +24,6 @@ const { imageOf } = require("./drawing/host/icons.js")
  * @type {Set<{ hide: () => void, dismiss: () => void }>}
  */
 const opened = new Set()
-
-const systemAppearance = () => hs.hostinfo.interfaceStyle() === "dark" ? "dark" : "light"
 
 /**
  * Makes a chooser. It takes the options of the Spoon's `create()`.

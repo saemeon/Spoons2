@@ -638,3 +638,11 @@ A post comes up from the ground and sees whose nose is first over the line (`act
 
 ## [2026-12-31] done | Four more animals in the zoo, 0.18.0
 A giraffe that bends its neck, a lion that roars, a kangaroo with a young one in its pouch, and a crocodile that snaps. Each is a file with its drawing and one row in `effects/zoo.js`. New in a row: `later`, as the slow ones walked in one heap.
+
+## [2026-12-31] decision | RichChooser 0.20.1: 20 points of the menu of actions are over the edge
+The owner wanted it "a bit further to the right", cut at the golden ratio. Seen on the screen, 115 points of 300 outside were "too far", and the owner wanted it "slightly more to the right than before": 20 points, in place of 8. The canvas has as much room at the right as the menu needs, and the menu never leaves the screen at the right.
+
+## [2026-12-31] done | RichChooser 0.21.0: a look as a picture
+Asked by the session of Command Layer, for the owner's "settings preview". `picture(look, options)` gives an `HSImage` of the panel with its shadow, drawn by the same model and layers on a canvas that is never shown. No window, no keys, and an open chooser stays. The option `text` is drawn as text, since there is no native field.
+- The icons of apps are HDR on macOS 27, and a picture with one of them was saved in HDR and looked pale. So it draws copies of the icons in ordinary colours.
+- Seen for six looks, saved as PNG in Hammerspoon: 8 to 61 ms each, the first the slowest.

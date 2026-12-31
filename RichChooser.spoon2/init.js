@@ -128,9 +128,10 @@ module.exports = {
      *
      * - `place`: `"row"` for level with the highlighted row, but not lower than above the footer, or `"corner"` for
      *   always the lower right corner
-     * - `shift`: `{ x, y }`, how far it is moved from there, to the right and down. The looks here have `{ x: 16, y: 0 }`,
-     *   which puts it over the right edge of the panel. For the corner `{ x: 16, y: 16 }` looks good, and with
-     *   `{ x: 0, y: 0 }` it stays inside. It goes no further than `margin` has room
+     * - `shift`: `{ x, y }`, how far it is moved from there, to the right and down. In the looks here
+     *   20 points of it are over the right edge of the panel: `{ x: 28, y: 0 }` in most. For the corner
+     *   `{ x: 16, y: 16 }` looks good, and with `{ x: 0, y: 0 }` it stays inside. It never leaves the screen at the
+     *   right, and goes no further than `margin` has room in the other directions
      *
      * ```js
      * // Always in the corner, for one chooser
@@ -148,7 +149,7 @@ module.exports = {
      */
     layers,
 
-    create, themes, lookFromTheme, onRows: rowLayer, demo, shutdown,
+    create, themes, lookFromTheme, onRows: rowLayer, demo, picture, shutdown,
 }
 
 /**
@@ -250,6 +251,25 @@ function themes() {
  */
 function lookFromTheme(name, look = "compact") {
     return theme.lookFromTheme(name, look, themeFiles)
+}
+
+/**
+ * Draws a look as a picture, for a preview. It opens nothing: no window, no keys, and a chooser that is open stays.
+ *
+ * ```js
+ * const image = spoon.picture("vivid", { appearance: "light", text: "s" })
+ * ```
+ *
+ * It is the panel as it opens, with its shadow on a clear ground, without a caret and without the menu of actions.
+ * Rows and all else are made up, as in `demo()`, unless you give your own. The rows have to be there at once: a
+ * promise throws, and so does a mistake in the look. A large list is cut as in a chooser, but the look is not cut
+ * down to a screen.
+ * @param {string | Record<string, any>} [look] A look or its name
+ * @param {Record<string, any>} [options] Options of `create()`, put over those of the demo, and `text`: what is typed in the search field
+ * @returns {HSImage | null} The picture, with two pixels for a point, or null when Hammerspoon cannot make one
+ */
+function picture(look = "standard", options = {}) {
+    return require("./lib/picture.js").draw({ ...require("./lib/demo.js").options, look, ...options })
 }
 
 /**

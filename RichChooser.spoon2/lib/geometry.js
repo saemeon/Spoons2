@@ -102,28 +102,31 @@ function reveal(state, look, all = stack(state.rows, look)) {
     return clampScroll(scroll, all.height, height)
 }
 
+/** The room at the right that a menu over the edge needs with its shadow, beyond the margin. */
+const beside = ({ inset, margin, menu }) => menu ? Math.max(0, menu.shift.x - inset + menu.shadow + menu.shadowDrop - margin) : 0
+
 /**
  * The size of the canvas: the largest the panel can get, so that it never has to be resized.
  * @param {any} look
  * @returns {{ w: number, h: number }}
  */
 function canvasSize(look) {
-    return { w: look.width + 2 * look.margin, h: look.headerHeight + look.fieldHeight + Math.max(look.listHeight, least(look)) + look.footerHeight + 2 * look.margin }
+    return { w: look.width + 2 * look.margin + beside(look), h: look.headerHeight + look.fieldHeight + Math.max(look.listHeight, least(look)) + look.footerHeight + 2 * look.margin }
 }
 
 /**
- * Where the canvas goes on a screen: centred, with the panel's top as far down as the look says.
+ * Where the canvas goes on a screen: with the panel in the middle, and the panel's top as far down as the look says.
  * @param {any} look
  * @param {Frame} screen
  * @returns {Frame}
  */
 function placeOn(look, screen) {
     const size = canvasSize(look)
-    return { x: Math.round(screen.x + (screen.w - size.w) / 2), y: Math.round(screen.y + screen.h * look.top - look.margin), ...size }
+    return { x: Math.round(screen.x + (screen.w - look.width) / 2 - look.margin), y: Math.round(screen.y + screen.h * look.top - look.margin), ...size }
 }
 
 /**
- * The look with its width and list cut down to what the screen has room for.
+ * The look with its width and list cut down to what the screen has room for, and a menu that stays on it.
  * @param {any} look
  * @param {Frame} screen
  */
@@ -135,14 +138,17 @@ function fit(look, screen) {
     const { menu } = look
     return {
         ...look, width, listHeight,
-        menu: { ...menu, width: Math.min(menu.width, width - 2 * look.inset), listHeight: Math.min(menu.listHeight, listHeight - 2 * look.inset) },
+        menu: {
+            ...menu, width: Math.min(menu.width, width - 2 * look.inset), listHeight: Math.min(menu.listHeight, listHeight - 2 * look.inset),
+            shift: { ...menu.shift, x: Math.min(menu.shift.x, look.inset + Math.floor((screen.w - width) / 2)) },
+        },
     }
 }
 
 /**
  * Where the menu begins: above the footer at the right, or level with the highlighted row, and moved from
  * there by its `shift`. It never covers the field, unless it is moved there, and stays on the canvas with
- * its shadow. In a short panel it goes past the lower edge, where the canvas has room for the longest list.
+ * its shadow; the canvas has the room at the right that it needs. In a short panel it goes past the lower edge, where the canvas has room for the longest list.
  * @param {ReturnType<typeof measure>} places
  * @param {any} look
  * @param {number} height Of the menu

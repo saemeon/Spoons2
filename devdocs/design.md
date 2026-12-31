@@ -16,6 +16,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 ## What each part may know
 | Part | Does | Must not |
 | --- | --- | --- |
+| `lib/picture.js`, with `lib/host/page.js` for the canvas | draw a panel as a picture without opening it | know a rule of its own: it uses the model and the layers of the chooser |
 | `lib/theme.js`, with `lib/host/themes.js` for the files | make a look from a theme for VS Code: find it, read it, choose colours that can be read | draw, or bring a theme along |
 | `lib/options.js`, `rows.js`, `looks.js`, `rowcheck.js`, `shortcut.js` | check options and rows, fill in a look, check what it says about rows, read the keys of a button | touch `hs` |
 | `lib/model.js` | all rules about the highlight, scrolling and hovering | touch `hs`, draw |

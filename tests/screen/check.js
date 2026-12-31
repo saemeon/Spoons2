@@ -9,7 +9,7 @@ const NOTICE = 3
 const screen = hs.screen.all().find((one) => one.name.startsWith("Built-in")) ?? hs.screen.main()
 const F = screen.frame
 const middle = F.x + F.w / 2
-const area = { x: middle - 460, y: F.y + 80, w: 920, h: 780 }
+const area = { x: middle - 560, y: F.y + 80, w: 1120, h: 780 }
 
 const checks = []
 const times = {}

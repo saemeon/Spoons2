@@ -121,12 +121,13 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 }, 
         wheel(lines, x, y) { for (const run of world.taps) run({ location: { x, y }, scrollingDeltaY: lines }) },
         click(x, y) { world.mouse("mouseDown", x, y); world.mouse?.("mouseUp", x, y) },
     }
-    class HSImage {}
+    class HSImage { constructor() { this.size = { w: 32, h: 16 } } duplicate() { return Object.assign(new HSImage(), { copied: true }) } }
+    class HSSize { constructor(w, h) { Object.assign(this, { w, h }) } }
     Object.assign(HSImage, { fromAppBundle: (app) => app.startsWith("none") ? null : new HSImage(), iconForFile: () => new HSImage(), fromPath: () => new HSImage(), fromSymbol: () => new HSImage() })
     class HSRect { constructor(x, y, w, h) { Object.assign(this, { x, y, w, h }) } }
     const { error } = console
     console.error = (message) => world.errors.push(message)
-    Object.assign(globalThis, { HSImage, HSRect, HSColor: { rgb: () => ({}), hex: () => ({}) } })
+    Object.assign(globalThis, { HSImage, HSRect, HSSize, HSColor: { rgb: () => ({}), hex: () => ({}) } })
     globalThis.hs = {
         chooser: { create: () => { const native = fakeChooser(world); world.natives.push(native); return native } },
         canvas: { create: (frame) => fakeCanvas(frame, world), windowLevels: { floating: 3 } },
@@ -164,7 +165,7 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 }, 
     }
     world.remove = () => {
         console.error = error
-        for (const name of ["hs", "HSImage", "HSRect", "HSColor"]) delete globalThis[name]
+        for (const name of ["hs", "HSImage", "HSRect", "HSSize", "HSColor"]) delete globalThis[name]
     }
     return world
 }
