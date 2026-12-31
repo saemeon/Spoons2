@@ -5,10 +5,14 @@
     ],
     "pictures": {
         "RichChooser": [
-            { "file": "pictures/richchooser-standard.png", "alt": "RichChooser with the layout standard: a dark panel with sections, icons and a footer", "caption": "The layout `standard` in the theme Amber", "width": 420 },
-            { "file": "pictures/richchooser-large.png", "alt": "RichChooser with the layout large: large rows and a menu of actions", "caption": "`large` in Graphite, with the menu of actions", "width": 420 },
-            { "file": "pictures/richchooser-compact.png", "alt": "RichChooser with the layout compact: narrow rows with lines between the sections", "caption": "`compact` in Dark Modern of VS Code", "width": 420 },
-            { "file": "pictures/richchooser-spacious.png", "alt": "RichChooser with the layout spacious: a large search field and a violet highlight", "caption": "`spacious` in Violet", "width": 420 }
+            [
+                { "file": "pictures/richchooser-standard.png", "alt": "RichChooser with the layout standard: a dark panel with sections, icons and a footer", "caption": "`standard` in Amber", "width": 420 },
+                { "file": "pictures/richchooser-large.png", "alt": "RichChooser with the layout large: large rows and a menu of actions", "caption": "`large` in Graphite, with the menu of actions", "width": 420 }
+            ],
+            [
+                { "file": "pictures/richchooser-compact.png", "alt": "RichChooser with the layout compact: narrow rows with lines between the sections", "caption": "`compact` in Dark Modern of VS Code", "width": 420 },
+                { "file": "pictures/richchooser-spacious.png", "alt": "RichChooser with the layout spacious: a large search field and a violet highlight", "caption": "`spacious` in Violet", "width": 420 }
+            ]
         ],
         "ScreenEffects": [
             [

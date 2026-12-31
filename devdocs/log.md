@@ -725,3 +725,6 @@ Owner: "the readme is way too long", and it was "really hard to read", with prev
 ## [2026-12-31] done | Pictures of twelve effects in the README
 Asked by the owner: a selection of the best, in a collapsed section, not all 37. Pictures of about 10 KB from the running app, over made-up windows; small figures are shown larger.
 They are three rows of `tools/readme.json`, in the closed part of ScreenEffects.
+
+## [2026-12-31] decision | The README without a table, and with pictures below each title
+Owner, on the README of ae46f6a: "At the moment it still seems like duplicated". So the pictures at the top and the table are gone. The version stands behind the title, the sentence of the table is below it, and the first pictures of a Spoon are always visible there. "Use one" is at the end. This replaces "The table stays" in the entry on the shorter README.

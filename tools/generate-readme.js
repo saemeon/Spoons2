@@ -34,7 +34,8 @@ function summary(description) {
 
 /**
  * What tools/readme.json says: which Spoons come first, and which pictures each one shows.
- * Pictures in a list of their own stand side by side.
+ * The first picture of a Spoon is always visible, the others are in its closed part. Pictures in a list of
+ * their own stand side by side and count as one.
  * @typedef {{ file: string, alt: string, caption?: string, width?: number }} Picture
  * @returns {{ first?: string[], pictures?: Record<string, (Picture | Picture[])[]> }}
  */
@@ -88,14 +89,12 @@ function render({ root = ROOT, slug = repositorySlug(root), docs = docsURL(slug)
         lines.push(`📖 **[Read the documentation for all of these Spoons](${docs})**: every setting, hotkey action and method, with examples.`, "")
     }
 
-    lines.push("| Spoon | Version | What it does |", "| --- | --- | --- |")
     for (const spoon of spoons) {
-        lines.push(`| [${spoon.name}](#${anchor(spoon.name)}) | ${escapeTableCell(spoon.json.version ?? "")} | ${escapeTableCell(spoon.json.description ?? "")} |`)
-    }
-
-    for (const spoon of spoons) {
-        // The heading is in the line that stays visible, so a link to it works while the rest is closed.
-        lines.push("", "<details>", `<summary><h3>${spoon.name}</h3></summary>`, "")
+        // The heading is in the part that stays visible, so a link to it works while the rest is closed. It has
+        // an anchor of its own, since the one that GitHub makes would change with the version.
+        const title = `<a id="${anchor(spoon.name)}"></a>${spoon.name} <sub>${escapeAttribute(spoon.json.version ?? "")}</sub>`
+        lines.push("<details>", `<summary><h3>${title}</h3>${escapeAttribute(spoon.json.description ?? "")}</summary>`, "")
+        const [shown, ...more] = settings.pictures?.[spoon.name] ?? []
 
         let overview = null
         if (spoon.source !== null) {
@@ -109,7 +108,7 @@ function render({ root = ROOT, slug = repositorySlug(root), docs = docsURL(slug)
         const description = overview?.description ? summary(overview.description) : ""
         lines.push(description || spoon.json.description || "")
 
-        for (const each of settings.pictures?.[spoon.name] ?? []) lines.push("", picture(each))
+        for (const each of more) lines.push("", picture(each))
 
         const examples = overview?.examples ?? []
         if (examples.length > 0) {
@@ -121,10 +120,11 @@ function render({ root = ROOT, slug = repositorySlug(root), docs = docsURL(slug)
         if (docs) links.push(`[Documentation](${docs}${encodeURIComponent(spoon.name)}.html)`)
         links.push(`[Source](${spoon.relDir.split(path.sep).map(encodeURIComponent).join("/")})`)
         if (spoon.json.minimumHSVersion) links.push(`Needs Hammerspoon 2 ${spoon.json.minimumHSVersion} or later`)
-        lines.push("", links.join(" · "), "", "</details>")
+        lines.push("", links.join(" · "), "", "</details>", "")
+        if (shown) lines.push(picture(shown), "")
     }
 
-    return lines.join("\n")
+    return lines.join("\n").trimEnd()
 }
 
 /**

@@ -18,4 +18,4 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 ## The README
 
-`npm run readme` writes everything between the markers. It takes a Spoon's description and its first example from the comment at the top of `init.js`; further examples, after a line that begins with `// or`, are only in the documentation. `tools/readme.json` says which Spoons come first and which pictures a Spoon shows.
+`npm run readme` writes everything between the markers. It takes a Spoon's description and its first example from the comment at the top of `init.js`; further examples, after a line that begins with `// or`, are only in the documentation. `tools/readme.json` says which Spoons come first and which pictures a Spoon shows. The first of its pictures, or the first row of them, is always visible; the others are in the closed part.
