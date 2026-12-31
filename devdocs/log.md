@@ -398,3 +398,6 @@ Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and 
 - An added title can take long, so it has 30 seconds. After silence the message says to look before adding again.
 Tried in a copy of Command Layer 0.119.0, with its form and without. Not tried: Hammerspoon and a real server.
 ||||||| 3290558
+
+## [2026-12-31] decision | The name CanvasElements stays
+Owner: "ok use CanvasElements". It says what is inside, in Hammerspoon's own word. Its weak spot: Hammerspoon calls the raw parts of a canvas elements too. Turned down: `CanvasKit`, the name of Google's drawing library for JavaScript; `CanvasBlocks`, less clear; `Elements`, too general.
