@@ -574,3 +574,6 @@ The owner's answer: "Stay outside". Whoever uses the panel shows the next tiles:
 
 ## [2026-12-31] done | A held key types nothing into the app in front
 The owner held `s` in the demo of KeyPanel 0.4.1 with an empty TextEdit document in front, and let it go. The document was "still empty". A key that repeats (`k` under Media) was not reported.
+
+## [2026-12-31] done | A chooser gets its letters after `pause()`
+The owner opened `demo("guide")` of KeyPanel 0.4.1, paused, with an `hs.chooser` over it: a typed `n`, which is also the key of a tile, appeared in the search field. Whether Escape then closed the chooser first and the panel after `resume()` was asked for, but not reported.
