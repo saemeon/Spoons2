@@ -1,0 +1,61 @@
+{
+    "first": [
+        "RichChooser",
+        "ScreenEffects"
+    ],
+    "pictures": {
+        "RichChooser": [
+            {
+                "file": "pictures/richchooser-standard.png",
+                "alt": "RichChooser with the layout standard: a dark panel with sections, icons and a footer",
+                "caption": "The layout `standard` in the theme Amber",
+                "width": 420
+            },
+            {
+                "file": "pictures/richchooser-large.png",
+                "alt": "RichChooser with the layout large: large rows and a menu of actions",
+                "caption": "`large` in Graphite, with the menu of actions",
+                "width": 420
+            },
+            {
+                "file": "pictures/richchooser-compact.png",
+                "alt": "RichChooser with the layout compact: narrow rows with lines between the sections",
+                "caption": "`compact` in Dark Modern of VS Code",
+                "width": 420
+            },
+            {
+                "file": "pictures/richchooser-spacious.png",
+                "alt": "RichChooser with the layout spacious: a large search field and a violet highlight",
+                "caption": "`spacious` in Violet",
+                "width": 420
+            }
+        ],
+        "ScreenEffects": [
+            {
+                "file": "pictures/screeneffects.png",
+                "alt": "Twelve effects of ScreenEffects over two made-up windows: confetti, fireworks, people who carry a banner, a zoo, a disco, a concert, broken glass, a spider in its web, beer, snow on the windows, animals that walk on the windows, and parrots",
+                "caption": "Twelve of the effects, over made-up windows"
+            }
+        ],
+        "KeyPanel": [
+            {
+                "file": "pictures/keypanel-tiles.png",
+                "alt": "KeyPanel with the look tiles: a dark panel of six tiles, each with an icon, a name and its key",
+                "caption": "The look `tiles`, a menu. An arrow leads to more tiles",
+                "width": 596
+            },
+            {
+                "file": "pictures/keypanel-guide.png",
+                "alt": "KeyPanel with the look guide: a strip of small tiles for media, each with its key, and the volume above them",
+                "caption": "The look `guide`, for the keys that can come next. A pin keeps the panel open"
+            }
+        ],
+        "CanvasElements": [
+            {
+                "file": "pictures/canvaselements.png",
+                "alt": "The elements of CanvasElements, in light and dark: texts, icons, key caps, bars, boxes, rows, columns and a sign built from layers",
+                "caption": "The elements, in light and dark"
+            }
+        ]
+    }
+}

@@ -11,7 +11,7 @@ const { RuleTester } = require("eslint")
 
 const { analyseSource, parseJSDoc, addSourceToExample, formatHotkey } = require("../lib/extract")
 const { checkRepository } = require("../validate-spoons")
-const { render, update, summary } = require("../generate-readme")
+const { render, update, summary, firstUsage } = require("../generate-readme")
 const { spoonPage } = require("../generate-docs")
 const plugin = require("../eslint-plugin-spoon")
 const { ROOT } = require("../lib/discover")
@@ -265,6 +265,31 @@ describe("generate-readme", () => {
         assert.match(markdown, /\| \[Example\]\(#example\) \|/)
         assert.match(markdown, /source: "someone\/spoons"/)
         assert.match(markdown, /\(https:\/\/someone\.github\.io\/spoons\/Example\.html\)/)
+    })
+
+    test("closes each Spoon, with its heading in the line that stays visible", () => {
+        const markdown = render({ root: FIXTURES, slug: null, docs: null })
+        assert.match(markdown, /<details>\n<summary><h3>Example<\/h3><\/summary>\n\n/)
+        assert.equal(markdown.split("<details>").length, markdown.split("\n\n</details>").length)
+    })
+
+    test("shows only the first usage of an example", () => {
+        assert.equal(firstUsage("use(1)\n\nmore()\n\n// or, configured:\nuse(2)"), "use(1)\n\nmore()")
+        assert.equal(firstUsage("use(1) // or 2"), "use(1) // or 2")
+    })
+
+    test("puts the Spoons that the settings name first, and shows their pictures", () => {
+        const names = (settings) => [...render({ root: ROOT, slug: null, docs: null, settings }).matchAll(/<h3>(\w+)/g)].map((m) => m[1])
+        assert.deepEqual(names({ first: ["WiiM", "Timers"] }).slice(0, 3), ["WiiM", "Timers", "AutoQuit"])
+        assert.equal(names({})[0], "AutoQuit")
+        const markdown = render({ root: FIXTURES, slug: null, docs: null, settings: { pictures: { Example: [{ file: "a.png", alt: 'A "b"', caption: "Here", width: 9 }] } } })
+        assert.match(markdown, /Here:\n\n<img src="a\.png" alt="A &quot;b&quot;" width="9">/)
+    })
+
+    test("names only pictures and Spoons that exist in tools/readme.json", () => {
+        const { first, pictures } = require("../readme.json")
+        for (const name of [...first, ...Object.keys(pictures)]) assert.ok(fs.existsSync(path.join(ROOT, `${name}.spoon2`)), name)
+        for (const { file, alt } of Object.values(pictures).flat()) assert.ok(alt && fs.existsSync(path.join(ROOT, file)), file)
     })
 
     test("links to the docs site above the list of Spoons, when there is one", () => {

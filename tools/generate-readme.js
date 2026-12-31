@@ -32,6 +32,31 @@ function summary(description) {
     return splitOverview(description).summary
 }
 
+/**
+ * What tools/readme.json says: which Spoons come first, and which pictures each one shows.
+ * @returns {{ first?: string[], pictures?: Record<string, { file: string, alt: string, caption?: string, width?: number }[]> }}
+ */
+function readSettings(root) {
+    const file = path.join(root, "tools", "readme.json")
+    return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {}
+}
+
+/**
+ * The first usage of an example. The others, after a line that begins with `// or`, are on the docs page.
+ */
+function firstUsage(code) {
+    return code.split(/\n\n\/\/ or\b/)[0]
+}
+
+function escapeAttribute(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
+}
+
+function picture({ file, alt, caption, width }) {
+    const image = `<img src="${escapeAttribute(file)}" alt="${escapeAttribute(alt)}"${width ? ` width="${width}"` : ""}>`
+    return caption ? `${caption}:\n\n${image}` : image
+}
+
 function escapeTableCell(text) {
     return String(text).replace(/\|/g, "\\|").replace(/\r?\n/g, " ")
 }
@@ -39,8 +64,10 @@ function escapeTableCell(text) {
 /**
  * The Markdown that goes between the markers.
  */
-function render({ root = ROOT, slug = repositorySlug(root), docs = docsURL(slug) } = {}) {
-    const spoons = findSpoons(root).map(readSpoon).filter((s) => s.json)
+function render({ root = ROOT, slug = repositorySlug(root), docs = docsURL(slug), settings = readSettings(root) } = {}) {
+    const first = settings.first ?? []
+    const place = ({ name }) => first.includes(name) ? first.indexOf(name) : first.length
+    const spoons = findSpoons(root).map(readSpoon).filter((s) => s.json).sort((a, b) => place(a) - place(b))
     const lines = []
 
     lines.push("## The Spoons", "")
@@ -59,7 +86,8 @@ function render({ root = ROOT, slug = repositorySlug(root), docs = docsURL(slug)
     }
 
     for (const spoon of spoons) {
-        lines.push("", `### ${spoon.name}`, "")
+        // The heading is in the line that stays visible, so a link to it works while the rest is closed.
+        lines.push("", "<details>", `<summary><h3>${spoon.name}</h3></summary>`, "")
 
         let overview = null
         if (spoon.source !== null) {
@@ -73,9 +101,11 @@ function render({ root = ROOT, slug = repositorySlug(root), docs = docsURL(slug)
         const description = overview?.description ? summary(overview.description) : ""
         lines.push(description || spoon.json.description || "")
 
+        for (const each of settings.pictures?.[spoon.name] ?? []) lines.push("", picture(each))
+
         const examples = overview?.examples ?? []
         if (examples.length > 0) {
-            const code = examples.map((example) => addSourceToExample(example, spoon.name, slug)).join("\n\n")
+            const code = addSourceToExample(firstUsage(examples[0]), spoon.name, slug)
             lines.push("", "```js", code, "```")
         }
 
@@ -83,7 +113,7 @@ function render({ root = ROOT, slug = repositorySlug(root), docs = docsURL(slug)
         if (docs) links.push(`[Documentation](${docs}${encodeURIComponent(spoon.name)}.html)`)
         links.push(`[Source](${spoon.relDir.split(path.sep).map(encodeURIComponent).join("/")})`)
         if (spoon.json.minimumHSVersion) links.push(`Needs Hammerspoon 2 ${spoon.json.minimumHSVersion} or later`)
-        lines.push("", links.join(" · "))
+        lines.push("", links.join(" · "), "", "</details>")
     }
 
     return lines.join("\n")
@@ -133,4 +163,4 @@ if (require.main === module) {
     }
 }
 
-module.exports = { render, update, summary, BEGIN, END }
+module.exports = { render, update, summary, firstUsage, BEGIN, END }

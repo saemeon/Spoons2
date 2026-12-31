@@ -714,3 +714,10 @@ Checked: 645 tests of ScreenEffects; 5 of 6 faults put in on purpose were found,
 Asked by the owner as the last things before this version stays. `surprise` is a name that stands for any effect, also in a scene, in `clock` and in a link. It is never the same twice in a row, and it gets no options, since most effects refuse a `type` that is not theirs. The fruit ends with a sign such as "18 of 20", which does not come when none was cut.
 
 Checked: 5 of 5 faults put in on purpose were found. On the MacBook's screen with a mouse that a script moved: the sign can be read, longest delay 34 ms.
+
+## [2026-12-31] decision | A shorter README: a table, and each Spoon closed below it
+Owner: "the readme is way too long", and it was "really hard to read", with previews, a list and a section for each Spoon.
+- The table stays, as in the template and in other collections: it is what one scans. Below it each Spoon is a `<details>`, with its pictures, its text and its first example. The other examples are in the documentation.
+- The heading is inside `<summary>`, so links such as `#richchooser`, which Command Layer uses, still work.
+- Order and pictures are in `tools/readme.json`. What is for developers moved to `CONTRIBUTING.md`.
+- `tools/generate-readme.js` differs from the template's now, so a change of it there has to be merged by hand.
