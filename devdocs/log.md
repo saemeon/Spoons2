@@ -649,7 +649,8 @@ Asked by the owner after a look at what other tools have (Desktop Destroyer, Aft
 
 The picture in the README is what the canvases really showed (`imageFromCanvas()`), over two windows drawn by a script.
 
-Checked: 640 tests of ScreenEffects, 637 of them that apply with Yuka in place of our engine too; 20 faults put in on purpose, 17 found, one more after a new check, and two that nobody would see. Longest delay on the MacBook's screen, 15 effects for 5 to 9 seconds each: 42 ms (insects), none over 50 ms, no window left. The link and the clock were tried in the app.
+Checked: 640 tests of ScreenEffects, 637 of them that apply with Yuka in place of our engine too; 20 faults put in on purpose, 17 found, one more after a new check, and two that nobody would see. Longest delay on the MacBook's screen: 42 ms (insects), with the long effects played to their end, no window left. One run of the spider in the corner had three delays over 50 ms, up to 174; two more runs had none (31 and 28 ms), so the cause was elsewhere.
+- A measurement that stopped after 8 seconds had missed that the large web took 26 seconds to spin. It takes 14 now, and the one in the corner 8. The link and the clock were tried in the app.
 
 ## [2026-12-31] decision | RichChooser 0.20.1: 20 points of the menu of actions are over the edge
 The owner wanted it "a bit further to the right", cut at the golden ratio. Seen on the screen, 115 points of 300 outside were "too far", and the owner wanted it "slightly more to the right than before": 20 points, in place of 8. The canvas has as much room at the right as the menu needs, and the menu never leaves the screen at the right.
