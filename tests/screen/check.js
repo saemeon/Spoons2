@@ -250,6 +250,16 @@ parts.looks = [
     [0.5, () => {}],
 ]
 
+// The completion before and after Tab, for whoever compares the pictures: no letter may move.
+parts.completion = ["standard", "compact", "large", "alfred"].flatMap((look) => /** @type {[number, () => void][]} */ ([
+    [0.3, () => { chooser?.hide(); chooser = spoon.demo(look, { screen: () => screen, appearance: "dark", title: "" }).setText("sys") }],
+    [0.4, () => { expect(`${look}: has a text to complete`, chooser.text, "sys"); picture(`27-${look}-completion`) }],
+    [0.3, () => key("tab")],
+    [0.4, () => { expect(`${look}: tab completes it`, chooser.text, "system Settings"); picture(`27-${look}-taken`) }],
+    [0.3, () => key("k", ["cmd"])],
+    [0.4, () => picture(`28-${look}-menu`)],
+]))
+
 parts.settings = [
     [0, () => open({ wrap: true, footer: { buttons: [{ id: "f", label: "F", keys: ["F6"] }] } })],
     [0.3, () => key("up")],

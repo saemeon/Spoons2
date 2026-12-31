@@ -24,6 +24,12 @@ describe("looks", () => {
         assert.deepEqual([menu.labelWeight, menu.colors.accent, menu.colors.background, menu.rowHeight, menu.fieldHeight], ["bold", "#123456", "#654321", 50, 0])
         assert.throws(() => resolve({ menu: { rowHeight: "9" } }, "dark"), /"rowHeight"/)
     })
+    it("say where the menu goes, and change only what they name", () => {
+        assert.deepEqual(resolve({ menu: { shift: { x: -4 } } }, "dark").menu.shift, { x: -4, y: 16 })
+        assert.equal(resolve({ menu: { place: "row" } }, "dark").menu.place, "row")
+        assert.throws(() => resolve({ menu: { place: "left" } }, "dark"), /"menu.place" of a look must be one of: corner, row/)
+        assert.throws(() => resolve({ menu: { shift: { x: "9" } } }, "dark"), /"menu.shift"/)
+    })
     it("take a gradient for an area, but not for a text", () => {
         assert.deepEqual(resolve({ colors: { background: ["#111111", "#222222"] } }, "dark").colors.background, ["#111111", "#222222"])
         assert.throws(() => resolve({ colors: { text: ["#111111", "#222222"] } }, "dark"), /colour "text"/)

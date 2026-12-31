@@ -421,3 +421,9 @@ Screen test: the parts typing, list, buttons, menu, opening, speed and looks pas
 
 ## [2026-12-31] finding | Two sessions on one screen
 A screen run of RichChooser and one of ScreenEffects ran at the same time: a fish is in a picture, and the chooser was closed. Another run got letters that the owner typed elsewhere. `pgrep` before the start does not help against a run that starts later.
+
+## [2026-12-31] done | RichChooser 0.16.0: the completion stands where the text will be, and the menu can be moved
+- The owner saw a gap before the completion. The text of the native field began further left than assumed: 1.1 points at size 18, 1.35 at 13, 0.6 at 28. The rule `28 + 0.95 x size` came from pictures at two sizes. The magnifying glass beside the text grows in steps, so `lib/host/field.js` has a list now, read from the same bar built in Swift.
+- The completion begins where it is in the whole text, not behind the typed part: two letters can stand closer together.
+- `menu.place` is `"corner"` or `"row"`, and `menu.shift` moves the menu from there. All looks have 16 points to the right and down, over the edge of the panel.
+Not seen on the screen yet: `npm run test:screen -- completion` takes a picture before and after Tab.

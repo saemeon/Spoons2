@@ -122,7 +122,11 @@ module.exports = {
      * memory for up to 500 pictures of texts, about 15 MB. `npm run price` in the repository measures the draws.
      *
      * Sizes and colours in a row are values, or names of those in the look. **`menu`** in a look has what is
-     * different in the menu of actions.
+     * different in the menu of actions, and where it goes:
+     *
+     * - `place`: `"corner"` for the lower right corner, above the footer, or `"row"` for level with the highlighted row
+     * - `shift`: `{ x, y }`, how far it is moved from there, to the right and down. The 16 points of the looks here put
+     *   it over the edge of the panel; with `{ x: 0, y: 0 }` it stays inside. It goes no further than `margin` has room
      * @type {Record<string, any>}
      */
     looks,

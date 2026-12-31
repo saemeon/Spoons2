@@ -50,10 +50,12 @@ function hint(context) {
     const { state, look, width } = context
     if (!state.hint) return []
     const frame = textFrame(context)
-    const typed = width(state.text, { textSize: look.fieldSize })
+    const font = { textSize: look.fieldSize }
+    // Where it is once Tab has taken it: two letters can stand closer together than each alone.
+    const typed = width(state.text + state.hint, font) - width(state.hint, font)
     const room = frame.w - typed
     // A text longer than the field is scrolled by it, and then nobody knows where it ends.
-    if (room < look.fieldSize * 2) return []
+    if (frame.w - width(state.text, font) < look.fieldSize * 2) return []
     return flat(text(state.hint, { w: room, height: frame.h, size: look.fieldSize, color: look.colors.hint }), { x: frame.x + typed, y: frame.y })
 }
 

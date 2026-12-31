@@ -1,7 +1,7 @@
 {
     "name": "RichChooser",
     "author": "Simon Niederberger",
-    "version": "0.15.0",
+    "version": "0.16.0",
     "description": "A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions.",
     "minimumHSVersion": "2.0.1"
 }

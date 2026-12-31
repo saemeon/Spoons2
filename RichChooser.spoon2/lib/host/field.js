@@ -4,9 +4,17 @@
 
 "use strict"
 
-// What the native field has left of its text: a margin, the magnifying glass, a gap. Read off
-// pictures at sizes 13 and 18.
-const GLASS = { left: 28, perSize: 0.95 }
+// What the native field has left of its text: 16 of margin, the magnifying glass, a gap of 10, and 2 in the
+// field itself. The glass has steps of its own, here for the sizes of a text from 9 on: read from the
+// same bar, built in Swift (macOS 27.2).
+const BESIDE = 28
+const SMALLEST = 9
+const GLASS = [
+    7.5, 8.5, 9.5, 10, 11, 12.5, 13.5, 14.5, 15, 16, 18, 18.5, 19.5, 20.5, 21, 23, 23.5, 24.5, 25.5, 26,
+    28, 29, 29.5, 30.5, 31.5, 32, 34, 34.5, 35.5, 36.5, 37, 39, 40, 40.5, 41.5, 42.5, 44, 45, 46, 46.5,
+]
+/** How far the text of the native field is from its left edge. */
+const leftOf = (size) => BESIDE + (GLASS[Math.round(size) - SMALLEST] ?? Math.round(size * 1.95) / 2)
 
 /**
  * @typedef {object} Events
@@ -103,7 +111,7 @@ function createField(events, stay = false) {
             native.backgroundColor = clear
             native.placeholderColor = clear
             native.queryColor = HSColor.hex(look.colors.text)
-            const left = GLASS.left + GLASS.perSize * look.fieldSize
+            const left = leftOf(look.fieldSize)
             // Without the line below the field, which is there as soon as there are rows.
             const h = (native.frame?.h ?? 0) - (choices.length ? 1 : 0)
             const x = frame.x - left

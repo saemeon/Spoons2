@@ -74,6 +74,19 @@ describe("the search field", () => {
     })
 })
 
+describe("the place of the native field", () => {
+    it("puts its text where ours is, behind a glass that grows in steps", () => {
+        const left = (fieldSize) => {
+            const field = createField({ onText() {}, onHighlight() {}, onPick() {}, onDismiss() {}, onClose() {} })
+            field.place({ x: 200, y: 0, w: 300, h: 54 }, { fieldSize, colors: { text: "#FFFFFF" } })
+            return 200 - world.native.frame.x
+        }
+        // As read from the same bar, built in Swift; beyond the list it goes on by about as much
+        assert.deepEqual([13, 18, 24, 28, 48].map(left), [39, 44, 51, 54, 74.5])
+        assert.deepEqual([left(17.6), left(60)], [44, 86.5])
+    })
+})
+
 describe("the surface", () => {
     it("measures a text once, and does not remember without end", () => {
         const surface = createSurface({ x: 0, y: 0, w: 9, h: 9 }, () => {})

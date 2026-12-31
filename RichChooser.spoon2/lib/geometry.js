@@ -140,16 +140,29 @@ function fit(look, screen) {
 }
 
 /**
- * Where the menu begins: above the footer at the right, but never over the field. In a short panel
- * it goes past the lower edge, where the canvas has room for the longest list.
+ * Where the menu begins: above the footer at the right, or level with the highlighted row, and moved from
+ * there by its `shift`. It never covers the field, unless it is moved there, and stays on the canvas with
+ * its shadow. In a short panel it goes past the lower edge, where the canvas has room for the longest list.
  * @param {ReturnType<typeof measure>} places
  * @param {any} look
  * @param {number} height Of the menu
  * @returns {{ x: number, y: number }}
  */
-function placeMenu({ panel, field, footer }, look, height) {
-    const bottom = footer?.y ?? panel.y + panel.h
-    return { x: panel.x + panel.w - look.inset - look.menu.width, y: Math.max(field.y + field.h + look.inset, bottom - look.inset - height) }
+function placeMenu({ panel, field, footer, rows }, look, height) {
+    const { menu } = look
+    const corner = (footer?.y ?? panel.y + panel.h) - look.inset - height
+    const row = menu.place === "row" ? rows.find(({ selected }) => selected) : null
+    const y = Math.max(field.y + field.h + look.inset, Math.min(corner, row?.frame.y ?? corner))
+    const canvas = canvasSize(look)
+    /** Moves it as far as the canvas has room for it and its shadow. */
+    const move = (from, by, size, all) => {
+        const last = all - menu.shadow - menu.shadowDrop - size
+        return Math.max(Math.min(from, menu.shadow), Math.min(Math.max(from, last), from + by))
+    }
+    return {
+        x: move(panel.x + panel.w - look.inset - menu.width, menu.shift.x, menu.width, canvas.w),
+        y: move(y, menu.shift.y, height, canvas.h),
+    }
 }
 
 /**

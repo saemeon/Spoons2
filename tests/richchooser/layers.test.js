@@ -59,7 +59,7 @@ describe("settings of the look", () => {
         const { elements } = compose({ geometry: geometry.measure(state, look), state, look, width, image: () => null }, (_, run) => run())
         const designs = Object.fromEntries(texts(elements).map((one) => [one.text, one.textDesign]))
         assert.deepEqual(designs, { T: "monospaced", h: undefined, s: "monospaced", a: "monospaced", b: "monospaced", c: "monospaced", f: "monospaced", g: "monospaced" })
-        assert.deepEqual(measured.filter(([text, design]) => text !== "x" && !design), [])
+        assert.deepEqual(measured.filter(([text, design]) => !["x", "xh", "h"].includes(text) && !design), [])
     })
     it("draw a list of colours as a gradient", () => {
         const colors = { ...LOOK.colors, selection: ["#111111", "#222222"] }
@@ -72,6 +72,13 @@ describe("the field's layers", () => {
     it("put the rest of a completion right behind the text, or nothing without room", () => {
         assert.equal(draw({ text: "ab", hint: "cd" }, only("hint")).elements[0].frame.x, 10 + LOOK.fieldPadding + 20)
         assert.deepEqual(draw({ text: "a".repeat(18), hint: "cd" }, only("hint")).elements, [])
+    })
+    it("put it where it is once it is taken, when two letters stand closer together", () => {
+        const look = only("hint")
+        const state = { text: "T", rows: [], selected: 0, scroll: 0, hovered: -1, title: "", hint: "o", chips: [] }
+        const width = (text) => ({ T: 11, o: 10, To: 19 })[text]
+        const { elements } = compose({ geometry: geometry.measure(state, look), state, look, width, image: () => null }, (_, run) => run())
+        assert.equal(elements[0].frame.x, 10 + LOOK.fieldPadding + 9)
     })
     it("tint a part of the text, and leave out one that is not there", () => {
         const { elements } = draw({ text: "abcd", chips: [{ from: 1, to: 3 }, { from: 2, to: 9 }, { from: 3, to: 3 }] }, only("chips"))
