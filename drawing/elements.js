@@ -78,9 +78,6 @@ function text(value, { size, w, height = lineHeight(size), align = "left", font,
     return { w: wide, h: height, layers: [{ text: value, frame: box(0, 0, wide, height), size, align, font, ...style }] }
 }
 
-/** `text` with its size apart. Only RichChooser uses it, until it takes `text`; it is not in the entry. */
-const line = (value, { w, h }, style) => text(value, { w, height: h, ...style })
-
 /** How strong an icon is drawn that cannot be used now. */
 const FAINT = 0.4
 
@@ -107,4 +104,4 @@ function keycap(value, { size, height, color, w, padding = 0, font, ...style }, 
     return { w: wide, h: height, layers: [{ box: frame, ...style }, { text: value, frame, size, color, font }] }
 }
 
-module.exports = { framed, text, line, icon, keycap, FAINT, row, column, SPARE }
+module.exports = { framed, text, icon, keycap, FAINT, row, column, SPARE }

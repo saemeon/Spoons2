@@ -488,3 +488,9 @@ Screen test: the parts typing, list, buttons, menu, opening, speed and looks pas
 
 ## [2026-12-31] finding | Two sessions on one screen
 A screen run of RichChooser and one of ScreenEffects ran at the same time: a fish is in a picture, and the chooser was closed. Another run got letters that the owner typed elsewhere. `pgrep` before the start does not help against a run that starts later.
+
+## [2026-12-31] decision | The name CanvasElements stays
+Owner: "ok use CanvasElements". It says what is inside, in Hammerspoon's own word. Its weak spot: Hammerspoon calls the raw parts of a canvas elements too. Turned down: `CanvasKit`, the name of Google's drawing library for JavaScript; `CanvasBlocks`, less clear; `Elements`, too general.
+
+## [2026-12-31] done | `line` is out of the core
+RichChooser 0.15.0 uses `text` and `row`, so nothing used `line` any more. The versions of the Spoons stay: only an unused function is gone from their copies.

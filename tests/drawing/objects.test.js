@@ -5,7 +5,7 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { flat, whole, changes, matrix } = require("../../drawing/objects.js")
-const { framed, text, line, icon, keycap, FAINT, row, column } = require("../../drawing/elements.js")
+const { framed, text, icon, keycap, FAINT, row, column } = require("../../drawing/elements.js")
 const { sign, shaded, SHADOW } = require("../trial/sign.js")
 
 const width = (text) => text.length * 10
@@ -82,10 +82,10 @@ describe("the ready-made elements", () => {
         assert.equal("withShadow" in flat(framed(SIZE, { fill: "#111111" }), HOME)[0], false)
     })
     it("draw a line of text in the middle of its height, at the left unless told otherwise", () => {
-        const [one] = flat(line("a\nb", SIZE, { size: 10, color: "#111111", font: { textWeight: "bold" } }), HOME)
+        const [one] = flat(text("a\nb", { w: SIZE.w, height: SIZE.h, size: 10, color: "#111111", font: { textWeight: "bold" } }), HOME)
         // 12 high in 30
         assert.deepEqual([one.text, one.frame, one.textAlignment, one.textWeight, one.textLineBreak], ["a b", { x: 0, y: 9, w: 100, h: 12 }, "left", "bold", "truncateTail"])
-        assert.equal(flat(line("a", SIZE, { size: 10, color: "#111111", align: "right" }), HOME)[0].textAlignment, "right")
+        assert.equal(flat(text("a", { w: SIZE.w, height: SIZE.h, size: 10, color: "#111111", align: "right" }), HOME)[0].textAlignment, "right")
     })
     it("draw an icon, faintly when told", () => {
         assert.deepEqual([flat(icon("i", SIZE), HOME)[0].imageAlpha, flat(icon("i", SIZE, FAINT), HOME)[0].imageAlpha], [1, 0.4])
@@ -100,10 +100,6 @@ describe("the ready-made elements", () => {
         assert.deepEqual([thing.w, thing.h], [31, 12])
         const [one] = flat(thing, HOME)
         assert.deepEqual([one.text, one.textAlignment, one.textWeight], ["a b", "left", "bold"])
-    })
-    it("give a text a fixed width without measuring it, as `line` does", () => {
-        const style = { size: 10, color: "#111111", align: "right" }
-        assert.deepEqual(text("a", { ...style, w: 100, height: 30 }), line("a", SIZE, style))
     })
     it("put a box around an object, with padding", () => {
         const thing = framed({ ...SIZE, layers: [{ box: { x: 0, y: 0, ...SIZE }, fill: "#222222" }] }, { fill: "#111111", padding: { x: 10, y: 4 } })
