@@ -629,3 +629,9 @@ All hits together tell exactly where a beat can be, but often as well between tw
 
 ## [2026-12-31] done | The races have a finish, 0.16.0
 A post comes up from the ground and sees whose nose is first over the line (`actors/finish.js`). It shows the number, throws confetti, and the cup flies to the winner: that is the `Prop` that people use for presents, so a jockey takes it into the hand and a greyhound into the mouth. The engine did not change.
+
+## [2026-12-31] done | A concert, 0.17.0
+`concert`: a singer, a guitar, a bass and drums on a stage that rolls in, with the crowd and the light of the disco. All are on the beat, and `listen("concert")` starts it in time with the music. The name on the stage is the setting `concert`, or `text`.
+- An instrument is a thing like the trumpet. New: what a thing does can also move the legs and lean the body, as a gesture could before.
+- The crowd is a file of its own now (`lib/crowd.js`), for both effects. `lights()` can do without the ball.
+- The drums stand by the shoulders of who plays them: at fixed heights, the sticks went past them.

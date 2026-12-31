@@ -65,7 +65,7 @@ describe("the light of a disco", () => {
         assert.equal(inSight(after(parts)).length, 0)
     })
     it("never flashes: what covers much of the screen gets brighter or darker slowly", () => {
-        for (const bpm of [40, 120, 220]) for (const { element, steps } of lights(SIZE, always(0.5), bpm)) {
+        for (const bpm of [40, 120, 220]) for (const { element, steps } of [true, false].flatMap((hasBall) => lights(SIZE, always(0.5), bpm, { hasBall }))) {
             const alphaOf = ({ fillColor, fillGradientColors }) => (fillColor ?? fillGradientColors?.[0])?.alpha
             let alpha = alphaOf(element)
             for (const { seconds, to } of [...steps].sort((a, b) => a.at - b.at)) {

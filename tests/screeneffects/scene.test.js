@@ -200,11 +200,11 @@ describe("the effects with actors", () => {
         assert.deepEqual([{}, { type: "elephant" }, { type: "fish" }, { type: "penguin" }, { type: "rabbit" }].map(count), [12, 4, 14, 7, 5])
         assert.throws(() => effects.zoo(SCREEN, seeded(1), { type: "lion" }), /no animal "lion" in the zoo, only elephant, fish, penguin, rabbit/)
     })
-    it("dancers and disco: all begin to dance together, on the beat, and stop together", () => {
+    it("dancers, disco and concert: all begin to dance together, on the beat, and stop together", () => {
         // At 100 a minute a beat takes 0.6 seconds. The 4.6 seconds to come end on the eighth beat, at 4.8.
         // The dance begins 0.1 earlier, at the first tick after that, and lasts 32 beats, or 19.2 seconds.
-        for (const name of ["dancers", "disco"]) for (const style of ["drawn", "paper"]) {
-            const { actors } = effects[name](SCREEN, seeded(1), { style, bpm: 100 })
+        for (const name of ["dancers", "disco", "concert"]) for (const style of ["drawn", "paper"]) {
+            const { actors } = effects[name](SCREEN, seeded(1), { style, bpm: 100, text: "Us" })
             const seen = []
             for (let tick = 1; tick <= 420; tick++) {
                 for (const actor of actors) actor.update(TICK)
@@ -238,6 +238,29 @@ describe("the effects with actors", () => {
         for (let tick = 0; tick < 420; tick++) for (const actor of actors) actor.update(TICK)
         assert.ok(crowd.every((one, index) => one.position.x < 900 === starts[index] < 900 && one.isGone(SCREEN)))
         assert.ok(parts.length > 100)
+    })
+    it("concert: four play on a stage that they come and leave with, before the crowd of the disco", () => {
+        for (const seed of [1, 2, 3]) {
+            const { actors, parts } = effects.concert(SCREEN, seeded(seed), { bpm: 120, text: "Us" })
+            const [band, crowd] = [actors.slice(0, 4), actors.slice(4)]
+            const names = ({ sprite }) => sprite.look.limbs.map(({ name }) => name)
+            assert.deepEqual(["platform", "g-guitar", "g-guitar", "ball"].map((name, index) => names(band[index]).includes(name)), [true, true, true, true])
+            assert.deepEqual([crowd.length, names(crowd[0])], [18, ["farArm", "torso", "head", "hair", "nearArm"]])
+            const { facing } = band[0].sprite
+            // The stage reaches from 240 behind the drummer to 420 ahead, and its floor is 24 under the drummer's feet.
+            const apart = () => band.map(({ position }) => Math.round((position.x - band[0].position.x) * facing))
+            const start = apart()
+            assert.ok(start.every((way) => way > -240 && way < 420), start.join())
+            assert.deepEqual(band.map(({ position }) => Math.round(position.y - band[0].position.y)), [0, 24, 24, 24])
+            for (let tick = 0; tick < 420; tick++) {
+                for (const actor of actors) actor.update(TICK)
+                assert.deepEqual(apart(), start)
+                // The middle of the stage is 90 ahead of the drummer, and stands in that of the screen.
+                if (tick === 100) assert.ok(Math.abs(band[0].position.x + facing * 90 - 900) < 25, `${band[0].position.x}`)
+            }
+            // No ball, so no mirrors
+            assert.equal(parts.length, 1 + 7 + 12)
+        }
     })
     it("rocket: comes straight up, stands while it smokes, and flies away faster and faster", () => {
         const { actors: [rocket], parts } = effects.rocket(SCREEN, seeded(1), {})

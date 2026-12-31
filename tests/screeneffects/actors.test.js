@@ -13,6 +13,7 @@ const { flock } = require("../../ScreenEffects.spoon2/lib/actors/flock.js")
 const { human, acting, BODIES } = require("../../ScreenEffects.spoon2/lib/kinds/human/human.js")
 const { stoop } = require("../../ScreenEffects.spoon2/lib/kinds/human/arms.js")
 const { birdOf, LOOKS } = require("../../ScreenEffects.spoon2/lib/kinds/bird.js")
+const { lead, bass, microphone, drums } = require("../../ScreenEffects.spoon2/lib/kinds/band.js")
 const { decks } = require("../../ScreenEffects.spoon2/lib/kinds/decks.js")
 const moves = require("../../ScreenEffects.spoon2/lib/kinds/human/moves.js")
 const { sign, clothPole, trumpet, trombone, drum, placard, megaphone, flag, shield, HOLD } = require("../../ScreenEffects.spoon2/lib/kinds/things.js")
@@ -427,6 +428,35 @@ describe("the kinds of actors", () => {
             // 11 and 2.5 more to each side on the beat, which is at 0 and in the middle of the round
             near([0, 0.25, 0.5, 0.75].map(wide), [27, 22, 27, 22])
         }
+    })
+    it("human: a band moves with its instruments, and hits the drums on the beat", () => {
+        const middle = (points) => [0, 1].map((axis) => points.reduce((sum, point) => sum + point[axis], 0) / points.length)
+        const away = ([x, y], [a, b]) => Math.hypot(x - a, y - b)
+        const plays = (body, has) => {
+            const { animations } = acting(always(0), { body, has, does: { play: { stands: true, seconds: 1, speed: 0, lasts: 1, next: ["play"] } } })
+            return (phase) => frameAt(animations.play.frames, phase)
+        }
+        for (const body of /** @type {const} */ (["man", "woman", "child", "paper"])) {
+            const [guitar, low, sings, drum] = [lead, bass, microphone, drums("Us")].map((has) => plays(body, has))
+            for (let step = 0; step < 16; step++) {
+                const phase = step / 16
+                // All stand on the ground, and the instrument leans with the body.
+                for (const at of [guitar, low, sings]) assert.ok(Math.abs(Math.max(...[...at(phase).farLeg, ...at(phase).nearLeg].map(([, y]) => y))) < 1e-9)
+                for (const at of [guitar, low]) assert.ok(away(middle(at(phase)["g-guitar"]), middle(at(phase).torso)) < 28, `${body} at ${phase}`)
+                const face = middle(sings(phase).head)
+                const mouth = away(middle(sings(phase).ball), face)
+                assert.ok(mouth > 8 && mouth < 32, `${body} at ${phase}: ${mouth}`)
+            }
+            // The snare comes on the second beat of a round, and the cymbal on the first: there the stick is on it.
+            const tip = (points) => points.reduce((all, one) => one[0] > all[0] ? one : all)
+            const snare = (phase) => away(tip(drum(phase).nearStick), middle(drum(phase).snare.slice(0, 2)))
+            const crash = (phase) => away(tip(drum(phase).farStick), middle(drum(phase).crash))
+            assert.ok(snare(0.5) < 7 && snare(0) > 18, `${body}: ${snare(0.5)} ${snare(0)}`)
+            assert.ok(crash(0) < 9 && crash(0.5) > 18, `${body}: ${crash(0)} ${crash(0.5)}`)
+        }
+        // The guitarist leans to both sides.
+        const lean = (phase) => middle(plays("man", lead)(phase).head)[0]
+        assert.ok(Math.abs(lean(0.25) - lean(0.75)) > 8, `${lean(0.25)} ${lean(0.75)}`)
     })
     it("human: a paper one leans from side to side when it walks, but not when it holds something", () => {
         // The head is 80 up: 101, less the 21 that the legs are shorter. 2 * 80 * sin(4°) = 11

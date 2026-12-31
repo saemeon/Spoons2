@@ -1,6 +1,6 @@
 /**
  * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
- * falling emoji, a flock of birds, galloping horses, a horse race, a greyhound race, a beaver, people who walk by, a disco, a present, or a banner with your text that
+ * falling emoji, a flock of birds, galloping horses, a horse race, a greyhound race, a beaver, people who walk by, a disco, a concert, a present, or a banner with your text that
  * people carry or a plane pulls. An effect takes no clicks and no
  * keys, so you can go on working under it. It removes itself when it is over: the animals after
  * they have crossed the screen, and the others after 3 to 10 seconds.
@@ -71,7 +71,13 @@ const effects = module.exports = {
     gift: "🎁🌹🎈🎂",
 
     /**
-     * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
+     * The name of the band at the `concert` when `play()` gets no text.
+     * @type {string}
+     */
+    concert: "The Beavers",
+
+    /**
+     * The tempo of `disco`, `concert` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
      * `tap()` and `listen()` set it.
      * @type {number}
      */
@@ -157,6 +163,11 @@ const effects = module.exports = {
             pressed: () => play("disco"), message: "Disco",
             icon: { symbol: "music.note" }, keywords: ["dance", "party", "music", "ball", "lights", "dj"],
         },
+        /** Lets a rock band play on a stage, before a crowd. */
+        concert: {
+            pressed: () => play("concert"), message: "Concert",
+            icon: { symbol: "guitars" }, keywords: ["band", "rock", "music", "stage", "drums", "party"],
+        },
         /** One beat of the song that you hear: press it eight times, and the disco starts in time with it. */
         tap: {
             pressed: () => tap(), message: "Tap the Beat",
@@ -166,6 +177,11 @@ const effects = module.exports = {
         listen: {
             pressed: () => listen(), message: "Dance to the Music",
             icon: { symbol: "ear" }, keywords: ["disco", "tempo", "bpm", "beat", "listen", "spotify"],
+        },
+        /** Listens in the same way, and starts the concert. */
+        listenConcert: {
+            pressed: () => listen("concert"), message: "Concert to the Music",
+            icon: { symbol: "music.mic" }, keywords: ["band", "rock", "tempo", "bpm", "beat", "listen", "spotify"],
         },
         /** Lets people run in, dance in a row and run on. */
         dancers: {
@@ -214,17 +230,17 @@ const effects = module.exports = {
  * for a name it does not know.
  *
  * The options are `text`, what falls in `"emoji"`, stands on the `"banner"` or is
- * demanded in the `"protest"` (with `|` between the slogans), or is the `"gift"`, in place of the
+ * demanded in the `"protest"` (with `|` between the slogans), is the `"gift"`, or the name of the band at the `"concert"`, in place of the
  * settings, `type`, how the banner comes: `"signs"`, `"cloth"`, `"bunting"` or `"plane"`, or how the gift gets to
  * the other one: `"hand"` or `"found"`, or which animals of the zoo come: `"elephant"`, `"fish"`, `"penguin"` or `"rabbit"`
  * in place of some of each, `style`, how people look: `"drawn"`, or `"paper"` for ones that
  * are cut out of paper, or the birds: `"drawn"`, `"paper"`, `"parrot"`, `"gull"`, `"swan"` or
  * `"goose"`, `colors`, those of the banner: `"party"`, `"pastel"`, `"gold"` or `"forest"`,
- * `bpm`, the tempo of `"disco"` and `"dancers"` in beats per minute, `band`, whether
+ * `bpm`, the tempo of `"disco"`, `"concert"` and `"dancers"` in beats per minute, `band`, whether
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
  * `screen` only.
- * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"horserace"`, `"dograce"`, `"beaver"`, `"people"`, `"runners"`, `"disco"`, `"dancers"`, `"protest"`, `"chase"`, `"gift"`, `"zoo"`, `"rocket"` or `"banner"`, or a list
+ * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"horserace"`, `"dograce"`, `"beaver"`, `"people"`, `"runners"`, `"disco"`, `"concert"`, `"dancers"`, `"protest"`, `"chase"`, `"gift"`, `"zoo"`, `"rocket"` or `"banner"`, or a list
  * @param {{ text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
@@ -266,16 +282,18 @@ function tap() {
 }
 
 /**
- * Listens for nine seconds to what the Mac plays, from any app, then sets `bpm` and starts a disco on
+ * Listens for nine seconds to what the Mac plays, from any app, then sets `bpm` and starts a disco, or the effect that you name, on
  * the beat. It says so on the screen when it hears no clear beat. No sound is kept.
  *
  * It needs the permission Screen & System Audio Recording for Hammerspoon 2, and the Xcode command line
  * tools, with which it builds a small program the first time. A slow or fast song may be counted twice
  * as fast or half as fast. `stop()` ends it.
+ * @param {string} [name] The effect to start, such as `"concert"`
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
-function listen() {
+function listen(name = "disco") {
     if (listening) return effects
+    if (!Object.hasOwn(known, name)) throw new Error(`ScreenEffects: there is no effect "${name}"`)
     const run = listening = /** @type {{ timer?: HSTimer }} */ ({})
     const say = (message) => { hs.ui.alert(message).show() }
     const end = (message) => {
@@ -293,7 +311,7 @@ function listen() {
         const since = hs.timer.secondsSinceEpoch() + DRAWING - at - found.first - effects.soundDelay
         run.timer = hs.timer.doAfter(Math.ceil(since / beat) * beat - since, () => {
             end()
-            play("disco")
+            play(name)
         })
     }).catch((error) => end(error.message))
     return effects

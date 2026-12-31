@@ -16,9 +16,10 @@ const { arm } = require("./human/arms.js")
  * mouth and an ear are.
  * @typedef {{ size: number, far: Corner, near: Corner, mouth: Corner, ear: Corner }} Pose
  *
- * `limbs` are for someone of a size. `use` gives the arms that hold it, and the points of its limbs, at a phase of a double step. The
+ * `limbs` are for someone of a size. `use` gives the arms that hold it, and the points of its limbs, at a phase of a double step. It can give `legs` and more
+ * of a posture too, and then the thing leans with the body. The
  * limbs lie between the head and the near arm.
- * @typedef {{ limbs: (size: number) => import("../sprites/sprite.js").Limb[], use: (phase: number, pose: Pose) => { far: Arm, near: Arm, frame: import("../sprites/animation.js").Frame } }} Thing
+ * @typedef {{ limbs: (size: number) => import("../sprites/sprite.js").Limb[], use: (phase: number, pose: Pose) => import("./human/arms.js").Posture & { frame: import("../sprites/animation.js").Frame } }} Thing
  */
 
 // Whatever the size of the human: how high the middle of a sign is, in points of the world, how

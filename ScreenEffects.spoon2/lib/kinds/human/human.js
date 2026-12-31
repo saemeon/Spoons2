@@ -102,7 +102,9 @@ function frame(body, hair, use, phase, { stands = false, posture = null, wobble 
         // Not drawn: where a thing is that they hold (see ../../actors/prop.js)
         hand: [hand],
     }
-    if (posture?.legs) all = placed(all, body, up([0, -42]), posture)
+    // Who uses a thing can move with it too.
+    const moving = posture ?? using
+    if (moving.legs) all = placed(all, body, up([0, -42]), /** @type {import("./arms.js").Posture} */ (moving))
     if (!wobble) return all
     // From one foot to the other, once in a double step
     const lean = radians(wobble * Math.sin(2 * Math.PI * phase))

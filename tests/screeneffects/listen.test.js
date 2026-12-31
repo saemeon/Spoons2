@@ -98,6 +98,15 @@ describe("dancing to the music", () => {
         world.advance(0.05)
         assert.equal(world.open().length, 1)
     })
+    it("starts the concert instead, when it is asked to", async () => {
+        answer = async () => ({ stdout: JSON.stringify({ at: 990.95, hits: song(100, 0.2), middles: song(100, 0.2) }) })
+        effects.bindings.listenConcert.pressed()
+        await settled()
+        world.advance(0.2)
+        const texts = world.open()[0].elements.map(({ image }) => image?.text).filter(Boolean)
+        assert.deepEqual([...new Set(texts)], ["The Beavers"])
+        assert.throws(() => effects.stop().listen("hail"), /no effect "hail"/)
+    })
     it("waits longer for a loudspeaker that plays late", async () => {
         // The beats of the test before, 0.25 later: at 999.8 and at 1000.4
         answer = async () => ({ stdout: JSON.stringify({ at: 990.95, hits: song(100, 0.2), middles: song(100, 0.2) }) })
