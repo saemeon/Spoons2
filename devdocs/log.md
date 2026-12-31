@@ -662,3 +662,10 @@ Tried in the app with the dead key ¨ of the Swiss keyboard, which composes as a
 Asked by the owner after the finding above. While a letter is unfinished, the placeholder and the completion are gone, the menu of actions closes, and page up, page down, the arrow keys, tab and the keys of buttons and actions are given back.
 - `lib/host/field.js` compares the text of the field in accessibility with the one it knows, every 0.05 s while the chooser is open. One look took about 0.1 ms. The field sends no events that could be used in place of that.
 - Seen in the app with ¨ and u, and with ^. That the keys are given back is only tested against the fake `hs`. Not tried with a real input method.
+
+## [2026-12-31] done | KeyPanel 0.4.3: documentation checked against the code
+Asked by the owner. The examples and the statements were run against the stand-in. No behaviour changed.
+- Misleading: `repeat` was described without saying that it needs `stay` or `leads`; alone it does nothing.
+- Not said before: what the arrows, Return and a click on a tile do; that other keys go to the app in front; what `"away"` means; that `guide` shows no description; what the context of a layer has.
+- The text in the README says now what it is good for. The page has examples for levels, a guide that waits, and drawing on tiles. `tests/keypanel/docs.test.js` runs all of them as they are written.
+- The pictures for the README are missing: the session may not record the screen.
