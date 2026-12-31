@@ -329,6 +329,42 @@ Corrected: `whole` fades an object as one only when it has a shadow. Without one
 ## [2026-12-31] done | CommandLayer uses VoiceInput and WiiM
 It listens through the Spoon VoiceInput and removed its own listener (its commit 0ed3d99), and takes the WiiM plugin that the Spoon brings (739d1ee).
 
+## [2026-12-31] decision | MediaStack: one Spoon for Plex, qBittorrent, Radarr and Sonarr
+Owner: "I really think I want 'arr' spoon that holds like plex, qubit, torrent, radar, sonar, etc. Like the whole stack", and to the proposal: "yes. we can still iterate and change". Agreed:
+- The name `MediaStack`, since `arr` does not cover Plex and qBittorrent.
+- 0.1 reads only, but for pausing and resuming a torrent. What changes something comes next, each with a question first.
+- `commandLayer` is a list of four plugins, so that `plex.watch`, `plex.address` and the switch of each service stay. Command Layer has to accept a list for that.
+- Keys are in `hs.keychain`, one for each address, and typed into a macOS dialog that hides them. Turned down: `security` in the terminal, as Command Layer has it. It keeps today's Plex token, but any program of the person can ask `security` for it.
+
+## [2026-12-31] finding | What exists for a media stack
+No Spoon covers it; the nearest is TorrentToQbit (manos/Spoons, Hammerspoon 1), which sends torrent files. The Raycast extensions for the four are MIT and were read closely, after the owner's idea to "scan raycast extension and mirror them if designed well". Taken: the views (search with a mark for what is there, queue, coming up, missing, status, what is playing). No code was copied. Done differently:
+- Their Sonarr queue asks for no page size, and Sonarr then gives 10. It does not group a season either, which has one entry for each episode.
+- They load the whole library to mark what is there; the search gives an `id` above 0 for it.
+- `timeleft` is "02:03:04" below a day and "1.02:03:04" above. Radarr's missing films include some that are not out yet (`isAvailable`).
+- Left out: deleting a torrent with its files, sort and display options, tags, a second server.
+
+## [2026-12-31] done | MediaStack 0.1.0
+Tested against made-up servers, the requests with the real curl against a server on this Mac, and the four plugins in Command Layer's own kernel (its checkout at 49eedf5). Not tried: in Hammerspoon, the dialog for a key, and any real server.
+Changed from the plugins: `watch ` shows the typed title in its row (it read `Watch ${title}`), `radarr ` and `sonarr ` show results instead of only opening the search in the browser, and a key is asked for in a dialog instead of the terminal.
+
+## [2026-12-31] decision | The launcher plugins of MediaStack are on at first
+Who loads the Spoon wants its plugins, so they no longer switch themselves off. Commands need an address before they show, and nothing is asked of a server without one. `<name>.enabled` still switches one off. Raised by the Command Layer session, decided here; the owner has not been asked.
+Tried in a copy of Command Layer 0.117.0 (e1bf5f9) without its own four plugins, through its `withPlugin()`: all four load without a problem, with made-up servers.
+
+## [2026-12-31] done | CanvasElements names mistakes
+Owner's yes. A setting that is missing, unknown or of the wrong kind throws an error that names it, also in a layer of a nested object. Before, a text without a size had no place and was simply not drawn. The checks are a table in `CanvasElements.spoon2/lib/check.js`, not in the core: RichChooser and KeyPanel check their looks themselves and draw often.
+
+## [2026-12-31] finding | What an element library needs: arranging, then a bar
+Asked by the owner. 13 drawing tools and about 45 Hammerspoon projects were looked at by two agents, and mpltablekit here. No library of elements for `hs.canvas` was found. The tools have rows, columns and padding in common; the projects draw a progress or level bar most of all that we lack. The proposal is in `elements-scope.md`.
+
+## [2026-12-31] decision | CanvasElements gets arranging and a bar, 0.2.0
+Owner: "Build both steps." `line` is now `text`, which is as wide as it needs; `row` and `column` make one object of several; `framed` goes around an object with `padding`; `bar` shows a share. `bar` is only in the Spoon, since no Spoon here needs it.
+`row` and `column` are in the core although only RichChooser needs them: it has one of its own. It is on a branch of its own, so `line` stays in `drawing/elements.js` until it moves over. KeyPanel uses `text` already (0.4.1).
+16,000 random panels of RichChooser and KeyPanel are drawn as before. The new gallery was seen in Hammerspoon with the owner's yes, light and dark; it took 14 ms to show. The recipes were run only against a stand-in.
+
+## [2026-12-31] finding | `line` of CanvasElements was published for some hours
+0.1.0 was pushed with `line` (5c01286), before 0.2.0 renamed it to `text`. The rename stays: the documentation says that names may change, and 0.2.0 follows on the same day.
+
 ## [2026-12-31] finding | 30 signs do not stall as pictures
 ScreenEffects 0.8.0 draws with the shared core. Signs, placards, flags, the text of a cloth and emoji are objects of it (`lib/sprites/things.js`); `player.js` draws each once and moves the picture. A figure whose outline keeps its shape is only moved: 86 outlines at a tick, before 374, for 30 signs of paper people.
 On the MacBook's screen, 30 signs, longest delay and delays over 50 ms. Before: 80 ms, 28 (drawn, 8 s) and 94 ms, 108 (paper, 12 s). After: 35 and 32 ms, none (drawn); 37 and 33 ms, none (paper). One more run of the drawn ones, right after Hammerspoon had read its configuration anew, had one delay of 66 ms. The protest of paper people: 31 ms.

@@ -3,7 +3,7 @@
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
-const { FAINT, framed, icon, keycap, line } = require("../drawing/elements.js")
+const { FAINT, framed, icon, keycap, text } = require("../drawing/elements.js")
 
 /**
  * A layer that draws on some tiles.
@@ -17,6 +17,9 @@ function onTiles(where, draw) {
 }
 
 const everyTile = (draw) => onTiles(() => true, draw)
+
+/** A text in its place in a tile. */
+const line = (value, { w, h }, size, color) => text(value, { w, height: h, size, color })
 
 const tiles = everyTile(({ frame }, { look }) =>
     flat(framed(frame, { fill: look.colors.tile, radius: look.tileRadius, border: look.colors.tileBorder }), frame))
@@ -35,10 +38,10 @@ const keys = everyTile(({ key, parts }, { look }) => key && parts.key ? flat(key
 }), parts.key) : [])
 
 const labels = everyTile(({ row, parts }, { look }) =>
-    parts.label ? flat(line(row.label, parts.label, { size: look.labelSize, color: row.enabled === false ? look.colors.dim : look.colors.text }), parts.label) : [])
+    parts.label ? flat(line(row.label, parts.label, look.labelSize, row.enabled === false ? look.colors.dim : look.colors.text), parts.label) : [])
 
 const descriptions = everyTile(({ row, parts }, { look }) =>
-    row.description && parts.description ? flat(line(row.description, parts.description, { size: look.descriptionSize, color: look.colors.dim }), parts.description) : [])
+    row.description && parts.description ? flat(line(row.description, parts.description, look.descriptionSize, look.colors.dim), parts.description) : [])
 
 /** What a pick does to the panel: an arrow leads to other rows, a pin keeps it open. */
 const markOf = (row) => row.leads ? "chevron.right" : row.stay ? "pin" : null

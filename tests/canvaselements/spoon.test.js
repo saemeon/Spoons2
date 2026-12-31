@@ -75,21 +75,40 @@ describe("show", () => {
         assert.deepEqual([world.order, world.alive.size], [[outer, element.canvas], 0])
     })
     it("says what is wrong, and leaves nothing behind", () => {
-        assert.throws(() => spoon.show(/** @type {any} */ ({ layers: [] })), /needs w and h/)
+        assert.throws(() => spoon.show({ w: 0, h: 5, layers: [] }), /needs w and h above 0/)
         assert.throws(() => spoon.show({ w: 1, h: 1, layers: [{ circle: 1 }] }, { x: 0, y: 0 }), /needs one of/)
         assert.equal(world.alive.size, 0)
     })
 })
 
+describe("a bar", () => {
+    const style = { fill: "#111111", track: "#222222" }
+    const widths = (value, size = { w: 100, h: 10 }, more = {}) => spoon.bar(value, size, { ...style, ...more }).layers.map(({ box }) => box.w)
+
+    it("shows its share above the track", () => {
+        const thing = spoon.bar(0.6, { w: 100, h: 10 }, style)
+        assert.deepEqual([thing.w, thing.h, thing.layers.map((one) => [one.fill, one.radius])], [100, 10, [["#222222", 5], ["#111111", 5]]])
+        assert.deepEqual([widths(0.6), widths(1)], [[100, 60], [100, 100]])
+    })
+    it("has only its track at 0, and is never shorter than its round ends", () => {
+        assert.deepEqual([widths(0), widths(0.02), widths(0.02, undefined, { radius: 0 })], [[100], [100, 10], [100, 2]])
+    })
+    it("has no larger radius than fits", () => {
+        assert.deepEqual(spoon.bar(1, { w: 4, h: 10 }, { ...style, radius: 50 }).layers.map((one) => one.radius), [2, 2])
+    })
+})
+
 describe("the Spoon", () => {
-    it("offers what the core has for drawing, and four functions of its own", () => {
-        assert.deepEqual(Object.keys(spoon).sort(), [...Object.keys(core).filter((name) => !OURS.includes(name)), "show", "textWidth", "demo", "shutdown"].sort())
+    it("offers what the core has for drawing, and five functions of its own", () => {
+        assert.deepEqual(Object.keys(spoon).sort(), [...Object.keys(core).filter((name) => !OURS.includes(name)), "show", "textWidth", "demo", "shutdown", "bar"].sort())
     })
     it("gives what the core gives", () => {
         const width = (text) => text.length * 10
         const style = { size: 13, height: 24, color: "#111111", padding: 3 }
         assert.deepEqual(spoon.framed({ w: 1, h: 2 }, { fill: "#111111" }), core.framed({ w: 1, h: 2 }, { fill: "#111111" }))
-        assert.deepEqual(spoon.line("a", { w: 1, h: 2 }, { size: 3, color: "#111111" }), core.line("a", { w: 1, h: 2 }, { size: 3, color: "#111111" }))
+        assert.deepEqual(spoon.text("a", { size: 3, color: "#111111" }, width), core.text("a", { size: 3, color: "#111111" }, width))
+        assert.deepEqual(spoon.row([square, square], { gap: 2 }), core.row([square, square], { gap: 2 }))
+        assert.deepEqual(spoon.column([square, square]), core.column([square, square]))
         assert.deepEqual(spoon.keycap("abc", style, width), core.keycap("abc", style, width))
         assert.deepEqual(spoon.flat(square, { x: 1, y: 2 }), core.flat(square, { x: 1, y: 2 }))
         assert.deepEqual(spoon.icon(/** @type {any} */ ("i"), { w: 1, h: 2 }), core.icon("i", { w: 1, h: 2 }))
@@ -113,6 +132,56 @@ describe("the Spoon", () => {
     })
 })
 
+describe("a mistake", () => {
+    const any = (value) => /** @type {any} */ (value)
+    const text = { text: "a", frame: { x: 0, y: 0, w: 9, h: 9 }, size: 9, color: "#111111" }
+    const of = (...layers) => () => spoon.flat(any({ w: 9, h: 9, layers }), { x: 0, y: 0 })
+    const said = {
+        "a setting that is missing": [() => spoon.text("a", any({ color: "#111111" })), 'text needs "size", a number above 0'],
+        "a size of nothing": [() => spoon.text("a", { size: 0, color: "#111111" }), '"size" of text must be a number above 0'],
+        "no settings at all": [() => spoon.text("a", any(undefined)), "text needs an object with size, color"],
+        "a name that is wrong": [() => spoon.framed({ w: 9, h: 9 }, { colour: "#111111" }), 'framed has no setting "colour". There are: fill, border, borderWidth, shadow, radius, padding'],
+        "a colour by its name": [() => spoon.framed({ w: 9, h: 9 }, { fill: "red" }), '"fill" of framed must be a colour such as "#FF9500" or "#FF950080", or a list of two or more'],
+        "a size that is missing": [() => spoon.icon(null, any(undefined)), "icon needs a size { w, h }"],
+        "a strength in percent": [() => spoon.icon(null, { w: 9, h: 9 }, 40), "the strength of icon must be a number from 0 to 1"],
+        "a key cap without a height": [() => spoon.keycap("K", any({ size: 9, color: "#111111" })), 'keycap needs "height", a number above 0'],
+        "no text": [() => spoon.keycap(any(undefined), { size: 9, height: 9, color: "#111111" }), "keycap needs a text"],
+        "a share in percent": [() => spoon.bar(60, { w: 9, h: 9 }, { fill: "#111111", track: "#222222" }), "the value of bar must be a number from 0 to 1"],
+        "a bar without a track": [() => spoon.bar(0.5, { w: 9, h: 9 }, any({ fill: "#111111" })), 'bar needs "track", a colour such as "#FF9500" or "#FF950080", or a list of two or more'],
+        "a row of things that are no list": [() => spoon.row(any(square)), "row needs a list of objects"],
+        "a row with something that is no object": [() => spoon.row(any([square, "K"])), "object 2 of row needs a list of layers"],
+        "a place across that is none": [() => spoon.column([square], any({ align: "left" })), '"align" of column must be "start", "center" or "end"'],
+        "a padding that is none": [() => spoon.framed(square, { padding: -1 }), '"padding" of framed must be a number from 0 on, or { x, y }'],
+        "a wrong object in a box": [() => spoon.framed(any({ w: 1, h: 1, layers: [{}] }), {}), "layer 1 needs one of: box, outline, text, image, object"],
+        "no layers": [() => spoon.show(any({ w: 9, h: 9 })), "an object needs a list of layers"],
+        "a place that is no place": [() => spoon.show(square, any({ x: 9 })), "show needs a place { x, y }"],
+        "a layer of no kind": [of(text, { circle: 1 }), "layer 2 needs one of: box, outline, text, image, object"],
+        "a layer inside another object": [of({ object: { w: 9, h: 9, layers: [text, { ...text, size: undefined }] }, x: 0, y: 0 }), 'layer 2 (text) in the object of layer 1 needs "size", a number above 0'],
+        "an object without a place": [of({ object: square }), 'layer 1 (object) needs "x", a number'],
+        "a shadow without a colour": [of({ box: { x: 0, y: 0, w: 9, h: 9 }, shadow: { blur: 9, x: 0, y: 0 } }), '"shadow" of layer 1 (box) must be a shadow { blur, color, x, y }'],
+        "a point that is none": [of({ outline: [[1, 2], [3]] }), '"outline" of layer 1 (outline) must be a list of points such as [10, 20]'],
+    }
+    for (const [name, [run, message]] of Object.entries(said)) {
+        it(`is named: ${name}`, () => {
+            assert.throws(run, { message: `CanvasElements: ${message}` })
+            assert.equal(visible().length, 0)
+        })
+    }
+    it("is not found where there is none", () => {
+        assert.doesNotThrow(() => {
+            spoon.framed({ x: 1, y: 2, w: 9, h: 9 }, { fill: ["#123", "11223344"], border: null, radius: undefined })
+            spoon.framed({ w: 9, h: 9 }, { fill: { white: 1, alpha: 0.5 } })
+            spoon.text("", { size: 9, color: "#111111" })
+            assert.equal(spoon.keycap(any(7), { size: 10, height: 5, color: "#111111" }).layers[1].text, "7")
+            spoon.flat({ w: 0, h: 0, layers: [] }, spoon.matrix({ x: 1, y: 1 }))
+            spoon.show({ w: 9, h: 9, layers: [{ outline: [[0, 0], { x: 9, y: 9, c1x: 1, c1y: 2, c2x: 3, c2y: 4 }], fill: "#111111" }, { image: null, frame: { x: 0, y: 0, w: 9, h: 9 } }] })
+        })
+    })
+    it("is not in the gallery either", () => {
+        for (const appearance of /** @type {const} */ (["light", "dark"])) assert.doesNotThrow(() => spoon.flat(gallery(appearance, { width: () => 20, image: null }), { x: 0, y: 0 }))
+    })
+})
+
 describe("the demo", () => {
     it("shows both appearances side by side, and goes away after its time", () => {
         spoon.demo(3)
@@ -127,7 +196,7 @@ describe("the demo", () => {
             const thing = gallery(appearance, { width: (text, { textSize }) => text.length * textSize * 0.6, image: "i" })
             const elements = core.flat(thing, { x: 0, y: 0 })
             const texts = elements.map((one) => one.text)
-            for (const name of ["framed", "line", "icon", "keycap"]) assert.ok(texts.includes(name), name)
+            for (const name of ["text", "icon", "keycap", "bar", "framed", "row", "column"]) assert.ok(texts.includes(name), name)
             for (const { frame } of elements) if (frame) assert.ok(frame.x >= 0 && frame.x + frame.w <= thing.w && frame.y + frame.h <= thing.h, JSON.stringify(frame))
         }
     })
@@ -141,7 +210,7 @@ describe("the examples of the documentation", () => {
     // Text after the example would be shown as a part of it, and running it fails.
     const comment = SOURCE.slice(0, SOURCE.indexOf("*/")).split("\n").map((row) => row.replace(/^ \* ?/, "")).join("\n")
     const [, pasted] = /@example\n([\s\S]*)$/.exec(comment) ?? []
-    const [own, more, moving] = [...comment.matchAll(/```js\n([\s\S]*?)```/g)].map(([, code]) => code)
+    const [recipes, own, more, moving] = [...comment.matchAll(/```js\n([\s\S]*?)```/g)].map(([, code]) => code)
 
     it("work as they are pasted", () => {
         assert.match(pasted, /show\(card\)/)
@@ -149,8 +218,16 @@ describe("the examples of the documentation", () => {
         assert.equal(world.used, "CanvasElements")
         // the card, and the two halves of the demo
         assert.equal(visible().length, 3)
-        const [{ elements: [{ canvas }] }] = visible()
+        const [canvas] = visible()
         assert.deepEqual(canvas.elements.map((one) => one.type), ["rectangle", "text", "rectangle", "text"])
+    })
+    it("for a message, a level and a list of keys work too", () => {
+        new Function("spoon", recipes)(spoon)
+        const [message, level, list] = visible()
+        assert.deepEqual([message, level, list].map(({ elements }) => elements.filter((one) => one.type === "text").map((one) => one.text)),
+            [["Backup done"], ["60 %"], ["Keys", "⌘ K", "Search", "⌘ N", "New note", "⌘ ,", "Settings"]])
+        // The labels begin at the same place
+        assert.equal(new Set(["Search", "New note", "Settings"].map((label) => list.elements.find((one) => one.text === label).frame.x)).size, 1)
     })
     it("for an object of one's own work too", () => {
         new Function("spoon", own)(spoon)

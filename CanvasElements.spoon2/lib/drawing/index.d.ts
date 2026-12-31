@@ -49,21 +49,27 @@ declare const _exports: {
         tX: any;
         tY: any;
     };
-    framed: ({ w, h }: import("./elements.js").Size, style: {
+    framed: (content: import("./elements.js").Size | import("./elements.js").Thing, { padding, ...style }: {
         fill?: any;
         radius?: number;
         border?: string | null;
         borderWidth?: number;
         shadow?: import("./objects.js").Shadow;
+        padding?: number | {
+            x: number;
+            y: number;
+        };
     }) => import("./elements.js").Thing;
-    line: (text: string, { w, h }: import("./elements.js").Size, { align, ...style }: {
+    text: (value: string, { size, w, height, align, font, ...style }: {
         size: number;
         color: string;
+        w?: number;
+        height?: number;
         align?: "left" | "center" | "right";
         font?: object;
-    }) => import("./elements.js").Thing;
+    }, width?: import("./elements.js").Width) => import("./elements.js").Thing;
     icon: (image: any, { w, h }: import("./elements.js").Size, alpha?: number) => import("./elements.js").Thing;
-    keycap: (text: string, { size, height, color, w, padding, font, ...style }: {
+    keycap: (value: string, { size, height, color, w, padding, font, ...style }: {
         size: number;
         height: number;
         color: string;
@@ -76,6 +82,14 @@ declare const _exports: {
         borderWidth?: number;
     }, width?: import("./elements.js").Width) => import("./elements.js").Thing;
     FAINT: number;
+    row: (things: import("./elements.js").Thing[], { gap, align }?: {
+        gap?: number;
+        align?: "start" | "center" | "end";
+    }) => import("./objects.js").Thing;
+    column: (things: import("./elements.js").Thing[], { gap, align }?: {
+        gap?: number;
+        align?: "start" | "center" | "end";
+    }) => import("./objects.js").Thing;
     chain: (look: string | Record<string, any>, looks: Record<string, any>, spoon: string) => any[];
     merge: (all: any[], appearance: "light" | "dark", inner?: string[]) => any;
     createGuard: (spoon: string, write?: (message: string) => void) => {

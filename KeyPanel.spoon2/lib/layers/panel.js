@@ -3,7 +3,7 @@
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
-const { framed, line } = require("../drawing/elements.js")
+const { framed, text } = require("../drawing/elements.js")
 
 const BLACK = { red: 0, green: 0, blue: 0, alpha: 0.4 }
 
@@ -15,9 +15,10 @@ function panel({ places, look }) {
 }
 
 const title = ({ places, state, look }) => places.title
-    ? flat(line(state.title, places.title, { size: look.titleSize, color: look.colors.text, font: { textWeight: "medium" } }), places.title)
+    ? flat(text(state.title, { w: places.title.w, height: places.title.h, size: look.titleSize, color: look.colors.text, font: { textWeight: "medium" } }), places.title)
     : []
 
-const lines = ({ places, look }) => places.lines.flatMap(({ text, frame }) => flat(line(text, frame, { size: look.titleSize, color: look.colors.dim }), frame))
+const lines = ({ places, look }) => places.lines.flatMap(({ text: value, frame }) =>
+    flat(text(value, { w: frame.w, height: frame.h, size: look.titleSize, color: look.colors.dim }), frame))
 
 module.exports = { panel, title, lines }

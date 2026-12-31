@@ -3,7 +3,7 @@
 
 "use strict"
 
-const { line } = require("../drawing/elements.js")
+const drawing = require("../drawing/elements.js")
 const { box } = require("../drawing/shapes.js")
 
 /** @typedef {import("../drawing/objects.js").Thing} Thing */
@@ -20,7 +20,7 @@ const ROOM = 1.6
  * @param {{ size: number, w: number, color: string }} style
  * @returns {Thing}
  */
-const words = (text, { size, w, color }) => line(text, { w, h: 1.3 * size }, { size, color, align: "center", font: LETTERS })
+const words = (text, { size, w, color }) => drawing.text(text, { w, height: 1.3 * size, size, color, align: "center", font: LETTERS })
 
 /**
  * A board with a rim and a text on it.
@@ -42,7 +42,7 @@ function board(text, { w, h, radius, ground, rim, width = 0, size, ink }) {
  * @param {string} text
  * @returns {Thing}
  */
-const glyph = (text) => line(text, { w: GLYPH * ROOM, h: GLYPH * ROOM }, { size: GLYPH, color: "#000000", align: "center" })
+const glyph = (text) => drawing.text(text, { w: GLYPH * ROOM, height: GLYPH * ROOM, size: GLYPH, color: "#000000", align: "center" })
 
 /** How much larger or smaller `glyph` has to be for a size. */
 const glyphScale = (size) => size / GLYPH
