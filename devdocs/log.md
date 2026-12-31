@@ -409,4 +409,4 @@ Twelve paper dances on the MacBook's screen, with a 20 ms timer and the system's
 - Eight of the 15 fall into the seconds of that activity; five of them within 0.1 s of the field opening. The other seven, all in one dance and 4 to 15 seconds after a field had opened, are not explained.
 - The tick is not what is slow: in the delays it took 14 ms at most, as in the good dances, or no tick ran at all. Paper dancers reach 30 to 44 ms without any disturbance (drawn ones under 30, one run), so little is needed to pass 50.
 - Not the cause: garbage collection (6 to 9 ms when forced) and the time of the run (delays came from 3 to 22 s). Four `node` processes at 100 % ran in good and bad dances alike.
-The two bad runs of 0.10.0 were not compared, as their times are not known.
+The three runs of 0.10.0 fit: all six delays over 50 ms of the first two fall within about 0.2 s of a text field opening or being used, and in the third, with none over 50 ms, no field opened.
