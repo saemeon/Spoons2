@@ -1,6 +1,7 @@
 {
     "first": [
         "RichChooser",
+        "KeyPanel",
         "ScreenEffects"
     ],
     "pictures": {
@@ -37,9 +38,6 @@
         "KeyPanel": [
             { "file": "pictures/keypanel-tiles.png", "alt": "KeyPanel with the layout tiles: a dark panel of six tiles, each with an icon, a name and its key", "caption": "The layout `tiles` in Amber, a menu. An arrow leads to more tiles", "width": 596 },
             { "file": "pictures/keypanel-guide.png", "alt": "KeyPanel with the layout guide: a strip of small tiles for media, each with its key, and the volume above them", "caption": "The layout `guide` in Violet, for the keys that can come next. A pin keeps the panel open" }
-        ],
-        "CanvasElements": [
-            { "file": "pictures/canvaselements.png", "alt": "The elements of CanvasElements, in light and dark: texts, icons, key caps, bars, boxes, rows, columns and a sign built from layers", "caption": "The elements, in light and dark" }
         ]
     }
 }

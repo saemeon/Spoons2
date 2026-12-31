@@ -262,7 +262,7 @@ describe("generate-readme", () => {
 
     test("lists the example Spoon, with this repository in its example", () => {
         const markdown = render({ root: FIXTURES, slug: "someone/spoons", docs: "https://someone.github.io/spoons/" })
-        assert.match(markdown, /<h3><a id="example"><\/a>Example <sub>[\d.]+<\/sub><\/h3>\w/)
+        assert.match(markdown, /<h3><a id="example"><\/a>Example <sub>[\d.]+<\/sub><\/h3><br>\w/)
         assert.match(markdown, /source: "someone\/spoons"/)
         assert.match(markdown, /\(https:\/\/someone\.github\.io\/spoons\/Example\.html\)/)
     })

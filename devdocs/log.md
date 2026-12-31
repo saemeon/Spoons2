@@ -738,3 +738,6 @@ Asked by the owner, who said yes to "a layout, and the same themes as RichChoose
 - ScreenEffects and CanvasElements only get the new copy of `looks.js` and `layers.js`; nothing changes in them.
 - `spoon.ownThemes` is a list for each Spoon, as each has its own copy: a theme of a person's own has to be added to both.
 - Seen as pictures from Hammerspoon: both layouts in Amber, Violet, Graphite, Monokai and Light Modern, beside the list in the same themes. Not tried: keys and clicks in the running app since the change.
+
+## [2026-12-31] decision | README: the order, and no picture for CanvasElements
+Owner: KeyPanel comes after RichChooser and before ScreenEffects, and CanvasElements shows no picture. The sentence of a Spoon begins on a line of its own: GitHub makes a heading in `<summary>` an inline block, so the sentence stood behind the title (measured on the page).

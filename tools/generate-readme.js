@@ -91,9 +91,9 @@ function render({ root = ROOT, slug = repositorySlug(root), docs = docsURL(slug)
 
     for (const spoon of spoons) {
         // The heading is in the part that stays visible, so a link to it works while the rest is closed. It has
-        // an anchor of its own, since the one that GitHub makes would change with the version.
+        // an anchor of its own, since the one that GitHub makes would change with the version. GitHub puts what follows a heading here on its line, hence the <br>.
         const title = `<a id="${anchor(spoon.name)}"></a>${spoon.name} <sub>${escapeAttribute(spoon.json.version ?? "")}</sub>`
-        lines.push("<details>", `<summary><h3>${title}</h3>${escapeAttribute(spoon.json.description ?? "")}</summary>`, "")
+        lines.push("<details>", `<summary><h3>${title}</h3><br>${escapeAttribute(spoon.json.description ?? "")}</summary>`, "")
         const [shown, ...more] = settings.pictures?.[spoon.name] ?? []
 
         let overview = null

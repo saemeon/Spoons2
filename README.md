@@ -9,7 +9,7 @@ Spoons for [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2): buildin
 📖 **[Read the documentation for all of these Spoons](https://saemeon.github.io/Spoons2/)**: every setting, hotkey action and method, with examples.
 
 <details>
-<summary><h3><a id="richchooser"></a>RichChooser <sub>0.22.1</sub></h3>A list with a search field for launchers: icons, sections, completions, a menu of actions, layouts and themes.</summary>
+<summary><h3><a id="richchooser"></a>RichChooser <sub>0.22.1</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
 
 A list with a search field, to build a launcher, a picker or a command palette with. You give the rows for a
 text and say what happens with the one that is picked; the chooser draws them and takes the keys and the mouse.
@@ -54,133 +54,7 @@ hs.spoons.use("RichChooser", {
 | <img src="pictures/richchooser-standard.png" alt="RichChooser with the layout standard: a dark panel with sections, icons and a footer" width="420"> | <img src="pictures/richchooser-large.png" alt="RichChooser with the layout large: large rows and a menu of actions" width="420"> |
 
 <details>
-<summary><h3><a id="screeneffects"></a>ScreenEffects <sub>0.21.1</sub></h3>37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.</summary>
-
-Plays short effects over the whole screen, for fun or to celebrate something. You go on working under
-them: an effect takes no clicks and no keys, and it goes away by itself.
-
-- **To celebrate:** confetti, fireworks, balloons, hearts, falling emoji, a present, and a banner with your
-  text that people carry or a plane pulls
-- **Weather:** snow, rain, a thunderstorm, and a blizzard whose snow lies on your windows
-- **Animals:** a zoo of eight sorts, a flock of birds, horses, a beaver, a dog that chases a cat, insects, a
-  spider that spins a web, animals that walk on your windows, and a cat that runs after the mouse
-- **Races:** horses or greyhounds, with a winner and a cup
-- **Music:** a disco, a concert and dancers, who can move to the beat of the song that is playing
-- **People:** passers-by, runners, a protest with your slogans, and someone who mows the lawn
-- **Nonsense:** a stone that breaks the screen, termites that eat it, beer that fills it, flying toasters, a
-  rocket, lasers, a spotlight that follows the mouse, and fruit that you slice with it
-
-An effect plays on a hotkey, from a launcher or from your code, and `surprise` plays any one of them. Several can play at once, a scene
-plays some of them at their times, and `start()` plays them at times of the day or when a link is opened.
-`stop()` ends all at once. The documentation has a table of all 37 effects with their options.
-
-Two things need a permission for Hammerspoon 2, and all else works without: Accessibility to find your
-windows for the snow and the animals on them, and Screen & System Audio Recording to hear the beat of your
-music. The sound is not kept.
-
-| `zoo` | `spider` | `horserace` | `blizzard` |
-| --- | --- | --- | --- |
-| <img src="pictures/screeneffects/zoo.jpg" alt="zoo: an elephant, a crocodile, kangaroos, penguins and fish" width="180"> | <img src="pictures/screeneffects/spider.jpg" alt="spider: a spider in its web" width="180"> | <img src="pictures/screeneffects/horserace.jpg" alt="horserace: jockeys at the finish, with a cup" width="180"> | <img src="pictures/screeneffects/blizzard.jpg" alt="blizzard: snow on the windows and high on the ground" width="180"> |
-
-| `glass` | `beer` | `concert` | `rocket` |
-| --- | --- | --- | --- |
-| <img src="pictures/screeneffects/glass.jpg" alt="glass: a hole in broken glass" width="180"> | <img src="pictures/screeneffects/beer.jpg" alt="beer: beer that rises, with foam" width="180"> | <img src="pictures/screeneffects/concert.jpg" alt="concert: a band on a stage, before a crowd" width="180"> | <img src="pictures/screeneffects/rocket.jpg" alt="rocket: a rocket in its smoke" width="180"> |
-
-```js
-hs.spoons.use("ScreenEffects", {
-    source: "saemeon/Spoons2",
-    config: { emoji: "🎉🥳" },
-    hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"], listen: [["cmd", "alt", "ctrl"], "d"] },
-})
-```
-
-[Documentation](https://saemeon.github.io/Spoons2/ScreenEffects.html) · [Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
-
-</details>
-
-| `confetti` | `balloons` | `fruit` | `disco` |
-| --- | --- | --- | --- |
-| <img src="pictures/screeneffects/confetti.jpg" alt="confetti: paper in many colours" width="180"> | <img src="pictures/screeneffects/balloons.jpg" alt="balloons: balloons that rise" width="180"> | <img src="pictures/screeneffects/fruit.jpg" alt="fruit: fruit cut in halves" width="180"> | <img src="pictures/screeneffects/disco.jpg" alt="disco: a disco ball, a DJ and dancers" width="180"> |
-
-<details>
-<summary><h3><a id="autoquit"></a>AutoQuit <sub>0.1.0</sub></h3>Quits the apps you name when you have not used them for some minutes.</summary>
-
-Quits apps that you have not used for a while. You name the apps, each with its minutes; no other
-app is ever quit. An app is used while it is the app in front, and its minutes count from when it
-leaves the front. Time in which the Mac sleeps does not count.
-
-It asks an app to quit, as cmd+q does, and never forces it. So an app with unsaved work shows its
-own question and stays open until you answer. It is then not asked again until you have used it.
-It needs no permission.
-
-```js
-hs.spoons.use("AutoQuit", {
-    source: "saemeon/Spoons2",
-    config: { apps: { "com.apple.Preview": 30, "com.apple.Dictionary": 10 } },
-    start: true,
-})
-```
-
-[Documentation](https://saemeon.github.io/Spoons2/AutoQuit.html) · [Source](AutoQuit.spoon2) · Needs Hammerspoon 2 2.0.1 or later
-
-</details>
-
-<details>
-<summary><h3><a id="canvaselements"></a>CanvasElements <sub>0.2.2</sub></h3>Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns.</summary>
-
-Boxes, texts, icons, key caps and bars to draw on the screen with. Put them side by side or one
-below the other, draw a box around them, and show the result. Each knows its size, so you count no
-points. With a simple format you can also build your own.
-
-It is made for people who write a config or a Spoon and want to draw with `hs.canvas`. What is shown
-takes no clicks and no keys.
-
-The Spoon is young: a new version may rename a function or a setting.
-
-```js
-hs.spoons.use("CanvasElements", {
-    source: "saemeon/Spoons2",
-    fn: ({ text, keycap, row, framed, show }) => {
-        const card = framed(row([
-            text("Search with", { size: 15, color: "#FFFFFF" }),
-            keycap("⌘ K", { size: 13, height: 24, padding: 8, radius: 5, fill: "#FFFFFF26", color: "#FFFFFF" }),
-        ], { gap: 10 }), { padding: 18, fill: "#242426", radius: 12, border: "#FFFFFF33", shadow: { blur: 24, color: "#00000080", x: 0, y: 8 } })
-        const shown = show(card)
-        hs.timer.doAfter(5, () => shown.remove())
-    },
-})
-```
-
-[Documentation](https://saemeon.github.io/Spoons2/CanvasElements.html) · [Source](CanvasElements.spoon2) · Needs Hammerspoon 2 2.0.1 or later
-
-</details>
-
-The elements, in light and dark:
-
-<img src="pictures/canvaselements.png" alt="The elements of CanvasElements, in light and dark: texts, icons, key caps, bars, boxes, rows, columns and a sign built from layers">
-
-<details>
-<summary><h3><a id="keyboardlock"></a>KeyboardLock <sub>0.1.0</sub></h3>Blocks the keyboard for some seconds, so that you can clean it.</summary>
-
-Blocks the keyboard for some seconds, so that you can clean it. A message in the middle of the
-screen counts down. The keyboard comes back when the time is over, or when you click the message:
-the mouse and the trackpad go on working.
-
-It needs the Accessibility permission. Every keyboard is blocked, not only the built-in one.
-
-```js
-hs.spoons.use("KeyboardLock", {
-    source: "saemeon/Spoons2",
-    hotkeys: { lock: [["cmd", "alt", "ctrl"], "k"] },
-})
-```
-
-[Documentation](https://saemeon.github.io/Spoons2/KeyboardLock.html) · [Source](KeyboardLock.spoon2) · Needs Hammerspoon 2 2.0.1 or later
-
-</details>
-
-<details>
-<summary><h3><a id="keypanel"></a>KeyPanel <sub>0.5.0</sub></h3>A panel of tiles, each picked with one key, to build menus and key guides with.</summary>
+<summary><h3><a id="keypanel"></a>KeyPanel <sub>0.5.0</sub></h3><br>A panel of tiles, each picked with one key, to build menus and key guides with.</summary>
 
 A menu that you pick from with one key. A hotkey of yours opens a panel of tiles, each with an icon,
 a name and its key. Press the key, or click the tile, and your function gets the row.
@@ -230,7 +104,129 @@ The layout `tiles` in Amber, a menu. An arrow leads to more tiles:
 <img src="pictures/keypanel-tiles.png" alt="KeyPanel with the layout tiles: a dark panel of six tiles, each with an icon, a name and its key" width="596">
 
 <details>
-<summary><h3><a id="mediastack"></a>MediaStack <sub>0.2.0</sub></h3>Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next.</summary>
+<summary><h3><a id="screeneffects"></a>ScreenEffects <sub>0.21.1</sub></h3><br>37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.</summary>
+
+Plays short effects over the whole screen, for fun or to celebrate something. You go on working under
+them: an effect takes no clicks and no keys, and it goes away by itself.
+
+- **To celebrate:** confetti, fireworks, balloons, hearts, falling emoji, a present, and a banner with your
+  text that people carry or a plane pulls
+- **Weather:** snow, rain, a thunderstorm, and a blizzard whose snow lies on your windows
+- **Animals:** a zoo of eight sorts, a flock of birds, horses, a beaver, a dog that chases a cat, insects, a
+  spider that spins a web, animals that walk on your windows, and a cat that runs after the mouse
+- **Races:** horses or greyhounds, with a winner and a cup
+- **Music:** a disco, a concert and dancers, who can move to the beat of the song that is playing
+- **People:** passers-by, runners, a protest with your slogans, and someone who mows the lawn
+- **Nonsense:** a stone that breaks the screen, termites that eat it, beer that fills it, flying toasters, a
+  rocket, lasers, a spotlight that follows the mouse, and fruit that you slice with it
+
+An effect plays on a hotkey, from a launcher or from your code, and `surprise` plays any one of them. Several can play at once, a scene
+plays some of them at their times, and `start()` plays them at times of the day or when a link is opened.
+`stop()` ends all at once. The documentation has a table of all 37 effects with their options.
+
+Two things need a permission for Hammerspoon 2, and all else works without: Accessibility to find your
+windows for the snow and the animals on them, and Screen & System Audio Recording to hear the beat of your
+music. The sound is not kept.
+
+| `zoo` | `spider` | `horserace` | `blizzard` |
+| --- | --- | --- | --- |
+| <img src="pictures/screeneffects/zoo.jpg" alt="zoo: an elephant, a crocodile, kangaroos, penguins and fish" width="180"> | <img src="pictures/screeneffects/spider.jpg" alt="spider: a spider in its web" width="180"> | <img src="pictures/screeneffects/horserace.jpg" alt="horserace: jockeys at the finish, with a cup" width="180"> | <img src="pictures/screeneffects/blizzard.jpg" alt="blizzard: snow on the windows and high on the ground" width="180"> |
+
+| `glass` | `beer` | `concert` | `rocket` |
+| --- | --- | --- | --- |
+| <img src="pictures/screeneffects/glass.jpg" alt="glass: a hole in broken glass" width="180"> | <img src="pictures/screeneffects/beer.jpg" alt="beer: beer that rises, with foam" width="180"> | <img src="pictures/screeneffects/concert.jpg" alt="concert: a band on a stage, before a crowd" width="180"> | <img src="pictures/screeneffects/rocket.jpg" alt="rocket: a rocket in its smoke" width="180"> |
+
+```js
+hs.spoons.use("ScreenEffects", {
+    source: "saemeon/Spoons2",
+    config: { emoji: "🎉🥳" },
+    hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"], listen: [["cmd", "alt", "ctrl"], "d"] },
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/ScreenEffects.html) · [Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+</details>
+
+| `confetti` | `balloons` | `fruit` | `disco` |
+| --- | --- | --- | --- |
+| <img src="pictures/screeneffects/confetti.jpg" alt="confetti: paper in many colours" width="180"> | <img src="pictures/screeneffects/balloons.jpg" alt="balloons: balloons that rise" width="180"> | <img src="pictures/screeneffects/fruit.jpg" alt="fruit: fruit cut in halves" width="180"> | <img src="pictures/screeneffects/disco.jpg" alt="disco: a disco ball, a DJ and dancers" width="180"> |
+
+<details>
+<summary><h3><a id="autoquit"></a>AutoQuit <sub>0.1.0</sub></h3><br>Quits the apps you name when you have not used them for some minutes.</summary>
+
+Quits apps that you have not used for a while. You name the apps, each with its minutes; no other
+app is ever quit. An app is used while it is the app in front, and its minutes count from when it
+leaves the front. Time in which the Mac sleeps does not count.
+
+It asks an app to quit, as cmd+q does, and never forces it. So an app with unsaved work shows its
+own question and stays open until you answer. It is then not asked again until you have used it.
+It needs no permission.
+
+```js
+hs.spoons.use("AutoQuit", {
+    source: "saemeon/Spoons2",
+    config: { apps: { "com.apple.Preview": 30, "com.apple.Dictionary": 10 } },
+    start: true,
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/AutoQuit.html) · [Source](AutoQuit.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+</details>
+
+<details>
+<summary><h3><a id="canvaselements"></a>CanvasElements <sub>0.2.2</sub></h3><br>Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns.</summary>
+
+Boxes, texts, icons, key caps and bars to draw on the screen with. Put them side by side or one
+below the other, draw a box around them, and show the result. Each knows its size, so you count no
+points. With a simple format you can also build your own.
+
+It is made for people who write a config or a Spoon and want to draw with `hs.canvas`. What is shown
+takes no clicks and no keys.
+
+The Spoon is young: a new version may rename a function or a setting.
+
+```js
+hs.spoons.use("CanvasElements", {
+    source: "saemeon/Spoons2",
+    fn: ({ text, keycap, row, framed, show }) => {
+        const card = framed(row([
+            text("Search with", { size: 15, color: "#FFFFFF" }),
+            keycap("⌘ K", { size: 13, height: 24, padding: 8, radius: 5, fill: "#FFFFFF26", color: "#FFFFFF" }),
+        ], { gap: 10 }), { padding: 18, fill: "#242426", radius: 12, border: "#FFFFFF33", shadow: { blur: 24, color: "#00000080", x: 0, y: 8 } })
+        const shown = show(card)
+        hs.timer.doAfter(5, () => shown.remove())
+    },
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/CanvasElements.html) · [Source](CanvasElements.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+</details>
+
+<details>
+<summary><h3><a id="keyboardlock"></a>KeyboardLock <sub>0.1.0</sub></h3><br>Blocks the keyboard for some seconds, so that you can clean it.</summary>
+
+Blocks the keyboard for some seconds, so that you can clean it. A message in the middle of the
+screen counts down. The keyboard comes back when the time is over, or when you click the message:
+the mouse and the trackpad go on working.
+
+It needs the Accessibility permission. Every keyboard is blocked, not only the built-in one.
+
+```js
+hs.spoons.use("KeyboardLock", {
+    source: "saemeon/Spoons2",
+    hotkeys: { lock: [["cmd", "alt", "ctrl"], "k"] },
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/KeyboardLock.html) · [Source](KeyboardLock.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+</details>
+
+<details>
+<summary><h3><a id="mediastack"></a>MediaStack <sub>0.2.0</sub></h3><br>Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next.</summary>
 
 Asks the servers of a home media stack: what [Plex](https://www.plex.tv) has and plays, what
 [qBittorrent](https://www.qbittorrent.org) downloads, and what [Radarr](https://radarr.video) and
@@ -279,7 +275,7 @@ hs.spoons.use("MediaStack", {
 </details>
 
 <details>
-<summary><h3><a id="timers"></a>Timers <sub>0.1.0</sub></h3>Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar.</summary>
+<summary><h3><a id="timers"></a>Timers <sub>0.1.0</sub></h3><br>Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar.</summary>
 
 Countdown timers in the menu bar, several at once, each with a name. At the end macOS shows a
 notification and a sound plays. Pomodoro rounds, work and breaks in turn, are one more timer.
@@ -306,7 +302,7 @@ hs.spoons.use("Timers", {
 </details>
 
 <details>
-<summary><h3><a id="voiceinput"></a>VoiceInput <sub>0.1.0</sub></h3>Listens to speech in one or more languages and gives back the text, on this Mac.</summary>
+<summary><h3><a id="voiceinput"></a>VoiceInput <sub>0.1.0</sub></h3><br>Listens to speech in one or more languages and gives back the text, on this Mac.</summary>
 
 Listens to one sentence and gives back its text, with other readings of what was said. It can
 listen for several languages at once, and keeps the one that it is surest of. A small display at
@@ -344,7 +340,7 @@ hs.spoons.use("VoiceInput", {
 </details>
 
 <details>
-<summary><h3><a id="wiim"></a>WiiM <sub>0.3.0</sub></h3>Finds WiiM network speakers and streamers, reads what they play and steers them.</summary>
+<summary><h3><a id="wiim"></a>WiiM <sub>0.3.0</sub></h3><br>Finds WiiM network speakers and streamers, reads what they play and steers them.</summary>
 
 Finds the WiiM speakers and streamers on your network, reads what they play, and steers them:
 play, volume, input, presets, equaliser, repeat, output and sleep timer.

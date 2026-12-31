@@ -2,6 +2,6 @@
     "name": "RichChooser",
     "author": "Simon Niederberger",
     "version": "0.22.1",
-    "description": "A list with a search field for launchers: icons, sections, completions, a menu of actions, layouts and themes.",
+    "description": "A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.",
     "minimumHSVersion": "2.0.1"
 }
