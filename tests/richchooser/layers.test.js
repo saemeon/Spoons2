@@ -240,9 +240,8 @@ describe("slots of the footer and the field", () => {
         const more = { logo: "x", placeholder: "p", chips: [{ from: 0, to: 1 }], fieldButtons: [{ id: "plus", icon: "a" }] }
         const { elements, buttons } = draw(more, { ...look, layers: ["fieldSlots", "placeholder"] })
         // 10 + 20 for the logo, then 16 and 8. The button is from 182 to 206; 6 and the 16 of the native field before it.
-        // The placeholder leaves 2 for the caret.
-        assert.deepEqual(elements.at(-1)?.frame.x, 54 + 2)
-        assert.equal(elements.at(-1)?.frame.w, 182 - 6 - 16 - 54 - 2)
+        assert.deepEqual(elements.at(-1)?.frame.x, 54)
+        assert.equal(elements.at(-1)?.frame.w, 182 - 6 - 16 - 54)
         assert.deepEqual(buttons.map(({ id, frame }) => [id, frame.x, frame.w]), [["plus", 182, 24]])
         assert.equal(elements.filter((one) => one.type === "image").length, 2)
     })

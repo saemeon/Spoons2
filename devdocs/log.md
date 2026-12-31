@@ -427,3 +427,6 @@ A screen run of RichChooser and one of ScreenEffects ran at the same time: a fis
 - The completion begins where it is in the whole text, not behind the typed part: two letters can stand closer together.
 - `menu.place` is `"corner"` or `"row"`, and `menu.shift` moves the menu from there. All looks have 16 points to the right and down, over the edge of the panel.
 Seen on the screen with `npm run test:screen -- completion`, a picture before and after Tab: the letters do not move in `standard`, `compact` and `large`, and by half a point in `alfred`. The menu over the edge looks right in all four, also in a short panel.
+
+## [2026-12-31] done | RichChooser 0.16.1: the placeholder begins where a typed text does
+The owner saw the first letter jump when they typed what the placeholder says. The 2 points of 0.14.0 that kept it clear of the caret are gone; the caret touches the first letter instead.
