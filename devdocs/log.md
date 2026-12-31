@@ -93,3 +93,6 @@ On screen this is not confirmed yet: the run after the fix ended without a resul
 
 ## [2026-12-31] decision | The looks have neutral names (0.8.0)
 Asked by the owner: no names of other products. `raycast` is `standard`, `vscode` is `compact`, `spotlight` is `large`. Older entries here use the old names. The aim is that a person can rebuild a look they know, not that we ship a copy.
+
+## [2026-12-31] finding | The old names of the looks were published
+RichChooser 0.5.1 is in main and on GitHub with the looks `raycast`, `vscode` and `spotlight`. The neutral names of 0.8.0 are only on this branch. Somebody who uses an old name gets an error that lists the new ones.
