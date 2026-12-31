@@ -2,7 +2,7 @@ declare const _exports: {
     options: {
         title: string;
         placeholder: string;
-        rows(text: any): any[];
+        rows: (text: any) => any[];
         hint: (text: any) => any;
         chips: (text: any) => {
             from: number;
@@ -22,5 +22,5 @@ declare const _exports: {
     match: typeof match;
 };
 export = _exports;
-/** Finds the letters of a text in a label, in their order. */
+/** Finds the letters of a text in a label, in their order. Null when one is missing. */
 declare function match(text: any, label: any): any[] | null;

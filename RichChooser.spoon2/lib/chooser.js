@@ -1,200 +1,212 @@
-// One chooser on screen. The Hammerspoon Chooser is the search field: it keeps the keyboard, the
-// caret and input methods, and tells which row the arrow keys are on. It is clear, and shows no
-// rows. A canvas right below it draws everything else, behind the field's text too.
+// One chooser: it connects the parts and knows the order of things. What it shows is in
+// model.js, how that looks in layers/, and each piece of Hammerspoon has its file in host/.
 
 "use strict"
 
 const geometry = require("./geometry.js")
-const { compose } = require("./layers.js")
+const { check } = require("./options.js")
+const { clean } = require("./rows.js")
+const { compose } = require("./layers/index.js")
+const { createGuard } = require("./report.js")
+const { createModel } = require("./model.js")
 const { resolve } = require("./looks.js")
-
-const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]
-// What the native field has left of its text: a margin, the magnifying glass, a gap. Its text is
-// `drop` points lower than one centred by us. Read off pictures at sizes 13 and 18.
-const FIELD = { left: 28, glass: 0.95, drop: 1 }
-
-/** @type {Map<string, any>} */
-const images = new Map()
+const { createField } = require("./host/field.js")
+const { createSurface } = require("./host/surface.js")
+const { takeKeys, heldModifiers } = require("./host/keys.js")
+const { watchWheel } = require("./host/wheel.js")
+const { imageOf } = require("./host/icons.js")
 
 /**
- * The image of an icon.
- * @param {any} icon An `HSImage`, `{ app: bundleID }`, `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`
+ * The choosers that are open. This also keeps one alive that nobody else holds.
+ * @type {Set<{ hide: () => any }>}
  */
-function imageOf(icon) {
-    if (icon instanceof HSImage) return icon
-    const key = JSON.stringify(icon)
-    if (!images.has(key)) {
-        images.set(key, icon.app ? HSImage.fromAppBundle(icon.app) : icon.file ? HSImage.iconForFile(icon.file)
-            : icon.path ? HSImage.fromPath(icon.path) : icon.symbol ? HSImage.fromSymbol(icon.symbol) : null)
-    }
-    return images.get(key)
-}
+const opened = new Set()
 
-/**
- * The part of a completion that is not typed yet.
- * @param {string} text
- * @param {string | null | undefined} completion
- * @returns {string}
- */
-function rest(text, completion) {
-    return text && completion?.toLowerCase().startsWith(text.toLowerCase()) ? completion.slice(text.length) : ""
-}
+const systemAppearance = () => hs.hostinfo.interfaceStyle() === "dark" ? "dark" : "light"
 
 /**
  * Makes a chooser. It takes the options of the Spoon's `create()`.
  * @param {Record<string, any>} options
  */
 function create(options) {
-    const native = hs.chooser.create()
-    /** @type {HSCanvas | null} */
-    let canvas = null
-    /** @type {HSEventTap | null} */
-    let wheel = null
-    /** @type {any[]} */
-    let hotkeys = []
-    /** @type {any} */
-    let tab = null
-    /** @type {any} */
-    let look = null
-    /** @type {any} */
-    let drawn = null
+    check(options)
+    const lookFor = (appearance) => resolve(options.look ?? "raycast", appearance, options.layers)
+    // A mistake in the look shows now, not when it is opened.
+    lookFor(options.appearance ?? "light")
+
+    const { guard, report, reset } = createGuard()
+    const call = (name, ...values) => guard(name, () => options[name]?.(...values))
+
+    /**
+     * Everything that exists only while it is open.
+     * @type {{ look: any, model: ReturnType<typeof createModel>, surface: ReturnType<typeof createSurface>, keys?: ReturnType<typeof takeKeys>, wheel?: ReturnType<typeof watchWheel>, places?: any, buttons: any[], pressed: any } | null}
+     */
+    let open = null
+    // Counts the questions for rows, so that an answer to an older one is dropped.
     let asked = 0
-    // Set while the chooser hides itself or picks, so the native report is not a dismissal.
-    let quiet = false
-    let pressedRow = null
-    const widths = new Map()
-    const state = { text: "", rows: [], selected: 0, scroll: 0, hovered: -1, hoveredButton: null, hint: "", chips: [], title: "", placeholder: "", empty: "", footer: null }
+    let telling = false
+    // The rows in the list. They outlive the closing, which comes before the pick.
+    /** @type {any[]} */
+    let rows = []
 
-    const width = (text, font) => {
-        const key = `${font.textSize} ${font.textWeight ?? ""} ${text}`
-        if (!widths.has(key)) widths.set(key, /** @type {any} */ (canvas)?.minimumTextSize(font, text).w ?? 0)
-        return widths.get(key)
-    }
+    const field = createField({
+        onText(text) {
+            open?.model.setText(text)
+            ask()
+        },
+        onHighlight(index) {
+            if (open?.model.highlight(index)) changed()
+        },
+        onClose: release,
+        onPick: (index) => call("onPick", rows[index], guard("modifiers", heldModifiers, [])),
+        onDismiss: () => call("onDismiss"),
+    })
 
-    // The rows can come later. An answer to an older text is dropped.
-    function ask() {
+    // --- Rows
+
+    function ask(keep = false) {
+        if (!open) return
         const mine = ++asked
-        const answer = typeof options.rows === "function" ? options.rows(state.text) : options.rows
-        if (typeof answer?.then === "function") {
-            answer.then((rows) => { if (mine === asked && native.isVisible) take(rows) }, (error) => console.error(`[RichChooser] rows: ${error}`))
-        } else take(answer)
+        const take = (given) => { if (mine === asked && open) setRows(given, keep) }
+        const answer = guard("rows", () => typeof options.rows === "function" ? options.rows(open?.model.state.text) : options.rows, [])
+        if (typeof answer?.then !== "function") {
+            take(answer)
+            return
+        }
+        answer.then(take, (error) => {
+            report("rows", error)
+            take([])
+        }).catch((error) => report("drawing", error))
     }
 
-    function take(rows) {
-        state.rows = rows ?? []
-        state.selected = 0
-        state.scroll = 0
-        state.hovered = -1
-        native.refreshChoices()
+    function setRows(answer, keep) {
+        if (!open) return
+        const { model } = open
+        rows = clean(answer, report)
+        model.setRows(rows, keep)
+        field.setRows(rows, model.state.selected)
+        changed()
+    }
+
+    // --- Drawing
+
+    /** After the highlighted row is another one. */
+    function changed() {
         draw()
+        // A callback that asks for the rows again would call itself without end.
+        if (telling || !open) return
+        telling = true
+        try { call("onHighlight", open.model.row) } finally { telling = false }
     }
 
     function draw() {
-        if (!canvas) return
-        const row = state.rows[state.selected] ?? null
-        const completion = options.hint?.(state.text, row)
-        state.hint = rest(state.text, completion)
-        state.chips = options.chips?.(state.text) ?? []
-        state.footer = (typeof options.footer === "function" ? options.footer(row) : options.footer) ?? null
-        if (state.hint) tab.enable()
-        else tab.disable()
-        const places = geometry.measure(state, look)
-        state.scroll = places.scroll
-        const { elements, buttons } = compose({ geometry: places, state, look, width, image: imageOf })
-        canvas.replaceElements(elements)
-        drawn = { places, buttons }
+        if (!open) return
+        const { model, look, surface, keys } = open
+        const { text } = model.state
+        const footer = typeof options.footer === "function" ? call("footer", model.row) : options.footer
+        model.dress({ completion: call("hint", text, model.row), chips: call("chips", text), footer })
+        // One of these may have closed it.
+        if (!open) return
+        keys?.setTab(model.state.hint !== "")
+        open.places = model.places
+        const drawn = compose({ geometry: open.places, state: model.state, look, width: surface.width, image: (icon) => guard("icon", () => imageOf(icon), null) }, guard)
+        open.buttons = drawn.buttons
+        surface.draw(drawn.elements)
     }
 
-    function select(index) {
-        if (index === state.selected || !state.rows[index]) return
-        state.selected = index
-        state.scroll = geometry.reveal(state, look)
-        draw()
-        options.onHighlight?.(state.rows[index])
-    }
+    // --- Mouse
 
-    const move = (by) => { native.selectedRow = Math.max(0, Math.min(state.rows.length - 1, state.selected + by)) }
+    /**
+     * What is at a point of the canvas.
+     * @type {(x: number, y: number) => { button?: any, row?: number }}
+     */
+    const at = (x, y) => open?.places ? geometry.at(open.places, open.buttons, x, y) : {}
 
-    function setText(text) {
-        native.query = text
-        state.text = text
-        ask()
-    }
+    /**
+     * The row itself and not its number, since the rows can change under the mouse.
+     * @type {(hit: { button?: any, row?: number }) => any}
+     */
+    const target = ({ button, row }) => button ?? (row === undefined ? null : rows[row])
 
-    native.visibleRows = 0
-    native.setChoices(() => state.rows.map((row, index) => ({ text: row.label, valid: row.enabled !== false, index })))
-    native.onQueryChange = (text) => { state.text = text; ask() }
-    native.onSelectionChange = (index) => select(index)
-    native.onSelect = (choice) => {
-        if (quiet) return
-        if (!choice) { options.onDismiss?.(); return }
-        options.onPick?.(state.rows[choice.index], hs.eventtap.currentModifiers().filter((name) => MODIFIERS.includes(name)))
-    }
-    native.onHide = () => {
-        canvas?.destroy()
-        canvas = null
-        if (wheel) hs.eventtap.removeWatcher(wheel)
-        wheel = null
-        for (const key of hotkeys) hs.eventtap.removeHotkey(key)
-        hotkeys = []
-        tab?.destroy()
-        tab = null
-        asked++
-    }
-
-    function mouse(_canvas, message, _id, x, y) {
-        if (!drawn) return
-        const hit = geometry.at(drawn.places, drawn.buttons, x, y)
-        if (message === "mouseMove" || message === "mouseExit") {
-            const hovered = message === "mouseExit" ? -1 : hit.row ?? -1
-            const button = message === "mouseExit" ? null : hit.button ?? null
-            if (hovered === state.hovered && button === state.hoveredButton) return
-            state.hovered = hovered
-            state.hoveredButton = button
-            draw()
-        } else if (message === "mouseDown") pressedRow = hit
-        else if (message === "mouseUp" && pressedRow) {
-            const same = pressedRow.row === hit.row && pressedRow.button === hit.button
-            pressedRow = null
-            if (!same) return
-            if (hit.button !== undefined) options.onButton?.(hit.button, state.rows[state.selected] ?? null)
-            else if (hit.row !== undefined) native.select(/** @type {any} */ (hit.row))
+    function onMouse(message, x, y) {
+        if (!open) return
+        const hit = at(x, y)
+        if (message === "mouseExit") {
+            if (open.model.hover({})) draw()
+        } else if (message === "mouseMove") {
+            if (open.model.hover(hit)) draw()
+        } else if (message === "mouseDown") {
+            open.pressed = target(hit)
+        } else if (message === "mouseUp") {
+            const { pressed } = open
+            open.pressed = null
+            if (pressed === null || pressed !== target(hit)) return
+            if (hit.button !== undefined) call("onButton", hit.button, open.model.row)
+            else field.pick(hit.row)
         }
     }
 
-    // A canvas does not report the wheel, so it is watched while the chooser is open.
-    function watchWheel() {
-        wheel = hs.eventtap.addWatcher([hs.eventtap.eventTypes.scrollWheel], (event) => {
-            const at = canvas?.frame()
-            const { x, y } = event.location
-            if (at && drawn && geometry.inside(drawn.places.list, x - at.x, y - at.y)) {
-                const before = state.scroll
-                state.scroll -= event.scrollingDeltaY
-                state.scroll = geometry.measure(state, look).scroll
-                if (state.scroll !== before) draw()
-            }
-            return true
-        }, true)
-        wheel?.start()
+    function onWheel(points, screenX, screenY) {
+        if (!open?.places) return
+        const x = screenX - open.surface.frame.x
+        const y = screenY - open.surface.frame.y
+        if (!geometry.inside(open.places.list, x, y) || !open.model.scrollBy(points)) return
+        draw()
+        // Another row is under the mouse now.
+        if (open?.model.hover(at(x, y))) draw()
     }
 
-    function placeOn(screen) {
-        const size = geometry.canvasSize(look)
-        const x = Math.round(screen.x + (screen.w - size.w) / 2)
-        const y = Math.round(screen.y + screen.h * 0.2 - look.margin)
-        native.querySize = look.fieldSize
-        native.backgroundColor = HSColor.rgb(0, 0, 0, 0)
-        native.placeholderColor = HSColor.rgb(0, 0, 0, 0)
-        native.queryColor = HSColor.hex(look.colors.text)
-        native.placeholder = ""
-        const { field } = geometry.measure(state, look)
-        const left = FIELD.left + FIELD.glass * look.fieldSize
-        // Without the line below the field
-        const h = native.frame.h - 1
-        native.frame = new HSRect(x + field.x + look.fieldPadding - left, Math.round(y + field.y + (field.h - h) / 2) - FIELD.drop, field.w - 2 * look.fieldPadding + left + 16, 0)
-        canvas = hs.canvas.create({ x, y, ...size }).levelValue(hs.canvas.windowLevels.floating - 1).behaviorList(["canJoinAllSpaces", "fullScreenAuxiliary"]).clickActivating(false)
-        canvas.canvasMouseEvents(true, true, true, true)
-        canvas.mouseCallback(mouse)
+    // --- Keys
+
+    function movePage(direction) {
+        if (!open) return
+        const { model, look } = open
+        field.highlight(model.clamp(model.state.selected + direction * geometry.pageSize(look)))
+    }
+
+    function takeHint() {
+        const hint = open?.model.state.hint
+        if (hint) setText(open?.model.state.text + hint)
+    }
+
+    function setText(text) {
+        if (!open) return
+        open.model.setText(text)
+        field.setText(text)
+        ask()
+    }
+
+    // --- Opening and closing
+
+    function start(text) {
+        const screen = (call("screen") ?? hs.screen.main())?.frame
+        if (!screen) throw new Error("RichChooser: there is no screen")
+        const look = geometry.fit(lookFor(options.appearance ?? systemAppearance()), screen)
+        const model = createModel(look, { text, title: options.title, placeholder: options.placeholder, empty: options.empty ?? "No results" })
+        const frame = geometry.placeOn(look, screen)
+        open = { look, model, surface: createSurface(frame, onMouse), buttons: [], pressed: null }
+        open.keys = takeKeys({ onPage: movePage, onTab: takeHint })
+        open.wheel = watchWheel(onWheel)
+        const { field: place } = model.places
+        field.place({ ...place, x: frame.x + place.x, y: frame.y + place.y }, look)
+        field.setText(text)
+        draw()
+        ask()
+        // The callbacks may have closed it.
+        if (!open) return
+        open.surface.show()
+        field.show()
+    }
+
+    /** Gives back all that was taken. Can be called twice. */
+    function release() {
+        const was = open
+        open = null
+        asked++
+        was?.wheel?.release()
+        was?.keys?.release()
+        was?.surface.destroy()
+        opened.delete(chooser)
     }
 
     const chooser = {
@@ -203,41 +215,42 @@ function create(options) {
          * @param {string} [text] What stands in the field
          */
         show(text = "") {
-            if (native.isVisible) return chooser
-            const appearance = options.appearance ?? (hs.hostinfo.interfaceStyle() === "dark" ? "dark" : "light")
-            look = resolve(options.look ?? "raycast", appearance, options.layers)
-            Object.assign(state, { text, rows: [], selected: 0, scroll: 0, hovered: -1, hoveredButton: null, title: options.title ?? "", placeholder: options.placeholder ?? "", empty: options.empty ?? "No results" })
-            const screen = options.screen?.() ?? hs.screen.main()
-            placeOn(screen.frame)
-            // hs.hotkey does not see the page keys. Without the permission there is no such hotkey,
-            // and the native field moves by one row.
-            const page = geometry.pageSize(look)
-            hotkeys = [["pageup", -page], ["pagedown", page]].map(([key, by]) => hs.eventtap.bindHotkey([], key, () => move(by), null)).filter(Boolean)
-            tab = hs.hotkey.bind([], "tab", () => { if (state.hint) setText(state.text + state.hint) })
-            native.query = text
-            ask()
-            canvas?.show()
-            native.show()
-            watchWheel()
+            if (open) return chooser
+            reset()
+            opened.add(chooser)
+            try {
+                start(String(text))
+            } catch (error) {
+                chooser.hide()
+                throw error
+            }
             return chooser
         },
         /** Closes the chooser and reports nothing. */
         hide() {
-            quiet = true
-            try { native.hide() } finally { quiet = false }
+            release()
+            field.hide()
             return chooser
         },
-        /** Asks for the rows again, for the text in the field. */
-        refresh() { if (native.isVisible) ask(); return chooser },
+        /** Asks for the rows again, for the text in the field. The highlighted row stays. */
+        refresh() { ask(true); return chooser },
         /** Puts a text in the field, as if it was typed. */
-        setText(text) { if (native.isVisible) setText(text); return chooser },
+        setText(text) { setText(String(text)); return chooser },
         /** Highlights a row by its place in the list. */
-        select(index) { native.selectedRow = index; return chooser },
-        get text() { return state.text },
-        get selected() { return state.rows[state.selected] ?? null },
-        get isVisible() { return native.isVisible },
+        select(index) {
+            if (open) field.highlight(open.model.clamp(index))
+            return chooser
+        },
+        get text() { return open?.model.state.text ?? "" },
+        get selected() { return open?.model.row ?? null },
+        get isVisible() { return open !== null },
     }
     return chooser
 }
 
-module.exports = { create, rest }
+/** Closes every open chooser. */
+function closeAll() {
+    for (const chooser of [...opened]) chooser.hide()
+}
+
+module.exports = { create, closeAll }

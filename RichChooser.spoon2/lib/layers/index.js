@@ -1,0 +1,59 @@
+// All layers by name, and how they are put together. A layer is a function that takes the
+// context and returns canvas elements. A look names its layers from the bottom to the top.
+
+"use strict"
+
+const { onRows, layers: inList } = require("./list.js")
+
+/**
+ * @typedef {object} Context What a layer gets
+ * @property {any} geometry The rectangles, from `geometry.measure`
+ * @property {any} state `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `footer`, `empty`, `placeholder`, `chips`
+ * @property {any} look Sizes and colours
+ * @property {(text: string, font: object) => number} width Measures a text
+ * @property {(icon: any) => any} image Makes the image of an icon
+ */
+
+/** @type {Record<string, any>} */
+const layers = { ...require("./panel.js"), ...require("./field.js"), ...inList, ...require("./footer.js") }
+
+function nameOf(entry, index) {
+    if (typeof entry === "string") return `layer "${entry}"`
+    return `layer ${index + 1}${entry?.name ? ` "${entry.name}"` : ""}`
+}
+
+/** The elements of one layer. Throws when there is no such layer or it returns no list. */
+function drawOne(entry, context) {
+    const draw = typeof entry === "function" ? entry : layers[entry]
+    if (!draw) throw new Error(`there is none of that name. There are: ${Object.keys(layers).join(", ")}`)
+    const elements = draw(context)
+    if (!Array.isArray(elements)) throw new Error("it returned no list of elements")
+    return { elements, inList: draw.area === "list" }
+}
+
+/**
+ * Draws all layers of a look, one above the other. A layer that fails is left out.
+ * @param {Context} context
+ * @param {(part: string, run: () => any, fallback?: any) => any} guard
+ * @returns {{ elements: any[], buttons: { id: any, frame: any }[] }} The canvas elements, and where the buttons are
+ */
+function compose(context, guard) {
+    const elements = []
+    const buttons = []
+    let clipped = false
+    context.look.layers.forEach((entry, index) => {
+        const drawn = guard(nameOf(entry, index), () => drawOne(entry, context), null)
+        if (!drawn) return
+        if (drawn.inList !== clipped) {
+            elements.push(drawn.inList ? { type: "rectangle", action: "clip", frame: context.geometry.list } : { type: "resetClip" })
+            clipped = drawn.inList
+        }
+        for (const { button, ...element } of drawn.elements) {
+            if (button !== undefined) buttons.push({ id: button, frame: element.frame })
+            elements.push(element)
+        }
+    })
+    return { elements, buttons }
+}
+
+module.exports = { layers, compose, onRows }

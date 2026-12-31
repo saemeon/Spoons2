@@ -43,6 +43,25 @@ const looks = {
     },
 }
 
+/** Throws when a size or a colour of a look has the wrong type. Names of your own are fine. */
+function check(look) {
+    for (const [name, value] of Object.entries(BASE)) {
+        if (name === "colors" || name === "layers") continue
+        const given = look[name]
+        // A weight can be a name or a number.
+        if (name !== "labelWeight" && typeof given !== typeof value) throw new Error(`RichChooser: "${name}" of a look must be a ${typeof value}`)
+        if (typeof given === "number" && !(given >= 0)) throw new Error(`RichChooser: "${name}" of a look must be 0 or more`)
+    }
+    for (const name of Object.keys(BASE.keycap)) {
+        if (!(look.keycap[name] >= 0)) throw new Error(`RichChooser: "keycap.${name}" of a look must be 0 or more`)
+    }
+    for (const name of Object.keys(BASE.colors.dark)) {
+        if (typeof look.colors[name] !== "string") throw new Error(`RichChooser: the colour "${name}" of a look must be a text such as "#FFFFFF"`)
+    }
+    if (!(look.rowHeight > 0)) throw new Error('RichChooser: "rowHeight" of a look must be more than 0')
+    if (!Array.isArray(look.layers)) throw new Error('RichChooser: "layers" of a look must be a list')
+}
+
 /**
  * Fills a look in: from what it extends, then from the base, with the colours of one appearance.
  * @param {string | Record<string, any>} look A name, or an object that can name another in `extends`
@@ -63,6 +82,8 @@ function resolve(look, appearance, more = []) {
     const merged = Object.assign({}, ...all)
     // Colours are either one set, or one for light and one for dark.
     merged.colors = Object.assign({}, ...all.map(({ colors = {} }) => colors.light || colors.dark ? colors[appearance] : colors))
+    merged.keycap = Object.assign({}, ...all.map(({ keycap }) => keycap))
+    check(merged)
     merged.layers = [...merged.layers, ...more]
     return merged
 }

@@ -25,11 +25,8 @@
  */
 
 const chooserModule = require("./lib/chooser.js")
-const { layers, onRows } = require("./lib/layers.js")
+const { layers, onRows } = require("./lib/layers/index.js")
 const { looks } = require("./lib/looks.js")
-
-/** @type {any[]} */
-const made = []
 
 module.exports = {
     /**
@@ -51,23 +48,33 @@ module.exports = {
 /**
  * Makes a chooser. It is not shown yet.
  *
- * A row is `{ label, description, icon, section, keys, accessory, positions, enabled }`; only
- * `label` is needed, and other fields are handed back to you. `icon` is an `HSImage`,
- * `{ app: bundleID }`, `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`. `keys` is a
- * list such as `["⌘", "P"]`, and `positions` the places of the matched letters in `label`.
+ * **A row** is `{ label, description, icon, section, keys, accessory, positions, enabled, id }`, or
+ * only a text. `label` is needed; fields of your own are handed back to you. `icon` is an
+ * `HSImage`, `{ app: bundleID }`, `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`.
+ * `keys` is a list such as `["⌘", "P"]`, and `positions` the places of the matched letters in
+ * `label`. `id` tells rows with the same label apart when `refresh()` keeps the highlighted one.
  *
- * The options are `rows(text)`, which returns the rows or a promise of them, `look`, a name or an
- * object, `appearance`, `"light"` or `"dark"` in place of that of macOS, `layers`, drawn on top, `title`, `placeholder`, `empty`, `hint(text, row)`, which returns
- * a completion of the text, `chips(text)`, which returns `{ from, to, color }` for parts of the text
- * to tint, `footer(row)`, which returns `{ text, buttons: [{ id, label, keys }] }`, `screen()`,
- * `onPick(row, modifiers)`, `onDismiss()`, `onHighlight(row)` and `onButton(id, row)`.
+ * **What it shows:**
+ * - `rows(text)`: the rows, or a promise of them. A list that never changes works too
+ * - `look`: the name of a look, or an object
+ * - `appearance`: `"light"` or `"dark"`, in place of that of macOS
+ * - `layers`: more layers, drawn on top
+ * - `title`, `placeholder`, and `empty`, the message when there are no rows
+ * - `hint(text, row)`: a completion of the text
+ * - `chips(text)`: `{ from, to, color }` for each part of the text to tint
+ * - `footer(row)`: `{ text, buttons: [{ id, label, keys }] }`
+ * - `screen()`: the `HSScreen` to open on
+ *
+ * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`, and
+ * `onHighlight(row)`, for the first row too, with null when there is none.
+ *
+ * An unknown option throws. A callback or layer that throws later is named in the console, and the
+ * rest goes on.
  * @param {Record<string, any>} options What it shows and what it calls
  * @returns {ReturnType<typeof chooserModule.create>} The chooser: `show(text)`, `hide()`, `refresh()`, `setText(text)`, `select(index)`, `text`, `selected` and `isVisible`
  */
 function create(options) {
-    const chooser = chooserModule.create(options)
-    made.push(chooser)
-    return chooser
+    return chooserModule.create(options)
 }
 
 /**
@@ -94,5 +101,5 @@ function demo(look = "raycast", options = {}) {
  * Closes every chooser. Called by Hammerspoon 2 when your config is reloaded or it quits.
  */
 function shutdown() {
-    for (const chooser of made) chooser.hide()
+    chooserModule.closeAll()
 }

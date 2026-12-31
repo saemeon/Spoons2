@@ -1,0 +1,283 @@
+// How the parts work together, and what happens when a callback fails.
+
+"use strict"
+
+const { describe, it, beforeEach, afterEach } = require("node:test")
+const assert = require("node:assert/strict")
+const { install } = require("./fake-hs.js")
+const spoon = require("../../RichChooser.spoon2/init.js")
+const { create } = spoon
+
+/** @type {ReturnType<typeof install>} */
+let world
+beforeEach(() => { world = install() })
+afterEach(() => { spoon.shutdown(); world.remove() })
+
+const many = (count) => Array.from({ length: count }, (_, index) => ({ label: `row ${index}` }))
+const settled = () => new Promise((done) => { setImmediate(done) })
+const fail = () => { throw new Error("oh") }
+
+// The panel begins at 160 for a screen of 1000 by 800. On the canvas: the margin of 48, the field
+// of 54, then a padding of 6, so row 0 is from 108 to 148 and row 1 from 148 to 188.
+const ROW_1 = 160
+
+describe("a chooser", () => {
+    it("draws the rows for the text, and picks the highlighted one", () => {
+        const picked = []
+        create({ rows: (text) => [{ label: `${text}1` }, { label: `${text}2` }], onPick: (row, modifiers) => picked.push(row.label, modifiers) }).show()
+        world.native.type("x")
+        assert.ok(world.texts.includes("x2"))
+        world.native.press("down")
+        world.native.press("return")
+        assert.deepEqual(picked, ["x2", ["cmd"]])
+    })
+    it("opens with a text", () => {
+        const asked = []
+        const chooser = create({ rows: (text) => { asked.push(text); return many(1) } }).show("abc")
+        assert.deepEqual([asked, chooser.text, world.native.query], [["abc"], "abc", "abc"])
+    })
+    it("drops an answer to an older text", async () => {
+        const answers = {}
+        create({ rows: (text) => new Promise((done) => { answers[text] = done }) }).show()
+        world.native.type("a")
+        world.native.type("ab")
+        answers.ab([{ label: "new" }])
+        await settled()
+        answers.a([{ label: "old" }])
+        await settled()
+        assert.ok(world.texts.includes("new") && !world.texts.includes("old"))
+    })
+    it("says nothing of no results while it waits", async () => {
+        let answer
+        create({ rows: () => new Promise((done) => { answer = done }) }).show()
+        assert.ok(!world.texts.includes("No results"))
+        answer([])
+        await settled()
+        assert.ok(world.texts.includes("No results"))
+    })
+    it("takes a completion with tab, which is free without one", () => {
+        const chooser = create({ rows: many(2), hint: () => "Safari" }).show()
+        assert.equal(world.keys.tab.enabled, false)
+        world.native.type("sa")
+        assert.equal(world.keys.tab.enabled, true)
+        world.keys.tab.pressed()
+        assert.deepEqual([chooser.text, world.native.query, world.keys.tab.enabled], ["safari", "safari", false])
+    })
+    it("moves by a page, and stops at the ends", () => {
+        const chooser = create({ rows: many(30) }).show()
+        world.keys.pagedown.pressed()
+        assert.equal(chooser.selected.label, "row 9") // 400 / 40, less one
+        for (let n = 0; n < 5; n++) world.keys.pagedown.pressed()
+        assert.equal(chooser.selected.label, "row 29")
+        assert.ok(world.texts.includes("row 29"))
+        for (let n = 0; n < 5; n++) world.keys.pageup.pressed()
+        assert.equal(chooser.selected.label, "row 0")
+    })
+    it("keeps the highlighted row when it asks again", () => {
+        let rows = many(5)
+        const chooser = create({ rows: () => rows }).show()
+        chooser.select(3)
+        rows = [{ label: "new" }, ...rows]
+        chooser.refresh()
+        assert.equal(chooser.selected.label, "row 3")
+        const picked = world.native.items[world.native.selectedRow]
+        assert.equal(picked.text, "row 3")
+    })
+    it("tells the highlighted row, the first one too, and null for none", () => {
+        const told = []
+        create({ rows: (text) => text ? [] : many(2), onHighlight: (row) => told.push(row?.label ?? null) }).show()
+        world.native.press("down")
+        world.native.type("x")
+        assert.deepEqual([told[0], told[1], told.at(-1)], ["row 0", "row 1", null])
+    })
+    it("tells a dismissal from being closed, and leaves nothing behind", () => {
+        let dismissed = 0
+        const chooser = create({ rows: many(1), onDismiss: () => dismissed++ }).show()
+        chooser.hide()
+        assert.equal(dismissed, 0)
+        chooser.show()
+        world.native.press("escape")
+        assert.equal(dismissed, 1)
+        assert.deepEqual([chooser.isVisible, world.taken], [false, [0, 0, 0]])
+    })
+    it("can open another one from a pick", () => {
+        const second = create({ rows: ["next"] })
+        create({ rows: ["first"], onPick: () => second.show() }).show()
+        world.natives[1].press("return")
+        assert.deepEqual([second.isVisible, world.canvases.size, world.texts.includes("next")], [true, 1, true])
+    })
+    it("is closed by shutdown, whoever made it", () => {
+        const chooser = create({ rows: many(1) }).show()
+        spoon.shutdown()
+        assert.deepEqual([chooser.isVisible, world.taken], [false, [0, 0, 0]])
+    })
+    it("runs the demo in every look", () => {
+        for (const look of Object.keys(spoon.looks)) spoon.demo(look).setText("se").hide()
+        assert.deepEqual(world.errors, [])
+    })
+})
+
+describe("the mouse", () => {
+    it("picks a row by a click that begins and ends on it", () => {
+        const picked = []
+        create({ rows: many(3), onPick: (row) => picked.push(row.label) }).show()
+        world.mouse("mouseDown", 100, ROW_1)
+        world.mouse("mouseUp", 100, ROW_1 + 40)
+        world.mouse("mouseUp", 100, ROW_1)
+        assert.deepEqual(picked, [])
+        world.click(100, ROW_1)
+        assert.deepEqual(picked, ["row 1"])
+    })
+    it("does nothing on an empty part of the panel, or on a row that is not enabled", () => {
+        const picked = []
+        const chooser = create({ rows: [{ label: "a" }, { label: "b", enabled: false }], onPick: (row) => picked.push(row.label) }).show()
+        world.click(100, 104) // in the padding above row 0
+        world.click(100, 5) // outside the panel
+        world.click(100, ROW_1)
+        assert.deepEqual([picked, chooser.isVisible], [[], true])
+    })
+    it("does not pick a row that came under it while it was pressed", () => {
+        const picked = []
+        let rows = many(3)
+        const chooser = create({ rows: () => rows, onPick: (row) => picked.push(row.label) }).show()
+        world.mouse("mouseDown", 100, ROW_1)
+        rows = [{ label: "new" }, ...many(3)]
+        chooser.refresh()
+        world.mouse("mouseUp", 100, ROW_1)
+        assert.deepEqual([picked, chooser.isVisible], [[], true])
+    })
+    it("runs a button and stays open", () => {
+        const ran = []
+        const chooser = create({ rows: many(1), footer: { buttons: [{ id: "more", label: "More" }] }, onButton: (id, row) => ran.push(id, row.label) }).show()
+        const label = world.canvas.elements.find((one) => one.text === "More")
+        world.click(label.frame.x + 5, label.frame.y + 5)
+        assert.deepEqual([ran, chooser.isVisible], [["more", "row 0"], true])
+    })
+    it("scrolls without moving the highlight, and hovers the row that comes under it", () => {
+        const chooser = create({ rows: many(30) }).show()
+        world.mouse("mouseMove", 200, ROW_1)
+        // The canvas is at 112, 112
+        world.wheel(-8, 112 + 200, 112 + ROW_1) // 80 points: two rows
+        assert.ok(!world.texts.includes("row 0") && world.texts.includes("row 11"))
+        assert.equal(chooser.selected.label, "row 0")
+        const hovered = world.canvas.elements.filter((one) => one.fillColor === "#FFFFFF0D")
+        assert.deepEqual(hovered.map((one) => one.frame.y), [148])
+        world.wheel(8, 5, 5)
+        assert.ok(!world.texts.includes("row 0"))
+    })
+    it("draws only when something else is under it", () => {
+        create({ rows: many(3) }).show()
+        world.mouse("mouseMove", 100, ROW_1)
+        const { draws } = world
+        world.mouse("mouseMove", 105, ROW_1 + 2)
+        assert.equal(world.draws, draws)
+        world.mouse("mouseExit", 0, 0)
+        assert.equal(world.draws, draws + 1)
+    })
+})
+
+describe("a mistake", () => {
+    it("in a callback is named, and the rest goes on", () => {
+        for (const name of ["hint", "chips", "footer", "onHighlight", "screen"]) {
+            world.errors.length = 0
+            const chooser = create({ rows: many(2), [name]: fail }).show()
+            world.native.press("down")
+            assert.equal(chooser.selected.label, "row 1", name)
+            assert.deepEqual(world.errors, [`[RichChooser] ${name}: oh`])
+            chooser.hide()
+        }
+    })
+    it("in the rows gives an empty list", async () => {
+        create({ rows: fail }).show()
+        assert.ok(world.texts.includes("No results"))
+        create({ rows: () => Promise.reject(new Error("late")) }).show()
+        await settled()
+        assert.ok(world.texts.includes("No results"))
+        assert.deepEqual(world.errors, ["[RichChooser] rows: oh", "[RichChooser] rows: late"])
+    })
+    it("in a pick or a dismissal leaves nothing behind", () => {
+        create({ rows: many(1), onPick: fail }).show()
+        world.native.press("return")
+        create({ rows: many(1), onDismiss: fail }).show()
+        world.native.press("escape")
+        assert.deepEqual([world.errors.length, world.taken], [2, [0, 0, 0]])
+    })
+    it("in an icon leaves out that icon", () => {
+        create({ rows: [{ label: "a", icon: { nope: 1 } }, { label: "b", icon: { app: "x" } }] }).show()
+        assert.equal(world.canvas.elements.filter((one) => one.type === "image").length, 1)
+        assert.match(world.errors[0], /icon: an icon needs/)
+    })
+    it("in the look throws before anything is taken", () => {
+        assert.throws(() => create({ look: "nope" }), /no look "nope"/)
+        assert.deepEqual(world.taken, [0, 0, 0])
+    })
+    it("of Hammerspoon while opening gives back what was taken", () => {
+        globalThis.hs.eventtap.addWatcher = fail
+        const chooser = create({ rows: many(1) })
+        assert.throws(() => chooser.show(), /oh/)
+        assert.deepEqual([chooser.isVisible, world.taken], [false, [0, 0, 0]])
+    })
+    it("of closing it from a callback does not open it halfway", () => {
+        for (const name of ["rows", "hint", "footer", "onHighlight"]) {
+            const chooser = create({ rows: many(1), [name]: () => { chooser.hide(); return undefined } })
+            chooser.show()
+            assert.deepEqual([chooser.isVisible, world.native.isVisible, world.taken], [false, false, [0, 0, 0]], name)
+        }
+    })
+    it("of asking again from a callback does not go on without end", () => {
+        let asked = 0
+        const chooser = create({ rows: () => { asked++; return many(2) }, onHighlight: () => chooser.refresh() })
+        chooser.show()
+        world.native.press("down")
+        // Once to open, and once from the callback for each of the two highlights
+        assert.deepEqual([chooser.selected.label, asked, world.errors], ["row 1", 3, []])
+    })
+    it("is named again the next time it is opened, but not on every draw", () => {
+        const chooser = create({ rows: many(3), hint: fail }).show()
+        world.native.press("down")
+        assert.equal(world.errors.length, 1)
+        chooser.hide().show()
+        assert.equal(world.errors.length, 2)
+    })
+})
+
+describe("any order of what a person does", () => {
+    // A small generator, so that a failure can be repeated from its seed.
+    const random = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 }
+
+    it("keeps the two highlights together, the highlighted row drawn, and all frames sound", () => {
+        for (let seed = 1; seed <= 60; seed++) {
+            const next = random(seed)
+            const pick = (list) => list[Math.floor(next() * list.length)]
+            let size = 20
+            const chooser = create({
+                look: pick(["raycast", "vscode"]),
+                rows: (text) => Array.from({ length: Math.max(0, size - 5 * text.length) }, (_, index) => ({ label: `${text} ${index}`, section: `s${Math.floor(index / 4)}` })),
+                hint: (text) => `${text}!`, footer: { text: "x", buttons: [{ id: 1, label: "b" }] },
+            }).show()
+            const steps = {
+                type: () => world.native.type("abcdef".slice(0, Math.floor(next() * 6))),
+                down: () => world.native.press("down"),
+                up: () => world.native.press("up"),
+                page: () => pick([world.keys.pageup, world.keys.pagedown]).pressed(),
+                tab: () => { if (world.keys.tab.enabled) world.keys.tab.pressed() },
+                refresh: () => { size = Math.floor(next() * 40); chooser.refresh() },
+                move: () => world.mouse("mouseMove", next() * 800, next() * 700),
+                select: () => chooser.select(Math.floor(next() * 50) - 5),
+            }
+            for (let step = 0; step < 40; step++) {
+                const name = pick(Object.keys(steps))
+                steps[name]()
+                const where = `seed ${seed}, step ${step}, ${name}`
+                const label = chooser.selected?.label ?? null
+                assert.equal(world.native.items[world.native.selectedRow]?.text ?? null, label, where)
+                if (label !== null) assert.ok(world.texts.includes(label), where)
+                for (const { frame } of world.canvas.elements) if (frame) assert.ok([frame.x, frame.y, frame.w, frame.h].every(Number.isFinite) && frame.w >= 0, where)
+                // Scrolling may take the highlighted row out of sight, so it comes after the look.
+                if (next() < 0.3) world.wheel(Math.round(next() * 40 - 20), 500, 400), world.native.press("down"), world.native.press("up")
+            }
+            chooser.hide()
+            assert.deepEqual([world.errors, world.taken], [[], [0, 0, 0]], `seed ${seed}`)
+        }
+    })
+})

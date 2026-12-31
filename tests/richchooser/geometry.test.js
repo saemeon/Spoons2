@@ -1,0 +1,67 @@
+"use strict"
+
+const { describe, it } = require("node:test")
+const assert = require("node:assert/strict")
+const geometry = require("../../RichChooser.spoon2/lib/geometry.js")
+const { LOOK, ROWS } = require("./look.js")
+
+const state = (more = {}) => ({ text: "", rows: ROWS, selected: 0, scroll: 0, hovered: -1, footer: {}, title: "T", empty: "none", ...more })
+
+describe("geometry", () => {
+    it("stacks header, field, list and footer, and cuts the list at its height", () => {
+        const g = geometry.measure(state(), LOOK)
+        assert.deepEqual([g.header, g.field, g.list, g.footer], [{ x: 10, y: 10, w: 200, h: 20 }, { x: 10, y: 30, w: 200, h: 50 }, { x: 10, y: 80, w: 200, h: 100 }, { x: 10, y: 180, w: 200, h: 25 }])
+        // 5 + (15 + 30 + 30) + (15 + 30 + 30) + 5
+        assert.equal(g.contentHeight, 160)
+        assert.deepEqual(g.panel, { x: 10, y: 10, w: 200, h: 195 })
+    })
+    it("gives the rows in sight only, moved by the scroll position", () => {
+        const g = geometry.measure(state({ scroll: 55 }), LOOK)
+        // b begins at 50 and ends at 80, so its last 25 points are in sight
+        assert.deepEqual(g.rows.map((one) => [one.index, one.frame.y]), [[1, 75], [2, 120], [3, 150]])
+        // c begins at 95, so its first 5 points are in sight
+        assert.equal(geometry.measure(state({ scroll: 0 }), LOOK).rows.length, 3)
+    })
+    it("does not scroll past the ends", () => {
+        assert.equal(geometry.measure(state({ scroll: 999 }), LOOK).scroll, 60)
+        assert.equal(geometry.measure(state({ scroll: -5 }), LOOK).scroll, 0)
+        assert.equal(geometry.measure(state({ rows: ROWS.slice(0, 1), scroll: 40 }), LOOK).scroll, 0)
+    })
+    it("brings a row in sight, with the heading above the first of a section", () => {
+        assert.equal(geometry.reveal(state({ selected: 3 }), LOOK), 60)
+        assert.equal(geometry.reveal(state({ selected: 0, scroll: 60 }), LOOK), 0)
+        // c's heading begins at 80, less the padding of 5; it is in sight at 60 already
+        assert.equal(geometry.reveal(state({ selected: 2, scroll: 60 }), LOOK), 60)
+        assert.equal(geometry.reveal(state({ selected: 1, scroll: 60 }), LOOK), 45)
+    })
+    it("never needs more than the size of the canvas", () => {
+        const { h } = geometry.canvasSize(LOOK)
+        assert.equal(h, 20 + 50 + 100 + 25 + 20)
+        const { panel } = geometry.measure(state(), LOOK)
+        assert.ok(panel.y + panel.h + LOOK.margin <= h)
+    })
+    it("shows a message in place of an empty list", () => {
+        const g = geometry.measure(state({ rows: [] }), LOOK)
+        assert.equal(g.message?.h, 40)
+        assert.equal(g.list.h, 0)
+    })
+    it("finds a button before a row, and no row under the footer", () => {
+        const g = geometry.measure(state(), LOOK)
+        assert.deepEqual(geometry.at(g, [], 50, 101), { row: 0 })
+        assert.deepEqual(geometry.at(g, [{ id: "x", frame: { x: 40, y: 90, w: 20, h: 20 } }], 50, 101), { button: "x" })
+        assert.deepEqual(geometry.at(g, [], 50, 185), {})
+    })
+    it("cuts the look down to a small screen, and leaves it on a large one", () => {
+        const large = geometry.fit(LOOK, { x: 0, y: 0, w: 1000, h: 800 })
+        assert.deepEqual([large.width, large.listHeight], [200, 100])
+        // 80 % of 220 is 176, less 20 + 50 + 25 and 4: 77. The width loses 4 on each side.
+        const small = geometry.fit(LOOK, { x: 0, y: 0, w: 150, h: 220 })
+        assert.deepEqual([small.width, small.listHeight], [142, 77])
+        // Never less than one row and its padding
+        assert.equal(geometry.fit(LOOK, { x: 0, y: 0, w: 150, h: 50 }).listHeight, 40)
+    })
+    it("puts the panel in the middle of its screen, a fifth down", () => {
+        const at = geometry.placeOn(LOOK, { x: 100, y: 1000, w: 1000, h: 500 })
+        assert.deepEqual([at.x, at.y, at.w], [100 + 390, 1000 + 100 - 10, 220])
+    })
+})

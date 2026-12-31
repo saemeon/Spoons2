@@ -1,0 +1,41 @@
+declare const _exports: {
+    layers: Record<string, any>;
+    compose: typeof compose;
+    onRows: (where: (row: any, index: number) => boolean, draw: (place: any, context: any) => any[]) => any;
+};
+export = _exports;
+export type Context = {
+    /**
+     * The rectangles, from `geometry.measure`
+     */
+    geometry: any;
+    /**
+     * `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `footer`, `empty`, `placeholder`, `chips`
+     */
+    state: any;
+    /**
+     * Sizes and colours
+     */
+    look: any;
+    /**
+     * Measures a text
+     */
+    width: (text: string, font: object) => number;
+    /**
+     * Makes the image of an icon
+     */
+    image: (icon: any) => any;
+};
+/**
+ * Draws all layers of a look, one above the other. A layer that fails is left out.
+ * @param {Context} context
+ * @param {(part: string, run: () => any, fallback?: any) => any} guard
+ * @returns {{ elements: any[], buttons: { id: any, frame: any }[] }} The canvas elements, and where the buttons are
+ */
+declare function compose(context: Context, guard: (part: string, run: () => any, fallback?: any) => any): {
+    elements: any[];
+    buttons: {
+        id: any;
+        frame: any;
+    }[];
+};
