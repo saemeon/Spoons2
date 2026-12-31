@@ -31,6 +31,8 @@ done when: the owner has used the demo in both looks and says what to change (ow
   - options: no, copies and a test | the elements in RichChooser first, in a folder that needs no other file, and shared when KeyPanel takes them | a folder that the build copies into each Spoon now | a Spoon that the others need
   - proposed: the elements in RichChooser first, ready to be shared. After the merge, a small shared folder of helpers: shapes, report, the panel box, the merging of looks, icons and tint. Marks and slots stay here until KeyPanel needs them
   - to know: the copies must be in `lib/drawing/`, since CommandLayer copies only `lib/`; a script of its own with a check makes them, not `tools/build.js`; a mark gets a box, and each Spoon decides where the box is
+  - the owner's aim: the Spoons share one structure, and the core grows when a Spoon meets something it cannot describe. It covers what an object is, also for the actors of ScreenEffects, and not how it is placed or moves
+  - a way to do it: an object is a list of layers in its own coordinates, from 0, 0; RichChooser and KeyPanel place it, ScreenEffects moves it. A `canvas` element of `hs.canvas` can hold such a list and casts one shadow for all of it (read in the app's source, `drawNestedCanvas`; not tried, and the cost while it moves is not measured)
 - Q: Do buttons, key caps and badges become elements with settings, and footer and field line slots?
   - why: the owner wants to be able to rebuild looks they know, with round buttons, key caps with an outline and a floating footer; see "Step 2" in `devdocs/design-core.md`
   - options: only the elements | elements, then footer and field line | wait
