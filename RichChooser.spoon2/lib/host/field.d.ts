@@ -25,15 +25,10 @@ export type Events = {
     onClose: () => void;
 };
 /**
- * @typedef {object} Events
- * @property {(text: string) => void} onText The person typed
- * @property {(index: number) => void} onHighlight The highlight is on another row
- * @property {(index: number) => void} onPick Return; the field is closed already
- * @property {() => void} onDismiss Escape, or a click elsewhere; the field is closed already
- * @property {() => void} onClose It closed, for whatever reason. Comes before the two above
+ * @param {Events} events
+ * @param {boolean} [stay] Whether Return leaves it open when there are no rows
  */
-/** @param {Events} events */
-declare function createField(events: Events): {
+declare function createField(events: Events, stay?: boolean): {
     /**
      * Puts the field over a frame drawn by us, with its text where ours would be.
      * @param {{ x: number, y: number, w: number, h: number }} frame On the screen

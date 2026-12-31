@@ -127,7 +127,9 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } }
         application: { matchingBundleID: (id) => id },
         // macOS refuses a hotkey that is taken already.
         hotkey: {
-            bind(mods, name, pressed) {
+            bind(mods, name, onPressed) {
+                // The app takes such a hotkey for the arrow and page keys, but never calls it.
+                const pressed = !mods.length && ["up", "down", "pageup", "pagedown"].includes(name) ? () => {} : onPressed
                 const key = [...mods, name].join("+")
                 world.bound++
                 if (world.keys[key]?.enabled) return null

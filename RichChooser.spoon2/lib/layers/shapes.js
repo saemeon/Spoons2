@@ -9,7 +9,14 @@ const box = (x, y, w, h) => ({ x, y, w, h })
 /** A frame with less room at its left and right. */
 const inset = (frame, left, right = left) => box(frame.x + left, frame.y, frame.w - left - right, frame.h)
 
-const fill = (frame, color, radius = 0) => ({ type: "rectangle", action: "fill", frame, fillColor: color, roundedRectRadii: radius })
+/** A filled rectangle. A list of colours is a gradient from left to right. */
+const fill = (frame, color, radius = 0) => ({
+    type: "rectangle", action: "fill", frame, roundedRectRadii: radius,
+    ...Array.isArray(color) ? { fillGradient: "linear", fillGradientColors: color } : { fillColor: color },
+})
+
+/** The design of the system font, for a text that is not in the field. */
+const typeface = (look, design = look.textDesign) => design === "default" ? {} : { textDesign: design }
 
 /** A text without line breaks. It keeps its length, so that places in it stay right. */
 const oneLine = (value) => String(value).replace(/[\r\n\t\u2028\u2029]/g, " ")
@@ -36,7 +43,7 @@ function caps(keys, right, frame, { look, width }) {
         const w = Math.max(height, width(String(key), { textSize: size }) + 10)
         x -= w
         const cap = box(x, frame.y + (frame.h - height) / 2, w, height)
-        elements.push(fill(cap, look.colors.keycap, 4))
+        elements.push(fill(cap, look.colors.keycap, look.keycap.radius))
         elements.push(text(String(key), cap, size, look.colors.text, { textAlignment: "center" }))
         x -= gap
     }
@@ -65,4 +72,4 @@ function runs(label, positions) {
     return parts
 }
 
-module.exports = { box, inset, fill, text, lineHeight, oneLine, caps, runs }
+module.exports = { box, inset, fill, typeface, text, lineHeight, oneLine, caps, runs }

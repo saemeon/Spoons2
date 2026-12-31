@@ -19,6 +19,7 @@ export type Frame = {
     w: number;
     h: number;
 };
+/** @typedef {{ x: number, y: number, w: number, h: number }} Frame */
 declare const inside: (frame: any, x: any, y: any) => boolean;
 /**
  * Stacks the rows and their headings, from 0 down, as if the list had no end.
@@ -131,7 +132,7 @@ declare function canvasSize(look: any): {
     h: number;
 };
 /**
- * Where the canvas goes on a screen: centred, with the panel's top a fifth of the way down.
+ * Where the canvas goes on a screen: centred, with the panel's top as far down as the look says.
  * @param {any} look
  * @param {Frame} screen
  * @returns {Frame}

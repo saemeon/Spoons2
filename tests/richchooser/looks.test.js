@@ -6,11 +6,11 @@ const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
 
 describe("looks", () => {
     it("extend each other, and take one set of colours or two", () => {
-        const look = resolve({ extends: "vscode", rowHeight: 99, colors: { text: "#111111" } }, "dark", ["hint"])
+        const look = resolve({ extends: "compact", rowHeight: 99, colors: { text: "#111111" } }, "dark", ["hint"])
         assert.deepEqual([look.rowHeight, look.width, look.colors.text, look.colors.selection, look.layers.at(-1)], [99, 600, "#111111", "#04395E", "hint"])
     })
     it("keep the other sizes of a key cap", () => {
-        assert.deepEqual(resolve({ keycap: { size: 20 } }, "dark").keycap, { size: 20, height: 18, gap: 3 })
+        assert.deepEqual(resolve({ keycap: { size: 20 } }, "dark").keycap, { size: 20, height: 18, gap: 3, radius: 4 })
     })
     it("take names of your own", () => { assert.equal(resolve({ mine: 5 }, "dark").mine, 5) })
     it("name an unknown look, and one that extends itself", () => {
@@ -23,6 +23,15 @@ describe("looks", () => {
         const { menu } = resolve({ labelWeight: "bold", colors: { accent: "#123456" }, menu: { rowHeight: 50, colors: { background: "#654321" } } }, "dark")
         assert.deepEqual([menu.labelWeight, menu.colors.accent, menu.colors.background, menu.rowHeight, menu.fieldHeight], ["bold", "#123456", "#654321", 50, 0])
         assert.throws(() => resolve({ menu: { rowHeight: "9" } }, "dark"), /"rowHeight"/)
+    })
+    it("take a gradient for an area, but not for a text", () => {
+        assert.deepEqual(resolve({ colors: { background: ["#111111", "#222222"] } }, "dark").colors.background, ["#111111", "#222222"])
+        assert.throws(() => resolve({ colors: { text: ["#111111", "#222222"] } }, "dark"), /colour "text"/)
+        assert.throws(() => resolve({ colors: { background: ["#111111"] } }, "dark"), /list of two or more/)
+    })
+    it("name a design or a place that cannot be", () => {
+        assert.throws(() => resolve({ textDesign: "comic" }, "dark"), /"textDesign".*monospaced/)
+        assert.throws(() => resolve({ top: 20 }, "dark"), /"top"/)
     })
     it("describe the rows, and keep the part that is not given", () => {
         const slots = [{ lines: [[{ text: "label", size: 12 }]] }]

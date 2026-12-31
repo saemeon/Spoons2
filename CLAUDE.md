@@ -22,6 +22,10 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 - Which part does what: `devdocs/keypanel.md`. Only `lib/host/` and `lib/panel.js` touch `hs`.
 - `layers/shapes.js` and `host/icons.js` are copies of RichChooser's: change them in both.
 
+## VoiceInput and ScreenEffects
+- VoiceInput: which part does what is in `devdocs/voiceinput.md`.
+- ScreenEffects: `ScreenEffects.spoon2/lib/engine/README.md`. New actors, things and slogans are data; the engine stays as it is.
+
 ## Facts
 - The tests prove the pure logic and the wiring against a fake `hs`. How it looks has to be seen on screen.
 - A test on screen takes the keyboard: announce it on the screen first.

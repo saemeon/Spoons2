@@ -26,7 +26,7 @@ function createSurface(frame, onMouse) {
         /** The width of a text on one line. */
         width(text, font) {
             if (!text) return 0
-            const key = `${font.textSize} ${font.textWeight ?? ""} ${text}`
+            const key = `${font.textSize} ${font.textWeight ?? ""} ${font.textDesign ?? ""} ${text}`
             const known = widths.get(key)
             if (known !== undefined) return known
             const { w = 0 } = /** @type {any} */ (canvas.minimumTextSize(font, text))

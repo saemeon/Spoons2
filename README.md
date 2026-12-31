@@ -4,11 +4,11 @@
 
 The launcher has a repository of its own: [CommandLayer.spoon2](https://github.com/saemeon/CommandLayer.spoon2).
 
-They are building blocks: other Spoons and your own config draw with them. They are young, so a new version may rename an option.
+They are building blocks for your own config and for other Spoons: lists and key panels to draw, speech to listen to, and effects for the screen. They are young, so a new version may rename an option.
 
-| `raycast` | `spotlight` | `vscode` |
+| `standard` | `large` | `compact` |
 | --- | --- | --- |
-| ![RichChooser with the look raycast: a dark panel with sections, icons and a footer](pictures/richchooser-raycast.png) | ![RichChooser with the look spotlight: large rows and a menu of actions](pictures/richchooser-spotlight.png) | ![RichChooser with the look vscode: narrow rows with lines between the sections](pictures/richchooser-vscode.png) |
+| ![RichChooser with the look standard: a dark panel with sections, icons and a footer](pictures/richchooser-standard.png) | ![RichChooser with the look large: large rows and a menu of actions](pictures/richchooser-large.png) | ![RichChooser with the look compact: narrow rows with lines between the sections](pictures/richchooser-compact.png) |
 
 The three looks of RichChooser, with made-up rows.
 
@@ -32,7 +32,7 @@ You need [Node.js](https://nodejs.org) 22 or later. Run `npm install` once, then
 | `npm run readme` | Updates the list of Spoons below |
 | `npm run docs` | Builds the documentation into `_site/` |
 
-How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [VoiceInput](devdocs/voiceinput.md).
+How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md).
 
 The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). [MIT licence](LICENSE).
 
@@ -44,8 +44,8 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [KeyPanel](#keypanel) | 0.3.1 | A panel of tiles, each picked with one key, to build menus and key guides with. |
-| [RichChooser](#richchooser) | 0.5.1 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
+| [KeyPanel](#keypanel) | 0.3.2 | A panel of tiles, each picked with one key, to build menus and key guides with. |
+| [RichChooser](#richchooser) | 0.8.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
 | [ScreenEffects](#screeneffects) | 0.5.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 
@@ -85,7 +85,7 @@ hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo
 
 ### RichChooser
 
-A list with a search field that can look like the launcher you know. A look is data: sizes,
+A list with a search field whose look you can shape as you like. A look is data: sizes,
 colours, what a row is made of, and the names of the layers that are drawn. You give the rows for a text; the
 chooser draws them with sections, separators, matched letters, keys and buttons.
 
@@ -99,7 +99,7 @@ hs.spoons.use("RichChooser", {
     fn: (spoon) => {
         const fruits = ["Apple", "Banana", "Cherry"]
         const chooser = spoon.create({
-            look: "vscode",
+            look: "compact",
             rows: (text) => fruits.filter((name) => name.toLowerCase().includes(text.toLowerCase())).map((label) => ({ label })),
             onPick: (row) => hs.ui.alert(row.label).show(),
         })
@@ -108,7 +108,7 @@ hs.spoons.use("RichChooser", {
 })
 
 // or, to see what it can do:
-hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("raycast") })
+hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("standard") })
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/RichChooser.html) · [Source](RichChooser.spoon2) · Needs Hammerspoon 2 2.0.1 or later

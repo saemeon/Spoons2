@@ -34,6 +34,9 @@ describe("geometry", () => {
         const look = geometry.fit({ ...LOOK, width: 200, menu: { ...LOOK.menu, width: 500, listHeight: 500 } }, { x: 0, y: 0, w: 1000, h: 800 })
         assert.deepEqual([look.menu.width, look.menu.listHeight], [192, 92])
     })
+    it("begins as far down as the look says", () => {
+        assert.equal(geometry.placeOn({ ...LOOK, top: 0.5 }, { x: 0, y: 1000, w: 1000, h: 500 }).y, 1240)
+    })
     it("does not scroll past the ends", () => {
         assert.equal(geometry.measure(state({ scroll: 999 }), LOOK).scroll, 60)
         assert.equal(geometry.measure(state({ scroll: -5 }), LOOK).scroll, 0)

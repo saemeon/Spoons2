@@ -1,5 +1,5 @@
 /**
- * A list with a search field that can look like the launcher you know. A look is data: sizes,
+ * A list with a search field whose look you can shape as you like. A look is data: sizes,
  * colours, what a row is made of, and the names of the layers that are drawn. You give the rows for a text; the
  * chooser draws them with sections, separators, matched letters, keys and buttons.
  *
@@ -12,7 +12,7 @@
  *     fn: (spoon) => {
  *         const fruits = ["Apple", "Banana", "Cherry"]
  *         const chooser = spoon.create({
- *             look: "vscode",
+ *             look: "compact",
  *             rows: (text) => fruits.filter((name) => name.toLowerCase().includes(text.toLowerCase())).map((label) => ({ label })),
  *             onPick: (row) => hs.ui.alert(row.label).show(),
  *         })
@@ -21,7 +21,7 @@
  * })
  *
  * // or, to see what it can do:
- * hs.spoons.use("RichChooser", { fn: (spoon) => spoon.demo("raycast") })
+ * hs.spoons.use("RichChooser", { fn: (spoon) => spoon.demo("standard") })
  */
 
 const chooserModule = require("./lib/chooser.js")
@@ -30,37 +30,46 @@ const { looks } = require("./lib/looks.js")
 
 module.exports = {
     /**
-     * The looks, by name: `raycast`, `vscode` and `spotlight`. Add your own; it can name another
-     * one in `extends`, and then gives only what differs:
+     * The looks, by name: `standard`, `compact` with small rows and a frame around the search
+     * field, and `large` with rows of two lines. Add your own; it can name another one in
+     * `extends`, and then gives only what differs:
      *
      * ```js
      * spoon.looks.mine = {
-     *     extends: "raycast",
+     *     extends: "standard",
      *     width: 560,
      *     colors: { dark: { accent: "#FF9F0A" } },
      * }
      * ```
      *
      * **Sizes**, in points:
-     * - the panel: `width`, `radius`, `shadow` (its blur), `margin` (the room around the panel; a
-     *   larger shadow needs more) and `inset` (the room beside the rows)
+     * - the panel: `width`, `radius`, `borderWidth` and `inset` (the room beside the rows)
+     * - its shadow: `shadow` (how far it is blurred), `shadowDrop` (how far down it falls; 0 makes a
+     *   glow) and `margin` (the room around the panel; a large shadow needs more)
      * - the header, which is there with a title or a logo: `headerHeight`, `logoSize`
-     * - the search field: `fieldHeight`, `fieldSize` (its text), `fieldPadding`
+     * - the search field: `fieldHeight`, `fieldSize` (its text), `fieldPadding`, `fieldRadius`
      * - the list: `listHeight` (the most it gets), `listPadding`, `headingHeight` (0 for no
      *   headings) and `sectionSize`
      * - a row: `rowHeight`, `rowRadius`, `rowPadding`, `iconSize`, `labelSize`, `labelWeight`,
      *   `descriptionSize`
-     * - `footerHeight`, and `keycap`: `{ size, height, gap }`
+     * - `footerHeight`, and `keycap`: `{ size, height, gap, radius }`
      *
-     * **`colors`** is one set, or `{ light, dark }`: `background`, `border`, `field`, `text`, `dim`,
-     * `hint`, `accent`, `match`, `line`, `selection`, `hover`, `keycap`, `chip`, `scrollbar`.
+     * **`top`** is the part of the screen above the panel, such as 0.2.
+     *
+     * **`textDesign`** is `"default"`, `"monospaced"`, `"rounded"` or `"serif"`, for all texts but
+     * that in the search field.
+     *
+     * **`colors`** is one set, or `{ light, dark }`: `background`, `border`, `shadow`, `field`, `text`,
+     * `dim`, `hint`, `accent`, `match`, `line`, `selection`, `hover`, `keycap`, `chip`, `scrollbar`. The
+     * colour of an area, such as `background` or `selection`, can be a list: a gradient from left to
+     * right.
      *
      * **`layers`** is what is drawn, from the bottom to the top: names of `layers`, or functions.
      *
      * **`row`** in a look says what a row is made of. `slots` go from left to right, and exactly one
      * has `lines`, which take the room that the others leave. `behind` is drawn below them.
      *
-     * - a mark in a slot: `{ text, size, weight, color, matched }`, `{ image, size }` or `{ keys }`.
+     * - a mark in a slot: `{ text, size, weight, design, color, matched }`, `{ image, size }` or `{ keys }`.
      *   `text`, `image` and `keys` name a field of the row, or are a function of the row
      * - `{ first: [mark, ...] }`: the first mark that has something to draw
      * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out
@@ -110,7 +119,14 @@ module.exports = {
  * - `actions(row)`: `{ id, label, icon, keys, section, enabled }` for each action on the highlighted
  *   row. ⌘K, or a button that is added to the footer, opens them as a small menu. Escape, typing or
  *   a click elsewhere closes it. The `keys` of an action run it without the menu too
+ * - `actionsButton`: `{ label, keys }` in place of "Actions" and ⌘K. An empty list is no key
  * - `screen()`: the `HSScreen` to open on
+ *
+ * **How it behaves:**
+ * - `wrap`: with true, the arrow keys go on from the last row to the first, and back. An input
+ *   method loses these keys on the first and last row. Needs the Accessibility permission
+ * - `stayOpenWhenEmpty`: with true, Return does not close the chooser when there are no rows
+ * - `scrollSpeed`: the points to scroll for a line of the mouse wheel, 10 by default
  *
  * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`,
  * `onAction(id, row)`, with the chooser closed already, and `onHighlight(row)`, for the first row
@@ -141,7 +157,7 @@ function rowLayer(where, draw) {
  * @param {Record<string, any>} [options] Options put over those of the demo
  * @returns {ReturnType<typeof chooserModule.create>} The chooser
  */
-function demo(look = "raycast", options = {}) {
+function demo(look = "standard", options = {}) {
     return create({ ...require("./lib/demo.js").options, look, ...options }).show()
 }
 

@@ -2,6 +2,8 @@
 
 "use strict"
 
+const { parse } = require("./shortcut.js")
+
 /** @type {Record<string, string[]>} */
 const TYPES = {
     look: ["string", "object"],
@@ -16,7 +18,11 @@ const TYPES = {
     chips: ["function"],
     footer: ["function", "object"],
     actions: ["function"],
+    actionsButton: ["object"],
     screen: ["function"],
+    wrap: ["boolean"],
+    stayOpenWhenEmpty: ["boolean"],
+    scrollSpeed: ["number"],
     onPick: ["function"],
     onDismiss: ["function"],
     onHighlight: ["function"],
@@ -39,6 +45,14 @@ function check(options) {
     }
     if (options.appearance && !["light", "dark"].includes(options.appearance)) {
         throw new Error('RichChooser: the option "appearance" must be "light" or "dark"')
+    }
+    if (options.scrollSpeed !== undefined && options.scrollSpeed !== null && !(options.scrollSpeed > 0 && options.scrollSpeed < Infinity)) {
+        throw new Error('RichChooser: the option "scrollSpeed" must be more than 0')
+    }
+    const { label, keys } = options.actionsButton ?? {}
+    if (label !== undefined && typeof label !== "string") throw new Error('RichChooser: "label" of "actionsButton" must be a text')
+    if (keys !== undefined && !(Array.isArray(keys) && !keys.length) && !parse(keys)) {
+        throw new Error('RichChooser: "keys" of "actionsButton" must be one key with ⌘, ⌥ or ⌃, a function key, or an empty list')
     }
 }
 

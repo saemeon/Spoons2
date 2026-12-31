@@ -41,8 +41,15 @@ declare const _exports: {
                 type: string;
                 action: string;
                 frame: any;
-                fillColor: any;
                 roundedRectRadii: number;
+                fillGradient: string;
+                fillGradientColors: any[];
+            } | {
+                type: string;
+                action: string;
+                frame: any;
+                roundedRectRadii: number;
+                fillColor: any;
             } | {
                 type: string;
                 text: string;

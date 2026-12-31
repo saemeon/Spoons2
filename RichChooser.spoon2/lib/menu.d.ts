@@ -8,8 +8,8 @@ declare const _exports: {
     createMenu: typeof createMenu;
 };
 export = _exports;
-/** A footer with the button at its right end, when there are actions. */
-declare function withButton(footer: any, actions: any): any;
+/** A footer with the button at its right end, when there are actions. `own` has another label or keys. */
+declare function withButton(footer: any, actions: any, own: any): any;
 /**
  * @param {any} look That of the chooser, which has the menu's look in `menu`
  * @param {any[]} actions

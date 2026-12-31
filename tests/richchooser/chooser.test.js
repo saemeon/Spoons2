@@ -383,6 +383,61 @@ describe("the menu of actions", () => {
     })
 })
 
+describe("options for the behaviour", () => {
+    it("wrap the highlight at both ends, also in the menu, and take the arrow keys only there", () => {
+        const chooser = create({ rows: many(3), wrap: true, actions: () => ["x", "y"] }).show()
+        assert.deepEqual([Boolean(world.keys.up), Boolean(world.keys.down)], [true, false])
+        world.keys.up.pressed()
+        assert.deepEqual([chooser.selected.label, world.keys.up, Boolean(world.keys.down)], ["row 2", undefined, true])
+        world.keys.down.pressed()
+        assert.equal(chooser.selected.label, "row 0")
+        world.native.press("down")
+        assert.deepEqual([world.keys.up, world.keys.down], [undefined, undefined])
+        world.keys["cmd+k"].pressed()
+        world.keys.up.pressed()
+        assert.deepEqual([world.native.selectedRow, chooser.selected.label], [1, "row 1"])
+        chooser.hide()
+        assert.deepEqual(world.taken, [0, 0, 0])
+    })
+    it("leave the arrow keys alone without wrap, or with one row", () => {
+        create({ rows: many(3) }).show()
+        assert.equal(world.keys.up, undefined)
+        create({ rows: many(1), wrap: true }).show()
+        assert.equal(world.keys.up, undefined)
+    })
+    it("keep it open on Return without rows, also while they are on their way", () => {
+        const dismissed = []
+        const options = { onDismiss: () => dismissed.push(1), onPick: () => dismissed.push("pick") }
+        for (const rows of [[], () => new Promise(() => {})]) {
+            const chooser = create({ ...options, rows, stayOpenWhenEmpty: true }).show()
+            world.native.press("return")
+            assert.deepEqual([chooser.isVisible, chooser.selected, dismissed], [true, null, []])
+            chooser.hide()
+        }
+        const chooser = create({ ...options, rows: [], stayOpenWhenEmpty: true }).show()
+        world.native.press("escape")
+        assert.deepEqual([chooser.isVisible, dismissed], [false, [1]])
+        create({ ...options, rows: [] }).show()
+        world.native.press("return")
+        assert.deepEqual(dismissed, [1, 1])
+    })
+    it("give the button of the actions another name and other keys, or none", () => {
+        create({ rows: many(1), actions: () => ["x"], actionsButton: { label: "Mehr", keys: ["⌃", "J"], id: "mine" } }).show()
+        assert.ok(world.texts.includes("Mehr") && !world.keys["cmd+k"])
+        world.keys["ctrl+j"].pressed()
+        assert.ok(world.texts.includes("x"))
+        create({ rows: many(1), actions: () => ["x"], actionsButton: { keys: [] } }).show()
+        assert.deepEqual(Object.keys(world.keys).sort(), ["pagedown", "pageup", "tab"])
+    })
+    it("scroll by the points that are given", () => {
+        const top = () => world.canvas.elements.find((one) => one.text === "row 1").frame.y
+        create({ rows: many(30), scrollSpeed: 3 }).show()
+        const before = top()
+        world.wheel(-2, 112 + 200, 112 + ROW_1)
+        assert.equal(before - top(), 6)
+    })
+})
+
 describe("the logo", () => {
     const images = () => world.canvas.elements.filter((one) => one.type === "image")
 
@@ -484,7 +539,7 @@ describe("any order of what a person does", () => {
             const pick = (list) => list[Math.floor(next() * list.length)]
             let size = 20
             const chooser = create({
-                look: pick(["raycast", "vscode"]),
+                look: pick(["standard", "compact"]),
                 rows(text) {
                     const rows = Array.from({ length: Math.max(0, size - 5 * text.length) }, (_, index) => ({ label: `${text} ${index}`, section: `s${Math.floor(index / 4)}` }))
                     return next() < 0.3 ? Promise.resolve(rows) : rows

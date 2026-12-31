@@ -7,11 +7,12 @@ export = _exports;
 declare function panel({ places, look }: {
     look: any;
     places: any;
-}): {
+}): ({
     type: string;
     frame: any;
-    fillColor: any;
     roundedRectRadii: number;
+    fillGradient: string;
+    fillGradientColors: any[];
     action: string;
     strokeColor: any;
     strokeWidth: number;
@@ -29,7 +30,29 @@ declare function panel({ places, look }: {
             y: number;
         };
     };
-}[];
+} | {
+    type: string;
+    frame: any;
+    roundedRectRadii: number;
+    fillColor: any;
+    action: string;
+    strokeColor: any;
+    strokeWidth: number;
+    withShadow: boolean;
+    shadow: {
+        blurRadius: any;
+        color: {
+            red: number;
+            green: number;
+            blue: number;
+            alpha: number;
+        };
+        offset: {
+            x: number;
+            y: number;
+        };
+    };
+})[];
 declare const title: ({ places, state, look }: {
     look: any;
     places: any;

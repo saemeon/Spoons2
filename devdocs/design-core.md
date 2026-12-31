@@ -64,7 +64,7 @@ If 2 fails, the core is not generic enough, and we stop there.
 
 ## Result of step 1
 1. Met. 8000 random panels in both looks, light and dark, with 339 536 elements: none differs from 0.3.0. An error of one point, put in on purpose, was found in 6484 of them. Only the order of elements that do not overlap changed. Images of size 0 are no longer made.
-2. Met. `spotlight` is data only.
+2. Met. This look is data only. It is called `large` now.
 3. Close: 18.1 and 18.3 ms in two runs that nobody disturbed, against 17.7 ms in one run before. That is within what one run varies.
 
 The price: `list.js`, `rows.js` and `marks.js` have 200 lines together, before `list.js` had 114. Another 55 check the description. The gain is in the next look, not in less code.
@@ -72,3 +72,36 @@ The price: `list.js`, `rows.js` and `marks.js` have 200 lines together, before `
 ## What not to take over
 - Chained verbs on a selection. A table is drawn once, a chooser again at each key, so a description that is data fits better than calls.
 - Several back ends.
+
+## Step 2: elements with settings (proposal, 2026-12-31)
+Asked by the owner, with two pictures of a launcher: buttons, key caps and badges should be elements with settings, not one setting of the look for each detail.
+
+**An element** is a mark with a box around it. All have the same box settings: `fill`, `border`, `borderWidth`, `radius`, `padding`, `height`. A look names its elements once, and marks use them:
+
+```js
+elements: {
+    keycap: { fill: null, border: "dim", borderWidth: 1, radius: 5, height: 18 },
+    badge: { fill: "chip", radius: 99, padding: 8, height: 16 },
+    button: { fill: null, hover: "hover", radius: 6, padding: 6 },
+},
+row: { slots: [..., { text: "badge", size: 11, color: "accent", box: "badge" }] },
+```
+
+| Seen in the pictures | Now | With |
+| --- | --- | --- |
+| key caps with an outline and no fill | fill and radius only | `elements.keycap` |
+| a badge such as "Pro" in a row | no | a text mark with `box: "badge"` |
+| several things at the right of a row | only the first that is there | more than one slot at the right, which works already |
+| a round button with an icon | no | `elements.button` and an image mark |
+| logo and a button in the line of the search field | logo only in the header | slots at the left and right of the field |
+| buttons in a floating capsule above the list | no | footer as slots, `floating: true`, with a box of its own |
+| the name of the row above its actions | no | a heading in the menu: `headingHeight` in `menu`, which works already |
+| a search field in the menu | no | not part of this: a question of its own in the roadmap |
+| glass behind the panel | no | not possible: `hs.canvas` has none |
+
+| Step | What | Effort | Risk |
+| --- | --- | --- | --- |
+| 2a | box settings for key caps, buttons and badges | small | low |
+| 2b | footer and field line as slots, floating footer | medium: the native field moves when something is at its left | medium |
+
+`keycap` in a look and `fieldRadius` would move into `elements`. Nobody uses them yet. The test stays the same: the three looks draw the same as before, and a look like the one in the pictures is data only.

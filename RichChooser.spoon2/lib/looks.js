@@ -17,13 +17,20 @@ const SELECTION = { when: "selected", fill: "selection", radius: "rowRadius" }
 
 const DIVIDER = { when: "divides", line: "line" }
 
+// Colours of texts and lines. The others are areas, and can be a list for a gradient.
+const PLAIN = ["border", "shadow", "text", "dim", "hint", "accent", "match"]
+const DESIGNS = ["default", "monospaced", "rounded", "serif"]
+
 const BASE = {
-    width: 680, margin: 48, radius: 12, shadow: 26, inset: 8,
-    headerHeight: 28, logoSize: 16, fieldHeight: 54, fieldSize: 18, fieldPadding: 20,
+    // The part of the screen's height that is above the panel.
+    top: 0.2,
+    width: 680, margin: 48, radius: 12, borderWidth: 1, shadow: 26, shadowDrop: 9, inset: 8,
+    headerHeight: 28, logoSize: 16, fieldHeight: 54, fieldSize: 18, fieldPadding: 20, fieldRadius: 3,
     listHeight: 400, listPadding: 6, rowHeight: 40, rowRadius: 8, rowPadding: 10,
     headingHeight: 28, sectionSize: 11,
     iconSize: 20, labelSize: 14, labelWeight: "medium", descriptionSize: 12.5, footerHeight: 40,
-    keycap: { size: 11, height: 18, gap: 3 },
+    textDesign: "default",
+    keycap: { size: 11, height: 18, gap: 3, radius: 4 },
     layers: [
         "panel", "title", "logo", "chips", "placeholder", "hint", "divider", "empty",
         "headings", "rows", "scrollbar", "footer",
@@ -34,7 +41,7 @@ const BASE = {
     },
     // The menu of actions: what differs from the look it is in.
     menu: {
-        width: 300, radius: 10, shadow: 18, inset: 5,
+        width: 300, radius: 10, shadow: 18, shadowDrop: 6, inset: 5,
         headerHeight: 0, fieldHeight: 0, footerHeight: 0, headingHeight: 0,
         listHeight: 270, listPadding: 5, rowHeight: 32, rowRadius: 6, rowPadding: 9, iconSize: 16, labelSize: 13,
         layers: ["panel", "headings", "rows", "scrollbar"],
@@ -46,11 +53,11 @@ const BASE = {
     },
     colors: {
         dark: {
-            background: "#1C1C1F", border: "#48484C", field: "#2A2A2E", text: "#F2F2F2", dim: "#97979D", hint: "#6E6E75", accent: "#4DAAFC", match: "#6CB6FF",
+            background: "#1C1C1F", border: "#48484C", shadow: "#00000066", field: "#2A2A2E", text: "#F2F2F2", dim: "#97979D", hint: "#6E6E75", accent: "#4DAAFC", match: "#6CB6FF",
             line: "#36363A", selection: "#FFFFFF1C", hover: "#FFFFFF0D", keycap: "#FFFFFF1C", chip: "#4DAAFC40", scrollbar: "#FFFFFF40",
         },
         light: {
-            background: "#FBFBFC", border: "#C9C9CE", field: "#FFFFFF", text: "#1D1D1F", dim: "#6E6E75", hint: "#9A9AA1", accent: "#0A5BD0", match: "#0A5BD0",
+            background: "#FBFBFC", border: "#C9C9CE", shadow: "#00000066", field: "#FFFFFF", text: "#1D1D1F", dim: "#6E6E75", hint: "#9A9AA1", accent: "#0A5BD0", match: "#0A5BD0",
             line: "#DEDEE2", selection: "#00000014", hover: "#0000000A", keycap: "#00000012", chip: "#0A5BD026", scrollbar: "#00000040",
         },
     },
@@ -58,9 +65,9 @@ const BASE = {
 
 /** @type {Record<string, any>} */
 const looks = {
-    raycast: {},
+    standard: {},
     // Rows of two lines, a large icon, no header and no footer.
-    spotlight: {
+    large: {
         radius: 22, fieldHeight: 61, fieldSize: 24, fieldPadding: 22, listHeight: 420, listPadding: 8,
         rowHeight: 52, rowRadius: 12, iconSize: 32, headerHeight: 0, footerHeight: 0,
         layers: ["panel", "chips", "placeholder", "hint", "divider", "empty", "headings", "rows", "scrollbar"],
@@ -70,7 +77,7 @@ const looks = {
             light: { background: "#F4F4F6", border: "#C4C4CA", selection: "#0000001A" },
         },
     },
-    vscode: {
+    compact: {
         width: 600, radius: 8, inset: 6, fieldHeight: 38, fieldSize: 13, fieldPadding: 14,
         listHeight: 440, listPadding: 4, rowHeight: 24, rowRadius: 3, rowPadding: 8,
         headingHeight: 0, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,
@@ -103,8 +110,12 @@ function check(look) {
         if (!(look.keycap[name] >= 0)) throw new Error(`RichChooser: "keycap.${name}" of a look must be 0 or more`)
     }
     for (const name of Object.keys(BASE.colors.dark)) {
-        if (typeof look.colors[name] !== "string") throw new Error(`RichChooser: the colour "${name}" of a look must be a text such as "#FFFFFF"`)
+        const color = look.colors[name]
+        if (Array.isArray(color) && color.length > 1 && color.every((one) => typeof one === "string") && !PLAIN.includes(name)) continue
+        if (typeof color !== "string") throw new Error(`RichChooser: the colour "${name}" of a look must be a text such as "#FFFFFF"${PLAIN.includes(name) ? "" : ", or a list of two or more"}`)
     }
+    if (!DESIGNS.includes(look.textDesign)) throw new Error(`RichChooser: "textDesign" of a look must be one of: ${DESIGNS.join(", ")}`)
+    if (look.top >= 1) throw new Error('RichChooser: "top" of a look must be less than 1, as a part of the screen')
     if (!(look.rowHeight > 0)) throw new Error('RichChooser: "rowHeight" of a look must be more than 0')
     if (!Array.isArray(look.layers)) throw new Error('RichChooser: "layers" of a look must be a list')
     checkRow(look)

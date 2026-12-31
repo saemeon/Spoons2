@@ -11,15 +11,24 @@ declare function fieldBox({ geometry: { field }, look }: {
         field: any;
     };
     look: any;
-}): {
+}): ({
     type: string;
     frame: any;
-    fillColor: any;
     roundedRectRadii: number;
+    fillGradient: string;
+    fillGradientColors: any[];
     action: string;
     strokeColor: any;
     strokeWidth: number;
-}[];
+} | {
+    type: string;
+    frame: any;
+    roundedRectRadii: number;
+    fillColor: any;
+    action: string;
+    strokeColor: any;
+    strokeWidth: number;
+})[];
 declare function placeholder(context: any): {
     type: string;
     text: string;

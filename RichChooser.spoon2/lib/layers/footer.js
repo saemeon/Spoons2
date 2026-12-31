@@ -2,7 +2,7 @@
 
 "use strict"
 
-const { box, fill, text, caps } = require("./shapes.js")
+const { box, fill, text, typeface, caps } = require("./shapes.js")
 
 const CLEAR = "#00000000"
 const GAP = 18
@@ -12,7 +12,7 @@ function drawButton(button, right, frame, context) {
     const { state, look, width } = context
     const label = String(button.label ?? "")
     const keys = caps(button.keys ?? [], right, frame, context)
-    const w = width(label, { textSize: look.descriptionSize }) + 1
+    const w = width(label, { textSize: look.descriptionSize, ...typeface(look) }) + 1
     const left = keys.left - (button.keys?.length ? 6 : 0) - w
     const area = box(left - 6, frame.y + 4, right - left + 12, frame.h - 8)
     const color = state.hoveredButton === button.id ? look.colors.hover : CLEAR
@@ -21,7 +21,7 @@ function drawButton(button, right, frame, context) {
         elements: [
             { ...fill(area, color, 6), button: button.id },
             ...keys.elements,
-            text(label, box(left, frame.y, w, frame.h), look.descriptionSize, look.colors.text),
+            text(label, box(left, frame.y, w, frame.h), look.descriptionSize, look.colors.text, typeface(look)),
         ],
     }
 }
@@ -39,7 +39,7 @@ function footer(context) {
     }
     const left = frame.x + look.inset + look.rowPadding
     if (state.footer.text && right > left) {
-        elements.push(text(String(state.footer.text), box(left, frame.y, right - left, frame.h), look.descriptionSize, look.colors.dim))
+        elements.push(text(String(state.footer.text), box(left, frame.y, right - left, frame.h), look.descriptionSize, look.colors.dim, typeface(look)))
     }
     return elements
 }

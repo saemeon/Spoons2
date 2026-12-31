@@ -5,9 +5,6 @@
 
 /** @typedef {{ x: number, y: number, w: number, h: number }} Frame */
 
-// How far down the screen the panel begins.
-const TOP = 0.2
-
 const inside = (frame, x, y) => x >= frame.x && x < frame.x + frame.w && y >= frame.y && y < frame.y + frame.h
 
 /**
@@ -100,14 +97,14 @@ function canvasSize(look) {
 }
 
 /**
- * Where the canvas goes on a screen: centred, with the panel's top a fifth of the way down.
+ * Where the canvas goes on a screen: centred, with the panel's top as far down as the look says.
  * @param {any} look
  * @param {Frame} screen
  * @returns {Frame}
  */
 function placeOn(look, screen) {
     const size = canvasSize(look)
-    return { x: Math.round(screen.x + (screen.w - size.w) / 2), y: Math.round(screen.y + screen.h * TOP - look.margin), ...size }
+    return { x: Math.round(screen.x + (screen.w - size.w) / 2), y: Math.round(screen.y + screen.h * look.top - look.margin), ...size }
 }
 
 /**
@@ -117,7 +114,7 @@ function placeOn(look, screen) {
  */
 function fit(look, screen) {
     const others = look.headerHeight + look.fieldHeight + look.footerHeight
-    const room = Math.floor(screen.h * (1 - TOP)) - others - look.inset
+    const room = Math.floor(screen.h * (1 - look.top)) - others - look.inset
     const least = look.rowHeight + 2 * look.listPadding
     const width = Math.min(look.width, screen.w - 2 * look.inset)
     const listHeight = Math.max(least, Math.min(look.listHeight, room))

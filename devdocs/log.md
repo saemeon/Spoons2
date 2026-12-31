@@ -201,3 +201,26 @@ What our own use has shown of our engine: a delayed message can come when things
 
 ## [2026-12-31] decision | The engine stays as it is; new things are data on top of it
 Owner: only what stays inside the scope of the engine, more data and not more logic. A new actor, thing, missile, slogan or meeting is an entry in `lib/kinds/` or an effect. What needs new logic is an idea in ROADMAP.md first.
+
+## [2026-12-31] done | RichChooser 0.6.0: the colour of the shadow and the width of the border
+`colors.shadow` and `borderWidth` in a look. The owner wants the orange of CommandLayer, whose border is `#FF9500` at 1.5 points. The built-in looks are as before. Unit tests: 191 of 191. Not seen on screen yet: `npm run test:screen -- settings`.
+
+## [2026-12-31] decision | What is a setting and what stays fixed
+A value is a setting when two good looks want it different, or when people disagree on how it behaves or what it is called. Fixed are the small spacings, how pale a disabled row is, how far the page keys move, and all that is technical. A layer can still draw anything.
+
+## [2026-12-31] done | RichChooser 0.7.0: nine more settings
+Asked by the owner. In a look: `top`, `shadowDrop`, `fieldRadius`, `keycap.radius`, `textDesign`, and a list of colours as a gradient. Options: `actionsButton`, `wrap`, `stayOpenWhenEmpty`, `scrollSpeed`. All defaults are as before, but the shadow falls 9 points and not 8.67. 8000 random panels are otherwise the same as in 0.6.0. Unit tests: 202 of 202. Not run on screen yet: `npm run test:screen -- settings`.
+With `stayOpenWhenEmpty` the native field gets one row that cannot be picked, so Return needs no hotkey. `wrap` needs hotkeys, since the native field reports nothing at the ends.
+
+## [2026-12-31] finding | Gradients go from left to right only
+`hs.canvas` spreads a linear gradient over the diagonal of the shape. From top to bottom, a wide row would show only its middle, nearly one colour. The search field cannot have another font: `hs.chooser` only takes a size.
+
+## [2026-12-31] finding | A hotkey on a bare arrow key is never called
+`wrap` did nothing on screen: `hs.hotkey.bind` takes `up` but never calls it, as with the page keys. The stand-in accepted it, so the unit test passed. The stand-in is corrected, the test failed, and `hs.eventtap.bindHotkey` is used now.
+On screen this is not confirmed yet: the run after the fix ended without a result while another session worked in the same app.
+
+## [2026-12-31] decision | The looks have neutral names (0.8.0)
+Asked by the owner: no names of other products. `raycast` is `standard`, `vscode` is `compact`, `spotlight` is `large`. Older entries here use the old names. The aim is that a person can rebuild a look they know, not that we ship a copy.
+
+## [2026-12-31] finding | The old names of the looks were published
+RichChooser 0.5.1 is in main and on GitHub with the looks `raycast`, `vscode` and `spotlight`. The neutral names of 0.8.0 are only on this branch. Somebody who uses an old name gets an error that lists the new ones.
