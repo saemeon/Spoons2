@@ -44,3 +44,8 @@ Owner: do not reinvent the wheel; take over names and structure. Read through a 
 - Reynolds (https://www.red3d.com/cwr/steer/gdc99/) splits a character into action selection, steering and locomotion: our behaviours, the forces of the flock, and views with movement. The rules of a flock are separation, alignment and cohesion.
 - Phaser (https://phaser.io/oss/docs/phaser/concepts/scenes): `Scene`, `Sprite`, animations with `key`, `frames`, `duration`, `repeat`, and a `Timeline` whose entries have `at` and `run`. A `Group` there is only a list. The whole engine draws in a browser, so it cannot be used here.
 - Nystrom (https://gameprogrammingpatterns.com): a fixed time step with a limit for catching up; what a kind shares is kept apart from the single one (Type Object); a finite state machine is enough until behaviour gets complex. We use a variable step now.
+
+## [2026-12-31] finding | Yuka runs in Hammerspoon, and gives us little that we lack
+Yuka 0.7.8 (`build/yuka.min.js`, 123 KB, 33 KB compressed) loads in Hammerspoon 2.0.1 in 8 ms (`build` file as it is). The same kind of flock with 35 birds on the MacBook's screen: 0.29 ms for a tick with Yuka, 0.27 ms with ours, longest delay 34 and 38 ms, none over 50 ms. Outside Hammerspoon, with 150 birds: 0.29 and 0.47 ms. The weights were set by eye once, so the looks do not compare.
+Our whole `lib/world/` has 376 lines (15 KB). The trial with Yuka needed 64 lines that connect it, most of them for its third dimension and its own list of entities. What it has and we do not: more steering behaviours (seek, flee, arrive, offset pursuit, wander, follow a path) and messages between entities.
+Owner: 1 MB (the whole package) would be too much, and no third dimension is needed, but we can learn from it.
