@@ -566,6 +566,9 @@ Not tried in Hammerspoon.
 ## [2026-12-31] done | RichChooser 0.18.0: the look `alfred` is called `vivid`
 Asked by the owner, and decided before: no names of other products (see "neutral names", 0.8.0). `alfred` was in 0.14.0 to 0.17.0, and 0.15.0 is on GitHub. Older entries here use the old name. Somebody who uses it gets an error that lists the looks. The look itself is the same: general shapes and colours of our own, with no picture or icon of another product.
 
+## [2026-12-31] done | RichChooser 0.18.1: tab is only bound while there is a completion
+Command Layer 0.123.0 draws with the Spoon and holds tab itself, so each opening put "failed to enable hotkey" into the console: `takeKeys()` bound tab at once and switched it off afterwards. Now it binds tab when a completion comes and gives it back when it goes. When somebody else has it, it asks once for each completion, and tab goes to the other one.
+
 ## [2026-12-31] decision | A letter without a tile does nothing in KeyPanel
 The owner's answer: "Nothing, as now". The panel takes all letters and digits while it is open, so such a letter reaches nobody. Turned down: closing the panel, and letting the letter reach the app in front.
 
