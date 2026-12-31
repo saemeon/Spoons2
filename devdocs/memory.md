@@ -32,3 +32,6 @@
 - `hs.screen.snapshot()` has one pixel for a point, also on a sharp screen (read in the source). `screencapture -R` takes all pixels.
 - `screencapture -i` with Control held copies the picture and writes no file, which looks like Escape (its manual). Two at a time are refused.
 - `hs.ocr` looks for no other language unless it is told to: Japanese came back empty until `automaticallyDetectsLanguage`. An unknown language code is ignored without a word (seen with the same Vision calls in Swift).
+- An event tap gets no keys while Secure Input is on, and the app in front does: blocking them is not possible then. `isSecureInputEnabled()` tells.
+- An `HSEventTapEvent` does not say whether a `keyDown` is a repeat; `systemKey` does, for media keys.
+- A tap on `systemDefined` also gets events that are no keys, with `systemKey` null. Let them pass.

@@ -512,3 +512,9 @@ Looked at first; nothing was copied.
 
 ## [2026-12-31] done | Timers 0.1.0
 Timers with names, several at once, Pomodoro rounds, the menu bar, actions for hotkeys, and a plugin for Command Layer with the prefix `timer `. 33 tests with a made-up clock; each failed on at least one of 63 deliberate faults, and each fault made a test fail. The plugin ran in the kernel of Command Layer 0.120.0 against its fake host. Not seen on the screen or heard.
+## [2026-12-31] done | KeyboardLock 0.1.0
+No Spoon for Hammerspoon 2 did this: awesome-hs2, the topic `hammerspoon2-spoon` and a search of the code found two private modules, both without a timer. Why it always unlocks is in `devdocs/keyboardlock.md`.
+- It does not lock while Secure Input is on, and unlocks when it comes on: the keys would go on to the app.
+- It unlocks at sleep and when the screen is locked, since nobody sees the message then.
+- A second call does not make the lock longer, so the limit of 120 seconds holds.
+- 34 tests; 45 broken versions of the code each failed at least one of them. Nothing was tried in Hammerspoon.

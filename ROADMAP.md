@@ -17,6 +17,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [MediaStack changes something](#mediastack-changes-something)
 - [ ] [First version of ScreenText](#first-version-of-screentext) (owner)
 - [ ] [First version of Timers](#first-version-of-timers) (owner)
+- [ ] [First version of KeyboardLock](#first-version-of-keyboardlock) (owner)
 ## Review
 ## Ideas
 - A detail pane.
@@ -264,3 +265,11 @@ done when: the owner has used it for a day and says what to change (owner)
   - why: otherwise it runs, and sounds, while nobody is there
   - options: it waits | it begins by itself | a setting
   - proposed: it waits, as it is now
+### KeyboardLock
+
+#### First version of KeyboardLock
+done when: the owner has cleaned a keyboard with it and says what to change (owner)
+- [x] the lock, its message, each way to unlock, and tests with a made-up clock and event tap
+- [ ] try in the app, in this order: a click on the message, 5 seconds, a reload, the shortcut held down, a password field, sleep
+- [ ] which keys get through: media, brightness, Mission Control, Spotlight, dictation, Caps Lock, the globe key
+- [ ] how the message looks on the screen
