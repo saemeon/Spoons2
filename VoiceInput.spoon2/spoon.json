@@ -1,0 +1,7 @@
+{
+    "name": "VoiceInput",
+    "author": "Simon Niederberger",
+    "version": "0.1.0",
+    "description": "Listens to speech in one or more languages and gives back the text, on this Mac.",
+    "minimumHSVersion": "2.0.1"
+}
