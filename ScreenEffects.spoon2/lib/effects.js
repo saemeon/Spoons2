@@ -20,6 +20,8 @@ function fixed(make) {
     return (size, random, options) => ({ parts: make(size, random, options) })
 }
 
+const races = require("./effects/races.js")
+
 /** @type {Record<string, Effect>} */
 const effects = {
     confetti: fixed(require("./effects/confetti.js")),
@@ -30,6 +32,8 @@ const effects = {
     emoji: fixed(require("./effects/emoji.js")),
     birds: require("./effects/birds.js"),
     horses: require("./effects/horses.js"),
+    horserace: races.horserace,
+    dograce: races.dograce,
     beaver: require("./effects/beaver.js"),
     people: require("./effects/people.js"),
     runners: require("./effects/runners.js"),

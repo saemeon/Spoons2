@@ -1,6 +1,6 @@
 /**
  * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
- * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, a disco, a present, or a banner with your text that
+ * falling emoji, a flock of birds, galloping horses, a horse race, a greyhound race, a beaver, people who walk by, a disco, a present, or a banner with your text that
  * people carry or a plane pulls. An effect takes no clicks and no
  * keys, so you can go on working under it. It removes itself when it is over: the animals after
  * they have crossed the screen, and the others after 3 to 10 seconds.
@@ -119,6 +119,16 @@ const effects = module.exports = {
             pressed: () => play("horses"), message: "Galloping Horses",
             icon: { symbol: "figure.equestrian.sports" }, keywords: ["animals", "gallop"],
         },
+        /** Lets six horses with jockeys race along the lower edge. */
+        horserace: {
+            pressed: () => play("horserace"), message: "Horse Race",
+            icon: { symbol: "flag.checkered" }, keywords: ["horses", "jockey", "derby", "gallop", "animals"],
+        },
+        /** Lets six greyhounds race after a lure. */
+        dograce: {
+            pressed: () => play("dograce"), message: "Greyhound Race",
+            icon: { symbol: "dog" }, keywords: ["dogs", "race", "greyhounds", "hare", "animals"],
+        },
         /** Lets a beaver walk along the lower edge. */
         beaver: {
             pressed: () => play("beaver"), message: "Beaver",
@@ -206,7 +216,7 @@ const effects = module.exports = {
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
  * `screen` only.
- * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"runners"`, `"disco"`, `"dancers"`, `"protest"`, `"chase"`, `"gift"`, `"zoo"`, `"rocket"` or `"banner"`, or a list
+ * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"horserace"`, `"dograce"`, `"beaver"`, `"people"`, `"runners"`, `"disco"`, `"dancers"`, `"protest"`, `"chase"`, `"gift"`, `"zoo"`, `"rocket"` or `"banner"`, or a list
  * @param {{ text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */

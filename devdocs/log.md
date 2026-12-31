@@ -560,3 +560,6 @@ Owner: "maybe we could ask spotify, or youtube. or i use FineTune as audio engin
 
 ## [2026-12-31] finding | CommandLayer already plays its effects with ScreenEffects
 Its log says so (the entry "KeyPanel and ScreenEffects are loaded, not shipped"): the person loads the Spoon, and the launcher lists its actions. The section in our roadmap was out of date and is gone.
+
+## [2026-12-31] done | A horse race and a greyhound race, 0.14.0
+Owner: "The galloping horse should maybe also have riders, so it would be like a horse race. Maybe also a dog race with wind hounds." `horserace` and `dograce` are one effect with two sorts of runners (`effects/races.js`); the horses without riders stay. A racehorse is the horse with more limbs on it. Each runner picks a new speed about once a second, so they overtake each other and nobody knows who wins.
