@@ -4,7 +4,7 @@
 
 The launcher has a repository of its own: [CommandLayer.spoon2](https://github.com/saemeon/CommandLayer.spoon2).
 
-They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, and WiiM speakers to steer. They are young, so a new version may rename an option.
+They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, and the servers of a media stack to ask. They are young, so a new version may rename an option.
 
 | `standard` | `large` | `compact` |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ You need [Node.js](https://nodejs.org) 22 or later. Run `npm install` once, then
 | `npm run readme` | Updates the list of Spoons below |
 | `npm run docs` | Builds the documentation into `_site/` |
 
-How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md).
+How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md).
 
 The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). [MIT licence](LICENSE).
 
@@ -50,6 +50,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | --- | --- | --- |
 | [CanvasElements](#canvaselements) | 0.2.0 | Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns. |
 | [KeyPanel](#keypanel) | 0.4.1 | A panel of tiles, each picked with one key, to build menus and key guides with. |
+| [MediaStack](#mediastack) | 0.1.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
 | [RichChooser](#richchooser) | 0.10.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
 | [ScreenEffects](#screeneffects) | 0.7.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
@@ -118,6 +119,52 @@ hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/KeyPanel.html) · [Source](KeyPanel.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+### MediaStack
+
+Asks the servers of a home media stack: what [Plex](https://www.plex.tv) has and plays, what
+[qBittorrent](https://www.qbittorrent.org) downloads, and what [Radarr](https://radarr.video) and
+[Sonarr](https://sonarr.tv) know, wait for and miss.
+
+It is a building block for a config or another Spoon. It shows nothing but the question for a key,
+takes no keys of the keyboard and asks a server only when you call it. The one thing it changes on
+a server is a torrent that you pause or resume. For the launcher
+[Command Layer](https://github.com/saemeon/CommandLayer.spoon2) it brings four plugins.
+
+Give the address of the services you have; the others are off. Then call `askKey()` once for each
+service that wants a key, such as `media.plex.askKey()` in the console. macOS asks you for it in a
+dialog that hides what you type. The key is kept in the macOS Keychain for this address, never in
+your config. Every Spoon you load can read what Hammerspoon has there.
+
+```js
+hs.spoons.use("MediaStack", {
+    source: "saemeon/Spoons2",
+    fn: (spoon) => {
+        const media = spoon.create({
+            plex: "http://10.0.0.1:32400",
+            qbittorrent: "http://10.0.0.1:8080",
+        })
+        const say = (text) => hs.ui.alert(text).show()
+
+        // Opens the next episode of a series in the browser
+        const watch = async (name) => {
+            const [title] = await media.plex.find(name)
+            if (!title) return say(`Plex has nothing called ${name}`)
+            hs.urlevent.openURL(await media.plex.page(await media.plex.next(title)))
+        }
+        hs.hotkey.bind(["cmd", "alt"], "w", () => watch("House").catch((error) => say(error.message)))
+
+        // Says how far the downloads are
+        const downloads = async () => {
+            const torrents = await media.qbittorrent.torrents("downloading")
+            say(torrents.map(({ name, progress }) => `${Math.floor(progress * 100)} %  ${name}`).join("\n") || "No downloads")
+        }
+        hs.hotkey.bind(["cmd", "alt"], "d", () => downloads().catch((error) => say(error.message)))
+    },
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/MediaStack.html) · [Source](MediaStack.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### RichChooser
 
