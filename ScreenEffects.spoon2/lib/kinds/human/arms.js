@@ -9,8 +9,9 @@ const { bones, end } = require("../../sprites/outline.js")
  * up.
  * @typedef {[number, number]} Arm
  *
- * The far and the near arm at a phase of a double step.
- * @typedef {(phase: number) => { far: Arm, near: Arm }} Gesture
+ * The far and the near arm at a phase of a double step. `crouch` is how far one goes down on the
+ * knees, from 0 to 1.
+ * @typedef {(phase: number) => { far: Arm, near: Arm, crouch?: number }} Gesture
  */
 
 const ARM = { upper: 14, lower: 18 }
@@ -45,4 +46,16 @@ const toss = (phase) => {
 /** Arms that hang. @type {Gesture} */
 const rest = () => ({ far: [5, 14], near: [-3, 10] })
 
-module.exports = { arm, walk, wave, cheer, toss, rest }
+/** The near arm holds something before the body. @type {Gesture} */
+const carry = (phase) => ({ far: walk(phase).far, near: [24 + 3 * Math.sin(2 * turn(phase)), 88] })
+
+/** From a small angle to a larger one and back, in one round, with a stop there. */
+const out = (phase, from, to) => from + (to - from) * Math.min(1, 1.6 * Math.sin(Math.PI * phase))
+
+/** Holds the near arm out to someone, in one round. @type {Gesture} */
+const reach = (phase) => ({ far: rest(phase).far, near: [out(phase, 24, 78), out(phase, 88, 92)] })
+
+/** Goes down to the ground with the near hand and up again, in one round. @type {Gesture} */
+const stoop = (phase) => ({ far: [out(phase, 5, 50), out(phase, 14, 100)], near: [24, out(phase, 88, 26)], crouch: out(phase, 0, 1) })
+
+module.exports = { arm, walk, wave, cheer, toss, rest, carry, reach, stoop }

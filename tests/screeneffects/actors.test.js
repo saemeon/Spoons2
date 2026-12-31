@@ -10,7 +10,8 @@ const { Sprite } = require("../../ScreenEffects.spoon2/lib/sprites/sprite.js")
 const { Actor } = require("../../ScreenEffects.spoon2/lib/actors/actor.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
 const { flock } = require("../../ScreenEffects.spoon2/lib/actors/flock.js")
-const { human, BODIES } = require("../../ScreenEffects.spoon2/lib/kinds/human/human.js")
+const { human, acting, BODIES } = require("../../ScreenEffects.spoon2/lib/kinds/human/human.js")
+const { stoop } = require("../../ScreenEffects.spoon2/lib/kinds/human/arms.js")
 const { sign, clothPole, trumpet, trombone, drum, placard, megaphone, flag, shield, HOLD } = require("../../ScreenEffects.spoon2/lib/kinds/things.js")
 const { cloth } = require("../../ScreenEffects.spoon2/lib/kinds/cloth.js")
 const { plane } = require("../../ScreenEffects.spoon2/lib/kinds/plane.js")
@@ -225,11 +226,12 @@ describe("the kinds of actors", () => {
         const signs = /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES)).map((body) => {
             const { size, limbs, animations } = human(always(0), { body, uses: sign("A"), speed: 1 })
             const { board, letter: [[x, y]] } = frameAt(animations.walk.frames, 0.2)
-            assert.equal(x, HOLD)
+            assert.equal(x, HOLD + (BODIES[body].shoulders ?? 0))
             const { textSize } = limbs.find(({ text }) => text === "A")
             return [y, board[1][0] - board[0][0], board[2][1] - board[1][1], textSize].map((length) => length * size)
         })
-        near(signs, [[-208, 84, 78, 59], [-208, 84, 78, 59], [-208, 84, 78, 59]])
+        assert.equal(signs.length, 5)
+        for (const sign of signs) near(sign, [-208, 84, 78, 59])
     })
     it("human: a child is smaller than the others, with a larger head for its size", () => {
         const [man, child] = /** @type {(keyof typeof BODIES)[]} */ (["man", "child"]).map((body) => {
@@ -239,6 +241,34 @@ describe("the kinds of actors", () => {
         })
         assert.ok(child.top > man.top * 0.8, `${child.top} and ${man.top}`)
         assert.ok(child.head / child.top < man.head / man.top)
+    })
+    it("human: goes down to the ground with its hand, and keeps its feet there", () => {
+        for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
+            const { animations, size } = acting(always(0), { body, does: { stoop: { gesture: stoop, seconds: 1, stands: true, speed: 0, lasts: 1, next: ["stoop"] } } })
+            const at = (phase) => frameAt(animations.stoop.frames, phase)
+            const lowest = (limb) => Math.max(...limb.map(([, y]) => y))
+            for (const phase of [0, 0.1, 0.3, 0.5, 0.9]) for (const leg of ["farLeg", "nearLeg"]) {
+                assert.ok(Math.abs(lowest(at(phase)[leg])) < 5, `${body} ${leg} at ${phase}: ${lowest(at(phase)[leg])}`)
+            }
+            assert.ok(at(0).hand[0][1] * size < at(0.5).hand[0][1] * size - 15, `${body} ${at(0).hand}`)
+            assert.ok(at(0.5).hand[0][1] * size > -45, `${body} ${at(0.5).hand}`)
+        }
+    })
+    it("human: a paper one leans from side to side when it walks, but not when it holds something", () => {
+        // The head is 80 up: 101, less the 21 that the legs are shorter. 2 * 80 * sin(4°) = 11
+        const aside = (kind, phase) => frameAt(kind.animations.walk.frames, phase).head.reduce((sum, [x]) => sum + x, 0) / 8
+        const free = human(always(0), { body: "paper", speed: 1 })
+        assert.ok(aside(free, 0.25) - aside(free, 0.75) > 8)
+        const holds = human(always(0), { body: "paper", uses: flag, speed: 1 })
+        near(aside(holds, 0.25), aside(holds, 0.75))
+    })
+    it("human: nothing stands out from the helmet of the police", () => {
+        for (let seed = 1; seed <= 20; seed++) {
+            const { animations } = acting(seeded(seed), { body: "paper", inUniform: true, does: { walk: { speed: 1, lasts: 1, next: ["walk"] } } })
+            const { hair, helmet } = frameAt(animations.walk.frames, 0)
+            const top = (limb) => Math.min(...limb.map(([, y]) => y))
+            assert.ok(top(hair) > top(helmet) - 8, `${top(hair)} and ${top(helmet)}`)
+        }
     })
     it("human: goes on walking when it starts to wave", () => {
         const one = new Sprite(human(always(0), { body: "man", waves: true, speed: 1 }), 1, always(0.3))

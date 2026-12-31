@@ -6,6 +6,7 @@ export type Options = {
     text: string;
     type?: string;
     band?: boolean;
+    style?: string;
 };
 export type Effect = (size: {
     w: number;

@@ -3,10 +3,10 @@
 
 "use strict"
 
-const { between, choose, signs } = require("../shapes.js")
+const { between, signs } = require("../shapes.js")
 const { worldOn } = require("../scene.js")
 const { crossing } = require("../actors/crossing.js")
-const { human, BODIES } = require("../kinds/human/human.js")
+const { human, bodyOf, BODIES } = require("../kinds/human/human.js")
 const { sign, clothPole, trumpet, trombone, drum, SIGN, HOLD } = require("../kinds/things.js")
 const { cloth, lengthFor } = require("../kinds/cloth.js")
 const { plane, ROPE } = require("../kinds/plane.js")
@@ -24,19 +24,19 @@ const START = 160       // so far out it begins
  * Each type gives the actors around 0, going right (1) or left (-1), and how far they reach to
  * each side of it. Those that people carry can have a band.
  * @typedef {{ kind: import("../actors/actor.js").Kind, x: number, y: number }} Place
- * @type {Record<string, (text: string, places: { facing: 1 | -1, ground: number, sky: number }, random: () => number) => { half: number, hasBand: boolean, actors: Place[] }>}
+ * @type {Record<string, (text: string, places: { facing: 1 | -1, ground: number, sky: number }, random: () => number, style?: string) => { half: number, hasBand: boolean, actors: Place[] }>}
  */
 const TYPES = {
-    signs(text, { facing, ground }, random) {
+    signs(text, { facing, ground }, random, style) {
         const letters = signs(text)
         const place = (index) => (index - (letters.length - 1) / 2) * SPACING
-        const actors = letters.flatMap((letter, index) => letter.trim() ? [holder(random, sign(letter), place(index), facing, ground)] : [])
+        const actors = letters.flatMap((letter, index) => letter.trim() ? [holder(random, style, sign(letter), place(index), facing, ground)] : [])
         return { half: letters.length * SPACING / 2, hasBand: true, actors }
     },
-    cloth(text, { facing, ground }, random) {
+    cloth(text, { facing, ground }, random, style) {
         const length = lengthFor(signs(text).length)
         const half = length * CLOTH / 2
-        const ends = [-half, half].map((x) => holder(random, clothPole, x, facing, ground))
+        const ends = [-half, half].map((x) => holder(random, style, clothPole, x, facing, ground))
         return { half, hasBand: true, actors: [{ kind: cloth(WALK, text, length, CLOTH), x: 0, y: ground - SIGN.height }, ...ends] }
     },
     plane(text, { facing, sky }) {
@@ -52,27 +52,27 @@ const TYPES = {
 }
 
 /** Anyone, with a thing. */
-function anyone(random, uses) {
-    const body = choose(random, /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES)))
-    return human(random, { body, uses, speed: WALK })
+function anyone(random, style, uses) {
+    return human(random, { body: bodyOf(random, style), uses, speed: WALK })
 }
 
 /**
  * Someone who holds up a pole at a place. The pole is there, and the feet are a little behind it.
  * @returns {Place}
  */
-function holder(random, uses, x, facing, ground) {
-    const kind = anyone(random, uses)
-    return { kind, x: x - facing * HOLD * kind.size, y: ground }
+function holder(random, style, uses, x, facing, ground) {
+    const body = bodyOf(random, style)
+    const kind = human(random, { body, uses, speed: WALK })
+    return { kind, x: x - facing * (HOLD + (BODIES[body].shoulders ?? 0)) * kind.size, y: ground }
 }
 
 /**
  * @param {{ w: number, h: number }} size
  * @param {() => number} random
- * @param {{ text: string, type?: string, band?: boolean }} options
+ * @param {{ text: string, type?: string, band?: boolean, style?: string }} options
  * @returns {import("../scene.js").Cast}
  */
-function banner(size, random, { text, type = "signs", band = true }) {
+function banner(size, random, { text, type = "signs", band = true, style }) {
     if (!Object.hasOwn(TYPES, type)) throw new Error(`ScreenEffects: there is no banner "${type}", only ${Object.keys(TYPES).join(", ")}`)
     const line = text.trim().replace(/\s+/g, " ")
     if (signs(line).length > LONGEST) throw new Error(`ScreenEffects: a banner has at most ${LONGEST} letters`)
@@ -81,8 +81,8 @@ function banner(size, random, { text, type = "signs", band = true }) {
     const { w, h } = worldOn(size)
     const facing = random() < 0.5 ? 1 : -1
     const ground = h - 8
-    const { half, hasBand, actors } = TYPES[type](line, { facing, ground, sky: h * between(random, 0.15, 0.4) }, random)
-    const musicians = band && hasBand ? [drum, trombone, trumpet].map((thing, index) => ({ kind: anyone(random, thing), x: facing * (half + BAND * (index + 0.6)), y: ground })) : []
+    const { half, hasBand, actors } = TYPES[type](line, { facing, ground, sky: h * between(random, 0.15, 0.4) }, random, style)
+    const musicians = band && hasBand ? [drum, trombone, trumpet].map((thing, index) => ({ kind: anyone(random, style, thing), x: facing * (half + BAND * (index + 0.6)), y: ground })) : []
     // How far the first one is ahead of the middle
     const ahead = half + BAND * musicians.length
     const middle = facing > 0 ? -START - ahead : w + START + ahead

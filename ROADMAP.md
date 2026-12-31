@@ -68,8 +68,10 @@ done when: the owner has seen people, the banner with its band, and says what to
 - [x] women, men and children who walk, wave, or use a thing: a sign, a pole, a drum, a trombone, a trumpet
 - [x] emoji as things to hold and to throw
 - [x] a demonstration with slogans, police with shields, tomatoes that burst and stones that bounce off
-- [ ] idea: things that are put down, picked up or handed over
-- [ ] idea of the owner: people like paper cut-outs, with large round heads, as another body
+- [x] things that are handed over, put down and picked up: `gift`, with a small set of things (`lib/kinds/props.js`)
+- [x] people like paper cut-outs, with large round heads: `style: "paper"`
+- [ ] banners that look nicer (owner)
+- [ ] signs, flags and the megaphone as things of their own, like a present, so that they can be dropped and passed on; instruments and shields stay with the one who uses them (log 2026-12-31) (owner: yes or no)
 
 #### Effects together
 done when: one call plays several effects, each at its time (owner)
@@ -81,7 +83,7 @@ done when: the owner has seen the cat and the dog and says whether more of that 
 - [x] a sprite made of pictures, and a dog that chases a cat (Cat & Dog by pzUH, CC0)
 
 #### CommandLayer plays its effects with ScreenEffects
-A proposal, not decided. done when: the owner says yes or no (owner)
+done when: the owner says yes or no to this proposal (owner)
 - [ ] CommandLayer ships a copy of `ScreenEffects.spoon2` and records its commit, as planned for RichChooser
 - [ ] `host.effects.play(name, text)` stays, and calls `play(name, { text })` of the copy, so no plugin and no user setting changes
 - [ ] its own drawing code in `host/services/effects.js` and the tests of it go

@@ -1,10 +1,11 @@
 declare const _exports: {
     human: typeof human;
     acting: typeof acting;
-    BODIES: Record<"child" | "man" | "woman", import("./bodies.js").Body>;
+    bodyOf: typeof bodyOf;
+    BODIES: Record<"child" | "man" | "paper" | "smallPaper" | "woman", import("./bodies.js").Body>;
 };
 export = _exports;
-import { BODIES, HAIR, HEAD, EYE, TORSO, HELMET, VISOR } from "./bodies.js";
+import { BODIES, STYLES, HAIR, TALL, SHAPES } from "./bodies.js";
 export type Corner = import("../../sprites/outline.js").Corner;
 export type Does = Omit<import("../../actors/actor.js").Doing, "animation"> & {
     gesture?: import("./arms.js").Gesture;
@@ -45,3 +46,12 @@ declare function human(random: () => number, { body, uses, waves, speed }: {
 }): import("../../actors/actor.js").Kind & {
     size: number;
 };
+/**
+ * Any body of a style.
+ * @param {() => number} random
+ * @param {string} [style] `"drawn"` or `"paper"`
+ * @param {{ isAdult?: boolean }} [options]
+ */
+declare function bodyOf(random: () => number, style?: string, { isAdult }?: {
+    isAdult?: boolean;
+}): "child" | "man" | "paper" | "smallPaper" | "woman";

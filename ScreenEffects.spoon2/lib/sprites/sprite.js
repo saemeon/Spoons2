@@ -110,6 +110,17 @@ class Sprite {
         })
     }
 
+    /**
+     * Where the first point of a limb is now, from the place of the actor. It can be a point that is
+     * not drawn, such as a hand.
+     * @param {string} name
+     * @returns {[number, number]}
+     */
+    pointOf(name) {
+        const [[x, y]] = frameAt(this.look.animations[this.playing].frames, this.phase)[name]
+        return [this.facing * x * this.size, y * this.size]
+    }
+
     _matrix(position, velocity, scale) {
         const size = this.size * scale
         const tilt = this.look.tilts ? this.facing * Math.atan2(velocity.y, Math.abs(velocity.x)) * 0.7 : 0

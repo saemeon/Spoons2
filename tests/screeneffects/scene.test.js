@@ -8,6 +8,8 @@ const { Burst } = require("../../ScreenEffects.spoon2/lib/actors/burst.js")
 const { Meeting } = require("../../ScreenEffects.spoon2/lib/actors/meeting.js")
 const { Missile, HITS } = require("../../ScreenEffects.spoon2/lib/actors/missile.js")
 const { MISSILES } = require("../../ScreenEffects.spoon2/lib/kinds/missiles.js")
+const { propOf } = require("../../ScreenEffects.spoon2/lib/kinds/props.js")
+const { Prop } = require("../../ScreenEffects.spoon2/lib/actors/prop.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
 const { effects } = require("../../ScreenEffects.spoon2/lib/effects.js")
 const { SIZE, always, near, inSight } = require("./help.js")
@@ -113,7 +115,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, horses: {}, beaver: {}, people: {}, chase: {}, protest: { text: "Yes!|More cake" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, horses: {}, beaver: {}, people: {}, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -323,8 +325,89 @@ describe("a protest", () => {
     })
 })
 
+describe("a thing of its own", () => {
+    /** Someone who stands, with a hand 30 ahead and 40 up. */
+    const holder = (x, facing) => {
+        const { limbs, size, colors, animations, states } = KIND
+        const frames = [{ ...animations.stop.frames[0], hand: [[30, -40]] }]
+        return walker(x, facing, { limbs, size, colors, animations: { stop: { frames, duration: 1 } }, states: { stop: states.stop, walk: { ...states.stop } } })
+    }
+    const place = ({ position: { x, y } }) => [x, y]
+
+    it("is in the hand, goes over to one who takes it, and lies where it is dropped", () => {
+        const [one, other] = [holder(100, 1), holder(200, -1)]
+        const thing = new Prop({ emoji: "🎁", size: 50, hold: [0, 0] }, one, always(0))
+        near(place(thing), [130, 10])
+        one.position.copy(new Vector(110, 50))
+        thing.update(TICK)
+        near(place(thing), [140, 10])
+
+        thing.handleMessage({ sender: other, message: "take" })
+        // From 140 to 170. In a tick it goes 9 / 15 of the way that is left.
+        thing.update(TICK)
+        near(place(thing), [158, 10])
+        thing.update(TICK)
+        near(place(thing), [165.2, 10])
+
+        // Only the one who holds it can drop it.
+        assert.equal(thing.handleMessage({ sender: one, message: "drop" }), false)
+        assert.equal(thing.holder, other)
+        thing.handleMessage({ sender: other, message: "drop" })
+        other.position.copy(new Vector(900, 50))
+        for (let tick = 0; tick < 30; tick++) thing.update(TICK)
+        near(place(thing), [165.2, 50 - 21])
+        // One who has it already does not take it again.
+        thing.handleMessage({ sender: one, message: "take" })
+        assert.equal(thing.handleMessage({ sender: one, message: "take" }), false)
+    })
+    it("is held where its kind says, on either side", () => {
+        const kind = propOf("🎈")
+        assert.deepEqual([kind, propOf("🎁")], [{ emoji: "🎈", size: 44, hold: [0, -22] }, { emoji: "🎁", size: 34, hold: [0, 0] }])
+        const held = { ...kind, hold: /** @type {[number, number]} */ ([5, -22]) }
+        near(place(new Prop(held, holder(100, 1), always(0))), [135, -12])
+        near(place(new Prop(held, holder(100, -1), always(0))), [65, -12])
+    })
+    it("changes hands in each type of gift, near both hands, and leaves with the new one", () => {
+        for (const style of ["drawn", "paper"]) for (const type of ["hand", "found"]) for (let seed = 1; seed <= 12; seed++) {
+            const what = `${style} ${type} ${seed}`
+            const cast = effects.gift(SCREEN, seeded(seed), { text: "🎁", type, style })
+            const [giver, other, present] = cast.actors
+            const holders = [present.holder]
+            let lay = 0
+            const act = scene([cast], SCREEN)
+            for (let tick = 1, again = 0; again !== null; tick++) {
+                const before = place(present)
+                again = act.next(tick * TICK + 1e-6).again
+                if (present.holder === null) lay += TICK
+                if (present.holder !== holders.at(-1)) {
+                    holders.push(present.holder)
+                    if (present.holder) {
+                        const [x, y] = other.sprite.pointOf("hand")
+                        const way = Math.hypot(other.position.x + x - before[0], other.position.y + y - before[1])
+                        assert.ok(way < 45, `${what}: ${way} from the hand`)
+                        // The two do not stand in each other.
+                        if (type === "hand") assert.ok(giver.position.distanceTo(other.position) > 60, what)
+                    }
+                }
+            }
+            assert.deepEqual(holders, type === "hand" ? [giver, other] : [giver, null, other], what)
+            // They leave together, or go the same way.
+            assert.ok((giver.position.x < 0) === (other.position.x < 0), what)
+            assert.ok(type === "hand" || lay > 1, `${what}: lay for ${lay}`)
+            assert.ok(present.position.x < 0 || present.position.x > SCREEN.w, `${what}: ${present.position.x}`)
+        }
+    })
+    it("is one of the given emoji, and a wrong type or style is refused", () => {
+        const present = effects.gift(SCREEN, always(0.9), { text: "🎁 🌹" }).actors[2]
+        assert.equal(present.sprite.look.limbs[0].text, "🌹")
+        assert.deepEqual(effects.gift(SCREEN, always(0), { text: " " }), {})
+        assert.throws(() => effects.gift(SCREEN, always(0), { text: "🎁", type: "post" }), /no gift "post", only hand, found/)
+        assert.throws(() => effects.people(SCREEN, always(0), { text: "", style: "clay" }), /no style "clay", only drawn, paper/)
+    })
+})
+
 describe("a banner", () => {
-    const banner = (text, type, random = always(0), band = false) => effects.banner(SCREEN, random, { text, type, band })
+    const banner = (text, type, random = always(0), band = false, style = undefined) => effects.banner(SCREEN, random, { text, type, band, style })
     /** The texts from the left, with the place of each on the screen. */
     const texts = ({ actors }) => actors.flatMap(({ position, velocity, sprite }) => sprite.draw(position, velocity, 1).flatMap(({ transformation }, index) => {
         const { text } = sprite.look.limbs[index]
@@ -352,11 +435,13 @@ describe("a banner", () => {
     })
     it("has a cloth between two people, whose poles are at its ends", () => {
         for (const random of [always(0), always(0.9)]) {
-            const { actors: [cloth, left, right] } = banner("Hi you", "cloth", random)
-            assert.deepEqual(texts({ actors: [cloth, left, right] }).map(({ text }) => text), ["Hi you"])
-            const half = (60 + 6 * 42 * 0.68) * 1.35 / 2
-            const pole = (one) => one.position.x + one.sprite.facing * 15 * one.sprite.size
-            near([pole(left), pole(right)], [cloth.position.x - half, cloth.position.x + half])
+            for (const [style, ahead] of /** @type {const} */ ([["drawn", 15], ["paper", 26]])) {
+                const { actors: [cloth, left, right] } = banner("Hi you", "cloth", random, false, style)
+                assert.deepEqual(texts({ actors: [cloth, left, right] }).map(({ text }) => text), ["Hi you"])
+                const half = (60 + 6 * 42 * 0.68) * 1.35 / 2
+                const pole = (one) => one.position.x + one.sprite.facing * ahead * one.sprite.size
+                near([pole(left), pole(right)], [cloth.position.x - half, cloth.position.x + half])
+            }
         }
     })
     it("has a plane ahead of its cloth, with the rope between them", () => {

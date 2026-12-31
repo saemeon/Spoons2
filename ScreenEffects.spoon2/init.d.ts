@@ -1,6 +1,6 @@
 /**
  * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
- * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, or a banner with your text that
+ * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, a present, or a banner with your text that
  * people carry or a plane pulls. An effect takes no clicks and no
  * keys, so you can go on working under it. It removes itself when it is over: the animals after
  * they have crossed the screen, and the others after 3 to 10 seconds.
@@ -38,6 +38,11 @@ declare const _exports: {
      * @type {string}
      */
     protest: string;
+    /**
+     * The present in `gift` when `play()` gets no text. It is one of these emoji.
+     * @type {string}
+     */
+    gift: string;
     bindings: {
         /** Throws confetti up from the lower corners. */
         confetti: () => {
@@ -56,6 +61,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => /*elided*/ any;
@@ -81,6 +91,8 @@ declare const _exports: {
                 protest: () => /*elided*/ any;
                 /** Lets a dog run after a cat. */
                 chase: () => /*elided*/ any;
+                /** Lets someone give a present to someone else. */
+                gift: () => /*elided*/ any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => /*elided*/ any;
             };
@@ -105,6 +117,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -130,6 +147,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -154,6 +173,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -179,6 +203,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -203,6 +229,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -228,6 +259,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -252,6 +285,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -277,6 +315,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -301,6 +341,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -326,6 +371,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -350,6 +397,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -375,6 +427,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -399,6 +453,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -424,6 +483,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -448,6 +509,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -473,6 +539,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -497,6 +565,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -522,6 +595,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -546,6 +621,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -571,6 +651,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -595,6 +677,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -620,6 +707,64 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                banner: () => any;
+            };
+            play: typeof play;
+            stop: typeof stop;
+            shutdown: typeof shutdown;
+        };
+        /** Lets someone give a present to someone else. */
+        gift: () => {
+            /**
+             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+             * @type {string}
+             */
+            emoji: string;
+            /**
+             * What stands on `banner` when `play()` gets no text.
+             * @type {string}
+             */
+            banner: string;
+            /**
+             * The slogans of `protest` when `play()` gets no text, with `|` between them.
+             * @type {string}
+             */
+            protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
+            bindings: {
+                /** Throws confetti up from the lower corners. */
+                confetti: () => any;
+                /** Lets ten rockets climb and burst over a dark sky. */
+                fireworks: () => any;
+                /** Lets snow fall. */
+                snow: () => any;
+                /** Lets rain fall. */
+                rain: () => any;
+                /** Plays a storm with three strikes of lightning. */
+                thunder: () => any;
+                /** Lets the emoji of the setting `emoji` fall. */
+                emoji: () => any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => any;
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                protest: () => any;
+                /** Lets a dog run after a cat. */
+                chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -644,6 +789,11 @@ declare const _exports: {
              * @type {string}
              */
             protest: string;
+            /**
+             * The present in `gift` when `play()` gets no text. It is one of these emoji.
+             * @type {string}
+             */
+            gift: string;
             bindings: {
                 /** Throws confetti up from the lower corners. */
                 confetti: () => any;
@@ -669,6 +819,8 @@ declare const _exports: {
                 protest: () => any;
                 /** Lets a dog run after a cat. */
                 chase: () => any;
+                /** Lets someone give a present to someone else. */
+                gift: () => any;
                 /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
@@ -698,6 +850,11 @@ declare const effects: {
      * @type {string}
      */
     protest: string;
+    /**
+     * The present in `gift` when `play()` gets no text. It is one of these emoji.
+     * @type {string}
+     */
+    gift: string;
     bindings: {
         /** Throws confetti up from the lower corners. */
         confetti: () => /*elided*/ any;
@@ -723,6 +880,8 @@ declare const effects: {
         protest: () => /*elided*/ any;
         /** Lets a dog run after a cat. */
         chase: () => /*elided*/ any;
+        /** Lets someone give a present to someone else. */
+        gift: () => /*elided*/ any;
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
         banner: () => /*elided*/ any;
     };
@@ -737,13 +896,15 @@ declare const effects: {
  * for a name it does not know.
  *
  * The options are `text`, what falls in `"emoji"`, stands on the `"banner"` or is
- * demanded in the `"protest"` (with `|` between the slogans), in place of the
- * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, `band`, whether
+ * demanded in the `"protest"` (with `|` between the slogans), or is the `"gift"`, in place of the
+ * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, or how the gift gets to
+ * the other one: `"hand"` or `"found"`, `style`, how people look: `"drawn"`, or `"paper"` for ones that
+ * are cut out of paper, `band`, whether
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
  * `screen` only.
- * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"` or `"banner"`, or a list
- * @param {{ text?: string, type?: string, band?: boolean, screen?: HSScreen }} [options] What is shown, and where
+ * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"`, `"gift"` or `"banner"`, or a list
+ * @param {{ text?: string, type?: string, band?: boolean, style?: string, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 declare function play(what: string | {
@@ -753,10 +914,12 @@ declare function play(what: string | {
     text?: string;
     type?: string;
     band?: boolean;
+    style?: string;
 }[], options?: {
     text?: string;
     type?: string;
     band?: boolean;
+    style?: string;
     screen?: HSScreen;
 }): typeof effects;
 /**

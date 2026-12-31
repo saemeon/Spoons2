@@ -3,9 +3,9 @@
 
 "use strict"
 
-const { bones } = require("../../sprites/outline.js")
+const { bones, radians } = require("../../sprites/outline.js")
 const { choose } = require("../../shapes.js")
-const { BODIES, HAIR, HEAD, EYE, TORSO, HELMET, VISOR } = require("./bodies.js")
+const { BODIES, STYLES, HAIR, TALL, SHAPES } = require("./bodies.js")
 const { arm, walk, wave } = require("./arms.js")
 
 /** @typedef {import("../../sprites/outline.js").Corner} Corner */
@@ -16,11 +16,23 @@ const TROUSERS = ["#3b4660", "#5b4a3f", "#4a4a4a"]
 // Seconds for a double step at the size 1. Someone small makes more steps.
 const DOUBLE_STEP = [0.51, 0.56]
 
-function leg(phase, hip, length) {
+// The knees of one who crouches, at 1: the angles of the upper and the lower leg.
+const CROUCH = [68, -52]
+
+/** How far down one is who crouches, for legs of the length 1. */
+function lowered(crouch) {
+    const [upper, lower] = CROUCH.map((angle) => Math.cos(radians(angle * crouch)))
+    return 20 * (1 - upper) + 19 * (1 - lower)
+}
+
+function leg(phase, hip, length, crouch) {
     const swing = Math.cos(2 * Math.PI * phase)
     const fold = Math.max(0, -Math.sin(2 * Math.PI * phase))
-    const upper = 27 * swing + 14 * fold
-    const lower = upper - 48 * fold
+    const walking = 27 * swing + 14 * fold
+    const upper = walking + CROUCH[0] * crouch
+    const lower = walking - 48 * fold + CROUCH[1] * crouch
+    // The foot stays flat when the knee bends.
+    if (crouch) return bones(hip, 11, [[20 * length, upper, 8], [19 * length, lower, 5.5], [8, 84, 4]])
     return bones(hip, 11, [[20 * length, upper, 8], [19 * length, lower, 5.5], [8, lower + 72, 4]])
 }
 
@@ -30,40 +42,52 @@ function leg(phase, hip, length) {
  * @param {keyof typeof HAIR} hair
  * @param {import("../things.js").Thing["use"]} use
  * @param {number} phase
- * @param {boolean} [stands]
+ * @param {{ stands?: boolean, crouch?: number, wobble?: number }} [pose]
  * @returns {import("../../sprites/animation.js").Frame}
  */
-function frame(body, hair, use, phase, stands = false) {
+function frame(body, hair, use, phase, { stands = false, crouch = 0, wobble = 0 } = {}) {
+    const shapes = { ...SHAPES, ...body.shapes }
     // The body is highest when the legs pass each other, twice in a double step.
     const lift = stands ? 0 : 1.5 * Math.cos(4 * Math.PI * phase)
     // Shorter legs bring all above them down.
-    const down = 39 * (1 - body.legs)
-    /** @returns {Corner} */
+    const down = 39 * (1 - body.legs) + lowered(crouch) * body.legs
+    /** @type {(corner: Corner) => Corner} */
     const up = ([x, y]) => [x, y + lift + down]
     // The head grows from the neck.
-    /** @returns {Corner} */
+    /** @type {(corner: Corner) => Corner} */
     const onNeck = ([x, y]) => up([x * body.head, -80 + (y + 80) * body.head])
 
-    const [far, near] = [up([3, -70]), up([-1, -70])]
-    const using = use(phase, { size: body.size, far, near, mouth: onNeck([10, -85]) })
+    const { shoulders = 0, details = {} } = body
+    const [far, near] = [up([3 + shoulders, -70]), up([-1 + shoulders, -70])]
+    const using = use(phase, { size: body.size, far, near, mouth: onNeck(shapes.mouth) })
     const sway = stands ? 0 : 2 * Math.sin(4 * Math.PI * phase)
     /** @type {Corner[]} */
     const skirt = [[-8, -60], [-15 + sway, -25], [0, -23], [15 + sway, -25], [8, -60]]
-    return {
+    const { outline: nearArm, hand } = arm(near, using.near, 6.5)
+    /** @type {import("../../sprites/animation.js").Frame} */
+    const all = {
         farArm: arm(far, using.far).outline,
         // A phase of 0.22 is where a leg is nearly straight down, and stands on the ground.
-        farLeg: leg(stands ? 0.23 : phase + 0.5, up([stands ? 4 : 1, -42]), body.legs),
-        nearLeg: leg(stands ? 0.25 : phase, up([stands ? -3 : -1, -42]), body.legs),
+        farLeg: leg(stands ? 0.23 : phase + 0.5, up([stands ? 4 : 1, -42]), body.legs, crouch),
+        nearLeg: leg(stands ? 0.25 : phase, up([stands ? -3 : -1, -42]), body.legs, crouch),
         skirt: skirt.map(up),
-        torso: TORSO.map(up),
-        head: HEAD.map(onNeck),
-        eye: EYE.map(onNeck),
+        torso: shapes.torso.map(up),
+        head: shapes.head.map(onNeck),
+        eye: shapes.eye.map(onNeck),
         hair: HAIR[hair].map(onNeck),
-        helmet: HELMET.map(onNeck),
-        visor: VISOR.map(onNeck),
+        helmet: shapes.helmet.map(onNeck),
+        visor: shapes.visor.map(onNeck),
+        ...Object.fromEntries(Object.entries(details).map(([name, { on, outline }]) => [name, outline.map((corner) => on === "head" ? onNeck(corner) : up(corner))])),
         ...using.frame,
-        nearArm: arm(near, using.near, 6.5).outline,
+        nearArm,
+        // Not drawn: where a thing is that they hold (see ../../actors/prop.js)
+        hand: [hand],
     }
+    if (!wobble) return all
+    // From one foot to the other, once in a double step
+    const lean = radians(wobble * Math.sin(2 * Math.PI * phase))
+    const [cos, sin] = [Math.cos(lean), Math.sin(lean)]
+    return Object.fromEntries(Object.entries(all).map(([name, points]) => [name, points.map(([x, y]) => [x * cos - y * sin, x * sin + y * cos])]))
 }
 
 /**
@@ -80,7 +104,7 @@ function frame(body, hair, use, phase, stands = false) {
  */
 function acting(random, { body: name, has, inUniform = false, does }) {
     const body = BODIES[name]
-    const hair = choose(random, body.hair)
+    const hair = choose(random, inUniform ? body.hair.filter((name) => !TALL.includes(name)) : body.hair)
     const skin = choose(random, SKIN)
     const inDress = choose(random, body.clothes) === "dress" && !inUniform
     const trousers = inUniform ? "#1d2738" : choose(random, TROUSERS)
@@ -94,7 +118,8 @@ function acting(random, { body: name, has, inUniform = false, does }) {
         /** @type {import("../things.js").Thing["use"]} */
         const use = uses ? uses.use : (phase) => ({ ...gesture(phase), frame: {} })
         animations[key] = {
-            frames: (phase) => frame(body, hair, use, phase, stands),
+            // Whoever has something keeps it upright.
+            frames: (phase) => frame(body, hair, use, phase, { stands, crouch: uses ? 0 : gesture(phase).crouch, wobble: stands || uses ? 0 : body.wobble }),
             duration: seconds ?? [DOUBLE_STEP[0] * body.size, DOUBLE_STEP[1] * body.size],
             // What takes its own time begins at its beginning.
             keepsPhase: seconds === undefined,
@@ -109,6 +134,7 @@ function acting(random, { body: name, has, inUniform = false, does }) {
             { name: "torso" },
             { name: "head", color: skin },
             { name: "eye", color: "#1a1a1a" },
+            ...Object.entries(body.details ?? {}).map(([name, { color }]) => ({ name, color })),
             { name: "hair", color: choose(random, body.hairColors) },
             ...inUniform ? [{ name: "helmet", color: "#1d2738" }, { name: "visor", color: "#a9c9d8" }] : [],
             ...has?.limbs(body.size) ?? [],
@@ -134,4 +160,16 @@ function human(random, { body, uses, waves = false, speed }) {
         : { walk: { speed, lasts: 60, next: ["walk"] } } })
 }
 
-module.exports = { human, acting, BODIES }
+/**
+ * Any body of a style.
+ * @param {() => number} random
+ * @param {string} [style] `"drawn"` or `"paper"`
+ * @param {{ isAdult?: boolean }} [options]
+ */
+function bodyOf(random, style = "drawn", { isAdult = false } = {}) {
+    if (!Object.hasOwn(STYLES, style)) throw new Error(`ScreenEffects: there is no style "${style}", only ${Object.keys(STYLES).join(", ")}`)
+    const { adults, children } = STYLES[style]
+    return choose(random, isAdult ? adults : [...adults, ...children])
+}
+
+module.exports = { human, acting, bodyOf, BODIES }

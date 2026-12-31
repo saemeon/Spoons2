@@ -89,3 +89,16 @@ What our own use has shown of our engine: a delayed message can come when things
 
 ## [2026-12-31] decision | The engine stays as it is; new things are data on top of it
 Owner: only what stays inside the scope of the engine, more data and not more logic. A new actor, thing, missile, slogan or meeting is an entry in `lib/kinds/` or an effect. What needs new logic is an idea in ROADMAP.md first.
+
+## [2026-12-31] done | ScreenEffects 0.6.0: a present that changes hands, and people of paper
+- `Prop` is a thing of its own with a holder. It hears "take" and "drop"; who gives, gets or finds is data in `gift`. The engine did not change. What a sprite calls `hand` is where the thing is.
+- `lib/kinds/props.js` lists things that are larger or held elsewhere than in their middle. Any other emoji works as well.
+- `style: "paper"` is a second set of bodies with their own outlines. The figures are our own: those of South Park are protected.
+Checked: 365 tests of ScreenEffects pass with Yuka in place of our engine too, and the tests find 122 faults put in on purpose. Longest delays on the MacBook's screen, one run each: gift 26 ms, gift found by people of paper 27 ms, protest of people of paper 39 ms, none over 50 ms.
+
+## [2026-12-31] finding | Two ways to hold something, and what one way would take
+Owner: a person holds an object, uses it, and can pass it on, so a sign should be the same as a present. Read in the code, not tried: `Prop` is of its own, while the things in `lib/kinds/things.js` are limbs of the one who uses them. Three reasons for that:
+- they lie between the body and the near arm, and the order of the elements on a canvas is fixed;
+- the arms move with them, such as with the drum, the trombone and the trumpet at the mouth;
+- a sign is at the same height and as large whoever holds it, so its points depend on the size of the holder.
+One way for all would add logic for each of these. Signs, flags and the megaphone, which lie still in the hand, would be the smaller step.
