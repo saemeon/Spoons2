@@ -82,6 +82,36 @@ describe("a command that is refused", () => {
     })
 })
 
+describe("a change of the input", () => {
+    it("may drop the first question of a read, which is then asked again", async () => {
+        await speaker.read()
+        const { answer } = device
+        let dropped = 0
+        device.answer = (question) => { const said = answer(question); return question === "getPlayerStatus" && device.told.length && !dropped++ ? "" : said }
+        assert.equal(await speaker.setInput("optical"), true)
+        assert.deepEqual([speaker.state?.volume, seen.length, reads()], [30, 1, 3])
+    })
+    it("is read twice at most", async () => {
+        const { answer } = device
+        device.answer = (question) => { const said = answer(question); return question === "getPlayerStatus" ? "" : said }
+        assert.deepEqual([await speaker.read(), reads()], [null, 2])
+    })
+    it("may bring another volume, from which the next step counts", async () => {
+        await speaker.read()
+        const { answer } = device
+        device.answer = (question) => { const said = answer(question); if (question.includes("switchmode")) device.player.vol = "60"; return said }
+        held = []
+        const sent = speaker.setInput("optical")
+        await settle()
+        held.shift()() // the question for the inputs
+        await settle()
+        const step = speaker.changeVolume(5)
+        await release()
+        await Promise.all([sent, step])
+        assert.deepEqual(device.told, ["setPlayerCmd:switchmode:optical", "setPlayerCmd:vol:65"])
+    })
+})
+
 describe("what a speaker cannot do", () => {
     const LISTS = {
         EQGetList: '["Flat","R&B"]', getAudioInputCapbility: '{"audioInput":[{"mode":"wifi"},{"mode":"optical"}]}',

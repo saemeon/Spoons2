@@ -37,3 +37,9 @@ Tried on one speaker on its optical input, with the owner's yes. The Spoon ran o
 - `setInput()`, `setEqualiser()` and `playPreset()` look at the speaker's own lists first, `restart()` at its model, and a command that was an `unknown command` is not sent again. `supports(command, value)` tells the caller. A speaker that does not tell gets the command. This costs one more question for these four commands (the model is asked for once), none for the volume.
 - Fixed: `setRepeat("off")` set Repeat All. WiiM's document sets with 0 (off) and -1 (all), but the speaker answers with the number it was given, and reads 0 as "all" and 4 as "off". The number that is read now also sets.
 - Tried on a WiiM Pro Plus: 19 commands, each with its answer, the state after it and what was sent. Not tried: play, next, previous, another input or output, and how the repeat plays, since nothing was playing from the network.
+
+## [2026-12-31] done | WiiM 0.2.1: a change of the input
+Tried on a WiiM Pro Plus with Wi-Fi, Bluetooth, Line In and optical. Each change was made and read right.
+- From Bluetooth to Wi-Fi the speaker says nothing for 3 to 5 seconds, drops the first question of a read and answers the others. The state was null then, as for a speaker that is off. Such a read is now asked again, once.
+- Each input has a volume of its own. A step of the volume right after a change counted from the old one. A command whose outcome is not known now makes the state old.
+- Play, next and previous are answered with `OK` also when there is nothing to play. The state then stays as it is.

@@ -32,7 +32,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | Spoon | Version | What it does |
 | --- | --- | --- |
 | [RichChooser](#richchooser) | 0.1.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
-| [WiiM](#wiim) | 0.2.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
+| [WiiM](#wiim) | 0.2.1 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
 
 ### RichChooser
 

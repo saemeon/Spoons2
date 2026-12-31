@@ -48,7 +48,9 @@ function createSpeaker(name, { address, ask, onState, now = Date.now }) {
 
     async function readNow() {
         const at = changes
-        const answers = await askNow(STATE_QUESTIONS)
+        let answers = await askNow(STATE_QUESTIONS)
+        // While it changes its input, a speaker can drop the first question and answer the others.
+        if (answers && !stateOf(answers) && at === changes) answers = await askNow(STATE_QUESTIONS)
         if (at === changes) keep(answers && stateOf(answers), null)
         // Whoever waits for the first state still needs one.
         else if (!state) await readNow()
@@ -69,6 +71,8 @@ function createSpeaker(name, { address, ask, onState, now = Date.now }) {
     async function send(command, change) {
         if (unknown.has(command)) return false
         const at = ++changes
+        // What it brings is not known, such as the volume of another input: the state is old now.
+        if (!change) readAt = -Infinity
         // What is being read now was asked for before the command.
         reading = null
         if (state && change) keep({ ...state, ...change }, change)

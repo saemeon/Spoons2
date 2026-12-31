@@ -35,7 +35,8 @@
  * Each command resolves with whether the speaker took it: false when it did not answer, refused, or
  * cannot do it. The new value is in `state` at once, except for `setInput()`, and is read again when
  * the speaker has it. `changeVolume()` adds up the steps that come faster than the speaker answers,
- * so a key can repeat.
+ * so a key can repeat. A speaker can have another volume for each input. A change of the input can
+ * take some seconds.
  *
  * **What a speaker cannot do is not sent to it:** an input, an equaliser or a preset that is not in
  * its lists, `restart()` on a model that does not know it (WiiM Pro Plus), and a command that it did
