@@ -22,3 +22,6 @@
 - `hs.task` can call `onTermination` from inside `start()`, when the program cannot be started.
 - curl's `--max-time` counts for each address of a call, not for the call. Its exit code is that of the last address.
 - `service.resolve()` of `hs.bonjour` can report "resolved" more than once. "stopped" or "error" is the end.
+- `hs.http` and `fetch` have no time limit. macOS blocks plain http in an app without an exception (error -1022), and Hammerspoon 2.0.1 has none: private addresses and names without a dot or with `.local` pass, Tailscale's addresses (100.64 to 100.127), its names and all others with a dot do not. Seen in a small test app, not in Hammerspoon.
+- What `hs.task` prints with letters beyond ASCII goes through `base64` first (`MediaStack.spoon2/lib/host/http.js`).
+- `hs.ui.textPrompt` cannot hide what is typed. `osascript` with `display dialog … with hidden answer` can, and needs no permission.

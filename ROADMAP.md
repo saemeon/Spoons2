@@ -13,12 +13,15 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [Publish the collection](#publish-the-collection) (owner)
 - [ ] [WiiM on a real speaker](#wiim-on-a-real-speaker) (owner)
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
+- [ ] [First version of MediaStack](#first-version-of-mediastack) (owner)
+- [ ] [MediaStack changes something](#mediastack-changes-something)
 ## Review
 ## Ideas
 - A detail pane.
 - A grid of tiles.
 - Voice as a second source of the text, with the unfinished part in grey.
 - Glass behind the panel: `hs.canvas` has none.
+- MediaStack: Prowlarr, Bazarr and Overseerr. A notice when a film or episode is ready; slower downloads while someone watches Plex; a warning when a service reports a problem.
 - KeyPanel, from hs_menu-gt: `rows` as a function that is asked at each opening; a second action for a held key; capital letters, `space` and signs as keys.
 
 ## Topics
@@ -201,3 +204,22 @@ done when: the speaker code exists once (proposal, not decided)
   - why: a key of a person's own may hold the speaker's number today, such as `-1` for Repeat All
   - options: words, and the old numbers are translated in the plugin | words only | numbers, translated to words in the plugin
   - proposed: words, and the old numbers are translated in the plugin
+
+### MediaStack
+
+#### First version of MediaStack
+done when: each service was tried on the owner's own server, with the owner's yes, and Command Layer has dropped its four plugins (owner)
+- [x] the core, the four plugins and their tests with made-up answers
+- [ ] the dialog for a key opens in front in Hammerspoon, hides the key and saves it
+- [ ] Plex: a title, its next episode, what is playing
+- [ ] qBittorrent: the list, and one pause and one resume
+- [ ] Radarr and Sonarr: the search, the downloads, what comes, what is missing, the version
+- [x] Command Layer takes a list in `commandLayer` (its 0.117.0)
+- [ ] Command Layer drops its plugins plex, qbittorrent, radarr and sonarr
+
+#### MediaStack changes something
+done when: each of these asks first and works on a real server
+- [ ] add a title: one question with title, quality profile, folder and "search now"; the last choice is remembered
+- [ ] search now for a missing film, episode or season
+- [ ] remove a download from the queue, with or without blocking the release
+- [ ] add a magnet link to qBittorrent
