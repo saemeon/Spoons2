@@ -64,4 +64,15 @@ function end(from, bones) {
     return bones.reduce(([x, y], [length, angle]) => [x + length * Math.sin(radians(angle)), y + length * Math.cos(radians(angle))], from)
 }
 
-module.exports = { smooth, sharp, end, bones, radians }
+/**
+ * An oval, for `smooth`, such as an eye.
+ * @param {Corner} middle
+ * @param {number} across From its middle to its side
+ * @param {number} up From its middle to its top
+ * @returns {Corner[]}
+ */
+function oval([x, y], across, up) {
+    return [[x - across, y], [x - 0.7 * across, y - 0.7 * up], [x, y - up], [x + 0.7 * across, y - 0.7 * up], [x + across, y], [x + 0.7 * across, y + 0.7 * up], [x, y + up], [x - 0.7 * across, y + 0.7 * up]]
+}
+
+module.exports = { smooth, sharp, end, bones, oval, radians }

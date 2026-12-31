@@ -115,7 +115,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, horses: {}, beaver: {}, people: {}, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, horses: {}, beaver: {}, people: {}, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -148,6 +148,12 @@ describe("the effects with actors", () => {
         })
     }
 
+    it("zoo: has all sorts of animals, or many of one, and refuses one that it does not have", () => {
+        const count = (options) => effects.zoo(SCREEN, seeded(1), options).actors.length
+        // Two elephants, five fish, three penguins and two rabbits
+        assert.deepEqual([{}, { type: "elephant" }, { type: "fish" }, { type: "penguin" }, { type: "rabbit" }].map(count), [12, 4, 14, 7, 5])
+        assert.throws(() => effects.zoo(SCREEN, seeded(1), { type: "lion" }), /no animal "lion" in the zoo, only elephant, fish, penguin, rabbit/)
+    })
     it("birds: keep together, but not in one place", () => {
         for (let seed = 1; seed <= 6; seed++) {
             const { actors, others } = effects.birds(SCREEN, seeded(seed), { text: "" })

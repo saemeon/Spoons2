@@ -220,7 +220,7 @@ describe("a flock", () => {
 describe("the kinds of actors", () => {
     const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
     const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
-    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
+    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
 
     for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A", LOOK), clothPole, trumpet, trombone, drum, placard: placard("Yes", 200), megaphone, flag, shield: shield(false), "raised shield": shield(true) })) {
         for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
@@ -246,6 +246,46 @@ describe("the kinds of actors", () => {
         })
     }
 
+    const extent = (points) => [0, 1].map((axis) => points.map((point) => point[axis])).map((all) => [Math.min(...all), Math.max(...all)])
+
+    it("animals: have their feet on the ground, but for a rabbit that hops", () => {
+        const lowest = ({ limbs, animations }, name) => PHASES.map((phase) => Math.max(...limbs.map((limb) => extent(frameAt(animations[name].frames, phase)[limb.name])[1][1])))
+        for (const [name, animation] of [["elephant", "walk"], ["elephant", "trumpet"], ["penguin", "waddle"], ["penguin", "slide"], ["rabbit", "sit"]]) {
+            for (const y of lowest(kinds[name], animation)) assert.ok(Math.abs(y) < 4.5, `${name} ${animation}: ${y}`)
+        }
+        const hop = lowest(kinds.rabbit, "hop")
+        assert.ok(Math.min(...hop) < -15 && Math.max(...hop) > -3 && Math.max(...hop) < 4.5, hop.join(" "))
+    })
+    it("penguin: looks ahead when it stands and when it slides", () => {
+        for (const [animation, height] of [["waddle", 61], ["slide", 25]]) {
+            // The second point of the beak is its tip, and the first and the third are at the head.
+            const { beak: [upper, tip, lower] } = frameAt(kinds.penguin.animations[animation].frames, 0)
+            assert.ok(tip[0] - upper[0] > 11 && tip[0] - lower[0] > 11, animation)
+            assert.ok(Math.abs(-tip[1] - height) < 8, `${animation}: ${tip[1]}`)
+        }
+    })
+    it("penguin: lies down and gets up without a jump, and does neither twice", () => {
+        const { animations, states } = kinds.penguin
+        const at = (name, phase) => frameAt(animations[name].frames, phase).body
+        near(at("drop", 0.8), at("slide", 0))
+        near(at("rise", 0), at("slide", 0))
+        near(at("rise", 0.8), at("waddle", 0))
+        // A state ends at the first tick after its time.
+        for (const name of ["drop", "rise"]) assert.ok(states[name].lasts + 1 / 15 < animations[name].duration)
+    })
+    it("elephant: lifts its trunk over its head to trumpet, and has it down before and after", () => {
+        const { trumpet, walk } = kinds.elephant.animations
+        const heights = (frame) => [extent(frame.trunk)[1], extent(frame.head)[1]]
+        const [trunk, head] = heights(frameAt(trumpet.frames, 0.5))
+        assert.ok(trunk[0] < head[0] + 15, `${trunk[0]} ${head[0]}`)
+        for (const frame of [frameAt(trumpet.frames, 0), frameAt(walk.frames, 0)]) assert.ok(extent(frame.trunk)[1][1] > -30)
+        assert.ok(kinds.elephant.states.trumpet.lasts + 1 / 15 < trumpet.duration)
+    })
+    it("fish: moves its tail much, and its nose hardly", () => {
+        const range = (limb, index) => extent(PHASES.map((phase) => frameAt(kinds.fish.animations.swim.frames, phase)[limb][index]))[1]
+        const [nose, tail] = [range("body", 5), range("tail", 4)].map(([low, high]) => high - low)
+        assert.ok(nose < 0.1 && tail > 8, `${nose} ${tail}`)
+    })
     it("human: has a sign at the same height and as large, letter and all, whoever holds it", () => {
         const signs = /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES)).map((body) => {
             const { size, limbs, animations } = human(always(0), { body, uses: sign("A", LOOK), speed: 1 })

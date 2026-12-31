@@ -185,6 +185,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                     banner: {
                         pressed: () => /*elided*/ any;
@@ -339,6 +348,15 @@ declare const _exports: {
                     };
                     /** Lets someone give a present to someone else. */
                     gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
                         pressed: () => any;
                         message: string;
                         icon: {
@@ -507,6 +525,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                     banner: {
                         pressed: () => any;
@@ -661,6 +688,15 @@ declare const _exports: {
                     };
                     /** Lets someone give a present to someone else. */
                     gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
                         pressed: () => any;
                         message: string;
                         icon: {
@@ -829,6 +865,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                     banner: {
                         pressed: () => any;
@@ -983,6 +1028,15 @@ declare const _exports: {
                     };
                     /** Lets someone give a present to someone else. */
                     gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
                         pressed: () => any;
                         message: string;
                         icon: {
@@ -1151,6 +1205,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                     banner: {
                         pressed: () => any;
@@ -1305,6 +1368,15 @@ declare const _exports: {
                     };
                     /** Lets someone give a present to someone else. */
                     gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
                         pressed: () => any;
                         message: string;
                         icon: {
@@ -1473,6 +1545,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                     banner: {
                         pressed: () => any;
@@ -1627,6 +1708,15 @@ declare const _exports: {
                     };
                     /** Lets someone give a present to someone else. */
                     gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
                         pressed: () => any;
                         message: string;
                         icon: {
@@ -1795,6 +1885,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                     banner: {
                         pressed: () => any;
@@ -1949,6 +2048,15 @@ declare const _exports: {
                     };
                     /** Lets someone give a present to someone else. */
                     gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
                         pressed: () => any;
                         message: string;
                         icon: {
@@ -2117,6 +2225,185 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
+            };
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
+        /** Lets elephants, penguins, rabbits and fish cross the screen. */
+        zoo: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                     banner: {
                         pressed: () => any;
@@ -2271,6 +2558,15 @@ declare const _exports: {
                     };
                     /** Lets someone give a present to someone else. */
                     gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
                         pressed: () => any;
                         message: string;
                         icon: {
@@ -2443,6 +2739,15 @@ declare const effects: {
             };
             keywords: string[];
         };
+        /** Lets elephants, penguins, rabbits and fish cross the screen. */
+        zoo: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
         banner: {
             pressed: () => /*elided*/ any;
@@ -2466,13 +2771,14 @@ declare const effects: {
  * The options are `text`, what falls in `"emoji"`, stands on the `"banner"` or is
  * demanded in the `"protest"` (with `|` between the slogans), or is the `"gift"`, in place of the
  * settings, `type`, how the banner comes: `"signs"`, `"cloth"`, `"bunting"` or `"plane"`, or how the gift gets to
- * the other one: `"hand"` or `"found"`, `style`, how people look: `"drawn"`, or `"paper"` for ones that
+ * the other one: `"hand"` or `"found"`, or which animals of the zoo come: `"elephant"`, `"fish"`, `"penguin"` or `"rabbit"`
+ * in place of some of each, `style`, how people look: `"drawn"`, or `"paper"` for ones that
  * are cut out of paper, `colors`, those of the banner: `"party"`, `"pastel"`, `"gold"` or `"forest"`,
  * `band`, whether
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
  * `screen` only.
- * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"`, `"gift"` or `"banner"`, or a list
+ * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"`, `"gift"`, `"zoo"` or `"banner"`, or a list
  * @param {{ text?: string, type?: string, band?: boolean, style?: string, colors?: string, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */

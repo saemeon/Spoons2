@@ -125,6 +125,11 @@ const effects = module.exports = {
             pressed: () => play("gift"), message: "Gift",
             icon: { symbol: "gift" }, keywords: ["present", "birthday"],
         },
+        /** Lets elephants, penguins, rabbits and fish cross the screen. */
+        zoo: {
+            pressed: () => play("zoo"), message: "Zoo",
+            icon: { symbol: "pawprint.fill" }, keywords: ["animals", "elephant", "penguin", "rabbit", "fish"],
+        },
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
         banner: {
             pressed: () => play("banner"), message: "Banner",
@@ -144,13 +149,14 @@ const effects = module.exports = {
  * The options are `text`, what falls in `"emoji"`, stands on the `"banner"` or is
  * demanded in the `"protest"` (with `|` between the slogans), or is the `"gift"`, in place of the
  * settings, `type`, how the banner comes: `"signs"`, `"cloth"`, `"bunting"` or `"plane"`, or how the gift gets to
- * the other one: `"hand"` or `"found"`, `style`, how people look: `"drawn"`, or `"paper"` for ones that
+ * the other one: `"hand"` or `"found"`, or which animals of the zoo come: `"elephant"`, `"fish"`, `"penguin"` or `"rabbit"`
+ * in place of some of each, `style`, how people look: `"drawn"`, or `"paper"` for ones that
  * are cut out of paper, `colors`, those of the banner: `"party"`, `"pastel"`, `"gold"` or `"forest"`,
  * `band`, whether
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
  * `screen` only.
- * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"`, `"gift"` or `"banner"`, or a list
+ * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"`, `"gift"`, `"zoo"` or `"banner"`, or a list
  * @param {{ text?: string, type?: string, band?: boolean, style?: string, colors?: string, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */

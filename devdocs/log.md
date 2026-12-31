@@ -378,3 +378,13 @@ On the MacBook's screen, two runs each, longest delay: confetti 29 and 30 ms, fi
 ## [2026-12-31] done | Fireworks that are not too clean
 Owner: "the firework, I think there we need some randomness [...] that the things also be go in curves [...] it looks too perfect or too clean now." Each spark has its own direction, reach, bend and end. The air slows it down, it sinks, and its tail lies on the way it has come. The kinds come in another order each time, and the starts, places and sizes differ more. Heart, star and ring differ little, so that they can still be read (`wild` in `STYLES`).
 A canvas blends in straight lines, so a way is cut into up to ten pieces, at the same seconds for all sparks of a burst. With ten points in each tail, two runs on the MacBook's screen had no delay over 50 ms, and seven later ones had 4 to 9 (58 to 71 ms), mostly in the finale. So a short tail has only two or three `bends` now: four runs with 36 to 49 ms and none over 50 ms. That is near the limit.
+
+## [2026-12-31] done | Confetti that falls in one go
+Owner: "the confetti falling down look very strange. they somehow jump left-right-left". Each piece made five wide swings, and stood still at the end of each. Now it is thrown, slowed by the air and sinks, as the sparks of the fireworks do (`lib/flight.js`), with a sway of at most 0.9 % of the width. A place every 0.1 seconds, for all pieces at the same time.
+
+## [2026-12-31] done | A zoo, 0.9.0
+Elephants that trumpet, a rabbit that hops and sits up, penguins that drop on their belly and slide, and fish that swim through the air. `play("zoo")` brings some of each, `type` many of one. All four are only data in `lib/kinds/`; the actors and the engine are as before. An animation that is shown once, such as to lie down, lasts a little longer than its state, since a state ends at the first tick after its time.
+On the MacBook's screen, longest delay: zoo 45 ms, elephants 39 ms, penguins 48 ms, fish 35 ms, confetti 32 and 29 ms.
+
+## [2026-12-31] finding | Effects stutter while something else in Hammerspoon is busy
+Some runs had delays of 100 to 500 ms for a few seconds, also at the end of the confetti, when hardly anything is left to draw. Without an effect there was none in 75 seconds. In the one run that was compared with the system's log, they began in the second in which a text field became active in Hammerspoon, as when a launcher opens. So a launcher that is used during an effect is the likely cause; that was not tried on purpose. Compare the log (`log show`, process `Hammerspoon 2`) before blaming an effect.
