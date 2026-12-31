@@ -224,3 +224,10 @@ Asked by the owner: no names of other products. `raycast` is `standard`, `vscode
 
 ## [2026-12-31] finding | The old names of the looks were published
 RichChooser 0.5.1 is in main and on GitHub with the looks `raycast`, `vscode` and `spotlight`. The neutral names of 0.8.0 are only on this branch. Somebody who uses an old name gets an error that lists the new ones.
+
+## [2026-12-31] done | RichChooser 0.9.0: objects, as a trial of a shared core
+Asked by the owner: elements with settings, one structure for all Spoons, and ready-made elements in it. On the branch claude/richchooser-0e8faa only. Key caps and badges are objects; a sign of ScreenEffects is drawn from the same format in `tests/trial/`. 8000 random panels are drawn as by 0.8.0. The format, the numbers and the elements that the Spoons have in common are in `design-core.md`.
+
+## [2026-12-31] finding | The full screen test of RichChooser, stopped at step 91 of 116
+39 checks passed: typing, list, buttons, menu, opening, speed. Then another app came to the front, which closes the chooser. Not reached: some pictures of the looks, `settings` (with `wrap`) and `objects`.
+Opening took 28.6 ms (median of 9) against 18 ms before, while the computer was busy (load 13). Putting the elements together takes 0.03 ms longer than in 0.8.0, so the objects do not explain it. To be measured again.

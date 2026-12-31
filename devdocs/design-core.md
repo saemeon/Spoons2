@@ -154,3 +154,25 @@ From the code in main on 2026-12-31. "Nearly" means that a setting or a detail d
 By the rule that something enters when a second Spoon needs it: panel box, framed box, key cap, text line and icon. The badge is close, the button and the emoji have one user each.
 
 The format lacks for these: a faint image (`imageAlpha`), and a text that is cut at its beginning. A dot is a box with a large radius.
+
+### Result on the screen
+`node tests/trial/run.js` on the MacBook's screen, 2.5 s for each way, one run, with other programs busy (load 13). A timer of 20 ms shows how long Hammerspoon was held up; that is not the frame rate. Processor: 100 % is one core.
+
+| | Signs | Median | Longest | Over 50 ms | Processor |
+| --- | --- | --- | --- | --- | --- |
+| Nothing moves | 0 | 20 ms | 22 ms | 0 | 1 % |
+| Flat, no shadow | 1 | 20 ms | 24 ms | 0 | 55 % |
+| Flat, dark copy | 1 | 20 ms | 27 ms | 0 | 73 % |
+| Whole, no shadow | 1 | 20 ms | 207 ms | 2 | 66 % |
+| Whole, one shadow | 1 | 23 ms | 40 ms | 0 | 57 % |
+| Flat, no shadow | 30 | 35 ms | 78 ms | 13 | 190 % |
+| Flat, dark copy | 30 | 39 ms | 67 ms | 12 | 187 % |
+| Whole, no shadow | 30 | 45 ms | 82 ms | 21 | 137 % |
+| Whole, one shadow | 30 | 39 ms | 73 ms | 16 | 157 % |
+| Flat, waves | 30 | 39 ms | 59 ms | 12 | 188 % |
+| Whole, one shadow, waves | 30 | 41 ms | 66 ms | 8 | 177 % |
+
+- One format suits both: key cap, badge, button, sign and waving sign are drawn from it.
+- A shadow costs no more than what one run varies. The 30 signs stall without a shadow too. A guess: it is their moving texts, as ScreenEffects found with emoji. To be tried with signs drawn once as pictures.
+- The 207 ms with one sign came once; its cause is not known.
+- The two ways to fade look as described above.
