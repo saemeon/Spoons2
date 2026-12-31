@@ -28,11 +28,6 @@ function createField(events) {
     let known = ""
     // Set while we change the native field ourselves: what it reports then is not the person.
     let silent = false
-    // The text to set once the native field is ready for it.
-    /** @type {string | null} */
-    let waiting = null
-    /** @type {HSTimer | null} */
-    let timer = null
 
     /** Changes the native field, and puts its highlight back. */
     function quietly(change) {
@@ -60,10 +55,15 @@ function createField(events) {
         })
     }
 
-    function stopWaiting() {
-        timer?.stop()
-        timer = null
-        waiting = null
+    /**
+     * Puts the caret behind the text. The native field selects a text that it has when it opens or
+     * that replaces an empty one, and the next key would replace it. A right arrow ends that. It is
+     * posted to ourselves only, and lost without the Accessibility permission.
+     */
+    function caretToEnd() {
+        const app = hs.application.matchingBundleID(hs.appinfo.bundleIdentifier)
+        if (!app) return
+        for (const down of [true, false]) hs.eventtap.makeKeyEvent("right", down, [])?.post(app)
     }
 
     native.visibleRows = 0
@@ -75,15 +75,11 @@ function createField(events) {
         highlight(/** @type {any} */ (choice).index)
     }
     native.onQueryChange = (text) => {
-        stopWaiting()
         known = text
         quietly(() => {})
         events.onText(text)
     }
-    native.onHide = () => {
-        stopWaiting()
-        events.onClose()
-    }
+    native.onHide = () => events.onClose()
     native.onSelect = (choice) => {
         if (choice) events.onPick(/** @type {any} */ (choice).index)
         else events.onDismiss()
@@ -105,7 +101,8 @@ function createField(events) {
             // Without the line below the field, which is there as soon as there are rows.
             const h = (native.frame?.h ?? 0) - (choices.length ? 1 : 0)
             const x = frame.x + look.fieldPadding - left
-            const y = Math.round(frame.y + (frame.h - h) / 2)
+            // Down, since its text is half a point lower than ours already.
+            const y = Math.floor(frame.y + (frame.h - h) / 2)
             native.frame = new HSRect(x, y, frame.w - 2 * look.fieldPadding + left + 16, 0)
         },
 
@@ -117,8 +114,8 @@ function createField(events) {
         },
 
         setText(text) {
-            if (waiting === null) putText(text)
-            else waiting = text
+            putText(text)
+            if (text && native.isVisible) caretToEnd()
         },
 
         /** Moves the highlight as an arrow key would: it is reported. */
@@ -127,20 +124,11 @@ function createField(events) {
         /** Picks a row as Return would. One that is not enabled stays unpicked and the field open. */
         pick(index) { native.select(/** @type {any} */ (index)) },
 
-        /**
-         * Opens it with a text. The native field selects a text that it has when it opens, and the
-         * next key would replace it. So it opens empty and gets the text right after.
-         */
+        /** Opens it with a text. */
         show(text = "") {
-            stopWaiting()
-            putText("")
-            waiting = text
-            timer = hs.timer.doAfter(0, () => {
-                const late = waiting ?? ""
-                stopWaiting()
-                putText(late)
-            })
+            putText(text)
             quietly(() => native.show())
+            if (text) caretToEnd()
         },
 
         /** Closes it. Only `onClose` is told. */

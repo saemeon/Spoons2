@@ -18,7 +18,15 @@ function panel({ geometry, look }) {
 }
 
 function title({ geometry: { header }, state, look }) {
-    return header ? [text(state.title, header, look.labelSize - 1, look.colors.text, { textAlignment: "center" })] : []
+    return header && state.title ? [text(state.title, header, look.labelSize - 1, look.colors.text, { textAlignment: "center" })] : []
+}
+
+/** The logo in the header, above the beginning of the field's text. */
+function logo({ geometry: { header }, state, look, image }) {
+    const drawn = header && state.logo ? image(state.logo) : null
+    if (!drawn) return []
+    const size = look.logoSize
+    return [{ type: "image", image: drawn, frame: box(header.x + look.fieldPadding, header.y + (header.h - size) / 2, size, size) }]
 }
 
 /** The line between the field and the list. */
@@ -31,4 +39,4 @@ function empty({ geometry: { message }, state, look }) {
     return message ? [text(state.empty, message, look.labelSize, look.colors.dim, { textAlignment: "center" })] : []
 }
 
-module.exports = { panel, title, divider, empty }
+module.exports = { panel, title, logo, divider, empty }

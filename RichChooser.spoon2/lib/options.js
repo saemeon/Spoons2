@@ -8,17 +8,20 @@ const TYPES = {
     appearance: ["string"],
     layers: ["array"],
     title: ["string"],
+    logo: ["object"],
     placeholder: ["string"],
     empty: ["string"],
     rows: ["function", "array"],
     hint: ["function"],
     chips: ["function"],
     footer: ["function", "object"],
+    actions: ["function"],
     screen: ["function"],
     onPick: ["function"],
     onDismiss: ["function"],
     onHighlight: ["function"],
     onButton: ["function"],
+    onAction: ["function"],
 }
 
 const typeOf = (value) => Array.isArray(value) ? "array" : typeof value

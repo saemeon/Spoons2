@@ -1,6 +1,6 @@
 /**
  * A list with a search field that can look like the launcher you know. A look is data: sizes,
- * colours, and the names of the layers that are drawn. You give the rows for a text; the
+ * colours, what a row is made of, and the names of the layers that are drawn. You give the rows for a text; the
  * chooser draws them with sections, separators, matched letters, keys and buttons.
  *
  * It is a building block for a config or another Spoon, and filters nothing itself. The search
@@ -30,7 +30,23 @@ const { looks } = require("./lib/looks.js")
 
 module.exports = {
     /**
-     * The looks, by name. Add your own; it can name another one in `extends`.
+     * The looks, by name: `raycast`, `vscode` and `spotlight`. Add your own; it can name another
+     * one in `extends`.
+     *
+     * `row` in a look says what a row is made of. `slots` go from left to right, and exactly one
+     * has `lines`, which take the room that the others leave. `behind` is drawn below them.
+     *
+     * - a mark in a slot: `{ text, size, weight, color, matched }`, `{ image, size }` or `{ keys }`.
+     *   `text`, `image` and `keys` name a field of the row, or are a function of the row
+     * - `{ first: [mark, ...] }`: the first mark that has something to draw
+     * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out
+     * - behind the row: `{ fill, radius }`, or `{ line }` for a line above it
+     * - `gap` in a mark or slot: the room next to it
+     * - `when` in a mark: `"selected"`, `"hovered"`, `"starts"` (a section), `"divides"` (a
+     *   section, but not the first), or a function of the row
+     *
+     * Sizes and colours are values, or names of those in the look. `menu` in a look has what is
+     * different in the menu of actions.
      * @type {Record<string, any>}
      */
     looks,
@@ -51,6 +67,7 @@ module.exports = {
  * **A row** is `{ label, description, icon, section, keys, accessory, positions, enabled, id }`, or
  * only a text. `label` is needed; fields of your own are handed back to you. `icon` is an
  * `HSImage`, `{ app: bundleID }`, `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`.
+ * A symbol is light or dark as macOS is, not as `appearance` says.
  * `keys` is a list such as `["⌘", "P"]`, and `positions` the places of the matched letters in
  * `label`. `id` tells rows with the same label apart when `refresh()` keeps the highlighted one.
  *
@@ -59,14 +76,20 @@ module.exports = {
  * - `look`: the name of a look, or an object
  * - `appearance`: `"light"` or `"dark"`, in place of that of macOS
  * - `layers`: more layers, drawn on top
+ * - `logo`: an icon in the header, given like that of a row
  * - `title`, `placeholder`, and `empty`, the message when there are no rows
  * - `hint(text, row)`: a completion of the text
  * - `chips(text)`: `{ from, to, color }` for each part of the text to tint
- * - `footer(row)`: `{ text, buttons: [{ id, label, keys }] }`
+ * - `footer(row)`: `{ text, buttons: [{ id, label, keys }] }`. Keys with ⌘, ⌥ or ⌃, and function
+ *   keys, run their button while the chooser is open. Others, such as `["↩"]`, are only drawn
+ * - `actions(row)`: `{ id, label, icon, keys, section, enabled }` for each action on the highlighted
+ *   row. ⌘K, or a button that is added to the footer, opens them as a small menu. Escape, typing or
+ *   a click elsewhere closes it. The `keys` of an action run it without the menu too
  * - `screen()`: the `HSScreen` to open on
  *
- * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`, and
- * `onHighlight(row)`, for the first row too, with null when there is none.
+ * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`,
+ * `onAction(id, row)`, with the chooser closed already, and `onHighlight(row)`, for the first row
+ * too, with null when there is none. An action without an `id` is known by its label.
  *
  * An unknown option throws. A callback or layer that throws later is named in the console, and the
  * rest goes on.

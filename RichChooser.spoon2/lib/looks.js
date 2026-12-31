@@ -2,17 +2,48 @@
 
 "use strict"
 
+const { checkRow } = require("./rowcheck.js")
+
+// The marks that rows are made of. `text`, `image` and `keys` name a field of the row, sizes and
+// colours name those of the look. See devdocs/design-core.md.
+const ICON = { image: "icon", size: "iconSize", gap: 10 }
+const LABEL = { text: "label", size: "labelSize", weight: "labelWeight", matched: true }
+const DESCRIPTION = { text: "description", size: "descriptionSize", color: "dim" }
+const KEYS = { keys: "keys" }
+const ACCESSORY = { text: "accessory", size: "descriptionSize", color: "dim" }
+const SECTION = { text: "section", when: "starts", size: "sectionSize", color: "accent" }
+const HOVER = { when: "hovered", fill: "hover", radius: "rowRadius" }
+const SELECTION = { when: "selected", fill: "selection", radius: "rowRadius" }
+
+const DIVIDER = { when: "divides", line: "line" }
+
 const BASE = {
     width: 680, margin: 48, radius: 12, shadow: 26, inset: 8,
-    headerHeight: 28, fieldHeight: 54, fieldSize: 18, fieldPadding: 20,
+    headerHeight: 28, logoSize: 16, fieldHeight: 54, fieldSize: 18, fieldPadding: 20,
     listHeight: 400, listPadding: 6, rowHeight: 40, rowRadius: 8, rowPadding: 10,
-    headingHeight: 28, sectionNames: false, sectionSize: 11,
+    headingHeight: 28, sectionSize: 11,
     iconSize: 20, labelSize: 14, labelWeight: "medium", descriptionSize: 12.5, footerHeight: 40,
     keycap: { size: 11, height: 18, gap: 3 },
     layers: [
-        "panel", "title", "chips", "placeholder", "hint", "divider", "empty",
-        "headings", "hover", "selection", "icons", "labels", "accessories", "scrollbar", "footer",
+        "panel", "title", "logo", "chips", "placeholder", "hint", "divider", "empty",
+        "headings", "rows", "scrollbar", "footer",
     ],
+    row: {
+        behind: [HOVER, SELECTION],
+        slots: [ICON, { lines: [[LABEL, { ...DESCRIPTION, gap: 8 }]] }, { first: [KEYS, ACCESSORY], gap: 10 }],
+    },
+    // The menu of actions: what differs from the look it is in.
+    menu: {
+        width: 300, radius: 10, shadow: 18, inset: 5,
+        headerHeight: 0, fieldHeight: 0, footerHeight: 0, headingHeight: 0,
+        listHeight: 270, listPadding: 5, rowHeight: 32, rowRadius: 6, rowPadding: 9, iconSize: 16, labelSize: 13,
+        layers: ["panel", "headings", "rows", "scrollbar"],
+        row: {
+            behind: [HOVER, SELECTION, DIVIDER],
+            slots: [{ ...ICON, when: (row) => Boolean(row.icon) }, { lines: [[LABEL]] }, { ...KEYS, gap: 10 }],
+        },
+        colors: { dark: { background: "#2B2B2F", border: "#56565B" }, light: { background: "#FFFFFF" } },
+    },
     colors: {
         dark: {
             background: "#1C1C1F", border: "#48484C", field: "#2A2A2E", text: "#F2F2F2", dim: "#97979D", hint: "#6E6E75", accent: "#4DAAFC", match: "#6CB6FF",
@@ -28,14 +59,30 @@ const BASE = {
 /** @type {Record<string, any>} */
 const looks = {
     raycast: {},
+    // Rows of two lines, a large icon, no header and no footer.
+    spotlight: {
+        radius: 22, fieldHeight: 61, fieldSize: 24, fieldPadding: 22, listHeight: 420, listPadding: 8,
+        rowHeight: 52, rowRadius: 12, iconSize: 32, headerHeight: 0, footerHeight: 0,
+        layers: ["panel", "chips", "placeholder", "hint", "divider", "empty", "headings", "rows", "scrollbar"],
+        row: { slots: [{ ...ICON, gap: 12 }, { lines: [[LABEL], [DESCRIPTION]] }, { first: [KEYS, ACCESSORY], gap: 10 }] },
+        colors: {
+            dark: { background: "#262629", border: "#505055", selection: "#FFFFFF24" },
+            light: { background: "#F4F4F6", border: "#C4C4CA", selection: "#0000001A" },
+        },
+    },
     vscode: {
         width: 600, radius: 8, inset: 6, fieldHeight: 38, fieldSize: 13, fieldPadding: 14,
         listHeight: 440, listPadding: 4, rowHeight: 24, rowRadius: 3, rowPadding: 8,
-        headingHeight: 0, sectionNames: true, iconSize: 0, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,
+        headingHeight: 0, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,
+        menu: { width: 260, radius: 6, rowHeight: 24, rowRadius: 3, listPadding: 4 },
         layers: [
-            "panel", "title", "fieldBox", "chips", "placeholder", "hint", "empty",
-            "hover", "selection", "separators", "labels", "accessories", "sectionNames", "scrollbar", "footer",
+            "panel", "title", "logo", "fieldBox", "chips", "placeholder", "hint", "empty",
+            "rows", "scrollbar", "footer",
         ],
+        row: {
+            behind: [HOVER, SELECTION, DIVIDER],
+            slots: [{ lines: [[LABEL, { ...DESCRIPTION, gap: 8 }]] }, { first: [SECTION, KEYS, ACCESSORY], gap: 10 }],
+        },
         colors: {
             dark: { background: "#222226", border: "#454549", field: "#313136", text: "#CCCCCC", accent: "#3794FF", match: "#4DAAFC", line: "#45454A", selection: "#04395E", hover: "#2A2D2E" },
             light: { background: "#F8F8F8", accent: "#005FB8", match: "#0066BF", line: "#D4D4D4", selection: "#D6EBFF", hover: "#EDEDED" },
@@ -46,7 +93,7 @@ const looks = {
 /** Throws when a size or a colour of a look has the wrong type. Names of your own are fine. */
 function check(look) {
     for (const [name, value] of Object.entries(BASE)) {
-        if (name === "colors" || name === "layers") continue
+        if (name === "colors" || name === "layers" || name === "row" || name === "menu") continue
         const given = look[name]
         // A weight can be a name or a number.
         if (name !== "labelWeight" && typeof given !== typeof value) throw new Error(`RichChooser: "${name}" of a look must be a ${typeof value}`)
@@ -60,6 +107,7 @@ function check(look) {
     }
     if (!(look.rowHeight > 0)) throw new Error('RichChooser: "rowHeight" of a look must be more than 0')
     if (!Array.isArray(look.layers)) throw new Error('RichChooser: "layers" of a look must be a list')
+    checkRow(look)
 }
 
 /**
@@ -79,13 +127,26 @@ function resolve(look, appearance, more = []) {
         next = found.extends
     }
     const all = [BASE, ...chain]
-    const merged = Object.assign({}, ...all)
-    // Colours are either one set, or one for light and one for dark.
-    merged.colors = Object.assign({}, ...all.map(({ colors = {} }) => colors.light || colors.dark ? colors[appearance] : colors))
-    merged.keycap = Object.assign({}, ...all.map(({ keycap }) => keycap))
+    const merged = merge(all, appearance)
+    // The menu has all sizes and colours of the look but for its own.
+    merged.menu = merge([{ ...merged, menu: undefined }, ...all.map(({ menu }) => menu ?? {})], appearance)
     check(merged)
+    check(merged.menu)
     merged.layers = [...merged.layers, ...more]
     return merged
+}
+
+/**
+ * Puts looks over each other. Colours are either one set, or one for light and one for dark.
+ * @param {any[]} all
+ * @param {"light" | "dark"} appearance
+ */
+function merge(all, appearance) {
+    return Object.assign({}, ...all, {
+        colors: Object.assign({}, ...all.map(({ colors = {} }) => colors.light || colors.dark ? colors[appearance] : colors)),
+        keycap: Object.assign({}, ...all.map(({ keycap }) => keycap)),
+        row: Object.assign({}, ...all.map(({ row }) => row)),
+    })
 }
 
 module.exports = { looks, resolve }

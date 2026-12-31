@@ -55,6 +55,7 @@ const say = (text) => { hs.ui.alert(text).duration(2).show() }
 
 const options = {
     title: "Rich Chooser",
+    logo: { symbol: "sparkles" },
     placeholder: "Search for apps and commands…",
     rows: (text) => all.map((row) => ({ ...row, positions: match(typedIn(text), row.label) })).filter((row) => row.positions),
     hint: (text) => [PREFIX, ...all.map((row) => row.label)].find((name) => name.toLowerCase().startsWith(text.toLowerCase())),
@@ -63,10 +64,16 @@ const options = {
         text: "Rich Chooser",
         buttons: [
             ...row ? [{ id: "open", label: "Open", keys: ["↩"] }] : [],
-            { id: "actions", label: "Actions", keys: ["⌘", "K"] },
         ],
     }),
+    actions: (row) => [
+        { id: "open", label: `Open ${row.label}`, icon: row.icon, section: "open" },
+        { id: "copy", label: "Copy Name", icon: { symbol: "doc.on.doc" }, keys: ["⌥", "C"], section: "more" },
+        { id: "favourite", label: "Add to Favourites", icon: { symbol: "star" }, section: "more" },
+        { id: "delete", label: "Move to Trash", icon: { symbol: "trash" }, section: "end", enabled: false },
+    ],
     onPick: (row, modifiers) => say([...modifiers, row.label].join(" + ")),
+    onAction: (id, row) => say(`${id}: ${row.label}`),
     onButton: (id, row) => say(`${id}: ${row?.label ?? "nothing"}`),
 }
 

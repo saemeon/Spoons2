@@ -65,4 +65,4 @@ function runs(label, positions) {
     return parts
 }
 
-module.exports = { box, inset, fill, text, oneLine, caps, runs }
+module.exports = { box, inset, fill, text, lineHeight, oneLine, caps, runs }

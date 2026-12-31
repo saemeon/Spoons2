@@ -22,6 +22,18 @@ describe("geometry", () => {
         // c begins at 95, so its first 5 points are in sight
         assert.equal(geometry.measure(state({ scroll: 0 }), LOOK).rows.length, 3)
     })
+    it("puts the menu above the footer at the right, and never over the field", () => {
+        const look = { ...LOOK, menu: { ...LOOK.menu, width: 80 } }
+        const g = geometry.measure(state(), look)
+        // The panel ends at 210, the footer begins at 180, the inset is 4
+        assert.deepEqual(geometry.placeMenu(g, look, 60), { x: 126, y: 116 })
+        assert.deepEqual(geometry.placeMenu(g, look, 99), { x: 126, y: 84 })
+        assert.deepEqual(geometry.measure({ ...state(), origin: { x: 126, y: 116 } }, look).header, { x: 126, y: 116, w: 200, h: 20 })
+    })
+    it("keeps the menu inside the canvas", () => {
+        const look = geometry.fit({ ...LOOK, width: 200, menu: { ...LOOK.menu, width: 500, listHeight: 500 } }, { x: 0, y: 0, w: 1000, h: 800 })
+        assert.deepEqual([look.menu.width, look.menu.listHeight], [192, 92])
+    })
     it("does not scroll past the ends", () => {
         assert.equal(geometry.measure(state({ scroll: 999 }), LOOK).scroll, 60)
         assert.equal(geometry.measure(state({ scroll: -5 }), LOOK).scroll, 0)

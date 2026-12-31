@@ -8,11 +8,13 @@ const { check } = require("./options.js")
 const { clean } = require("./rows.js")
 const { compose } = require("./layers/index.js")
 const { createGuard } = require("./report.js")
+const { BUTTON, createMenu, withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
+const { parse } = require("./shortcut.js")
 const { resolve } = require("./looks.js")
 const { createField } = require("./host/field.js")
 const { createSurface } = require("./host/surface.js")
-const { takeKeys, heldModifiers } = require("./host/keys.js")
+const { takeKeys, takeShortcuts, heldModifiers } = require("./host/keys.js")
 const { watchWheel } = require("./host/wheel.js")
 const { imageOf } = require("./host/icons.js")
 
@@ -39,7 +41,7 @@ function create(options) {
 
     /**
      * Everything that exists only while it is open.
-     * @type {{ look: any, model: ReturnType<typeof createModel>, surface: ReturnType<typeof createSurface>, keys?: ReturnType<typeof takeKeys>, wheel?: ReturnType<typeof watchWheel>, places?: any, buttons: any[], pressed: any } | null}
+     * @type {{ look: any, model: ReturnType<typeof createModel>, surface: ReturnType<typeof createSurface>, keys?: ReturnType<typeof takeKeys>, shortcuts?: ReturnType<typeof takeShortcuts>, wheel?: ReturnType<typeof watchWheel>, places?: any, buttons: any[], pressed: any } | null}
      */
     let open = null
     // Counts the questions for rows, so that an answer to an older one is dropped.
@@ -48,17 +50,27 @@ function create(options) {
     // The rows in the list. They outlive the closing, which comes before the pick.
     /** @type {any[]} */
     let rows = []
+    // The menu of actions, or none. While it is there, the field has its rows and not those of the
+    // list, so that the arrow keys, Return and a click work in it. It outlives the closing too.
+    /** @type {ReturnType<typeof createMenu> | null} */
+    let menu = null
 
     const field = createField({
         onText(text) {
             open?.model.setText(text)
+            closeMenu()
             ask()
         },
         onHighlight(index) {
-            if (open?.model.highlight(index)) changed()
+            if (menu) {
+                if (menu.model.highlight(index)) draw()
+            } else if (open?.model.highlight(index)) changed()
         },
         onClose: release,
-        onPick: (index) => call("onPick", rows[index], guard("modifiers", heldModifiers, [])),
+        onPick(index) {
+            if (menu) call("onAction", idOf(menu.actions[index]), menu.row)
+            else call("onPick", rows[index], guard("modifiers", heldModifiers, []))
+        },
         onDismiss: () => call("onDismiss"),
     })
 
@@ -84,8 +96,56 @@ function create(options) {
         const { model } = open
         rows = clean(answer, report)
         model.setRows(rows, keep)
-        field.setRows(rows, model.state.selected)
+        // The menu stays when it is still about the highlighted row.
+        if (menu && !menu.follow(model.row)) dropMenu()
+        if (!menu) field.setRows(rows, model.state.selected)
         changed()
+    }
+
+    // --- Menu
+
+    const idOf = (action) => action.id ?? action.label
+
+    /** The actions for the highlighted row. */
+    function actionsNow() {
+        const row = open?.model.row
+        return row && options.actions ? clean(call("actions", row), (_, error) => report("actions", error)) : []
+    }
+
+    function toggleMenu() {
+        if (menu) { closeMenu(); return }
+        const actions = actionsNow()
+        if (!open || !actions.length) return
+        menu = createMenu(open.look, actions, open.model.row)
+        open.model.hover({})
+        field.setRows(actions, 0)
+        open.keys?.setEscape(true)
+        draw()
+    }
+
+    /** Forgets the menu. The field needs other rows after it. */
+    function dropMenu() {
+        menu = null
+        open?.keys?.setEscape(false)
+    }
+
+    function closeMenu() {
+        if (!menu || !open) return
+        dropMenu()
+        field.setRows(rows, open.model.state.selected)
+        draw()
+    }
+
+    /** Runs an action by its keys. It closes the chooser, as Return in the menu does. */
+    function runAction(action) {
+        const row = open?.model.row
+        handle.hide()
+        call("onAction", idOf(action), row)
+    }
+
+    function runButton(id) {
+        if (id === BUTTON.id) toggleMenu()
+        else call("onButton", id, open?.model.row)
     }
 
     // --- Drawing
@@ -104,44 +164,57 @@ function create(options) {
         const { model, look, surface, keys } = open
         const { text } = model.state
         const footer = typeof options.footer === "function" ? call("footer", model.row) : options.footer
-        model.dress({ completion: call("hint", text, model.row), chips: call("chips", text), footer })
+        const actions = actionsNow()
+        model.dress({ completion: call("hint", text, model.row), chips: call("chips", text), footer: withButton(footer, actions) })
         // One of these may have closed it.
         if (!open) return
         keys?.setTab(model.state.hint !== "")
+        guard("footer", () => setShortcuts(model.state.footer?.buttons ?? [], actions))
         open.places = model.places
-        const drawn = compose({ geometry: open.places, state: model.state, look, width: surface.width, image: (icon) => guard("icon", () => imageOf(icon), null) }, guard)
+        const tools = { width: surface.width, image: (icon) => guard("icon", () => imageOf(icon), null) }
+        const drawn = compose({ geometry: open.places, state: model.state, look, ...tools }, guard)
         open.buttons = drawn.buttons
-        surface.draw(drawn.elements)
+        const onTop = menu ? compose({ geometry: menu.placeIn(open.places), state: menu.model.state, look: menu.look, ...tools }, guard).elements : []
+        surface.draw([...drawn.elements, ...onTop])
     }
 
     // --- Mouse
 
     /**
-     * What is at a point of the canvas.
-     * @type {(x: number, y: number) => { button?: any, row?: number }}
+     * What is at a point of the canvas. While the menu is open there is only the menu.
+     * @type {(x: number, y: number) => { button?: any, row?: number, outside?: boolean }}
      */
-    const at = (x, y) => open?.places ? geometry.at(open.places, open.buttons, x, y) : {}
+    function at(x, y) {
+        if (!open?.places) return {}
+        if (!menu) return geometry.at(open.places, open.buttons, x, y)
+        const { places } = menu.model
+        return geometry.inside(places.panel, x, y) ? geometry.at(places, [], x, y) : { outside: true }
+    }
+
+    /** The list that keys and the mouse are for, with its look: the menu, or the big one. */
+    const front = () => menu ?? open
 
     /**
      * The row itself and not its number, since the rows can change under the mouse.
-     * @type {(hit: { button?: any, row?: number }) => any}
+     * @type {(hit: { button?: any, row?: number, outside?: boolean }) => any}
      */
-    const target = ({ button, row }) => button ?? (row === undefined ? null : rows[row])
+    const target = ({ button, row, outside }) => button ?? outside ?? (row === undefined ? null : (menu?.actions ?? rows)[row])
 
     function onMouse(message, x, y) {
         if (!open) return
         const hit = at(x, y)
         if (message === "mouseExit") {
-            if (open.model.hover({})) draw()
+            if (front()?.model.hover({})) draw()
         } else if (message === "mouseMove") {
-            if (open.model.hover(hit)) draw()
+            if (front()?.model.hover(hit)) draw()
         } else if (message === "mouseDown") {
             open.pressed = target(hit)
         } else if (message === "mouseUp") {
             const { pressed } = open
             open.pressed = null
             if (pressed === null || pressed !== target(hit)) return
-            if (hit.button !== undefined) call("onButton", hit.button, open.model.row)
+            if (hit.outside) closeMenu()
+            else if (hit.button !== undefined) runButton(hit.button)
             else field.pick(hit.row)
         }
     }
@@ -150,18 +223,38 @@ function create(options) {
         if (!open?.places) return
         const x = screenX - open.surface.frame.x
         const y = screenY - open.surface.frame.y
-        if (!geometry.inside(open.places.list, x, y) || !open.model.scrollBy(points)) return
+        const list = menu ? menu.model.places.list : open.places.list
+        if (!geometry.inside(list, x, y) || !front()?.model.scrollBy(points)) return
         draw()
         // Another row is under the mouse now.
-        if (open?.model.hover(at(x, y))) draw()
+        if (front()?.model.hover(at(x, y))) draw()
     }
 
     // --- Keys
 
     function movePage(direction) {
-        if (!open) return
-        const { model, look } = open
+        const list = front()
+        if (!list) return
+        const { model, look } = list
         field.highlight(model.clamp(model.state.selected + direction * geometry.pageSize(look)))
+    }
+
+    /** Takes the keys of buttons and actions. Of two with the same keys the first one gets them. */
+    function setShortcuts(buttons, actions) {
+        const name = ({ keys }) => keys.join(" ")
+        const wanted = []
+        const all = [
+            ...buttons.map(({ id, keys }) => ({ keys, run: () => runButton(id) })),
+            ...actions.filter(({ enabled }) => enabled !== false).map((action) => ({ keys: action.keys, run: () => runAction(action) })),
+        ]
+        for (const { run, keys } of all) {
+            const hotkey = parse(keys)
+            if (!hotkey) continue
+            const same = wanted.some((one) => one.key === hotkey.key && one.mods.join() === hotkey.mods.join())
+            if (same) report("footer", `two buttons or actions have the keys ${name({ keys })}`)
+            else wanted.push({ id: run, keys, ...hotkey })
+        }
+        for (const index of open?.shortcuts?.set(wanted) ?? []) report("footer", `the keys ${name(wanted[index])} are taken already`)
     }
 
     function takeHint() {
@@ -172,6 +265,7 @@ function create(options) {
     function setText(text) {
         if (!open) return
         open.model.setText(text)
+        closeMenu()
         field.setText(text)
         ask()
     }
@@ -179,13 +273,15 @@ function create(options) {
     // --- Opening and closing
 
     function start(text) {
+        menu = null
         const screen = (call("screen") ?? hs.screen.main())?.frame
         if (!screen) throw new Error("RichChooser: there is no screen")
         const look = geometry.fit(lookFor(options.appearance ?? systemAppearance()), screen)
-        const model = createModel(look, { text, title: options.title, placeholder: options.placeholder, empty: options.empty ?? "No results" })
+        const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results" })
         const frame = geometry.placeOn(look, screen)
         open = { look, model, surface: createSurface(frame, onMouse), buttons: [], pressed: null }
-        open.keys = takeKeys({ onPage: movePage, onTab: takeHint })
+        open.keys = takeKeys({ onPage: movePage, onTab: takeHint, onEscape: closeMenu })
+        open.shortcuts = takeShortcuts((run) => { if (open) run() })
         open.wheel = watchWheel(onWheel)
         // The rows come before the place: once the field has a window, each change lays it out.
         ask()
@@ -207,6 +303,7 @@ function create(options) {
         asked++
         was?.wheel?.release()
         was?.keys?.release()
+        was?.shortcuts?.release()
         was?.surface.destroy()
         opened.delete(handle)
     }
@@ -250,6 +347,7 @@ function create(options) {
         setText(text) { setText(String(text)); return chooser },
         /** Highlights a row by its place in the list. */
         select(index) {
+            closeMenu()
             if (open) field.highlight(open.model.clamp(index))
             return chooser
         },

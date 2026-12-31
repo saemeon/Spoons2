@@ -19,6 +19,29 @@ describe("looks", () => {
         look.extends = look
         assert.throws(() => resolve(look, "dark"), /extends itself/)
     })
+    it("give the menu their own sizes and colours, but for what it says itself", () => {
+        const { menu } = resolve({ labelWeight: "bold", colors: { accent: "#123456" }, menu: { rowHeight: 50, colors: { background: "#654321" } } }, "dark")
+        assert.deepEqual([menu.labelWeight, menu.colors.accent, menu.colors.background, menu.rowHeight, menu.fieldHeight], ["bold", "#123456", "#654321", 50, 0])
+        assert.throws(() => resolve({ menu: { rowHeight: "9" } }, "dark"), /"rowHeight"/)
+    })
+    it("describe the rows, and keep the part that is not given", () => {
+        const slots = [{ lines: [[{ text: "label", size: 12 }]] }]
+        assert.deepEqual(resolve({ row: { slots } }, "dark").row.slots, slots)
+        assert.equal(resolve({ row: { slots } }, "dark").row.behind.length, 2)
+    })
+    it("name a mistake in the rows", () => {
+        const lines = { lines: [[{ text: "label", size: 12 }]] }
+        const wrong = [
+            [{ slots: [] }, /exactly one slot/],
+            [{ slots: [lines, lines] }, /exactly one slot/],
+            [{ slots: [lines, { colour: "x" }] }, /a mark needs one of: text, image, keys/],
+            [{ slots: [lines, { text: "label", size: "big" }] }, /the size "big" of "text"/],
+            [{ slots: [lines, { text: "label", size: 12, colour: "dim" }] }, /"colour" is not known/],
+            [{ slots: [lines, { first: [{ keys: "keys", when: "chosen" }] }] }, /no state "chosen"/],
+            [{ behind: [{ when: "selected" }] }, /needs "fill" or "line"/],
+        ]
+        for (const [row, message] of wrong) assert.throws(() => resolve({ row }, "dark"), message)
+    })
     it("name what has the wrong type", () => {
         assert.throws(() => resolve({ rowHeight: "24" }, "dark"), /"rowHeight" of a look must be a number/)
         assert.throws(() => resolve({ width: NaN }, "dark"), /"width"/)

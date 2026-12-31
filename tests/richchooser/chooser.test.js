@@ -56,6 +56,11 @@ describe("a chooser", () => {
             assert.equal(chooser.hide().show() && world.native.frame.y, y)
         }
     })
+    it("places the native field on the upper of two points when it does not fit evenly", () => {
+        // The field is 53 high and the native one 54, so half a point is left. Its text is half a point low already.
+        create({ rows: many(1), look: { fieldHeight: 53 } }).show()
+        assert.equal(world.native.frame.y, 159)
+    })
     it("keeps the two highlights together while it waits for rows", async () => {
         for (const change of [(chooser) => chooser.setText("x"), () => world.native.type("x")]) {
             const picked = []
@@ -229,6 +234,173 @@ describe("the mouse", () => {
     })
 })
 
+describe("the footer's keys", () => {
+    const more = { id: "more", label: "More", keys: ["⌘", "K"] }
+
+    it("run their button for the highlighted row and stay open", () => {
+        const ran = []
+        const chooser = create({ rows: many(2), footer: { buttons: [more] }, onButton: (id, row) => ran.push(id, row.label) }).show()
+        world.native.press("down")
+        world.keys["cmd+k"].pressed()
+        assert.deepEqual([ran, chooser.isVisible], [["more", "row 1"], true])
+        chooser.hide()
+        assert.deepEqual(world.taken, [0, 0, 0])
+    })
+    it("follow the footer of the row, and are taken only once while they stay", () => {
+        const ran = []
+        create({
+            rows: many(3), onButton: (id) => ran.push(id),
+            footer: (row) => ({ buttons: [{ ...more, id: row.label }, ...row.label === "row 2" ? [{ id: 2, label: "x", keys: ["⌥", "X"] }] : []] }),
+        }).show()
+        const { bound } = world
+        world.native.press("down")
+        world.keys["cmd+k"].pressed()
+        assert.deepEqual([ran, world.bound], [["row 1"], bound])
+        world.native.press("down")
+        assert.ok(world.keys["alt+x"])
+        world.native.press("up")
+        assert.ok(!world.keys["alt+x"] && world.keys["cmd+k"])
+    })
+    it("may close the chooser", () => {
+        const chooser = create({ rows: many(1), footer: { buttons: [more] }, onButton: () => chooser.hide() }).show()
+        world.keys["cmd+k"].pressed()
+        assert.deepEqual([chooser.isVisible, world.taken, world.errors], [false, [0, 0, 0], []])
+    })
+    it("leave Return to the field", () => {
+        const picked = []
+        create({ rows: many(1), footer: { buttons: [{ id: "open", label: "Open", keys: ["↩"] }] }, onPick: (row) => picked.push(row.label) }).show()
+        assert.deepEqual(Object.keys(world.keys).sort(), ["pagedown", "pageup", "tab"])
+        world.native.press("return")
+        assert.deepEqual(picked, ["row 0"])
+    })
+    it("that are taken already are named once, and the button can still be clicked", () => {
+        globalThis.hs.hotkey.bind(["cmd"], "k", () => {})
+        const ran = []
+        create({ rows: many(2), footer: { buttons: [more, { ...more, id: "same", label: "Same" }] }, onButton: (id) => ran.push(id) }).show()
+        world.native.press("down")
+        assert.deepEqual(world.errors, ["[RichChooser] footer: two buttons or actions have the keys ⌘ K", "[RichChooser] footer: the keys ⌘ K are taken already"])
+        const label = world.canvas.elements.find((one) => one.text === "More")
+        world.click(label.frame.x + 5, label.frame.y + 5)
+        assert.deepEqual(ran, ["more"])
+        delete world.keys["cmd+k"]
+    })
+})
+
+describe("the menu of actions", () => {
+    const actions = (row) => [{ id: "open", label: `open ${row.label}` }, { label: "copy", keys: ["⌥", "C"] }, { id: "off", label: "off", enabled: false, keys: ["⌥", "O"] }]
+    /** Opens a chooser on "row 1" and its menu. */
+    function openMenu(options = {}) {
+        const ran = []
+        const chooser = create({ rows: many(3), actions, onAction: (id, row) => ran.push([id, row.label]), onPick: () => ran.push("pick"), onDismiss: () => ran.push("dismiss"), ...options }).show()
+        world.native.press("down")
+        world.keys["cmd+k"].pressed()
+        return { chooser, ran }
+    }
+    const isOpen = () => world.texts.includes("copy")
+
+    it("runs the highlighted action for the row, and closes the chooser", () => {
+        const { chooser, ran } = openMenu()
+        assert.ok(isOpen())
+        world.native.press("down")
+        assert.equal(chooser.selected.label, "row 1")
+        world.native.press("return")
+        assert.deepEqual([ran, chooser.isVisible, world.taken, world.errors], [[["copy", "row 1"]], false, [0, 0, 0], []])
+    })
+    it("goes away with Escape or its keys, and the list is as before", () => {
+        const { chooser, ran } = openMenu()
+        world.native.press("down")
+        world.keys.escape.pressed()
+        assert.deepEqual([isOpen(), chooser.isVisible, chooser.selected.label, world.keys.escape], [false, true, "row 1", undefined])
+        world.keys["cmd+k"].pressed()
+        assert.ok(isOpen())
+        world.keys["cmd+k"].pressed()
+        assert.ok(!isOpen())
+        world.native.press("return")
+        assert.deepEqual(ran, ["pick"])
+    })
+    it("goes away when something is typed, also while the rows are on their way", () => {
+        const { chooser } = openMenu({ rows: (text) => text ? new Promise(() => {}) : many(3) })
+        world.native.type("x")
+        assert.deepEqual([isOpen(), chooser.text, chooser.selected.label, world.native.items.length], [false, "x", "row 1", 3])
+    })
+    it("stays when the row is still there after a refresh, and goes when it is not", () => {
+        let count = 3
+        const { chooser, ran } = openMenu({ rows: () => many(count) })
+        chooser.refresh()
+        assert.ok(isOpen())
+        count = 1
+        chooser.refresh()
+        assert.ok(!isOpen())
+        world.native.press("return")
+        assert.deepEqual(ran, ["pick"])
+    })
+    it("runs an action by its keys without the menu, but not one that is not enabled", () => {
+        const ran = []
+        const chooser = create({ rows: many(1), actions, onAction: (id, row) => ran.push(id, row.label) }).show()
+        assert.equal(world.keys["alt+o"], undefined)
+        world.keys["alt+c"].pressed()
+        assert.deepEqual([ran, chooser.isVisible, world.taken], [["copy", "row 0"], false, [0, 0, 0]])
+    })
+    it("leaves an action that is not enabled, and stays open", () => {
+        const { chooser, ran } = openMenu()
+        world.native.press("down")
+        world.native.press("down")
+        world.native.press("return")
+        assert.deepEqual([ran, chooser.isVisible, isOpen()], [[], true, true])
+    })
+    it("can be clicked, and a click outside only closes it", () => {
+        const { chooser, ran } = openMenu()
+        const { frame } = world.canvas.elements.find((one) => one.text === "copy")
+        world.click(100, ROW_1)
+        assert.deepEqual([isOpen(), chooser.isVisible, ran], [false, true, []])
+        world.keys["cmd+k"].pressed()
+        world.click(frame.x + 2, frame.y + 2)
+        assert.deepEqual(ran, [["copy", "row 1"]])
+    })
+    it("tells nobody about its highlight, and closes for select() and setText()", () => {
+        const seen = []
+        const { chooser } = openMenu({ onHighlight: (row) => seen.push(row.label) })
+        world.native.press("down")
+        assert.deepEqual(seen, ["row 0", "row 1"])
+        chooser.select(2)
+        assert.deepEqual([isOpen(), chooser.selected.label], [false, "row 2"])
+        world.keys["cmd+k"].pressed()
+        chooser.setText("a")
+        assert.ok(!isOpen())
+    })
+    it("has no button without actions, and names a mistake in them", () => {
+        create({ rows: many(1), actions: () => [] }).show()
+        assert.deepEqual([world.keys["cmd+k"], world.texts.includes("Actions")], [undefined, false])
+        const chooser = create({ rows: many(1), actions: fail }).show()
+        assert.deepEqual([chooser.isVisible, world.errors.length], [true, 1])
+    })
+    it("is gone when the chooser is closed and opens again on the same row", () => {
+        const { chooser, ran } = openMenu({ rows: many(1) })
+        chooser.hide().show()
+        assert.ok(!isOpen())
+        world.native.press("return")
+        assert.deepEqual(ran, ["pick"])
+    })
+})
+
+describe("the logo", () => {
+    const images = () => world.canvas.elements.filter((one) => one.type === "image")
+
+    it("is drawn in the header, also without a title", () => {
+        create({ rows: many(1), logo: { app: "x" } }).show()
+        const [logo] = images()
+        // The header is 28 high at 48, so 16 begin at 54. It stands where the text of the field begins.
+        assert.deepEqual(logo.frame, { x: 48 + 20, y: 54, w: 16, h: 16 })
+        // The field is below the header: 28 lower than at 160.
+        assert.equal(world.native.frame.y, 188)
+    })
+    it("that has no image leaves the title, and a bad one is named", () => {
+        create({ rows: many(1), title: "T", logo: { nope: 1 } }).show()
+        assert.deepEqual([images().length, world.texts.includes("T"), world.errors.length], [0, true, 1])
+        assert.throws(() => create({ logo: "file.png" }), /"logo" must be/)
+    })
+})
+
 describe("a mistake", () => {
     it("in a callback is named, and the rest goes on", () => {
         for (const name of ["hint", "chips", "footer", "onHighlight", "screen"]) {
@@ -264,8 +436,8 @@ describe("a mistake", () => {
         create({ rows: many(1), layers: [function broken() { return [null] }, () => [{ button: "x" }]] }).show()
         assert.ok(world.texts.includes("row 0"))
         assert.deepEqual(world.errors, [
-            '[RichChooser] layer 16 "broken": an element is not an object',
-            "[RichChooser] layer 17: a button has no frame",
+            '[RichChooser] layer 13 "broken": an element is not an object',
+            "[RichChooser] layer 14: a button has no frame",
         ])
     })
     it("in the look throws before anything is taken", () => {

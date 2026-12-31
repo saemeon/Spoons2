@@ -29,7 +29,7 @@ Its documentation says that positive is down.
 ## [2026-12-31] finding | The template's `tools/build.js` kept old declarations
 It did not rebuild the declarations of a changed file. Fixed here with a test. Worth reporting to Hammerspoon/Spoons2Template; nothing is posted.
 
-## [2026-12-31] done | RichChooser 0.2.0, not yet tried in the app
+## [2026-12-31] done | RichChooser 0.2.0
 Found by comparing the stand-in with `HSChooser.swift`; each has a test that failed first:
 - a given text was selected, so the next key replaced it
 - after `setText()` with late rows, Return picked the first row and not the highlighted one
@@ -41,8 +41,38 @@ Found by comparing the stand-in with `HSChooser.swift`; each has a test that fai
 - a label with a line break was measured and drawn as several lines
 - images of icons were remembered without end
 
-The rows are now handed over before the field gets its window, which should make opening faster; this is not measured.
-The screen test ran once, before these changes: 21 passed, 1 failed (the caret behind a given text). It has more checks now, which have not run.
+`npm run test:screen`: 30 of 30. The code before these changes fails 5 of the same 30.
+The rows are now handed over before the field gets its window. Opening with 30 rows, median of 9: 15.4 ms, before 17.4 ms, one run each. The gain is small. With 5000 rows there is none (73 and 75 ms).
+Looked at in the pictures: both looks, light and dark, the tint, the completion, a long text. The typed text is half a point lower than the completion.
+
+## [2026-12-31] finding | The field selects a text because it was empty, not because it was early
+Setting the text one tick after opening did not help, and one set 0.9 seconds later was selected too. A selection that covers the whole text stays one when the text is replaced, and an empty text counts. A right arrow posted to Hammerspoon's own process puts the caret at the end; no other app can get it. Without the Accessibility permission the text stays selected.
+
+## [2026-12-31] decision | Which keys of a footer button we take
+Keys with ⌘, ⌥ or ⌃, and function keys, run their button while the chooser is open. Others are only drawn, since the search field needs them: Return picks, letters are typed. Keys that somebody else has are named in the console.
+
+## [2026-12-31] done | RichChooser 0.3.0: a logo, and working footer keys
+`npm run test:screen`: 33 of 33. Unit tests: 170 of 170. Opening with 30 rows, median of 9: 17.7 ms.
+
+## [2026-12-31] decision | Rows are described in the look
+Option B of `devdocs/design-core.md` (owner), rows first. `row` of a look has `behind` and `slots`. The layers `hover`, `selection`, `separators`, `sectionNames`, `icons`, `labels` and `accessories` are now one layer `rows`, and the size `sectionNames` is gone. Nobody used them yet, so there is no old name.
+
+## [2026-12-31] done | RichChooser 0.4.0: rows as data, and the look `spotlight`
+`npm run test:screen`: 33 of 33. Unit tests: 177 of 177. The comparison with 0.3.0 is in `devdocs/design-core.md`.
+The native field goes to the upper of two points when it does not fit evenly. In `spotlight` the typed text was one point below the completion, and is half a point below it now.
+
+## [2026-12-31] finding | Typing during the screen test makes it fail
+One run failed 13 of 36 checks: the text "r ? " of the owner's own typing was in the field. The next run, without typing, passed.
+
+## [2026-12-31] decision | The menu of actions uses the native field and the code of the list
+The owner asked for a small menu on ⌘K. While it is open, the native field gets its rows, so the keys and clicks need no code of their own. It is drawn by the layers of the list with a small look of its own, `menu` in a look. Typing closes it. An action closes the chooser before `onAction` is called; a button in the footer does not. No menus in menus and no forms.
+
+## [2026-12-31] done | RichChooser 0.5.0: a menu of actions
+Unit tests: 190 of 190. Seven mistakes put in on purpose were each found by a test.
+`npm run test:screen`: no undisturbed run yet. Somebody typed during both runs of this code: 36 of 40 and 34 of 40 passed. The checks that failed are different ones, so each of the 40 passed once. All checks of the menu passed in both.
+
+## [2026-12-31] decision | The screen test has parts, and stops at the first failure
+It took the owner's keyboard for too long, and what they typed made it fail. Now only the parts that a change touches are run. 0.5.0 gets no further full run: each check passed in at least one of the two runs.
 
 ## [2026-12-31] decision | KeyPanel is a Spoon of its own
 The owner chose it over extending RichChooser and over a shared core now (`keypanel-scope.md`). In RichChooser the native field holds the keyboard, and a letter types; here hotkeys do, and a letter picks. A core is taken out when the same fix was needed in both Spoons, or when a third Spoon draws panels.

@@ -6,6 +6,7 @@ declare const _exports: {
     clampScroll: typeof clampScroll;
     canvasSize: typeof canvasSize;
     placeOn: typeof placeOn;
+    placeMenu: typeof placeMenu;
     fit: typeof fit;
     pageSize: typeof pageSize;
     at: typeof at;
@@ -42,7 +43,7 @@ declare function stack(rows: any[], look: any): {
 };
 /**
  * Works out every rectangle of the panel, in the coordinates of the canvas.
- * @param {any} state `rows`, `selected`, `scroll`, `title`, `footer` and `empty`
+ * @param {any} state `rows`, `selected`, `scroll`, `title`, `logo`, `footer`, `empty` and `origin`
  * @param {any} look
  * @param {ReturnType<typeof stack>} [all] The stacked rows, when they are known already
  */
@@ -142,6 +143,18 @@ declare function placeOn(look: any, screen: Frame): Frame;
  * @param {Frame} screen
  */
 declare function fit(look: any, screen: Frame): any;
+/**
+ * Where the menu begins: above the footer at the right, but never over the field. In a short panel
+ * it goes past the lower edge, where the canvas has room for the longest list.
+ * @param {ReturnType<typeof measure>} places
+ * @param {any} look
+ * @param {number} height Of the menu
+ * @returns {{ x: number, y: number }}
+ */
+declare function placeMenu({ panel, field, footer }: ReturnType<typeof measure>, look: any, height: number): {
+    x: number;
+    y: number;
+};
 /**
  * How many rows Page Up and Page Down move by.
  * @param {any} look

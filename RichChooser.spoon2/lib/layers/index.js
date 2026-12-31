@@ -4,19 +4,21 @@
 "use strict"
 
 const { onRows, layers: inList } = require("./list.js")
+const { rows } = require("./rows.js")
 const { oneLine } = require("./shapes.js")
 
 /**
  * @typedef {object} Context What a layer gets
  * @property {any} geometry The rectangles, from `geometry.measure`
- * @property {any} state `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `footer`, `empty`, `placeholder`, `chips`
+ * @property {any} state `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `logo`, `footer`, `empty`, `placeholder`, `chips`
  * @property {any} look Sizes and colours
  * @property {(text: string, font: object) => number} width Measures a text on one line
  * @property {(icon: any) => any} image Makes the image of an icon
+ * @property {(part: string, run: () => any, fallback?: any) => any} [guard] Keeps a mistake to the part it is in. `compose` puts it there
  */
 
 /** @type {Record<string, any>} */
-const layers = { ...require("./panel.js"), ...require("./field.js"), ...inList, ...require("./footer.js") }
+const layers = { ...require("./panel.js"), ...require("./field.js"), ...inList, rows, ...require("./footer.js") }
 
 function nameOf(entry, index) {
     if (typeof entry === "string") return `layer "${entry}"`
@@ -43,7 +45,7 @@ function drawOne(entry, context) {
  * @returns {{ elements: any[], buttons: { id: any, frame: any }[] }} The canvas elements, and where the buttons are
  */
 function compose(given, guard) {
-    const context = { ...given, width: (text, font) => given.width(oneLine(text), font) }
+    const context = { ...given, guard, width: (text, font) => given.width(oneLine(text), font) }
     const elements = []
     const buttons = []
     let clipped = false
@@ -59,6 +61,7 @@ function compose(given, guard) {
             elements.push(element)
         }
     })
+    if (clipped) elements.push({ type: "resetClip" })
     return { elements, buttons }
 }
 

@@ -54,20 +54,12 @@ describe("the search field", () => {
         field.hide()
         assert.deepEqual(log, [["close"]])
     })
-    it("keeps what was typed before a given text was set", () => {
-        const { field, log, native } = open()
+    it("posts no key without a text, or while it is closed", () => {
+        const { field } = open()
+        field.setText("")
         field.hide()
-        field.show("late")
-        native.letter("a")
-        world.tick()
-        assert.deepEqual([native.query, log.at(-1)], ["a", ["text", "a"]])
-    })
-    it("sets no text once it is closed", () => {
-        const { field, native } = open()
-        field.setText("late")
-        field.hide()
-        world.tick()
-        assert.equal(native.query, "")
+        field.setText("later")
+        assert.deepEqual(world.posted, [])
     })
     it("stays open on a row that is not enabled", () => {
         const { field, log, native } = open()

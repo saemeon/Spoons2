@@ -21,17 +21,20 @@ const identity = (row) => row?.id ?? row?.label
 
 /**
  * @param {any} look
- * @param {{ text?: string, title?: string, placeholder?: string, empty?: string }} [start]
+ * @param {{ text?: string, title?: string, logo?: any, placeholder?: string, empty?: string }} [start]
  */
-function createModel(look, { text = "", title = "", placeholder = "", empty = "" } = {}) {
+function createModel(look, { text = "", title = "", logo = null, placeholder = "", empty = "" } = {}) {
     const state = {
-        text, title, placeholder,
+        text, title, logo, placeholder,
         // Stays empty until there was an answer, so that "No results" does not flash while waiting.
         empty: "",
         /** @type {any[]} */
         rows: [],
         selected: 0,
         scroll: 0,
+        // Where the panel begins on the canvas. Without it, at the margin of the look.
+        /** @type {{ x: number, y: number } | null} */
+        origin: null,
         hovered: -1,
         /** @type {any} */
         hoveredButton: null,
@@ -115,4 +118,4 @@ function createModel(look, { text = "", title = "", placeholder = "", empty = ""
     return model
 }
 
-module.exports = { createModel, rest }
+module.exports = { createModel, identity, rest }
