@@ -677,3 +677,6 @@ Asked by the owner. The examples and the statements were run against the stand-i
 - Not said before: what the arrows, Return and a click on a tile do; that other keys go to the app in front; what `"away"` means; that `guide` shows no description; what the context of a layer has.
 - The text in the README says now what it is good for. The page has examples for levels, a guide that waits, and drawing on tiles. `tests/keypanel/docs.test.js` runs all of them as they are written.
 - The pictures of the README are drawn by `tests/screen/keypanel-pictures.js`, which the owner ran in the console of Hammerspoon: as RichChooser's `picture()`, on canvases that are never shown. It opens no panel and records no screen. After a change to the script or the Spoon, run it from another path, since Hammerspoon keeps loaded files by path.
+
+## [2026-12-31] finding | Timers and KeyboardLock work in the app
+Owner: "timers and keyboardlock works". Which parts were tried was not said, so the single tries stay open in ROADMAP.md.

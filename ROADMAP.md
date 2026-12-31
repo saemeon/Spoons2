@@ -238,6 +238,7 @@ done when: each of these asks first and works on a real server
 #### First version of Timers
 done when: the owner has used it for a day and says what to change (owner)
 - [x] timers, Pomodoro, menu bar, actions, the list in Command Layer, tests with a made-up clock
+- [x] the owner tried it in the app: it works (2026-12-31)
 - [ ] the notification and the sound at the end, also during a Focus
 - [ ] the menu bar item: its icon, its width while it counts, its menu, and its place after a reload
 - [ ] the dialog of Start Timer… opens in front and takes the keyboard
@@ -257,6 +258,7 @@ done when: the owner has used it for a day and says what to change (owner)
 #### First version of KeyboardLock
 done when: the owner has cleaned a keyboard with it and says what to change (owner)
 - [x] the lock, its message, each way to unlock, and tests with a made-up clock and event tap
+- [x] the owner tried it in the app: it works (2026-12-31)
 - [ ] try in the app, in this order: a click on the message, 5 seconds, a reload, the shortcut held down, a password field, sleep
 - [ ] which keys get through: media, brightness, Mission Control, Spotlight, dictation, Caps Lock, the globe key
 - [ ] how the message looks on the screen
