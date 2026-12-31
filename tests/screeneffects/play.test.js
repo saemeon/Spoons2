@@ -62,7 +62,7 @@ describe("playing an effect", () => {
             assert.equal(world.open().length, 0, name)
             assert.equal(world.waiting(), 0, name)
         }
-        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(19).fill(1))
+        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(21).fill(1))
     })
     it("plays two at once, and each ends at its own time", () => {
         evenly(() => effects.play("confetti").play("confetti").play("rain"))
@@ -230,14 +230,14 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 0)
     })
     it("names the effects when it does not know one", () => {
-        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver, people, runners, disco, dancers, protest, chase, gift, zoo, rocket, banner/)
+        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, horserace, dograce, beaver, people, runners, disco, dancers, protest, chase, gift, zoo, rocket, banner/)
         assert.throws(() => effects.play("toString"), /no effect/)
         assert.throws(() => effects.play([{ name: "snow" }, { name: "hail" }]), /no effect "hail"/)
         assert.equal(world.canvases.length, 0)
     })
     it("gives each action a title of its own, for a launcher", () => {
         const titles = Object.values(effects.bindings).map(({ message }) => message)
-        assert.equal(new Set(titles).size, 20)
+        assert.equal(new Set(titles).size, 23)
         assert.ok(titles.every((title) => /^[A-Z]/.test(title)), titles.join())
         assert.equal(effects.bindings.emoji.message, "Emoji Rain")
     })
@@ -270,9 +270,9 @@ describe("playing an effect", () => {
         effects.bpm = 120
     })
     it("has a hotkey action for each effect", () => {
-        const names = Object.keys(effects.bindings).filter((name) => name !== "tap")
+        const names = Object.keys(effects.bindings).filter((name) => name !== "tap" && name !== "listen")
         assert.deepEqual(names, Object.keys(known))
         for (const name of names) effects.bindings[name].pressed()
-        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "rectangle", "segments", "segments", "image", "segments", "segments", "oval", "segments"])
+        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "segments", "segments", "rectangle", "segments", "segments", "image", "segments", "segments", "oval", "segments"])
     })
 })

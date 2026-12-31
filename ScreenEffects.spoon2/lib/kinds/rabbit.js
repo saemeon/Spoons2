@@ -2,7 +2,7 @@
 
 "use strict"
 
-const { bones, oval } = require("../sprites/outline.js")
+const { bones, oval, lowest, raised } = require("../sprites/outline.js")
 
 const BODY = [[-26, -9], [-29, -21], [-22, -32], [-7, -35], [8, -31], [17, -21], [14, -10], [0, -6], [-14, -5]]
 const UPRIGHT = [[-22, -4], [-26, -16], [-21, -32], [-9, -44], [3, -47], [11, -39], [11, -22], [6, -6], [-8, -2]]
@@ -29,8 +29,7 @@ function hop(phase) {
         eye: oval(at([25, -34]), 2.2, 2.8), nose: oval(at([35, -32]), 2, 1.7),
     }
     // Legs that stretch push it up from the ground, and do not go into it.
-    const deep = Math.max(0, ...Object.values(limbs).flatMap((points) => points.map(([, y]) => y)))
-    return Object.fromEntries(Object.entries(limbs).map(([name, points]) => [name, points.map(([x, y]) => [x, y - deep])]))
+    return raised(limbs, Math.max(0, lowest(Object.values(limbs))))
 }
 
 /** Sits up. An ear turns, and the nose goes up and down. */

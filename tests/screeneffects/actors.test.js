@@ -223,7 +223,7 @@ describe("a flock", () => {
 describe("the kinds of actors", () => {
     const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
     const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
-    const kinds = { bird: birdOf(), "bird of paper": birdOf("paper"), parrot: birdOf("parrot"), gull: birdOf("gull"), swan: birdOf("swan"), goose: birdOf("goose"), horse: load("horse"), beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rocket: load("rocket").rocket, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
+    const kinds = { bird: birdOf(), "bird of paper": birdOf("paper"), parrot: birdOf("parrot"), gull: birdOf("gull"), swan: birdOf("swan"), goose: birdOf("goose"), horse: load("horse"), racehorse: load("racers").racehorse(1), greyhound: load("racers").greyhound(1), lure: load("racers").lure, beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rocket: load("rocket").rocket, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
 
     for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A", LOOK), clothPole, trumpet, trombone, drum, placard: placard("Yes", 200), megaphone, flag, shield: shield(false), "raised shield": shield(true) })) {
         for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
@@ -393,6 +393,19 @@ describe("the kinds of actors", () => {
                 for (const [index, [x, y]] of points.entries()) assert.ok(Math.hypot(other[limb][index][0] - x, other[limb][index][1] - y) < 6, `${move} ${limb}`)
             }
         }
+    })
+    it("greyhound: touches the ground twice in a round and never goes into it, and flies in between", () => {
+        const { greyhound } = require("../../ScreenEffects.spoon2/lib/kinds/racers.js")
+        const { frames } = greyhound(1).animations.sprint
+        const lowest = (phase) => {
+            const { nearHind, farHind, nearFront, farFront } = frameAt(frames, phase)
+            return Math.max(...[nearHind, farHind, nearFront, farFront].flat().map(([, y]) => y))
+        }
+        const all = Array.from({ length: 100 }, (_, index) => lowest(index / 100))
+        assert.ok(all.every((y) => y < 1e-9), `${Math.max(...all)}`)
+        // It is stretched at 0 and gathered at 0.5. Between them, it stands on the front legs, and then on the hind legs.
+        assert.ok(lowest(0) < -4 && lowest(0.5) < -4, `${lowest(0)}, ${lowest(0.5)}`)
+        assert.ok(lowest(0.25) > -0.5 && lowest(0.75) > -0.5, `${lowest(0.25)}, ${lowest(0.75)}`)
     })
     it("human: pumps a fist over the head, and steps with one knee up and then the other", () => {
         const top = (limb) => Math.min(...limb.map(([, y]) => y))

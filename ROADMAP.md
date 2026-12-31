@@ -192,13 +192,9 @@ done when: the owner has seen dancers and lights in the beat of a song and says 
 - [x] `bpm`: a move takes a number of beats, so that all fits a song
 - [x] a disco: a ball with coloured lights, a DJ, a crowd, and a star in a white suit
 - [x] tap the beat on a key: `tap()`
-- [ ] the beat from what is playing. Known so far: `hs` 2.0.1 gives no sound of the output, and the script interface of Spotify gives the name and the position of a song, but no tempo. Its web service seems to give the tempo no longer to new apps (read on its forum, not tried). Ways that are left: ask another service for the tempo of a song, or a small helper that listens to the output
-
-#### CommandLayer plays its effects with ScreenEffects
-done when: the owner says yes or no to this proposal (owner)
-- [ ] CommandLayer ships a copy of `ScreenEffects.spoon2` and records its commit, as planned for RichChooser
-- [ ] `host.effects.play(name, text)` stays, and calls `play(name, { text })` of the copy, so no plugin and no user setting changes
-- [ ] its own drawing code in `host/services/effects.js` and the tests of it go
+- [x] the beat from what is playing: `listen()`
+- [x] hear a real song: 150 was right (in Hammerspoon, with the disco)
+- [ ] see whether the dancers are on the beat, also with loudspeakers over Bluetooth or the network (owner)
 
 ### WiiM
 

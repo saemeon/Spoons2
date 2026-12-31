@@ -4,7 +4,7 @@ export = beaver;
  * @param {() => number} random
  * @returns {import("../scene.js").Cast}
  */
-declare function beaver(size: {
+declare const beaver: (size: {
     w: number;
     h: number;
-}, random: () => number): import("../scene.js").Cast;
+}, random: () => number) => import("../scene.js").Cast;
