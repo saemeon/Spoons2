@@ -1,11 +1,17 @@
 /**
- * A list with a search field whose look you can shape as you like. A look is data: sizes,
- * colours, what a row is made of, and the names of the layers that are drawn. You give the rows for a text; the
- * chooser draws them with sections, separators, matched letters, keys and buttons.
+ * A list with a search field, to build a launcher, a picker or a command palette with. You give the rows for a
+ * text and say what happens with the one that is picked; the chooser draws them and takes the keys and the mouse.
  *
- * It is a building block for a config or another Spoon, and filters nothing itself. The search
- * field is Hammerspoon's own Chooser, so typing and the arrow keys work as there. Tab takes the
- * completion that is shown. The mouse wheel and the page keys need the Accessibility permission.
+ * - **Rows** with an icon, a description, key caps, matched letters and sections
+ * - **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
+ * - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
+ * - **Five looks**, light and dark: `standard`, `large`, `compact`, `vivid` and `plain`
+ * - **Looks of your own**, as data: sizes, colours, and what a row, the header, the footer and the field are made of. Or take the colours of a theme for VS Code
+ * - **A picture** of any look without opening it, for a preview in your settings
+ *
+ * It filters and ranks nothing: which rows fit a text is up to you. The search field is Hammerspoon's own
+ * Chooser, so typing, accents, input methods and the arrow keys work as there. The mouse wheel, the page keys and `wrap` need the
+ * Accessibility permission; typing, the arrow keys and picking work without it. VoiceOver cannot read the rows yet.
  *
  * @example
  * hs.spoons.use("RichChooser", {
@@ -13,10 +19,31 @@
  *         const fruits = ["Apple", "Banana", "Cherry"]
  *         const chooser = spoon.create({
  *             look: "compact",
- *             rows: (text) => fruits.filter((name) => name.toLowerCase().includes(text.toLowerCase())).map((label) => ({ label })),
+ *             rows: (text) => fruits.filter((name) => name.toLowerCase().includes(text.toLowerCase())),
  *             onPick: (row) => hs.ui.alert(row.label).show(),
  *         })
  *         hs.hotkey.bind(["cmd", "alt"], "f", () => chooser.show())
+ *     },
+ * })
+ *
+ * // or a small launcher, with icons, sections, a completion and actions:
+ * hs.spoons.use("RichChooser", {
+ *     fn: (spoon) => {
+ *         const all = [
+ *             { label: "Safari", icon: { app: "com.apple.Safari" }, section: "apps", app: "com.apple.Safari" },
+ *             { label: "Notes", icon: { app: "com.apple.Notes" }, section: "apps", app: "com.apple.Notes" },
+ *             { label: "Lock the screen", icon: { symbol: "lock" }, section: "commands", run: () => hs.caffeinate.lockScreen() },
+ *         ]
+ *         const begins = (row, text) => row.label.toLowerCase().startsWith(text.toLowerCase())
+ *         const launcher = spoon.create({
+ *             placeholder: "Open an app or run a command",
+ *             rows: (text) => all.filter((row) => begins(row, text)).map((row) => ({ ...row, positions: [...text].map((_, index) => index) })),
+ *             hint: (text, row) => row?.label,
+ *             onPick: (row) => row.app ? hs.application.launchOrFocus(row.app) : row.run(),
+ *             actions: () => [{ id: "copy", label: "Copy the name", icon: { symbol: "doc.on.doc" }, keys: ["⌥", "C"] }],
+ *             onAction: (id, row) => hs.pasteboard.writeString(row.label),
+ *         })
+ *         hs.hotkey.bind(["cmd", "alt"], "space", () => launcher.show())
  *     },
  * })
  *
@@ -64,7 +91,8 @@ declare const _exports: {
      * **`colors`** is one set, or `{ light, dark }`: `background`, `border`, `shadow`, `field`, `text`,
      * `dim`, `hint`, `accent`, `match`, `line`, `selection`, `hover`, `keycap`, `chip`, `scrollbar`. The
      * colour of an area, such as `background` or `selection`, can be a list: a gradient from left to
-     * right.
+     * right. For a strong highlight there are `selectedText`, `selectedDim` and `selectedMatch`: what `text`, `dim` and
+     * `match` are on the highlighted row. Without them the colours stay.
      *
      * **`layers`** is what is drawn, from the bottom to the top: names of `layers`, or functions.
      *
@@ -137,6 +165,17 @@ declare const _exports: {
      * The built-in layers, by name. A layer is a function that takes a context and returns the
      * elements of an `hs.canvas`. They are `panel`, `header`, `fieldBox`, `fieldSlots`, `chips`, `placeholder`,
      * `hint`, `divider`, `empty`, `headings`, `rows`, `scrollbar` and `footer`.
+     *
+     * **What a layer of your own gets**, in one object:
+     * - `geometry`: the frames of `panel`, `header`, `field`, `list` and `footer` on the canvas, and `rows`, those in sight,
+     *   each with `row`, `index`, `frame`, `selected`, `hovered` and `starts`. What is not there is `null`
+     * - `state`: `text`, `rows`, `selected` (its place in the list), `title`, `logo`, `footer` and more, to read only
+     * - `look`: the sizes, and the `colors` for the appearance now
+     * - `width(text, { textSize })`: the width of a text on one line
+     * - `image(icon, color)`: the image of an icon, a symbol in the colour
+     *
+     * An element with a `button`, a name of yours, can be clicked: `onButton` gets the name. For something on
+     * some rows only, `onRows()` is shorter.
      * @type {Record<string, Function>}
      */
     layers: Record<string, Function>;
@@ -157,19 +196,24 @@ import chooserModule = require("./lib/chooser.js");
  * only a text. `label` is needed; fields of your own are handed back to you. `icon` is an
  * `HSImage`, `{ app: bundleID }`, `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`.
  * A symbol has the colour of the text beside it; an `HSImage` of one is light or dark as macOS is.
- * `keys` is a list such as `["⌘", "P"]`, and `positions` the places of the matched letters in
- * `label`. `id` tells rows with the same label apart when `refresh()` keeps the highlighted one.
+ * - `description` is beside or below the label, and `accessory` a short text at the right, when there are no `keys`
+ * - `keys` is a list such as `["⌘", "P"]`. They are only drawn: the hotkey is yours to make
+ * - `section` begins a section where it differs from that of the row before, so keep the rows of one together
+ * - `positions` are the places of the matched letters in `label`, from 0
+ * - `enabled: false` makes a row grey, and it cannot be picked
+ * - `id` tells rows with the same label apart when `refresh()` keeps the highlighted one
  *
  * **What it shows:**
- * - `rows(text)`: the rows, or a promise of them. A list that never changes works too
+ * - `rows(text)`: the rows, or a promise of them; an answer for an older text is dropped. It is asked when the
+ *   chooser opens and at each change of the text. A list that never changes works too
  * - `look`: the name of a look, or an object
  * - `appearance`: `"light"` or `"dark"`, in place of that of macOS
  * - `layers`: more layers, drawn on top
  * - `logo`: an icon in the header, given like that of a row
  * - `title`, `placeholder`, and `empty`, the message when there are no rows
- * - `hint(text, row)`: a completion of the text
- * - `chips(text)`: `{ from, to, color }` for each part of the text to tint
- * - `footer(row)`: `{ text, buttons: [{ id, label, icon, keys }] }`. Keys with ⌘, ⌥ or ⌃, and function
+ * - `hint(text, row)`: the whole text that Tab would complete it to. It shows when it begins with what is typed
+ * - `chips(text)`: `{ from, to, color }` for each part of the text to tint. `to` is the place behind it, and `color` can be left out
+ * - `footer(row)`: `{ text, buttons: [{ id, label, icon, keys }] }`, or that object itself when it never changes. Keys with ⌘, ⌥ or ⌃, and function
  *   keys, run their button while the chooser is open. Others, such as `["↩"]`, are only drawn
  * - `fieldButtons`: a list of such buttons beside the search field, for a look that has a place for them in
  *   `field`. They stay the same while the chooser is open
@@ -180,15 +224,28 @@ import chooserModule = require("./lib/chooser.js");
  * - `screen()`: the `HSScreen` to open on
  *
  * **How it behaves:**
- * - `wrap`: with true, the arrow keys go on from the last row to the first, and back. An input
- *   method loses these keys on the first and last row. Needs the Accessibility permission
+ * - `wrap`: with true, the arrow keys go on from the last row to the first, and back. Needs the
+ *   Accessibility permission
  * - `stayOpenWhenEmpty`: with false, Return closes the chooser when there are no rows, or none yet.
  *   By default it stays open
  * - `scrollSpeed`: the points to scroll for a line of the mouse wheel, 10 by default
  *
- * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`,
- * `onAction(id, row)`, with the chooser closed already, and `onHighlight(row)`, for the first row
- * too, with null when there is none. An action without an `id` is known by its label.
+ * **What it calls:**
+ * - `onPick(row, modifiers)`: Return or a click. `modifiers` is a list of `"cmd"`, `"alt"`, `"ctrl"` and `"shift"`, those
+ *   held down. The chooser is closed already
+ * - `onAction(id, row)`: an action, by the menu or its keys. The chooser is closed already. An action without an `id` is known by its label
+ * - `onButton(id, row)`: a button. The chooser stays open
+ * - `onHighlight(row)`: another row is highlighted, the first one too; null when there is none
+ * - `onDismiss()`: it was closed by Escape, by a click elsewhere, or because another chooser opened
+ *
+ * **What it gives back**, to steer it with:
+ * - `show(text)` opens it, with a text in the field if you give one. Another chooser that is open closes first; when
+ *   this one is open already, nothing happens
+ * - `hide()` closes it and calls nothing
+ * - `refresh()` asks for the rows again and keeps the highlighted one, for rows that change while it is open
+ * - `setText(text)` puts a text in the field, as if it was typed
+ * - `select(index)` highlights a row
+ * - `text`, `selected` (the highlighted row, or null) and `isVisible` tell how it is now
  *
  * An unknown option throws. A callback or layer that throws later is named in the console, and the
  * rest goes on.
@@ -198,6 +255,14 @@ import chooserModule = require("./lib/chooser.js");
 declare function create(options: Record<string, any>): ReturnType<typeof chooserModule.create>;
 /**
  * Makes a layer that draws on some rows, for the option `layers` or a look.
+ *
+ * ```js
+ * // A bar at the left of each row that has `isNew`, a field of your own
+ * const news = spoon.onRows((row) => row.isNew, ({ frame }, { look }) => [
+ *     { type: "rectangle", action: "fill", fillColor: look.colors.accent, frame: { x: frame.x + 2, y: frame.y + 10, w: 3, h: frame.h - 20 } },
+ * ])
+ * const chooser = spoon.create({ layers: [news], rows: [{ label: "Fresh", isNew: true }, "Old"] })
+ * ```
  * @param {(row: any, index: number) => boolean} where Which rows
  * @param {(place: any, context: any) => any[]} draw Returns the canvas elements for one row. `place` has `row`, `index`, `frame`, `selected`, `hovered` and `starts`
  * @returns {Function} The layer
