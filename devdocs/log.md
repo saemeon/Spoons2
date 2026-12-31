@@ -66,3 +66,6 @@ The three weak spots from the comparison with hs_menu-gt; the owner asked for th
 - A symbol is made larger before it is tinted. The app draws the symbol again at the new size (`HSImage.swift`, `resizeImage`), so it should be sharp.
 - `pause()` gives the keys and clicks back while the panel stays on the screen, and `resume()` takes them again. The panel cannot know by itself that a chooser opens, so whoever opens it has to call them.
 - What closes the panel (a row without `stay` or `leads`, escape, backspace) happens when the key is let go. Its row is highlighted while the key is down. A row that stays is still picked at once.
+
+## [2026-12-31] done | The owner tried the demo of KeyPanel 0.2.0 in the app
+Their verdict: it looks right. They did not say which look they tried, nor anything on a held key; `pause()` with a chooser is not part of the demo.
