@@ -33,6 +33,10 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 ## WiiM
 - Only `lib/host/` touches the network. Send nothing to a real speaker without the owner's yes: a command can change what plays.
 
+## MediaStack
+- Which part does what, and how to add a service: `devdocs/mediastack.md`. Only `lib/host/` touches `hs`, only `lib/commandlayer/` knows the launcher.
+- Send nothing to a real server without the owner's yes. Never put a key or a real address into code, tests, documents or chat.
+
 ## Facts
 - The tests prove the pure logic and the wiring against a fake `hs`. How it looks has to be seen on screen.
 - A test on screen takes the keyboard: announce it on the screen first.
