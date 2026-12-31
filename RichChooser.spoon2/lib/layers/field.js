@@ -10,8 +10,6 @@ const { arrange, drawFound, edges } = require("./slots.js")
 
 // The native field ends this far behind its text. A button must not be under it.
 const OVERHANG = 16
-// The room for the caret before the placeholder.
-const CARET = 2
 
 /** The slots beside the field with their places, and the room for its text. */
 function lineOf(context) {
@@ -40,8 +38,8 @@ function fieldBox({ geometry: { field }, look }) {
 
 function placeholder(context) {
     const { state, look } = context
-    // The caret stands at the beginning, and would cover the first letter.
-    const frame = inset(textFrame(context), CARET, 0)
+    // Exactly where a typed text begins, though the caret touches the first letter: typing it moves nothing.
+    const frame = textFrame(context)
     return state.text || !state.placeholder ? [] : flat(text(state.placeholder, { w: frame.w, height: frame.h, size: look.fieldSize, color: look.colors.dim }), frame)
 }
 
@@ -50,10 +48,12 @@ function hint(context) {
     const { state, look, width } = context
     if (!state.hint) return []
     const frame = textFrame(context)
-    const typed = width(state.text, { textSize: look.fieldSize })
+    const font = { textSize: look.fieldSize }
+    // Where it is once Tab has taken it: two letters can stand closer together than each alone.
+    const typed = width(state.text + state.hint, font) - width(state.hint, font)
     const room = frame.w - typed
     // A text longer than the field is scrolled by it, and then nobody knows where it ends.
-    if (room < look.fieldSize * 2) return []
+    if (frame.w - width(state.text, font) < look.fieldSize * 2) return []
     return flat(text(state.hint, { w: room, height: frame.h, size: look.fieldSize, color: look.colors.hint }), { x: frame.x + typed, y: frame.y })
 }
 

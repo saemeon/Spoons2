@@ -145,14 +145,15 @@ declare function placeOn(look: any, screen: Frame): Frame;
  */
 declare function fit(look: any, screen: Frame): any;
 /**
- * Where the menu begins: above the footer at the right, but never over the field. In a short panel
- * it goes past the lower edge, where the canvas has room for the longest list.
+ * Where the menu begins: above the footer at the right, or level with the highlighted row, and moved from
+ * there by its `shift`. It never covers the field, unless it is moved there, and stays on the canvas with
+ * its shadow. In a short panel it goes past the lower edge, where the canvas has room for the longest list.
  * @param {ReturnType<typeof measure>} places
  * @param {any} look
  * @param {number} height Of the menu
  * @returns {{ x: number, y: number }}
  */
-declare function placeMenu({ panel, field, footer }: ReturnType<typeof measure>, look: any, height: number): {
+declare function placeMenu({ panel, field, footer, rows }: ReturnType<typeof measure>, look: any, height: number): {
     x: number;
     y: number;
 };

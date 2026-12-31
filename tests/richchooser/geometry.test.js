@@ -23,12 +23,36 @@ describe("geometry", () => {
         assert.equal(geometry.measure(state({ scroll: 0 }), LOOK).rows.length, 3)
     })
     it("puts the menu above the footer at the right, and never over the field", () => {
-        const look = { ...LOOK, menu: { ...LOOK.menu, width: 80 } }
+        const look = { ...LOOK, menu: { ...LOOK.menu, width: 80, place: "corner", shift: { x: 0, y: 0 } } }
         const g = geometry.measure(state(), look)
         // The panel ends at 210, the footer begins at 180, the inset is 4
         assert.deepEqual(geometry.placeMenu(g, look, 60), { x: 126, y: 116 })
         assert.deepEqual(geometry.placeMenu(g, look, 99), { x: 126, y: 84 })
         assert.deepEqual(geometry.measure({ ...state(), origin: { x: 126, y: 116 } }, look).header, { x: 126, y: 116, w: 200, h: 20 })
+    })
+    describe("the place of the menu", () => {
+        // The canvas is 260 wide and 255 high with this margin, and the panel begins at 30.
+        const LARGE = { ...LOOK, margin: 30 }
+        const at = (menu, more = {}, height = 40) => {
+            const look = { ...LARGE, menu: { ...LARGE.menu, width: 80, shadow: 5, shadowDrop: 2, place: "corner", shift: { x: 0, y: 0 }, ...menu } }
+            return geometry.placeMenu(geometry.measure(state(more), look), look, height)
+        }
+        it("is moved by its shift, over the edge of the panel", () => {
+            assert.deepEqual(at({}), { x: 146, y: 156 })
+            assert.deepEqual(at({ shift: { x: 16, y: 10 } }), { x: 162, y: 166 })
+            assert.deepEqual(at({ shift: { x: -20, y: -30 } }), { x: 126, y: 126 })
+        })
+        it("goes no further than the canvas has room for it and its shadow", () => {
+            assert.deepEqual(at({ shift: { x: 500, y: 500 } }), { x: 260 - 7 - 80, y: 255 - 7 - 40 })
+            assert.deepEqual(at({ shift: { x: -500, y: -500 } }), { x: 5, y: 5 })
+        })
+        it("can be level with the highlighted row, but not lower than the corner", () => {
+            const rows = geometry.measure(state(), LARGE).rows
+            assert.equal(at({ place: "row" }).y, rows[0].frame.y)
+            assert.equal(at({ place: "row" }, { selected: 2 }).y, 156)
+            // The highlighted row is scrolled away.
+            assert.equal(at({ place: "row" }, { selected: 0, scroll: 55 }).y, 156)
+        })
     })
     it("keeps the menu inside the canvas", () => {
         const look = geometry.fit({ ...LOOK, width: 200, menu: { ...LOOK.menu, width: 500, listHeight: 500 } }, { x: 0, y: 0, w: 1000, h: 800 })

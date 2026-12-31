@@ -24,7 +24,8 @@ const DIVIDER = { when: "divides", line: "line" }
 // Colours of texts and lines. The others are areas, and can be a list for a gradient.
 const PLAIN = ["border", "shadow", "text", "dim", "hint", "accent", "match"]
 // Settings that are objects. One that is given changes only what it names.
-const OBJECTS = ["keycap", "badge", "button", "row", "header", "footer", "field"]
+const OBJECTS = ["keycap", "badge", "button", "row", "header", "footer", "field", "shift"]
+const PLACES = ["corner", "row"]
 const DESIGNS = ["default", "monospaced", "rounded", "serif"]
 
 const BASE = {
@@ -63,6 +64,8 @@ const BASE = {
     },
     // The menu of actions: what differs from the look it is in.
     menu: {
+        // Its place in the panel, and how far it is moved from there: over the right edge.
+        place: "row", shift: { x: 16, y: 0 },
         width: 300, radius: 10, shadow: 18, shadowDrop: 6, inset: 5,
         headerHeight: 0, fieldHeight: 0, footerHeight: 0, headingHeight: 0,
         listHeight: 270, listPadding: 5, rowHeight: 32, rowRadius: 6, rowPadding: 9, iconSize: 16, labelSize: 13,
@@ -94,8 +97,8 @@ const looks = {
         layers: ["panel", "placeholder", "empty", "rows", "scrollbar"],
         row: { behind: [SELECTION], slots: [{ lines: [[{ ...LABEL, matched: false }]] }] },
     },
-    // In the manner of Alfred: a large field, rows of two lines, a highlight in a strong colour.
-    alfred: {
+    // A large field, rows of two lines, a highlight in a strong colour.
+    vivid: {
         width: 620, radius: 14, inset: 10, fieldHeight: 66, fieldSize: 28, fieldPadding: 20,
         listHeight: 448, listPadding: 8, rowHeight: 48, rowRadius: 8, rowPadding: 10,
         iconSize: 32, labelSize: 16, labelWeight: "regular", descriptionSize: 11, headerHeight: 0, footerHeight: 0, headingHeight: 0,
@@ -198,6 +201,11 @@ function check(look) {
     checkSlots(look.field.slots, look, "field")
 }
 
+function checkPlace({ place, shift }) {
+    if (!PLACES.includes(place)) throw new Error(`RichChooser: "menu.place" of a look must be one of: ${PLACES.join(", ")}`)
+    if (!Number.isFinite(shift?.x) || !Number.isFinite(shift.y)) throw new Error('RichChooser: "menu.shift" of a look must be { x, y }, in points')
+}
+
 /**
  * Fills a look in: from what it extends, then from the base, with the colours of one appearance.
  * @param {string | Record<string, any>} look A name, or an object that can name another in `extends`
@@ -212,6 +220,7 @@ function resolve(look, appearance, more = []) {
     merged.menu = merge([{ ...merged, menu: undefined }, ...all.map(({ menu }) => menu ?? {})], appearance, OBJECTS)
     check(merged)
     check(merged.menu)
+    checkPlace(merged.menu)
     merged.layers = [...merged.layers, ...more]
     return merged
 }

@@ -31,7 +31,7 @@ const { looks } = require("./lib/looks.js")
 module.exports = {
     /**
      * The looks, by name: `standard`, `compact` with small rows and a frame around the search
-     * field, `large` with rows of two lines, `alfred` in the manner of that launcher, and `plain`, which has
+     * field, `large` with rows of two lines, `vivid` with a large field and a strong highlight, and `plain`, which has
      * only labels and a highlight. Add your own; it can name another one in
      * `extends`, and then gives only what differs:
      *
@@ -122,7 +122,18 @@ module.exports = {
      * memory for up to 500 pictures of texts, about 15 MB. `npm run price` in the repository measures the draws.
      *
      * Sizes and colours in a row are values, or names of those in the look. **`menu`** in a look has what is
-     * different in the menu of actions.
+     * different in the menu of actions, and where it goes:
+     *
+     * - `place`: `"row"` for level with the highlighted row, but not lower than above the footer, or `"corner"` for
+     *   always the lower right corner
+     * - `shift`: `{ x, y }`, how far it is moved from there, to the right and down. The looks here have `{ x: 16, y: 0 }`,
+     *   which puts it over the right edge of the panel. For the corner `{ x: 16, y: 16 }` looks good, and with
+     *   `{ x: 0, y: 0 }` it stays inside. It goes no further than `margin` has room
+     *
+     * ```js
+     * // Always in the corner, for one chooser
+     * spoon.create({ look: { extends: "vivid", menu: { place: "corner", shift: { x: 16, y: 16 } } }, ... })
+     * ```
      * @type {Record<string, any>}
      */
     looks,

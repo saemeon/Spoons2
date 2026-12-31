@@ -489,6 +489,19 @@ Screen test: the parts typing, list, buttons, menu, opening, speed and looks pas
 ## [2026-12-31] finding | Two sessions on one screen
 A screen run of RichChooser and one of ScreenEffects ran at the same time: a fish is in a picture, and the chooser was closed. Another run got letters that the owner typed elsewhere. `pgrep` before the start does not help against a run that starts later.
 
+## [2026-12-31] done | RichChooser 0.16.0: the completion stands where the text will be, and the menu can be moved
+- The owner saw a gap before the completion. The text of the native field began further left than assumed: 1.1 points at size 18, 1.35 at 13, 0.6 at 28. The rule `28 + 0.95 x size` came from pictures at two sizes. The magnifying glass beside the text grows in steps, so `lib/host/field.js` has a list now, read from the same bar built in Swift.
+- The completion begins where it is in the whole text, not behind the typed part: two letters can stand closer together.
+- `menu.place` is `"corner"` or `"row"`, and `menu.shift` moves the menu from there. All looks have 16 points to the right and down, over the edge of the panel.
+Seen on the screen with `npm run test:screen -- completion`, a picture before and after Tab: the letters do not move in `standard`, `compact` and `large`, and by half a point in `alfred`. The menu over the edge looks right in all four, also in a short panel.
+
+## [2026-12-31] done | RichChooser 0.16.1: the placeholder begins where a typed text does
+The owner saw the first letter jump when they typed what the placeholder says. The 2 points of 0.14.0 that kept it clear of the caret are gone; the caret touches the first letter instead.
+
+## [2026-12-31] decision | The menu of actions opens beside the row
+The owner compared both places in `alfred` and chose the one level with the highlighted row, 16 points over the right edge. It is the default of all looks since 0.17.0; `menu: { place: "corner" }` in a look has the old place.
+The pictures of the README were taken again, with `npm run test:screen -- readme`. In the light one the symbols of the menu are white on white, since macOS was dark.
+
 ## [2026-12-31] decision | The name CanvasElements stays
 Owner: "ok use CanvasElements". It says what is inside, in Hammerspoon's own word. Its weak spot: Hammerspoon calls the raw parts of a canvas elements too. Turned down: `CanvasKit`, the name of Google's drawing library for JavaScript; `CanvasBlocks`, less clear; `Elements`, too general.
 
@@ -549,6 +562,9 @@ One file, `AutoQuit.spoon2/init.js`: four events of `hs.application` keep the ti
 - A name that is wrong throws at `start()`; one that is only not installed is named in the console.
 - No `commandLayer`: `bindings` and `showMessage` are enough. `apps` is not a simple property, so it stays in `init.js`.
 Not tried in Hammerspoon.
+
+## [2026-12-31] done | RichChooser 0.18.0: the look `alfred` is called `vivid`
+Asked by the owner, and decided before: no names of other products (see "neutral names", 0.8.0). `alfred` was in 0.14.0 to 0.17.0, and 0.15.0 is on GitHub. Older entries here use the old name. Somebody who uses it gets an error that lists the looks. The look itself is the same: general shapes and colours of our own, with no picture or icon of another product.
 
 ## [2026-12-31] decision | A letter without a tile does nothing in KeyPanel
 The owner's answer: "Nothing, as now". The panel takes all letters and digits while it is open, so such a letter reaches nobody. Turned down: closing the panel, and letting the letter reach the app in front.

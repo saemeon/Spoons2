@@ -226,8 +226,8 @@ parts.looks = [
     [0.5, () => { chooser.setText("files s") }],
     [0.3, () => picture("10-standard-light-text")],
     ...["dark", "light"].flatMap((appearance) => /** @type {[number, () => void][]} */ ([
-        [0.5, () => { chooser.hide(); chooser = spoon.demo("alfred", { screen: () => screen, appearance }).setText("s") }],
-        [0.4, () => picture(`25-alfred-${appearance}`)],
+        [0.5, () => { chooser.hide(); chooser = spoon.demo("vivid", { screen: () => screen, appearance }).setText("s") }],
+        [0.4, () => picture(`25-vivid-${appearance}`)],
     ])),
     [0.5, () => { chooser.hide(); chooser = spoon.demo("plain", { screen: () => screen, appearance: "dark" }) }],
     [0.4, () => picture("26-plain-dark")],
@@ -248,6 +248,28 @@ parts.looks = [
     [0.4, () => picture("18-short-panel-menu")],
     // The next part may start at once.
     [0.5, () => {}],
+]
+
+// The completion before and after Tab, for whoever compares the pictures: no letter may move.
+parts.completion = ["standard", "compact", "large", "vivid"].flatMap((look) => /** @type {[number, () => void][]} */ ([
+    [0.3, () => { chooser?.hide(); chooser = spoon.demo(look, { screen: () => screen, appearance: "dark", title: "" }).setText("sys") }],
+    [0.4, () => { expect(`${look}: has a text to complete`, chooser.text, "sys"); picture(`27-${look}-completion`) }],
+    [0.3, () => key("tab")],
+    [0.4, () => { expect(`${look}: tab completes it`, chooser.text, "system Settings"); picture(`27-${look}-taken`) }],
+    [0.3, () => key("k", ["cmd"])],
+    [0.4, () => picture(`28-${look}-menu`)],
+]))
+
+// The pictures of the README, without a row under the mouse.
+parts.readme = [
+    [0, () => { hs.mouse.setAbsolutePosition(area.x + 5, area.y + area.h - 5); chooser?.hide(); chooser = spoon.demo("standard", { screen: () => screen, appearance: "dark" }).setText("files s") }],
+    [0.5, () => picture("readme-standard")],
+    [0.4, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "light" }) }],
+    [0.4, () => key("k", ["cmd"])],
+    [0.5, () => picture("readme-large")],
+    [0.4, () => { chooser.hide(); chooser = spoon.demo("compact", { screen: () => screen, appearance: "dark" }).setText("s") }],
+    [0.5, () => { picture("readme-compact"); expect("the pictures of the README are of open choosers", chooser.isVisible, true) }],
+    [0.4, () => {}],
 ]
 
 parts.settings = [
@@ -337,8 +359,8 @@ parts.scroll = [
     }])),
     [8, () => { if (counter) hs.eventtap.removeWatcher(counter); Object.assign(times, { "scroll events": wheel.events, "of these without a line": wheel.without, "events by lines": JSON.stringify(wheel.lines) }) }],
 ]
-// It needs a person, so it is only run by its name.
-const BY_NAME = ["scroll"]
+// Only run by their names: one needs a person, the other tests nothing.
+const BY_NAME = ["scroll", "readme"]
 
 /** @type {string[]} */
 const chosen = require(`${__dirname}/parts.json`)

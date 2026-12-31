@@ -70,8 +70,8 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [ ] the dark rim around the typed text in light mode: it goes when Hammerspoon has a switch for the shadow; the request is drafted in `devdocs/hammerspoon-requests.md`
 - [x] steps 1 and 2 of the review of the core: a mark is made once, and the header is made of slots; see "Review" in `devdocs/design-core.md`
 - [x] `text` and `row` of `drawing/` in place of `label` and `beside`
-- [ ] feel whether typing is fast enough now, on the owner's own fingers; the time from key to letter was not measured
-- [ ] say how close the look `alfred` is to Alfred: it is from memory
+- [x] feel whether typing is fast enough now, on the owner's own fingers; the time from key to letter was not measured
+- [x] the look `vivid`: the owner likes it
 - [ ] step 3 of the review: what `layers/index.js` has in common with KeyPanel, and which helpers of `drawing/` are public
 
 #### CommandLayer draws with RichChooser

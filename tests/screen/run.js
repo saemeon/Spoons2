@@ -3,8 +3,9 @@
 // and the mouse for some seconds, and says so on the screen first.
 //
 // Usage: npm run test:screen [-- <part> ... <folder for the pictures>]
-// The parts are typing, list, buttons, menu, opening, speed, looks, settings, objects, slots and scroll. Without one,
-// all are run but scroll, in which a person scrolls for 24 seconds and compares three speeds.
+// The parts are typing, list, buttons, menu, opening, speed, looks, completion, settings, objects, slots, scroll and readme. Without one,
+// all are run but scroll, in which a person scrolls for 24 seconds and compares three speeds, and readme,
+// which takes the pictures of the README: cut out 750 x 590 points from 85, 113 and make them 1000 wide.
 // It stops at the first check that fails.
 
 "use strict"
@@ -15,7 +16,7 @@ const path = require("node:path")
 const { execFileSync } = require("node:child_process")
 
 const LONGEST = 60_000
-const PARTS = ["typing", "list", "buttons", "menu", "opening", "speed", "looks", "settings", "objects", "slots", "scroll"]
+const PARTS = ["typing", "list", "buttons", "menu", "opening", "speed", "looks", "completion", "settings", "objects", "slots", "scroll", "readme"]
 
 const given = process.argv.slice(2)
 const folder = given.find((one) => one.includes("/"))
