@@ -4,7 +4,7 @@
 
 The launcher has a repository of its own: [CommandLayer.spoon2](https://github.com/saemeon/CommandLayer.spoon2).
 
-They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, the servers of a media stack to ask, text to read from the screen, timers, a lock to clean the keyboard, and apps that quit when you do not use them. They are young, so a new version may rename an option.
+They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, the servers of a media stack to ask, timers, a lock to clean the keyboard, and apps that quit when you do not use them. They are young, so a new version may rename an option.
 
 | `standard` | `large`, with the menu of actions |
 | --- | --- |
@@ -40,7 +40,7 @@ You need [Node.js](https://nodejs.org) 22 or later. Run `npm install` once, then
 | `npm run readme` | Updates the list of Spoons below |
 | `npm run docs` | Builds the documentation into `_site/` |
 
-How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md), [ScreenText](devdocs/screentext.md), [Timers](devdocs/timers.md), [KeyboardLock](devdocs/keyboardlock.md).
+How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md), [Timers](devdocs/timers.md), [KeyboardLock](devdocs/keyboardlock.md).
 
 The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). [MIT licence](LICENSE).
 
@@ -59,7 +59,6 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
 | [RichChooser](#richchooser) | 0.21.3 | A list with a search field for launchers: icons, sections, completions, a menu of actions, and looks of your own. |
 | [ScreenEffects](#screeneffects) | 0.18.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
-| [ScreenText](#screentext) | 0.1.0 | Copies the text in an area of the screen that you draw, or gives it to your own code. |
 | [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 | [WiiM](#wiim) | 0.3.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
@@ -313,39 +312,6 @@ hs.spoons.use("ScreenEffects", {
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/ScreenEffects.html) · [Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
-
-### ScreenText
-
-Copies the text in an area of the screen that you draw, also from pictures, videos and apps that
-let you select nothing. A QR code or barcode in the area is read too.
-
-macOS draws the area: drag a box, or press Space for a whole window. Escape cancels. The text is
-read on this Mac, and the picture is deleted as soon as it was read.
-
-It works alone on a hotkey, and it can give the text to your own code. It needs the Screen
-Recording permission, which you give in Hammerspoon's settings, under Permissions.
-
-```js
-hs.spoons.use("ScreenText", {
-    source: "saemeon/Spoons2",
-    hotkeys: { copyArea: [["cmd", "alt"], "t"] },
-})
-
-// or, from your own code:
-hs.spoons.use("ScreenText", {
-    source: "saemeon/Spoons2",
-    config: { languages: ["de-DE", "en-US"], keepLineBreaks: false },
-    fn: (spoon) => {
-        const search = async () => {
-            const text = await spoon.readArea()
-            if (text) hs.urlevent.openURL(`https://duckduckgo.com/?q=${encodeURIComponent(text)}`)
-        }
-        hs.hotkey.bind(["cmd", "alt"], "s", () => search().catch((error) => hs.ui.alert(error.message).show()))
-    },
-})
-```
-
-[Documentation](https://saemeon.github.io/Spoons2/ScreenText.html) · [Source](ScreenText.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### Timers
 

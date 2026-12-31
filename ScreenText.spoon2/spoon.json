@@ -1,7 +1,0 @@
-{
-    "name": "ScreenText",
-    "author": "Simon Niederberger",
-    "version": "0.1.0",
-    "description": "Copies the text in an area of the screen that you draw, or gives it to your own code.",
-    "minimumHSVersion": "2.0.1"
-}

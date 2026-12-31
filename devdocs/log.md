@@ -666,3 +666,8 @@ Asked by the owner after the finding above. While a letter is unfinished, the pl
 ## [2026-12-31] done | The documentation of RichChooser checked against the code; version 0.21.3
 Asked by the owner. Wrong: `wrap` still said that an input method loses the arrow keys. Missing: the colours of the highlighted row, what `enabled: false`, `accessory` and `section` do, what a layer of one's own gets, and what each method of a chooser does. The README has a list of what it can do, an example of a small launcher, and a picture of `vivid`, made with `picture()`.
 `tests/richchooser/docs.test.js` runs the examples, and fails when an option, a setting, a colour, a layer, a look or a method is not named in the documentation.
+||||||| 2c750e5
+
+## [2026-12-31] decision | Text from the screen: TextCapture, no Spoon of our own
+Owner: "Use TextCapture". `hugoh/TextCapture.spoon2` (MIT, 2026-12-30) lets a person draw an area and copies its text, so ScreenText 0.1.0 is taken out again. It is whole in commit cd265fd, never tried in Hammerspoon. It also gave the text back to a caller, read the whole screen and picture files, and read QR codes and barcodes: a reason to look at it again if one of these is needed.
+The removal was merged only after 0.1.0 had been published. The owner was asked again, since a launcher could use the parts that TextCapture does not have, and chose TextCapture again.
