@@ -140,7 +140,16 @@ const plan = [
     }],
     [0.4, () => { expect("goes far down", selected(), "file 2500"); time("close", () => chooser.hide()) }],
     [0, () => {
-        time("open, 30 rows, again", () => open({}))
+        // One opening alone can take twice as long as the next.
+        const spent = []
+        for (let n = 0; n < 9; n++) {
+            chooser?.hide()
+            chooser = spoon.create(plain)
+            const before = now()
+            chooser.show()
+            spent.push(now() - before)
+        }
+        times["open, 30 rows, median of 9"] = Math.round(spent.sort((a, b) => a - b)[4] * 10) / 10
         time("new rows, 30", () => chooser.refresh())
         time("move by a row, 30", () => chooser.select(1))
         chooser.hide()

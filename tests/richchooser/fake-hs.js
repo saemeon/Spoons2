@@ -11,7 +11,8 @@ function fakeChooser(world) {
     let shown = false
     let query = ""
     let last = null
-    // Whether the whole text is selected, so that the next letter replaces it.
+    // Whether the whole text is selected, so that the next letter replaces it. An empty text that
+    // is replaced counts as selected, and a new text stays selected.
     let marked = false
 
     const report = () => {
@@ -36,7 +37,7 @@ function fakeChooser(world) {
         set frame(to) { this.place = { x: to.x, y: to.y, w: to.w } },
         get query() { return query },
         // Setting it filters the rows that are there by the text.
-        set query(to) { query = to; marked = false; filtered = all.filter((one) => one.text.toLowerCase().includes(to.trim().toLowerCase())); setSelected(0) },
+        set query(to) { marked ||= query === ""; query = to; filtered = all.filter((one) => one.text.toLowerCase().includes(to.trim().toLowerCase())); setSelected(0) },
         get selectedRow() { return selected },
         set selectedRow(to) { setSelected(Math.min(Math.max(0, to), Math.max(0, filtered.length - 1))) },
         show() {
@@ -67,6 +68,7 @@ function fakeChooser(world) {
         type(text) { query = text; marked = false; load(); this.onQueryChange?.(text) },
         letter(one) { this.type(marked ? one : query + one) },
         press(key) {
+            if (key === "right") marked = false
             if (key === "down") this.selectedRow = selected + 1
             if (key === "up") this.selectedRow = selected - 1
             if (key === "return") this.select(filtered.length ? selected : -1)
@@ -102,11 +104,11 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } }
         get native() { return world.natives.at(-1) },
         get canvas() { return [...world.canvases].at(-1) },
         get texts() { return (world.canvas?.elements ?? []).filter((one) => one.type === "text").map((one) => one.text) },
-        timers: new Set(),
-        /** Lets the timers fire that are due. */
-        tick() { for (const timer of [...world.timers]) { world.timers.delete(timer); timer.run() } },
+        posted: [],
+        /** Lets the keys arrive that were posted. They go to the field that has the keyboard. */
+        tick() { for (const key of world.posted.splice(0)) world.focused?.press(key) },
         /** What is still taken: nothing, once every chooser is closed. */
-        get taken() { return [world.canvases.size, Object.keys(world.keys).length, world.taps.size + world.timers.size] },
+        get taken() { return [world.canvases.size, Object.keys(world.keys).length, world.taps.size] },
         wheel(lines, x, y) { for (const run of world.taps) run({ location: { x, y }, scrollingDeltaY: lines }) },
         click(x, y) { world.mouse("mouseDown", x, y); world.mouse?.("mouseUp", x, y) },
     }
@@ -121,7 +123,8 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } }
         canvas: { create: (frame) => fakeCanvas(frame, world), windowLevels: { floating: 3 } },
         hostinfo: { interfaceStyle: () => "dark" },
         screen: { main: () => ({ frame: screen }) },
-        timer: { doAfter(_, run) { const timer = { run, stop() { world.timers.delete(timer) } }; world.timers.add(timer); return timer } },
+        appinfo: { bundleIdentifier: "hammerspoon" },
+        application: { matchingBundleID: (id) => id },
         // macOS refuses a hotkey that is taken already.
         hotkey: {
             bind(_, key, pressed) {
@@ -133,6 +136,8 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } }
         eventtap: {
             eventTypes: { scrollWheel: 22 },
             currentModifiers: () => world.modifiers,
+            // Only to ourselves: a key posted to the system could reach another app.
+            makeKeyEvent: (key, down) => ({ post(app) { if (app !== "hammerspoon") throw new Error("posted to all"); if (down) world.posted.push(key) } }),
             bindHotkey: (_, key, pressed) => permission ? (world.keys[key] = { pressed, key }) : null,
             removeHotkey: ({ key }) => { delete world.keys[key] },
             addWatcher: (_, run) => permission ? { run, start() { world.taps.add(run) } } : null,

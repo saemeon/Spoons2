@@ -52,10 +52,7 @@ declare function createField(events: Events): {
     highlight: (index: any) => void;
     /** Picks a row as Return would. One that is not enabled stays unpicked and the field open. */
     pick(index: any): void;
-    /**
-     * Opens it with a text. The native field selects a text that it has when it opens, and the
-     * next key would replace it. So it opens empty and gets the text right after.
-     */
+    /** Opens it with a text. */
     show(text?: string): void;
     /** Closes it. Only `onClose` is told. */
     hide(): void;
