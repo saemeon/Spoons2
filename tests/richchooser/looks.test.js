@@ -27,7 +27,10 @@ describe("looks", () => {
     it("say where the menu goes, and change only what they name", () => {
         for (const name of Object.keys(looks)) {
             const { place, shift } = resolve(name, "dark").menu
-            assert.deepEqual([place, shift], ["row", { x: 16, y: 0 }])
+            assert.deepEqual([place, shift.y], ["row", 0])
+            // A fifth of the menu is over the edge of the panel.
+            const { inset, menu: { width } } = resolve(name, "dark")
+            assert.equal(shift.x - inset, width / 5, name)
         }
         assert.deepEqual(resolve({ menu: { shift: { x: -4 } } }, "dark").menu.shift, { x: -4, y: 0 })
         assert.equal(resolve({ menu: { place: "corner" } }, "dark").menu.place, "corner")

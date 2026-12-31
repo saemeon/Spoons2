@@ -622,3 +622,6 @@ Closed by the owner ("Yes, close it") at KeyPanel 0.4.1. The owner saw both look
 
 ## [2026-12-31] done | The README shows `standard` of RichChooser in its new colours
 Taken with `npm run test:screen -- readme`, which now takes a picture of its menu of actions too. The menu looks right: the same outline, and a calmer brown for its highlight.
+
+## [2026-12-31] decision | RichChooser 0.20.1: a fifth of the menu of actions is over the edge
+The owner wanted it "a bit further to the right", cut at the golden ratio. Seen on the screen, 115 points of 300 outside were "too far right". Now it is a fifth, 60 points, in place of 8 before. The canvas has as much room at the right as the menu needs, and the menu never leaves the screen at the right.

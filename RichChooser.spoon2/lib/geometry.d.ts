@@ -132,14 +132,14 @@ declare function canvasSize(look: any): {
     h: number;
 };
 /**
- * Where the canvas goes on a screen: centred, with the panel's top as far down as the look says.
+ * Where the canvas goes on a screen: with the panel in the middle, and the panel's top as far down as the look says.
  * @param {any} look
  * @param {Frame} screen
  * @returns {Frame}
  */
 declare function placeOn(look: any, screen: Frame): Frame;
 /**
- * The look with its width and list cut down to what the screen has room for.
+ * The look with its width and list cut down to what the screen has room for, and a menu that stays on it.
  * @param {any} look
  * @param {Frame} screen
  */
@@ -147,7 +147,7 @@ declare function fit(look: any, screen: Frame): any;
 /**
  * Where the menu begins: above the footer at the right, or level with the highlighted row, and moved from
  * there by its `shift`. It never covers the field, unless it is moved there, and stays on the canvas with
- * its shadow. In a short panel it goes past the lower edge, where the canvas has room for the longest list.
+ * its shadow; the canvas has the room at the right that it needs. In a short panel it goes past the lower edge, where the canvas has room for the longest list.
  * @param {ReturnType<typeof measure>} places
  * @param {any} look
  * @param {number} height Of the menu

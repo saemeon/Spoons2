@@ -64,8 +64,9 @@ const BASE = {
     },
     // The menu of actions: what differs from the look it is in.
     menu: {
-        // Its place in the panel, and how far it is moved from there: over the right edge.
-        place: "row", shift: { x: 16, y: 0 },
+        // Its place in the panel, and how far it is moved from there: a fifth of its width is over the right
+        // edge of the panel. The inset comes on top, since it begins inside.
+        place: "row", shift: { x: 68, y: 0 },
         width: 300, radius: 10, shadow: 18, shadowDrop: 6, inset: 5,
         headerHeight: 0, fieldHeight: 0, footerHeight: 0, headingHeight: 0,
         listHeight: 270, listPadding: 5, rowHeight: 32, rowRadius: 6, rowPadding: 9, iconSize: 16, labelSize: 13,
@@ -124,6 +125,7 @@ const looks = {
             light: { background: "#F3F3F6", border: "#C8C8D0", accent: "#5A54A6", match: "#5A54A6", selection: "#5A54A6", selectedText: "#FFFFFF", selectedDim: "#DEDCF5" },
         },
         menu: {
+            shift: { x: 70 },
             keycap: { size: 11, padding: 5, fill: "keycap", color: "text" },
             row: { slots: [{ ...ICON, when: (row) => Boolean(row.icon) }, { lines: [[{ ...LABEL, matched: false }]] }, { ...KEYS, gap: 10 }] },
             colors: {
@@ -147,7 +149,7 @@ const looks = {
         width: 600, radius: 8, inset: 6, fieldHeight: 38, fieldSize: 13, fieldPadding: 14,
         listHeight: 440, listPadding: 4, rowHeight: 24, rowRadius: 3, rowPadding: 8,
         headingHeight: 0, titleSize: 12, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,
-        menu: { width: 260, radius: 6, rowHeight: 24, rowRadius: 3, listPadding: 4 },
+        menu: { shift: { x: 58 }, width: 260, radius: 6, rowHeight: 24, rowRadius: 3, listPadding: 4 },
         layers: [
             "panel", "header", "fieldBox", "fieldSlots", "chips", "placeholder", "hint", "empty",
             "rows", "scrollbar", "footer",

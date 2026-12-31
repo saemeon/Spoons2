@@ -43,8 +43,21 @@ describe("geometry", () => {
             assert.deepEqual(at({ shift: { x: -20, y: -30 } }), { x: 126, y: 126 })
         })
         it("goes no further than the canvas has room for it and its shadow", () => {
-            assert.deepEqual(at({ shift: { x: 500, y: 500 } }), { x: 260 - 7 - 80, y: 255 - 7 - 40 })
+            assert.equal(at({ shift: { x: 0, y: 500 } }).y, 255 - 7 - 40)
             assert.deepEqual(at({ shift: { x: -500, y: -500 } }), { x: 5, y: 5 })
+        })
+        it("has as much room at the right as it needs, and the panel stays where it is", () => {
+            // The panel ends at 230 and the menu at 226, so 100 to the right it ends at 326, and its shadow at 333.
+            const look = { ...LARGE, menu: { ...LARGE.menu, width: 80, shadow: 5, shadowDrop: 2, place: "corner", shift: { x: 100, y: 0 } } }
+            assert.equal(at({ shift: { x: 100, y: 0 } }).x, 246)
+            const screen = { x: 0, y: 0, w: 1000, h: 800 }
+            assert.deepEqual([geometry.placeOn(look, screen).w, geometry.placeOn(look, screen).x], [333, 370])
+        })
+        it("ends at the edge of a small screen", () => {
+            // A panel of 200 in 260 has 30 at each side, and the inset is 4.
+            const look = { ...LARGE, menu: { ...LARGE.menu, shift: { x: 100, y: 0 } } }
+            assert.equal(geometry.fit(look, { x: 0, y: 0, w: 260, h: 800 }).menu.shift.x, 34)
+            assert.equal(geometry.fit(look, { x: 0, y: 0, w: 1000, h: 800 }).menu.shift.x, 100)
         })
         it("can be level with the highlighted row, but not lower than the corner", () => {
             const rows = geometry.measure(state(), LARGE).rows
@@ -120,6 +133,7 @@ describe("geometry", () => {
     })
     it("puts the panel in the middle of its screen, a fifth down", () => {
         const at = geometry.placeOn(LOOK, { x: 100, y: 1000, w: 1000, h: 500 })
-        assert.deepEqual([at.x, at.y, at.w], [100 + 390, 1000 + 100 - 10, 220])
+        // The panel is 200 wide, and the canvas begins 10 before it.
+        assert.deepEqual([at.x, at.y], [100 + 390, 1000 + 100 - 10])
     })
 })
