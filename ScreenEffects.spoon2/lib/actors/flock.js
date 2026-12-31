@@ -4,12 +4,13 @@
 
 "use strict"
 
-const { Vector, GameEntity, SeparationBehavior, AlignmentBehavior, CohesionBehavior, SeekBehavior } = require("../engine/index.js")
+const { Vector, GameEntity, SeparationBehavior, AlignmentBehavior, CohesionBehavior, SeekBehavior, FleeBehavior } = require("../engine/index.js")
 
 /** @typedef {import("./actor.js").Actor} Actor */
 
 const SIGHT = 130      // how far one sees others
 const ARRIVED = 200    // how near the middle of the flock must come to a place
+const SHY = 170        // how near the mouse may come
 const PATIENCE = 4     // seconds until they give up on a place
 
 /** The way of a flock. It cannot be seen; it moves the target when the flock has reached it. */
@@ -51,14 +52,16 @@ class Route extends GameEntity {
  * @param {Actor[]} members They all have `target` as their target
  * @param {import("../engine/index.js").Vector} target
  * @param {import("../engine/index.js").Vector[]} places
+ * @param {import("../engine/index.js").Vector} pointer Where the mouse is
  * @returns {Route} It has to be in the scene too
  */
-function flock(members, target, places) {
+function flock(members, target, places, pointer) {
     for (const member of members) {
         member.neighborhoodRadius = SIGHT
         member.updateNeighborhood = true
         // Those that come first matter most when the force is used up.
         for (const [behavior, weight] of /** @type {const} */ ([
+            [new FleeBehavior(pointer, SHY), 4],
             [new SeparationBehavior(), 2800],
             [new AlignmentBehavior(), 320],
             [new CohesionBehavior(), 180],

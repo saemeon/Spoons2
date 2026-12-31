@@ -18,7 +18,7 @@ function emoji(size, random, { text }) {
         make(index) {
             const textSize = between(random, 28, 64)
             return {
-                element: { type: "text", text: found[index % found.length], textSize, textAlignment: "center" },
+                element: { type: "text", asPicture: true, text: found[index % found.length], textSize, textAlignment: "center" },
                 place: (point) => ({ frame: box(point, textSize * 1.6) }),
             }
         },

@@ -11,8 +11,8 @@ const { pick, choose } = require("../shapes.js")
  * A limb is an outline with a colour, drawn in the order of the list. The colour is that of the
  * sprite, or its own `color`, or one of a list of them, made darker by `shade` (0 is black). Its
  * corners are round, unless it is `sharp`. A limb with a `text` shows that around its one point,
- * in a box of `width`; it is never mirrored.
- * @typedef {{ name: string, shade?: number, color?: string | string[], sharp?: boolean, text?: string, textSize?: number, width?: number }} Limb
+ * in a box of `width`; it is never mirrored, unless it is an `emoji`.
+ * @typedef {{ name: string, shade?: number, color?: string | string[], sharp?: boolean, text?: string, textSize?: number, width?: number, emoji?: boolean }} Limb
  *
  * `duration` is how many seconds one round takes. An animation that `keepsPhase` begins where the
  * last one was, and not at its first frame, so that a walk goes on.
@@ -74,10 +74,12 @@ class Sprite {
 
     /** The elements as they are at first, without what `draw` gives. */
     elements() {
-        return this.look.limbs.map(({ shade = 1, color, text, textSize, width }) => {
+        return this.look.limbs.map(({ shade = 1, color, text, textSize, width, emoji }) => {
             const own = shaded(Array.isArray(color) ? choose(this.random, color) : color ?? this.color, shade)
             if (text === undefined) return { type: "segments", action: "fill", closed: true, fillColor: own }
             return {
+                // Texts that move hold Hammerspoon up, pictures do not.
+                ...emoji ? { asPicture: true } : {},
                 type: "text", text, textSize, textWeight: "bold", textDesign: "rounded", textColor: own, textAlignment: "center",
                 // A line is 1.2 times as high as its size.
                 frame: { x: -width / 2, y: -0.6 * textSize, w: width, h: 1.3 * textSize },
@@ -98,7 +100,7 @@ class Sprite {
         const matrix = this._matrix(position, velocity, scale)
         return this.look.limbs.map((limb, index) => {
             const points = frame[limb.name]
-            if (limb.text !== undefined) return { transformation: this._unmirrored(points[0], position, scale) }
+            if (limb.text !== undefined) return { transformation: this._textMatrix(points[0], position, scale, limb.emoji ? this.facing : 1) }
             if (points === this._drawn[index]) return { transformation: matrix }
             this._drawn[index] = points
             return { transformation: matrix, coordinates: limb.sharp ? sharp(points) : smooth(points) }
@@ -112,11 +114,11 @@ class Sprite {
         return { m11: cos * this.facing, m12: sin * this.facing, m21: -sin, m22: cos, tX: position.x * scale, tY: position.y * scale }
     }
 
-    /** The matrix of a text: at its point of the sprite, but always to be read. */
-    _unmirrored(point, position, scale) {
+    /** The matrix of a text at its point of the sprite. With `facing` 1, it can be read. */
+    _textMatrix(point, position, scale, facing) {
         const [x, y] = point
         const size = this.size * scale
-        return { m11: size, m12: 0, m21: 0, m22: size, tX: position.x * scale + this.facing * x * size, tY: position.y * scale + y * size }
+        return { m11: size * facing, m12: 0, m21: 0, m22: size, tX: position.x * scale + this.facing * x * size, tY: position.y * scale + y * size }
     }
 }
 

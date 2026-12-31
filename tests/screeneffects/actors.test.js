@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { Vector } = require("../../ScreenEffects.spoon2/lib/engine/index.js")
+const { Vector, EntityManager } = require("../../ScreenEffects.spoon2/lib/engine/index.js")
+const { PictureSprite } = require("../../ScreenEffects.spoon2/lib/sprites/picture-sprite.js")
 const { frameAt } = require("../../ScreenEffects.spoon2/lib/sprites/animation.js")
 const { smooth, bones } = require("../../ScreenEffects.spoon2/lib/sprites/outline.js")
 const { Sprite } = require("../../ScreenEffects.spoon2/lib/sprites/sprite.js")
@@ -10,7 +11,7 @@ const { Actor } = require("../../ScreenEffects.spoon2/lib/actors/actor.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
 const { flock } = require("../../ScreenEffects.spoon2/lib/actors/flock.js")
 const { human, BODIES } = require("../../ScreenEffects.spoon2/lib/kinds/human/human.js")
-const { sign, clothPole, trumpet, trombone, drum, HOLD } = require("../../ScreenEffects.spoon2/lib/kinds/things.js")
+const { sign, clothPole, trumpet, trombone, drum, placard, megaphone, flag, shield, HOLD } = require("../../ScreenEffects.spoon2/lib/kinds/things.js")
 const { cloth } = require("../../ScreenEffects.spoon2/lib/kinds/cloth.js")
 const { plane } = require("../../ScreenEffects.spoon2/lib/kinds/plane.js")
 const { always, near } = require("./help.js")
@@ -101,6 +102,20 @@ describe("a sprite", () => {
     })
 })
 
+describe("a sprite of pictures", () => {
+    it("stands on its lower edge, shows its files in turn, and is mirrored when it goes left", () => {
+        const one = new PictureSprite({ pictures: { run: { files: ["a", "b"], duration: 1 } }, width: 40, height: 60 }, 1, always(0))
+        one.play("run")
+        near(one.elements()[0].frame, { x: -20, y: -60, w: 40, h: 60 })
+        near(one.draw({ x: 10, y: 20 }, STILL, 2), [{ file: "a", transformation: { m11: 2, m12: 0, m21: 0, m22: 2, tX: 20, tY: 40 } }])
+        one.update(0.4, { x: -50 })
+        // Still the first file, so it is not set again.
+        near(one.draw(STILL, STILL, 2), [{ transformation: { m11: -2, m12: 0, m21: 0, m22: 2, tX: 0, tY: 0 } }])
+        one.update(0.2, STILL)
+        assert.equal(one.draw(STILL, STILL, 2)[0].file, "b")
+    })
+})
+
 describe("an actor", () => {
     const actor = (more = {}) => new Actor(KIND, { x: 0, y: 0, facing: 1, target: new Vector(1000, 0), ...more }, always(0))
 
@@ -124,6 +139,31 @@ describe("an actor", () => {
         for (let count = 0; count < 10; count++) one.update(0.1)
         near([one.position.x, one.position.y], [-50, 7])
     })
+    it("tells the others that are near, and they do what they do then", () => {
+        const kind = { ...KIND, states: { ...KIND.states, walk: { ...KIND.states.walk, on: { boo: "run" } }, shout: { ...KIND.states.stop, tells: { message: "boo", within: 100, delay: 0.3 } }, run: { ...KIND.states.walk, speed: 500, flees: true } } }
+        const [one, close, far] = [0, 90, 120].map((x) => new Actor(kind, { x, y: 0, facing: 1, target: new Vector(-9000, 0) }, always(0)))
+        const manager = new EntityManager().add(one).add(close).add(far)
+        for (const each of [one, close, far]) each.mind.changeTo("walk")
+        one.mind.changeTo("shout")
+        manager.update(0.2)
+        assert.deepEqual([close.mind.in("walk"), far.mind.in("walk")], [true, true])
+        manager.update(0.2)
+        assert.deepEqual([one, close, far].map(({ mind }) => mind.in("run")), [false, true, false])
+        for (let count = 0; count < 10; count++) manager.update(0.1)
+        // Away from the one who shouted, though its own way goes to the left
+        assert.ok(close.velocity.x > 300, `${close.velocity.x}`)
+        close.mind.changeTo("walk")
+        assert.equal(close.fright.active, false)
+    })
+    it("turns back when told so", () => {
+        const kind = { ...KIND, states: { ...KIND.states, back: { ...KIND.states.walk, turns: true } } }
+        const one = crossing(kind, { x: 300, y: 7, facing: 1 }, always(0))
+        one.mind.changeTo("back")
+        for (let count = 0; count < 20; count++) one.update(0.1)
+        near(one.velocity.y, 0)
+        assert.ok(one.position.x < 250, `${one.position.x}`)
+        assert.equal(one.sprite.facing, -1)
+    })
     it("is gone when it is out of sight, unless its target is on the way back", () => {
         const size = { w: 1000, h: 500 }
         const isGone = (x, target, more = {}) => new Actor({ ...KIND, ...more }, { x, y: 100, facing: 1, target: new Vector(target, 100) }, always(0)).isGone(size)
@@ -138,7 +178,7 @@ describe("a flock", () => {
     it("goes on to its next place when its middle is near, or after a time, and stays at the last", () => {
         const target = new Vector()
         const [one] = birds(1, target)
-        const route = flock([one], target, [new Vector(500, 0), new Vector(100, 0), new Vector(800, 0), new Vector(9000, 0)])
+        const route = flock([one], target, [new Vector(500, 0), new Vector(100, 0), new Vector(800, 0), new Vector(9000, 0)], new Vector())
         const targets = [0.1, 0.1, 3.8, 0.2, 0.1, 5].map((delta) => {
             route.update(delta)
             return target.x
@@ -148,7 +188,7 @@ describe("a flock", () => {
     })
     it("is not seen by the birds as one of them", () => {
         const target = new Vector()
-        assert.ok(flock(birds(2, target), target, [new Vector()]).position.x < -1e6)
+        assert.ok(flock(birds(2, target), target, [new Vector()], new Vector()).position.x < -1e6)
     })
 })
 
@@ -157,7 +197,7 @@ describe("the kinds of actors", () => {
     const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
     const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), cloth: cloth(1, "Hi", 100, 1), plane: plane(1, 1) }
 
-    for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A"), clothPole, trumpet, trombone, drum })) {
+    for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A"), clothPole, trumpet, trombone, drum, placard: placard("Yes", 200), megaphone, flag, shield: shield(false), "raised shield": shield(true) })) {
         for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
             // One in a dress and one in trousers
             for (const [index, number] of [0, 0.9].entries()) kinds[`${body} ${index + 1} with ${name}`] = human(always(number), { body, uses, waves: !uses, speed: 1 })

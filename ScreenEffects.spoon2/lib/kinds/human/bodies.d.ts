@@ -1,5 +1,7 @@
 declare const _exports: {
     BODIES: Record<"child" | "man" | "woman", Body>;
+    HELMET: import("../../sprites/outline.js").Corner[];
+    VISOR: import("../../sprites/outline.js").Corner[];
     HAIR: Record<"bun" | "long" | "short" | "tail", import("../../sprites/outline.js").Corner[]>;
     HEAD: import("../../sprites/outline.js").Corner[];
     EYE: import("../../sprites/outline.js").Corner[];

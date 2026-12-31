@@ -2,9 +2,15 @@
 
 "use strict"
 
+const fs = require("node:fs")
+
+/** `HSImage` of Hammerspoon, for the tests that need one. */
+const FakeImage = { fromPath: (path) => ({ path, exists: fs.existsSync(path) }) }
+
 function fakeHs() {
     let now = 0
     const canvases = []
+    const mouse = { x: -5000, y: -5000 }
     const timers = []
     const animations = []
     const screen = (x, y, w, h) => ({ fullFrame: { x, y, w, h } })
@@ -22,6 +28,7 @@ function fakeHs() {
             if (canvas.destroyed) throw new Error("a destroyed canvas was changed")
             canvas.elements[index][key] = value
         })
+        canvas.imageFromCanvas = () => ({ of: canvas.elements[0].text })
         canvas.destroy = () => { canvas.destroyed += 1 }
         canvases.push(canvas)
         return canvas
@@ -33,6 +40,7 @@ function fakeHs() {
             create: createCanvas,
             animate(options, change) { animations.push({ at: now, ...options }); change() },
         },
+        eventtap: { mouseLocation: () => mouse },
         timer: {
             secondsSinceEpoch: () => 1000 + now,
             doAfter(seconds, callback) {
@@ -56,7 +64,7 @@ function fakeHs() {
         now = until
     }
 
-    return { hs, screen, canvases, animations, advance, waiting: () => timers.filter((timer) => timer.waiting).length, open: () => canvases.filter((canvas) => !canvas.destroyed) }
+    return { hs, screen, mouse, get canvases() { return canvases.filter(({ shown }) => shown) }, animations, advance, waiting: () => timers.filter((timer) => timer.waiting).length, open: () => canvases.filter((canvas) => !canvas.destroyed) }
 }
 
-module.exports = { fakeHs }
+module.exports = { fakeHs, FakeImage }

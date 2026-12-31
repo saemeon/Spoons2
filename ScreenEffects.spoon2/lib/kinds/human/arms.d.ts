@@ -2,6 +2,9 @@ declare const _exports: {
     arm: typeof arm;
     walk: Gesture;
     wave: Gesture;
+    cheer: Gesture;
+    toss: Gesture;
+    rest: Gesture;
 };
 export = _exports;
 export type Arm = [number, number];

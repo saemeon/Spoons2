@@ -10,7 +10,7 @@ const path = require("node:path")
 const engine = require("../../ScreenEffects.spoon2/lib/engine/index.js")
 const { near } = require("./help.js")
 
-const { Vector, GameEntity, Vehicle, EntityManager, State, StateMachine, SteeringBehavior, SeparationBehavior, AlignmentBehavior, CohesionBehavior, SeekBehavior } = engine
+const { Vector, GameEntity, Vehicle, EntityManager, State, StateMachine, SteeringBehavior, SeparationBehavior, AlignmentBehavior, CohesionBehavior, SeekBehavior, FleeBehavior } = engine
 const LIB = path.join(__dirname, "../../ScreenEffects.spoon2/lib")
 const isOurs = !("z" in new Vector())
 
@@ -44,6 +44,11 @@ describe("steering behaviours", () => {
     it("seek: turns the velocity into full speed to the target", () => {
         // 3-4-5: full speed is (60, 80), and 10 of it is there already.
         near(force(new SeekBehavior(new Vector(30, 40)), vehicle(0, 0, 10, 0)), [50, 80])
+    })
+    it("flee: turns the velocity into full speed away from the target, if it is near", () => {
+        const flee = new FleeBehavior(new Vector(30, 40), 50)
+        near(force(flee, vehicle(0, 0, 10, 0)), [-70, -80])
+        near(force(flee, vehicle(-1, 0, 10, 0)), [0, 0])
     })
     it("separation: pushes away from each neighbour, by one over its distance", () => {
         const one = vehicle()

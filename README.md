@@ -32,7 +32,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | Spoon | Version | What it does |
 | --- | --- | --- |
 | [RichChooser](#richchooser) | 0.1.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
-| [ScreenEffects](#screeneffects) | 0.4.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
+| [ScreenEffects](#screeneffects) | 0.5.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 
 ### RichChooser
 
@@ -85,10 +85,10 @@ hs.spoons.use("ScreenEffects", {
 // or, from your own code:
 hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2", fn: (spoon) => spoon.play("banner", { text: "Happy Birthday", type: "plane" }) })
 
-// or a scene, with the seconds at which each effect starts:
+// or a scene, in which confetti comes when the banner is in the middle:
 hs.spoons.use("ScreenEffects", {
     source: "saemeon/Spoons2",
-    fn: (spoon) => spoon.play([{ name: "banner", text: "Well done" }, { name: "confetti", at: 8 }]),
+    fn: (spoon) => spoon.play([{ name: "banner", text: "Well done" }, { name: "confetti", when: "middle" }]),
 })
 ```
 

@@ -25,10 +25,12 @@ const bird = {
     animations: {
         flap: { frames: (phase) => spread(beat(phase), beat(phase - 0.12)), duration: [0.32, 0.46] },
         glide: { frames: [spread(24, 30)], duration: 1 },
+        flutter: { frames: (phase) => spread(beat(phase), beat(phase - 0.12)), duration: [0.2, 0.26] },
     },
     states: {
-        flap: { animation: "flap", speed: [300, 340], lasts: [0.8, 2.5], next: ["flap", "glide"] },
-        glide: { animation: "glide", speed: [290, 320], lasts: [0.4, 1], next: ["flap"] },
+        flap: { animation: "flap", speed: [300, 340], lasts: [0.8, 2.5], next: ["flap", "glide"], on: { bang: "startled" } },
+        glide: { animation: "glide", speed: [290, 320], lasts: [0.4, 1], next: ["flap"], on: { bang: "startled" } },
+        startled: { animation: "flutter", speed: [480, 560], lasts: [0.7, 1.4], next: ["flap"], flees: true },
     },
 }
 

@@ -7,6 +7,7 @@ export type Limb = {
     text?: string;
     textSize?: number;
     width?: number;
+    emoji?: boolean;
 };
 export type Animation = {
     frames: import("./animation.js").Frames;
@@ -56,17 +57,11 @@ declare class Sprite {
         action: string;
         closed: boolean;
         fillColor: string;
-        text?: undefined;
-        textSize?: undefined;
-        textWeight?: undefined;
-        textDesign?: undefined;
-        textColor?: undefined;
-        textAlignment?: undefined;
-        frame?: undefined;
     } | {
         action?: undefined;
         closed?: undefined;
         fillColor?: undefined;
+        asPicture?: boolean | undefined;
         type: string;
         text: string;
         textSize: number | undefined;
@@ -104,8 +99,8 @@ declare class Sprite {
         tX: number;
         tY: number;
     };
-    /** The matrix of a text: at its point of the sprite, but always to be read. */
-    _unmirrored(point: any, position: any, scale: any): {
+    /** The matrix of a text at its point of the sprite. With `facing` 1, it can be read. */
+    _textMatrix(point: any, position: any, scale: any, facing: any): {
         m11: number;
         m12: number;
         m21: number;

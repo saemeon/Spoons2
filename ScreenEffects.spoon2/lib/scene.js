@@ -8,15 +8,20 @@
 
 "use strict"
 
-const { EntityManager } = require("./engine/index.js")
+const { Vector, EntityManager } = require("./engine/index.js")
 const timeline = require("./timeline.js")
 
 /**
- * What an effect puts into a scene. `others` are entities that cannot be seen.
- * @typedef {{ parts?: import("./timeline.js").Part[], actors?: import("./actors/actor.js").Actor[], others?: import("./engine/index.js").GameEntity[] }} Cast
+ * An entity that can be seen, such as an actor.
+ * @typedef {import("./engine/index.js").MovingEntity & { sprite: import("./sprites/sprite.js").Sprite | import("./sprites/picture-sprite.js").PictureSprite, isGone: (size: { w: number, h: number }) => boolean }} Figure
  *
- * `at` is after how many seconds it comes.
- * @typedef {Cast & { at?: number }} Entry
+ * What an effect puts into a scene. `others` are entities that cannot be seen. The scene keeps
+ * `pointer` where the mouse is.
+ * @typedef {{ parts?: import("./timeline.js").Part[], actors?: Figure[], others?: import("./engine/index.js").GameEntity[], pointer?: import("./engine/index.js").Vector }} Cast
+ *
+ * `at` is after how many seconds it comes. With `when`, it waits first, for the entry before it:
+ * until its actors are in the middle of the screen, or until it is over, whichever is first.
+ * @typedef {Cast & { at?: number, when?: "middle" | "end" }} Entry
  */
 
 const TICK = 1 / 15
@@ -28,6 +33,8 @@ const CATCH_UP = 3
 const LIMIT = 120
 // A time that is computed can be too early by its last digits, and would then come again and again.
 const EPSILON = 1e-6
+// So near the middle of the actors must be to the middle of the screen.
+const NEAR = 60
 // The width that all lengths of actors are for. On a larger screen they are larger, not slower.
 const WIDTH = 1800
 
@@ -40,21 +47,66 @@ function worldOn({ w, h }) {
 }
 
 /**
- * A group of actors that comes at one time, and where their elements are.
- * @param {Entry} entry
- * @param {number} first The index of its first element
- * @param {number} scale
+ * An entry of a running scene: when it starts, and whether it is over.
  */
-function troupe({ at = 0, actors = [], others = [] }, first, scale) {
-    const draw = () => actors.flatMap(({ sprite, position, velocity }) => sprite.draw(position, velocity, scale))
-    return {
-        at, actors, others,
-        elements: () => {
-            const drawn = draw()
-            return actors.flatMap(({ sprite }) => sprite.elements()).map((element, index) => ({ ...element, ...drawn[index] }))
-        },
-        /** @returns {[number, Record<string, any>][]} */
-        attributes: () => draw().map((values, index) => [first + index, values]),
+class Running {
+    /**
+     * @param {Entry} entry
+     * @param {number} first The index of its first element
+     * @param {number} scale
+     */
+    constructor({ parts = [], actors = [], others = [], pointer, at = 0, when }, first, scale) {
+        this.at = at
+        this.when = when
+        this.actors = actors
+        this.entities = [...others, ...actors]
+        this.pointer = pointer
+        this.scale = scale
+        this.first = first
+        /** When it starts, or null as long as it waits */
+        this.start = null
+        this.isPresent = false
+        this.isOver = false
+        this.clip = parts.length ? timeline.act(parts) : null
+        /** @type {number | null} When the parts are to be asked again */
+        this.again = null
+
+        const drawn = this._draw()
+        /** @type {Record<string, any>[]} */
+        const looks = actors.flatMap(({ sprite }) => /** @type {Record<string, any>[]} */ (sprite.elements()))
+        const figures = looks.map((element, index) => ({ ...element, ...drawn[index] }))
+        this.elements = [...this.clip?.elements ?? [], ...figures]
+        this.firstFigure = first + (this.clip?.elements.length ?? 0)
+    }
+
+    /** @param {number} now */
+    begin(now) {
+        this.start = now + this.at
+        if (this.clip) this.again = this.start
+    }
+
+    /** The changes of the parts that begin by now. */
+    play(now) {
+        if (this.again === null || this.again > now) return []
+        const { changes, again } = this.clip.next(now - this.start + EPSILON)
+        this.again = again === null ? null : again + this.start
+        return changes.map((change) => ({ ...change, attributes: new Map([...change.attributes].map(([index, values]) => [this.first + index, values])) }))
+    }
+
+    /** Where the actors are now. @returns {[number, Record<string, any>][]} */
+    attributes() {
+        return this._draw().map((values, index) => [this.firstFigure + index, values])
+    }
+
+    /** Whether the middle of the actors is in the middle of a world. */
+    isInMiddle({ w }) {
+        if (!this.isPresent) return false
+        const mean = this.actors.reduce((sum, { position }) => sum + position.x, 0) / this.actors.length
+        return Math.abs(mean - w / 2) < NEAR
+    }
+
+    _draw() {
+        return this.actors.flatMap(({ sprite, position, velocity }) => sprite.draw(position, velocity, this.scale))
     }
 }
 
@@ -65,65 +117,72 @@ function troupe({ at = 0, actors = [], others = [] }, first, scale) {
  */
 function scene(entries, size) {
     const world = worldOn(size)
+    const scale = size.w / world.w
     const elements = []
-    const clips = []
-    const waiting = []
+    /** @type {Running[]} */
+    const all = []
     for (const entry of entries) {
-        if (entry.parts?.length) {
-            clips.push({ at: entry.at ?? 0, first: elements.length, act: timeline.act(entry.parts), again: entry.at ?? 0 })
-            elements.push(...clips.at(-1).act.elements)
-        }
-        if (entry.actors?.length) {
-            const one = troupe(entry, elements.length, size.w / world.w)
-            waiting.push(one)
-            elements.push(...one.elements())
-        }
+        all.push(new Running(entry, elements.length, scale))
+        elements.push(...all.at(-1).elements)
     }
-    waiting.sort((a, b) => a.at - b.at)
+    all.forEach((one, index) => { if (!one.when || index === 0) one.begin(0) })
 
     const manager = new EntityManager()
-    const present = []
-    const last = waiting.at(-1)?.at ?? 0
     // Seconds that the world of the actors has gone on
     let lived = 0
-
-    /** The changes of the parts that begin by now. */
-    function playClips(now) {
-        return clips.filter(({ again }) => again !== null && again <= now).flatMap((clip) => {
-            const { changes, again } = clip.act.next(now - clip.at + EPSILON)
-            clip.again = again === null ? null : again + clip.at
-            return changes.map((change) => ({ ...change, attributes: new Map([...change.attributes].map(([index, values]) => [clip.first + index, values])) }))
-        })
-    }
 
     /** One tick of the world. */
     function live() {
         lived += TICK
-        while (waiting.length && waiting[0].at < lived) {
-            const one = waiting.shift()
-            for (const entity of [...one.others, ...one.actors]) manager.add(entity)
-            present.push(one)
+        for (const one of all) {
+            if (one.isPresent || one.start === null || one.start >= lived) continue
+            one.isPresent = true
+            for (const entity of one.entities) manager.add(entity)
         }
         manager.update(TICK)
     }
 
-    const isLive = () => waiting.length > 0 || (lived < last + LIMIT && present.some(({ actors }) => actors.some((actor) => !actor.isGone(world))))
+    const isLive = () => all.some(({ actors, start, isOver }) => actors.length > 0 && start !== null && !isOver)
+    const present = () => all.filter(({ isPresent, isOver }) => isPresent && !isOver)
 
-    function playActors(now) {
+    /** @returns {import("./player.js").Move[]} */
+    function playActors(now, pointer) {
         if (!isLive() || now < lived + TICK) return []
         // What is too long ago is left out.
         const ticks = Math.floor((now - lived + EPSILON) / TICK)
         if (ticks > CATCH_UP) lived += (ticks - CATCH_UP) * TICK
+        if (pointer) for (const one of all) one.pointer?.copy(new Vector(pointer.x / scale, pointer.y / scale))
         for (let count = Math.min(ticks, CATCH_UP); count > 0; count--) live()
-        if (!present.length) return []
-        return [{ seconds: BLEND, curve: /** @type {const} */ ("linear"), attributes: new Map(present.flatMap(({ attributes }) => attributes())) }]
+        if (!present().length) return []
+        return [{ seconds: BLEND, curve: "linear", attributes: new Map(present().flatMap((one) => one.attributes())) }]
+    }
+
+    /** Finds out what is over now, and starts what has waited for it. Says whether something starts. */
+    function goOn(now) {
+        let isNew = false
+        all.forEach((one, index) => {
+            if (one.start === null) {
+                const before = all[index - 1]
+                if (!before.isOver && !(one.when === "middle" && before.isInMiddle(world))) return
+                one.begin(now)
+                isNew = true
+            }
+            if (one.isOver || one.start > now || one.again !== null) return
+            const isEmpty = !one.actors.length || one.isPresent && (one.actors.every((actor) => actor.isGone(world)) || lived >= one.start + LIMIT)
+            if (!isEmpty) return
+            one.isOver = true
+            if (one.isPresent) for (const entity of one.entities) manager.remove(entity)
+        })
+        return isNew
     }
 
     return {
         elements,
-        next(now) {
-            const changes = [...playClips(now), ...playActors(now)]
-            const times = clips.flatMap(({ again }) => again === null ? [] : [again])
+        next(now, pointer) {
+            const changes = playActors(now, pointer)
+            do changes.push(...all.flatMap((one) => one.play(now)))
+            while (goOn(now))
+            const times = all.flatMap(({ again }) => again === null ? [] : [again])
             if (isLive()) times.push(lived + TICK)
             return { changes, again: times.length ? Math.min(...times) : null }
         },

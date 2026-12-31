@@ -4,6 +4,7 @@
 "use strict"
 
 const { bones } = require("../sprites/outline.js")
+const { signs } = require("../shapes.js")
 const { arm } = require("./human/arms.js")
 
 /** @typedef {import("../sprites/outline.js").Corner} Corner */
@@ -112,4 +113,63 @@ const drum = {
     },
 }
 
-module.exports = { sign, clothPole, trumpet, trombone, drum, SIGN, HOLD }
+/**
+ * A broad sign with a slogan, which goes up and down while one shouts.
+ * @param {string} text
+ * @param {number} height Of its middle, in points of the world
+ * @param {number} [beat] How far it goes up and down
+ * @returns {Thing}
+ */
+const placard = (text, height, beat = 0) => {
+    // The width of a sign is a guess, on the wide side.
+    const width = 24 + 17 * signs(text).length
+    return {
+        limbs: (size) => [
+            { name: "pole", color: "#8a6238", sharp: true },
+            { name: "board", color: ["#fffaf0", "#fdf3c4", "#e8f1f8"], sharp: true },
+            { name: "slogan", text, textSize: 27 / size, width: width / size, color: "#222222" },
+        ],
+        use(phase, pose) {
+            const y = -(height + beat * Math.sin(2 * turn(phase))) / pose.size
+            return { ...AROUND, frame: { pole: pole(pose, y), board: box(HOLD, y, width / pose.size, 46 / pose.size), slogan: [[HOLD, y]] } }
+        },
+    }
+}
+
+/**
+ * Something small that is shown as an emoji, in the near hand.
+ * @param {string} emoji
+ * @param {Arm} near How the arm is held
+ * @param {[number, number]} off From the hand to the middle of the emoji
+ * @returns {Thing}
+ */
+const held = (emoji, near, [x, y]) => ({
+    limbs: () => [{ name: "held", text: emoji, textSize: 26, width: 44, emoji: true }],
+    use(phase, pose) {
+        const hand = arm(pose.near, near).hand
+        return { far: [10, 30], near, frame: { held: [[hand[0] + x, hand[1] + y + Math.sin(2 * turn(phase))]] } }
+    },
+})
+
+/** A megaphone before the mouth. */
+const megaphone = held("📣", [70, 140], [9, -5])
+/** A flag that is held up. */
+const flag = held("🚩", [115, 170], [7, -10])
+
+/**
+ * A shield before the body, or raised against what comes.
+ * @param {boolean} isRaised
+ * @returns {Thing}
+ */
+const shield = (isRaised) => ({
+    limbs: () => [{ name: "shield", color: "#9fbccb" }, { name: "stripe", color: "#24344d", sharp: true }],
+    use() {
+        const [x, y, lean] = isRaised ? [25, -74, 9] : [22, -52, 1]
+        /** @type {(half: number, from: number, to: number) => Corner[]} */
+        const board = (half, from, to) => [[x - half - lean * from / 30, y + from], [x + half - lean * from / 30, y + from], [x + half - lean * to / 30, y + to], [x - half - lean * to / 30, y + to]]
+        const [upper, lower] = isRaised ? [100, 105] : [30, 80]
+        return { far: [upper, lower], near: [upper - 8, lower - 4], frame: { shield: board(5, -33, 33), stripe: board(4, -6, 4) } }
+    },
+})
+
+module.exports = { sign, clothPole, trumpet, trombone, drum, placard, held, megaphone, flag, shield, SIGN, HOLD }

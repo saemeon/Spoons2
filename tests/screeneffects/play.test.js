@@ -4,19 +4,22 @@ const { describe, it, beforeEach, afterEach } = require("node:test")
 const assert = require("node:assert/strict")
 const effects = require("../../ScreenEffects.spoon2/init.js")
 const { effects: known } = require("../../ScreenEffects.spoon2/lib/effects.js")
-const { fakeHs } = require("./fake-hs.js")
+const { fakeHs, FakeImage } = require("./fake-hs.js")
 const { near } = require("./help.js")
+const { seeded } = require("./box.js")
 
 describe("playing an effect", () => {
     let world
     beforeEach(() => {
         world = fakeHs()
         globalThis.hs = world.hs
+        globalThis.HSImage = FakeImage
         effects.emoji = "🎉"
     })
     afterEach(() => {
         effects.stop()
         delete globalThis.hs
+        delete globalThis.HSImage
     })
 
     it("draws on the screen with the keyboard, over everything, and takes no clicks", () => {
@@ -52,7 +55,7 @@ describe("playing an effect", () => {
             assert.equal(world.open().length, 0, name)
             assert.equal(world.waiting(), 0, name)
         }
-        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(11).fill(1))
+        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(13).fill(1))
     })
     it("plays two at once, and each ends at its own time", () => {
         effects.play("confetti").play("confetti").play("rain")
@@ -77,6 +80,61 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 1)
         world.advance(4)
         near(world.animations, [{ at: 0, duration: 8, curve: "linear" }, { at: 3, duration: 0.7, curve: "easeOut" }, { at: 3.7, duration: 2.2, curve: "easeIn" }])
+    })
+    it("draws each emoji once, and lets its picture fall in place of the text", () => {
+        effects.play("emoji", { text: "🍕🍦" })
+        const { elements } = world.canvases[0]
+        assert.equal(new Set(elements.map(({ image }) => image)).size, 2)
+        for (const { type, text, asPicture, frame } of elements) {
+            assert.deepEqual([type, text, asPicture], ["image", undefined, undefined])
+            near(frame.w, frame.h)
+        }
+        // Those on which they were drawn are gone.
+        assert.equal(world.open().length, 1)
+    })
+    it("finds all files of the pictures, and changes them while they run", () => {
+        effects.play("chase")
+        const [dog] = world.canvases[0].elements
+        const seen = new Set()
+        for (let count = 0; count < 30; count++) {
+            world.advance(1 / 15)
+            assert.ok(dog.image.exists, dog.image.path)
+            seen.add(dog.image)
+        }
+        assert.equal(seen.size, 8)
+        assert.equal(dog.file, undefined)
+    })
+    it("tells a scene where the mouse is on the canvas", () => {
+        // Birds that fly over the whole screen, against the same with the mouse in their way
+        const { random } = Math
+        const path = (mouse) => {
+            Object.assign(world.mouse, mouse)
+            Math.random = seeded(1)
+            effects.play("birds", { screen: world.screen(1000, 50, 1800, 1100) })
+            Math.random = random
+            const { elements } = world.canvases.at(-1)
+            world.advance(4)
+            const places = elements.map(({ transformation: { tX, tY } }) => ({ x: tX, y: tY }))
+            effects.stop()
+            return places
+        }
+        const free = path({ x: -5000, y: -5000 })
+        const [bird] = free
+        const shy = path({ x: 1000 + bird.x, y: 50 + bird.y })
+        const nearest = (places) => Math.min(...places.map(({ x, y }) => Math.hypot(x - bird.x, y - bird.y)))
+        assert.equal(nearest(free), 0)
+        assert.ok(nearest(shy) > 60, `${nearest(shy)}`)
+    })
+    it("refuses a time to wait for that it does not know", () => {
+        assert.throws(() => effects.play([{ name: "snow" }, { name: "rain", when: "later" }]), /"later" is not a time to wait for, only middle, end/)
+    })
+    it("lets an effect wait in a scene", () => {
+        effects.play([{ name: "confetti" }, { name: "confetti", when: "end", at: 1 }])
+        world.advance(5)
+        // Confetti is over after 3 seconds.
+        const times = world.animations.map(({ at }) => at)
+        assert.equal(times.length, 4)
+        assert.ok([0, 0.7, 4, 4.7].every((time, index) => Math.abs(times[index] - time) < 0.01), `${times}`)
     })
     it("plays thunder once in a scene, and not in one while it plays", () => {
         const skies = () => world.canvases.at(-1).elements.length
@@ -128,7 +186,7 @@ describe("playing an effect", () => {
         assert.equal(world.open().length, 1)
     })
     it("lets the given text fall, or else the setting", () => {
-        const signs = (index) => [...new Set(world.canvases[index].elements.map(({ text }) => text))]
+        const signs = (index) => [...new Set(world.canvases[index].elements.map(({ image }) => image.of))]
         effects.emoji = "🥳"
         effects.play("emoji").play("emoji", { text: "🍕🍦" })
         assert.deepEqual([signs(0), signs(1)], [["🥳"], ["🍕", "🍦"]])
@@ -140,7 +198,7 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 0)
     })
     it("names the effects when it does not know one", () => {
-        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver, people, banner/)
+        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver, people, protest, chase, banner/)
         assert.throws(() => effects.play("toString"), /no effect/)
         assert.throws(() => effects.play([{ name: "snow" }, { name: "hail" }]), /no effect "hail"/)
         assert.equal(world.canvases.length, 0)
@@ -148,6 +206,6 @@ describe("playing an effect", () => {
     it("has a hotkey action for each effect", () => {
         assert.deepEqual(Object.keys(effects.bindings), Object.keys(known))
         for (const action of Object.values(effects.bindings)) action()
-        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "text", "segments", "segments", "segments", "segments", "segments"])
+        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "image", "segments"])
     })
 })

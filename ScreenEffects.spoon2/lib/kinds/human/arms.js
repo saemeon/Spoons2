@@ -33,4 +33,16 @@ const walk = (phase) => ({ far: [swing(phase), swing(phase) + 18], near: [-swing
 /** @type {Gesture} */
 const wave = (phase) => ({ far: walk(phase).far, near: [112, 160 + 28 * Math.sin(2 * turn(phase))] })
 
-module.exports = { arm, walk, wave }
+/** Both arms up, and down a little with each shout. @type {Gesture} */
+const cheer = (phase) => ({ far: [150 + 10 * Math.sin(2 * turn(phase)), 172], near: [140 + 10 * Math.sin(2 * turn(phase)), 165] })
+
+/** Winds up and throws, in one round. @type {Gesture} */
+const toss = (phase) => {
+    const angle = phase < 0.4 ? 200 + 60 * phase / 0.4 : 260 - 190 * Math.min(1, (phase - 0.4) / 0.25)
+    return { far: [40, 70], near: [angle, angle + 20] }
+}
+
+/** Arms that hang. @type {Gesture} */
+const rest = () => ({ far: [5, 14], near: [-3, 10] })
+
+module.exports = { arm, walk, wave, cheer, toss, rest }

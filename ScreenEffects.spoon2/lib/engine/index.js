@@ -18,6 +18,7 @@ const { SeparationBehavior } = require("./behaviors/separation.js")
 const { AlignmentBehavior } = require("./behaviors/alignment.js")
 const { CohesionBehavior } = require("./behaviors/cohesion.js")
 const { SeekBehavior } = require("./behaviors/seek.js")
+const { FleeBehavior } = require("./behaviors/flee.js")
 
 exports.Vector = Vector
 exports.GameEntity = GameEntity
@@ -32,3 +33,4 @@ exports.SeparationBehavior = SeparationBehavior
 exports.AlignmentBehavior = AlignmentBehavior
 exports.CohesionBehavior = CohesionBehavior
 exports.SeekBehavior = SeekBehavior
+exports.FleeBehavior = FleeBehavior

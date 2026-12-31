@@ -80,7 +80,7 @@ const beaver = {
         walk: { animation: "walk", speed: [150, 180], lasts: [2, 4], next: ["look", "turn", "turn"] },
         look: { animation: "sit", speed: 0, lasts: [1, 2], next: ["walk", "turn"] },
         turn: { animation: "face", speed: 0, lasts: 0.5, next: ["slap"] },
-        slap: { animation: "slap", speed: 0, lasts: 1.2, next: ["stare"] },
+        slap: { animation: "slap", speed: 0, lasts: 1.2, next: ["stare"], tells: { message: "bang", within: 1100, delay: 0.2 } },
         stare: { animation: "face", speed: 0, lasts: [0.5, 1], next: ["walk"] },
     },
 }

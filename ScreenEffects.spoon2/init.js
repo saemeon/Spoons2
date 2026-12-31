@@ -17,9 +17,9 @@
  * // or, from your own code:
  * hs.spoons.use("ScreenEffects", { fn: (spoon) => spoon.play("banner", { text: "Happy Birthday", type: "plane" }) })
  *
- * // or a scene, with the seconds at which each effect starts:
+ * // or a scene, in which confetti comes when the banner is in the middle:
  * hs.spoons.use("ScreenEffects", {
- *     fn: (spoon) => spoon.play([{ name: "banner", text: "Well done" }, { name: "confetti", at: 8 }]),
+ *     fn: (spoon) => spoon.play([{ name: "banner", text: "Well done" }, { name: "confetti", when: "middle" }]),
  * })
  */
 
@@ -46,6 +46,12 @@ const effects = module.exports = {
      */
     banner: "Happy Birthday",
 
+    /**
+     * The slogans of `protest` when `play()` gets no text, with `|` between them.
+     * @type {string}
+     */
+    protest: "More cake!|No Mondays|Free coffee|Longer weekends|Save the naps",
+
     bindings: {
         /** Throws confetti up from the lower corners. */
         confetti: () => play("confetti"),
@@ -67,6 +73,10 @@ const effects = module.exports = {
         beaver: () => play("beaver"),
         /** Lets some people walk along the lower edge, and wave. */
         people: () => play("people"),
+        /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+        protest: () => play("protest"),
+        /** Lets a dog run after a cat. */
+        chase: () => play("chase"),
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
         banner: () => play("banner"),
     },
@@ -76,14 +86,17 @@ const effects = module.exports = {
 
 /**
  * Plays an effect once, or a scene: a list of effects, each with its `name`, its options and `at`,
- * the seconds after which it starts. It throws an error for a name it does not know.
+ * the seconds after which it starts. With `when`, it waits first for the one before it in the list:
+ * `"middle"` until that is in the middle of the screen, `"end"` until it is over. It throws an error
+ * for a name it does not know.
  *
- * The options are `text`, what falls in `"emoji"` or stands on the `"banner"`, in place of the
+ * The options are `text`, what falls in `"emoji"`, stands on the `"banner"` or is
+ * demanded in the `"protest"` (with `|` between the slogans), in place of the
  * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, `band`, whether
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
  * `screen` only.
- * @param {string | { name: string, at?: number, text?: string, type?: string, band?: boolean }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"` or `"banner"`, or a list
+ * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"` or `"banner"`, or a list
  * @param {{ text?: string, type?: string, band?: boolean, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
@@ -94,14 +107,16 @@ function play(what, options = {}) {
             throw new Error(`ScreenEffects: there is no effect "${name}", only ${Object.keys(known).join(", ")}`)
         }
     }
+    const unknown = wanted.find(({ when }) => when !== undefined && when !== "middle" && when !== "end")
+    if (unknown) throw new Error(`ScreenEffects: "${unknown.when}" is not a time to wait for, only middle, end`)
     const screen = options.screen ?? hs.screen.main()
     if (!screen) return effects
 
     const { x, y, w, h } = screen.fullFrame
     const allowed = wanted.filter(({ name }, index) => !ALONE.includes(name) || !(isPlaying(name) || wanted.slice(0, index).some((each) => each.name === name)))
-    const act = scene(allowed.map(({ name, at, text, type, band }) => {
+    const act = scene(allowed.map(({ name, at, when, text, type, band }) => {
         const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type, band })
-        return { ...cast, at }
+        return { ...cast, at, when }
     }), { w, h })
     if (!act.elements.length) return effects
 

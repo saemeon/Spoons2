@@ -35,4 +35,9 @@ const BODIES = {
     child: { size: 1, legs: 0.8, head: 1.25, hair: ["short", "tail", "long"], hairColors: COLORS, clothes: ["trousers", "dress"] },
 }
 
-module.exports = { BODIES, HAIR, HEAD, EYE, TORSO }
+/** @type {Corner[]} */
+const HELMET = [[-10, -88], [-10, -98], [0, -106], [10, -102], [13, -94], [5, -93], [-1, -91], [-5, -84]]
+/** @type {Corner[]} */
+const VISOR = [[3, -103], [12, -99], [15, -92], [8, -95]]
+
+module.exports = { BODIES, HELMET, VISOR, HAIR, HEAD, EYE, TORSO }

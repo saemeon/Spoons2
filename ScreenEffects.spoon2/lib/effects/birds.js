@@ -19,6 +19,8 @@ function birds(size, random) {
     const facing = random() < 0.5 ? 1 : -1
     const height = h * between(random, 0.2, 0.6)
     const target = new Vector()
+    // Far away until the scene knows where the mouse is
+    const pointer = new Vector(-1e6, -1e6)
     const actors = many(Math.floor(between(random, 25, 40)), () => {
         const [x, y] = [between(random, -400, -60), height + between(random, -130, 130)]
         return new Actor(bird, { x: facing > 0 ? x : w - x, y, facing, target }, random)
@@ -29,8 +31,8 @@ function birds(size, random) {
     const angle = between(random, -0.5, 0.5)
     const away = random() < 0.7 ? facing : -facing
     const exit = new Vector(w / 2 + away * 20 * w * Math.cos(angle), h / 2 - 20 * w * Math.abs(Math.sin(angle)))
-    const route = flock(actors, target, [...many(2 + Math.floor(random() * 2), inSight), exit])
-    return { actors, others: [route] }
+    const route = flock(actors, target, [...many(2 + Math.floor(random() * 2), inSight), exit], pointer)
+    return { actors, others: [route], pointer }
 }
 
 module.exports = birds

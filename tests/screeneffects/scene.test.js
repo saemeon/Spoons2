@@ -3,6 +3,7 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { scene, worldOn, TICK, LIMIT } = require("../../ScreenEffects.spoon2/lib/scene.js")
+const { Vector } = require("../../ScreenEffects.spoon2/lib/engine/index.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
 const { effects } = require("../../ScreenEffects.spoon2/lib/effects.js")
 const { SIZE, always, near, inSight } = require("./help.js")
@@ -81,6 +82,24 @@ describe("a scene", () => {
         const end = run(scene([{ at: 1, actors: [stands] }], SCREEN)).at(-1).now
         assert.ok(end > LIMIT + 1 - TICK && end < LIMIT + 1 + 2 * TICK, `${end}`)
     })
+    it("lets an entry wait until the one before is in the middle", () => {
+        const act = scene([{ actors: [walker(600)] }, { when: "middle", at: 1, parts: [part("a")] }], SCREEN)
+        const [{ now }] = run(act).filter(({ changes }) => changes.some(({ attributes }) => attributes.has(2)))
+        // From 600 to 840 with 100 a second, then 1 second, and half a second until the part has its step
+        assert.ok(now > 3.9 - TICK && now < 3.9 + 2 * TICK, `${now}`)
+    })
+    it("lets an entry wait until the one before is over, also when that never gets to the middle", () => {
+        for (const when of /** @type {const} */ (["middle", "end"])) {
+            const steps = run(scene([{ parts: [part("a")] }, { when, parts: [part("b")] }, { when, parts: [part("c")] }], SCREEN))
+            near(steps.filter(({ changes }) => changes.length).map(({ now }) => now), [0.5, 1.6 + 0.5, 2 * 1.6 + 0.5])
+        }
+    })
+    it("takes the actors of an entry out of the world when it is over", () => {
+        const [gone, stays] = [runner(1900), walker(500)]
+        const act = scene([{ actors: [gone] }, { actors: [stays] }], SCREEN)
+        for (let tick = 1; tick <= 15; tick++) act.next(tick * TICK + 1e-6)
+        assert.deepEqual([gone.manager, stays.manager === null], [null, false])
+    })
     it("shows nothing of an effect before its time", () => {
         for (const name of ["confetti", "fireworks", "snow", "rain", "thunder", "emoji"]) {
             const { parts } = effects[name](SIZE, seeded(3), { text: "🎉" })
@@ -90,7 +109,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, horses: {}, beaver: {}, people: {}, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, horses: {}, beaver: {}, people: {}, chase: {}, protest: { text: "Yes!|More cake" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -114,7 +133,9 @@ describe("the effects with actors", () => {
                     }
                 }
                 assert.ok(isInMiddle, "never came")
-                assert.ok(![...last].some(([index, values]) => isSeen(values, index)), "ends in sight")
+                // What was thrown lies there until the end.
+                const lying = cast.actors.filter((one) => "thrower" in one).length
+                assert.ok(![...last].some(([index, values]) => index < act.elements.length - lying && isSeen(values, index)), "ends in sight")
                 assert.ok(steps.at(-1).now < LIMIT, "stayed until the limit")
             }
         })
@@ -130,6 +151,85 @@ describe("the effects with actors", () => {
             assert.ok(Math.max(...nearest) < 130, `${Math.max(...nearest)} is too far`)
             assert.ok(mean > 30 && mean < 80, `${mean} on average`)
         }
+    })
+})
+
+describe("birds that are frightened", () => {
+    it("fly away from the beaver that slaps its tail", () => {
+        const [cast, animal] = [effects.birds(SCREEN, seeded(2), { text: "" }), effects.beaver(SCREEN, seeded(1), { text: "" })]
+        const act = scene([cast, animal], SCREEN)
+        const [beaver] = animal.actors
+        for (let tick = 1; tick <= 30; tick++) act.next(tick * TICK + 1e-6)
+        const mean = () => cast.actors.reduce((sum, { position }) => sum + position.distanceTo(beaver.position), 0) / cast.actors.length
+        beaver.position.copy(new Vector(cast.actors[0].position.x, 1090))
+        beaver.mind.changeTo("slap")
+        const before = mean()
+        for (let tick = 31; tick <= 37; tick++) act.next(tick * TICK + 1e-6)
+        const startled = cast.actors.filter(({ mind }) => mind.in("startled"))
+        assert.ok(startled.length > cast.actors.length / 2, `${startled.length} of ${cast.actors.length}`)
+        assert.ok(mean() > before + 50, `${before} to ${mean()}`)
+    })
+})
+
+describe("a protest", () => {
+    /** Plays one, and gives what each step shows. */
+    const watch = (look, text = "Yes!|More cake") => {
+        const cast = effects.protest(SCREEN, seeded(4), { text })
+        const act = scene([cast], SCREEN)
+        const missiles = cast.actors.filter((one) => "thrower" in one)
+        const police = missiles[0].targets
+        const people = cast.actors.filter((one) => !missiles.includes(one) && !police.includes(one))
+        for (let tick = 1, again = 0; again !== null; tick++) {
+            again = act.next(tick * TICK + 1e-6).again
+            look({ people, police, missiles, now: tick * TICK })
+        }
+        return { people, police, missiles }
+    }
+
+    it("has slogans on its signs, and none without a text", () => {
+        const texts = ({ people }) => new Set(people.flatMap(({ sprite }) => sprite.look.limbs.flatMap(({ name, text }) => name === "slogan" ? [text] : [])))
+        assert.deepEqual([...texts(watch(() => {}))].sort(), ["More cake", "Yes!"])
+        assert.equal(texts(watch(() => {}, " | ")).size, 0)
+        assert.throws(() => effects.protest(SCREEN, seeded(4), { text: `ok|${"x".repeat(25)}` }), /at most 24 letters/)
+    })
+    it("keeps people and police apart, until the police go back and the people march on", () => {
+        let least = Infinity
+        const { people, police } = watch(({ people, police }) => {
+            for (const one of people) for (const other of police) least = Math.min(least, one.position.distanceTo(other.position))
+        })
+        assert.ok(least > 200, `${least}`)
+        const side = (all) => new Set(all.map(({ position }) => position.x > 900))
+        assert.equal(side([...people, ...police]).size, 1)
+    })
+    it("lets things fly to the police, who raise their shields in time, and then lie on the ground", () => {
+        let [hits, misses] = [0, 0]
+        const before = new Map()
+        let mostInAir = 0
+        const { missiles } = watch(({ police, missiles }) => {
+            // The two who throw have one in the air each, at most.
+            mostInAir = Math.max(mostInAir, missiles.filter(({ state }) => state === "flies").length)
+            for (const one of missiles) {
+                const facing = Math.sign(police[0].position.x - one.thrower.position.x)
+                if (before.get(one) === "flies" && one.state === "falls" && facing * one.velocity.x > 0) {
+                    // They are gone, so it flies on.
+                    misses += 1
+                    assert.ok(Math.abs(one.position.x - police[0].position.x) > 76)
+                } else if (before.get(one) === "flies" && one.state === "falls") {
+                    hits += 1
+                    assert.ok(police.every(({ mind }) => mind.in("raise")))
+                    // It bounces within a tick, so it is near the place of the hit: 38 before the feet, 95 up.
+                    assert.ok(Math.abs(Math.abs(one.position.x - police[0].position.x) - 38) < 30)
+                    assert.ok(Math.abs(police[0].position.y - 95 - one.position.y) < 30)
+                }
+                before.set(one, one.state)
+            }
+        })
+        assert.ok(hits >= 4, `${hits}`)
+        assert.equal(mostInAir, 2)
+        const down = missiles.filter(({ state }) => state === "lies")
+        assert.equal(down.length, hits + misses)
+        assert.ok(misses > 0)
+        assert.ok(down.every(({ position }) => position.y === 1100 - 8 - 8))
     })
 })
 
