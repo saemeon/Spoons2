@@ -626,3 +626,6 @@ Taken with `npm run test:screen -- readme`, which now takes a picture of its men
 ## [2026-12-31] done | The disco is on the beat more often, 0.15.0
 All hits together tell exactly where a beat can be, but often as well between two beats, on a cymbal. The listener now also gives the middle sounds alone (560 to 2800 Hz: snares, claps), and they choose among four places in a beat. Of the 320 mixes, 286 have the beat within 40 ms, 251 before. The bass, all sounds with equal weight, and the change from bass drum to snare were no better.
 `soundDelay` is for a loudspeaker that plays later than the Mac. The Mac does not tell how late that is, so the owner sets it by eye.
+
+## [2026-12-31] done | The races have a finish, 0.16.0
+A post comes up from the ground and sees whose nose is first over the line (`actors/finish.js`). It shows the number, throws confetti, and the cup flies to the winner: that is the `Prop` that people use for presents, so a jockey takes it into the hand and a greyhound into the mouth. The engine did not change.
