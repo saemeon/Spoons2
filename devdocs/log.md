@@ -580,3 +580,6 @@ The owner held `s` in the demo of KeyPanel 0.4.1 with an empty TextEdit document
 
 ## [2026-12-31] done | A chooser gets its letters after `pause()`
 The owner opened `demo("guide")` of KeyPanel 0.4.1, paused, with an `hs.chooser` over it: a typed `n`, which is also the key of a tile, appeared in the search field. Whether Escape then closed the chooser first and the panel after `resume()` was asked for, but not reported.
+
+## [2026-12-31] done | First version of KeyPanel
+Closed by the owner ("Yes, close it") at KeyPanel 0.4.1. The owner saw both looks in the app and named no change to them; a held key and a chooser after `pause()` work there. `npm test`: 1207 of 1207 tests pass, for all Spoons. Not tried in the app: a click beside the panel, and light and dark each on purpose.

@@ -3,7 +3,6 @@ Small, reusable Spoons for Hammerspoon 2.
 
 ## In progress
 - [ ] [First version of RichChooser](#first-version-of-richchooser) (owner)
-- [ ] [First version of KeyPanel](#first-version-of-keypanel) (owner)
 - [ ] [First version of CanvasElements](#first-version-of-canvaselements) (owner)
 - [ ] [First version of VoiceInput](#first-version-of-voiceinput) (owner)
 - [ ] [First version of ScreenEffects](#first-version-of-screeneffects) (owner)
@@ -102,16 +101,6 @@ done when: the owner has seen the demo in the app and settled the name (owner)
 - [x] the name: `CanvasElements`
 
 ### KeyPanel
-
-#### First version of KeyPanel
-done when: the owner has used the demo in both looks and says what to change (owner)
-- [x] tiles, keys, highlight, mouse, delay, looks `tiles` and `guide`, light and dark
-- [x] the owner tried the demo of 0.2.0 in the app: it looks right (2026-12-31)
-- [x] 0.2.0: sharp symbols, keys that wait until they are let go, `pause()` and `resume()`
-- [x] seen in the app: a held key that closes the panel types nothing into the app in front
-- [x] seen in the app: a chooser gets its letters after `pause()`
-- [x] a letter without a tile does nothing
-- [x] levels and key sequences stay outside the Spoon
 
 #### CommandLayer draws with KeyPanel
 done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/keypanel.js` is only an adapter
