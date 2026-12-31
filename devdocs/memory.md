@@ -18,3 +18,5 @@
 - The canvas has the largest size the panel can get; only what is drawn on it changes. So nothing is resized while typing.
 - A click on a canvas with `clickActivating(false)` leaves the keyboard with the field.
 - `imageFromCanvas` draws a grey veil when an app icon is in it. The screen does not.
+- `hs.task` drops a piece of output that ends in the middle of a UTF-8 character. A program of ours prints ASCII.
+- `hs.task` can call `onTermination` from inside `start()`, when the program cannot be started.

@@ -4,9 +4,11 @@ Small, reusable Spoons for Hammerspoon 2.
 ## In progress
 - [ ] [First version of RichChooser](#first-version-of-richchooser) (owner)
 - [ ] [First version of KeyPanel](#first-version-of-keypanel) (owner)
+- [ ] [First version of VoiceInput](#first-version-of-voiceinput) (owner)
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
 - [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
+- [ ] [CommandLayer listens with VoiceInput](#commandlayer-listens-with-voiceinput)
 - [ ] [Publish the collection](#publish-the-collection) (owner)
 ## Review
 ## Ideas
@@ -101,3 +103,15 @@ done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/key
 - [x] `escape: false` in KeyPanel 0.3.0, since CommandLayer has that key as a hotkey while it is open
 - [x] CommandLayer copies 0.3.0 and uses the option (its commit 04bb2c1)
 - [ ] the width of the border as a value of the look; CommandLayer replaces the layer `panel` for it
+
+### VoiceInput
+
+#### First version of VoiceInput
+done when: the owner has spoken to the demo and says what to change (owner)
+- [x] listening, live text, other readings, languages, the build, a display to replace, finish and cancel
+- [ ] try in the app, with the microphone: `demo()`, a held key, escape, a pause, a refused microphone, a reload while it listens
+- [ ] how the display looks on the screen
+
+#### CommandLayer listens with VoiceInput
+done when: its plugin `voice` uses a copy of the Spoon, and `lib/listen.swift` is gone there
+- [ ] the owner agrees to the proposal in `devdocs/voiceinput.md`

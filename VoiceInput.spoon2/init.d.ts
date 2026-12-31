@@ -1,0 +1,114 @@
+/**
+ * Listens to one sentence and gives back its text, with other readings of what was said. It can
+ * listen for several languages at once, and keeps the one that it is surest of. A small display at
+ * the lower edge of the screen shows what it hears; you can switch it off or draw your own.
+ *
+ * It is a building block for a config or another Spoon: what the text means is up to you. The app
+ * in front stays in front. Your voice stays on this Mac: the Spoon stores no sound and opens no
+ * connection, and Apple says that the recognisers it uses send no sound to its servers.
+ *
+ * It needs macOS 26, and once the Xcode command line tools (`xcode-select --install`): the part
+ * that listens is a small Swift program, which `build()` makes on your Mac in some seconds.
+ *
+ * ### What macOS asks for
+ *
+ * - **Microphone**, at the first listening, on behalf of Hammerspoon 2, which starts the program.
+ *   If you refuse, `onError` says so. You can change it in System Settings, Privacy & Security,
+ *   Microphone. The microphone is on only while it listens.
+ * - **Speech recognition**: nothing. macOS asks that for an older part of its Speech library, which
+ *   can send sound to Apple. This Spoon does not use that part.
+ *
+ * ### Languages
+ *
+ * A language needs its model on your Mac. macOS has it when the language is one of Dictation in
+ * System Settings, Keyboard. For a language that is missing, `onError` names those that are there.
+ *
+ * @example
+ * hs.spoons.use("VoiceInput", {
+ *     fn: async (spoon) => {
+ *         await spoon.build()
+ *         // Hold the keys, speak, and let them go.
+ *         let listening
+ *         const press = () => {
+ *             listening = spoon.listen({
+ *                 languages: ["en_US"],
+ *                 silence: 0,
+ *                 onResult: ({ text }) => hs.ui.alert(text || "Nothing heard").show(),
+ *                 onError: (message) => hs.ui.alert(message).show(),
+ *             })
+ *         }
+ *         hs.hotkey.bind(["cmd", "alt"], "v", press, () => listening?.finish())
+ *     },
+ * })
+ *
+ * // or, to try it once:
+ * hs.spoons.use("VoiceInput", { fn: (spoon) => spoon.demo() })
+ */
+declare const _exports: {
+    isBuilt: typeof isBuilt;
+    build: typeof build;
+    listen: typeof listen;
+    demo: typeof demo;
+    shutdown: typeof shutdown;
+};
+export = _exports;
+import { listen as startListening, stopAll } from "./lib/listening.js";
+/**
+ * Whether the program that listens is there. After an update of this Spoon it may have to be built
+ * again.
+ * @returns {boolean} False when `build()` has work to do
+ */
+declare function isBuilt(): boolean;
+/**
+ * Builds the program that listens, into `~/Library/Caches/VoiceInput`. It takes some seconds the
+ * first time, and does nothing when the program is there.
+ * @returns {Promise<void>} Rejects with the reason when it cannot be built, such as missing tools
+ */
+declare function build(): Promise<void>;
+/**
+ * Listens to one sentence. A listening that still runs is cancelled first.
+ *
+ * **How it listens:**
+ * - `languages`: such as `["en_US", "de_CH"]`. All are listened for at once
+ * - `silence`: it finishes when nothing new was heard for so many seconds, but not before the
+ *   first word. 0 waits for `finish()`. A function is asked again and again, for a pause that may
+ *   be longer while a key is held
+ * - `longest`: the seconds after which it finishes in any case
+ * - `escape`: `false` leaves the escape key alone, for a program that has it as a hotkey and calls
+ *   `cancel()` itself
+ * - `display`: `false` for none, or a function that returns your own, `{ show(state), remove() }`.
+ *   `state` is `{ phase, text }`, and `phase` is `"starting"`, `"listening"` (the microphone is on)
+ *   or `"finishing"`
+ *
+ * **What it calls:**
+ * - `onText(text)`, with all that was heard so far, each time that changes
+ *
+ * and then one of these, once:
+ * - `onResult({ text, guesses })`. `guesses` are other readings, best first. The text is empty when
+ *   nothing was heard
+ * - `onError(message)`
+ * - `onCancel()`, after escape, `cancel()` or another `listen()`
+ *
+ * It throws for an unknown option, and when the program is not built yet. A callback or display
+ * that throws later is named in the console, and the rest goes on.
+ * @param {Record<string, any>} [options] How it listens and what it calls
+ * @returns {ReturnType<typeof startListening>} The listening: `finish()`, `cancel()`, `text` and `isListening`
+ */
+declare function listen(options?: Record<string, any>): ReturnType<typeof startListening>;
+/**
+ * Builds the program if needed, listens once and shows the text.
+ * @param {Record<string, any>} [options] Options put over those of the demo
+ * @returns {Promise<ReturnType<typeof startListening>>} The listening
+ */
+declare function demo(options?: Record<string, any>): Promise<ReturnType<typeof startListening>>;
+/**
+ * Ends a running listening, removes the display and frees escape. Called by Hammerspoon 2 when your
+ * config is reloaded or it quits.
+ */
+declare function shutdown(): void;
+
+// Adds VoiceInput to hs.spoons, for configs written in TypeScript. Generated by tools/build.js.
+declare global {
+    interface HSSpoons { "VoiceInput": HSSpoonOf<typeof _exports> }
+    namespace hs.spoons { const VoiceInput: HSSpoons["VoiceInput"] }
+}

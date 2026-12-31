@@ -106,3 +106,19 @@ The Command Layer session asked for it, with the owner's yes. CommandLayer has e
 ## [2026-12-31] done | Ready to be published
 RichChooser 0.5.0 and KeyPanel 0.3.0 are merged into main; 0.5.1 and 0.3.1 only add documentation: every size, colour, part and layer of a look. The repository on GitHub is public, with Pages and the topic `hammerspoon2-spoon`, and empty until the owner pushes.
 Checked against the rules of awesome-hs2 (read 2026-12-31): the layout fits. Its nearest neighbours of KeyPanel are `hs_menu-gt` and `GridCraft`; it lists no other building block for a chooser.
+
+## [2026-12-31] decision | VoiceInput is a Spoon of its own, taken out of CommandLayer
+The owner asked for it. It gives a text and its other readings; what they mean stays with whoever uses it. The end after a pause and the longest time are in the Spoon, since a config without a held key needs them; the matching is not. No entry of awesome-hs2 has the name or listens to speech (read 2026-12-31). `hs.speech` speaks, so the name says input.
+
+## [2026-12-31] decision | The program is named after its sources
+CommandLayer compares dates to see whether the listener is old. An installed update can have files older than the last build, and then the old program would run on. So the name has a hash of the sources. Old programs stay in `~/Library/Caches/VoiceInput`, about 0.2 MB each: a copy of the Spoon in another version may still use them.
+
+## [2026-12-31] finding | Hammerspoon drops output that is cut in the middle of a character
+`HSTask.swift` (2.0.1) reads what is there and leaves out a piece that is not whole UTF-8. A long result with umlauts could be lost so. The program prints ASCII only, with `\u00fc` for ü. Read in the source, not seen to happen.
+
+## [2026-12-31] finding | No sound leaves the Mac, by Apple's word and our code
+Our Swift code writes no file and opens no connection. Apple's page "Asking permission to use speech recognition" says that the transcriber modules of `SpeechAnalyzer` send no voice to its servers, and that the permission for speech recognition is only for `SFSpeechRecognizer`, which we do not use. For `DictationTranscriber` alone Apple says only that it uses the models that work on the device. The traffic of macOS was not measured.
+
+## [2026-12-31] done | VoiceInput 0.1.0, not yet tried in the app
+The Swift part is CommandLayer's, split into five files. Old and new gave the same last line in five runs on three sound files made with `say` (English, Swiss German, both at once), and the same error for a missing language. A build took 3 and 6 seconds.
+Unit tests: 275 of 275, 42 of them new. Of 45 deliberate mistakes in the code, the tests caught all, two of them only after the tests were made stricter. The microphone, the display on the screen and the keys in the app are not tried.

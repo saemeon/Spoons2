@@ -32,7 +32,7 @@ You need [Node.js](https://nodejs.org) 22 or later. Run `npm install` once, then
 | `npm run readme` | Updates the list of Spoons below |
 | `npm run docs` | Builds the documentation into `_site/` |
 
-How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md).
+How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [VoiceInput](devdocs/voiceinput.md).
 
 The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). [MIT licence](LICENSE).
 
@@ -46,6 +46,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | --- | --- | --- |
 | [KeyPanel](#keypanel) | 0.3.1 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [RichChooser](#richchooser) | 0.5.1 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
+| [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 
 ### KeyPanel
 
@@ -110,5 +111,43 @@ hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.d
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/RichChooser.html) · [Source](RichChooser.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+### VoiceInput
+
+Listens to one sentence and gives back its text, with other readings of what was said. It can
+listen for several languages at once, and keeps the one that it is surest of. A small display at
+the lower edge of the screen shows what it hears; you can switch it off or draw your own.
+
+It is a building block for a config or another Spoon: what the text means is up to you. The app
+in front stays in front. Your voice stays on this Mac: the Spoon stores no sound and opens no
+connection, and Apple says that the recognisers it uses send no sound to its servers.
+
+It needs macOS 26, and once the Xcode command line tools (`xcode-select --install`): the part
+that listens is a small Swift program, which `build()` makes on your Mac in some seconds.
+
+```js
+hs.spoons.use("VoiceInput", {
+    source: "saemeon/Spoons2",
+    fn: async (spoon) => {
+        await spoon.build()
+        // Hold the keys, speak, and let them go.
+        let listening
+        const press = () => {
+            listening = spoon.listen({
+                languages: ["en_US"],
+                silence: 0,
+                onResult: ({ text }) => hs.ui.alert(text || "Nothing heard").show(),
+                onError: (message) => hs.ui.alert(message).show(),
+            })
+        }
+        hs.hotkey.bind(["cmd", "alt"], "v", press, () => listening?.finish())
+    },
+})
+
+// or, to try it once:
+hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo() })
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/VoiceInput.html) · [Source](VoiceInput.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 <!-- END SPOONS -->
