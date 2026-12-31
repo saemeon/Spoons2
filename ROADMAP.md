@@ -76,7 +76,8 @@ done when: the owner has used the demo in both looks and says what to change (ow
 
 #### CommandLayer draws with RichChooser
 done when: a presenter in CommandLayer draws its lists with RichChooser, and the setting switches back
-- [ ] a script that copies a version into CommandLayer and records the commit
+- [x] a presenter in CommandLayer 0.123.0, chosen with `quickOpen.presenter`; it uses the loaded Spoon, so no script copies a version
+- [ ] see in the app that the launcher opens without a message about tab, with RichChooser 0.18.1
 
 #### Requests to Hammerspoon
 done when: each is proposed or dropped (owner)

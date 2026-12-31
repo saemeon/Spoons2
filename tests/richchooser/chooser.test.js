@@ -100,11 +100,25 @@ describe("a chooser", () => {
     })
     it("takes a completion with tab, which is free without one", () => {
         const chooser = create({ rows: many(2), hint: () => "Safari" }).show()
-        assert.equal(world.keys.tab.enabled, false)
+        assert.equal(world.keys.tab, undefined)
         world.native.type("sa")
         assert.equal(world.keys.tab.enabled, true)
         world.keys.tab.pressed()
-        assert.deepEqual([chooser.text, world.native.query, world.keys.tab.enabled], ["safari", "safari", false])
+        assert.deepEqual([chooser.text, world.native.query, world.keys.tab], ["safari", "safari", undefined])
+    })
+    it("asks for no tab at opening without a completion, and works when somebody else has it", () => {
+        const { bind } = globalThis.hs.hotkey
+        const asked = []
+        globalThis.hs.hotkey.bind = (mods, name, ...rest) => { asked.push(name); return name === "tab" ? null : bind(mods, name, ...rest) }
+        try {
+            const chooser = create({ rows: many(2), hint: () => "Safari" }).show()
+            assert.ok(!asked.includes("tab"))
+            world.native.type("sa")
+            chooser.refresh()
+            assert.deepEqual([asked.filter((name) => name === "tab").length, chooser.isVisible, chooser.text], [1, true, "sa"])
+        } finally {
+            globalThis.hs.hotkey.bind = bind
+        }
     })
     it("moves by a page, and stops at the ends", () => {
         const chooser = create({ rows: many(30) }).show()
@@ -294,7 +308,7 @@ describe("the footer's keys", () => {
     it("leave Return to the field", () => {
         const picked = []
         create({ rows: many(1), footer: { buttons: [{ id: "open", label: "Open", keys: ["↩"] }] }, onPick: (row) => picked.push(row.label) }).show()
-        assert.deepEqual(Object.keys(world.keys).sort(), ["pagedown", "pageup", "tab"])
+        assert.deepEqual(Object.keys(world.keys).sort(), ["pagedown", "pageup"])
         world.native.press("return")
         assert.deepEqual(picked, ["row 0"])
     })
@@ -484,7 +498,7 @@ describe("options for the behaviour", () => {
         world.keys["ctrl+j"].pressed()
         assert.ok(world.texts.includes("x"))
         create({ rows: many(1), actions: () => ["x"], actionsButton: { keys: [] } }).show()
-        assert.deepEqual(Object.keys(world.keys).sort(), ["pagedown", "pageup", "tab"])
+        assert.deepEqual(Object.keys(world.keys).sort(), ["pagedown", "pageup"])
     })
     it("scroll by the points that are given", () => {
         const top = () => world.canvas.elements.find((one) => one.text === "row 1").frame.y
@@ -611,7 +625,7 @@ describe("any order of what a person does", () => {
                 down: () => world.native.press("down"),
                 up: () => world.native.press("up"),
                 page: () => pick([world.keys.pageup, world.keys.pagedown]).pressed(),
-                tab: () => { if (world.keys.tab.enabled) world.keys.tab.pressed() },
+                tab: () => { world.keys.tab?.pressed() },
                 refresh: () => { size = Math.floor(next() * 40); chooser.refresh() },
                 move: () => world.mouse("mouseMove", next() * 800, next() * 700),
                 select: () => chooser.select(Math.floor(next() * 50) - 5),

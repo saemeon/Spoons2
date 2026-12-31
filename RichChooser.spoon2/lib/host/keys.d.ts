@@ -14,7 +14,10 @@ declare function takeKeys({ onPage, onTab, onEscape, onWrap }: {
     onEscape: () => void;
     onWrap: (direction: -1 | 1) => void;
 }): {
-    /** Tab is only ours while there is a completion to take. */
+    /**
+     * Tab is only ours while there is a completion to take. When somebody else has it, it is asked for
+     * once for each completion, since Hammerspoon reports every refusal.
+     */
     setTab(on: any): void;
     /** Escape is only ours while the menu is open. Otherwise it closes the native field. */
     setEscape(on: any): void;

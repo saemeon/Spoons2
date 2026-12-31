@@ -159,7 +159,7 @@ describe("the keys", () => {
     it("are given back, and tab is only taken when asked for", () => {
         const pages = []
         const keys = takeKeys({ onPage: (direction) => pages.push(direction), onTab() {} })
-        assert.equal(world.keys.tab.enabled, false)
+        assert.equal(world.keys.tab, undefined)
         keys.setTab(true)
         assert.equal(world.keys.tab.enabled, true)
         world.keys.pagedown.pressed()
@@ -167,6 +167,20 @@ describe("the keys", () => {
         assert.deepEqual(pages, [1, -1])
         keys.release()
         assert.deepEqual(world.keys, {})
+    })
+    it("ask for tab once for each completion, also when somebody else has it", () => {
+        const other = globalThis.hs.hotkey.bind([], "tab", () => {}, null)
+        const keys = takeKeys({ onPage() {}, onTab() {} })
+        const before = world.bound
+        keys.setTab(false)
+        assert.equal(world.bound, before)
+        keys.setTab(true)
+        keys.setTab(true)
+        assert.equal(world.bound, before + 1)
+        keys.setTab(false)
+        keys.release()
+        assert.equal(world.keys.tab, other)
+        other.destroy()
     })
 })
 

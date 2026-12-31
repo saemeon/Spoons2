@@ -14,7 +14,9 @@ function takeKeys({ onPage, onTab, onEscape, onWrap }) {
         hs.eventtap.bindHotkey([], "pageup", () => onPage(-1), null),
         hs.eventtap.bindHotkey([], "pagedown", () => onPage(1), null),
     ]
-    const tab = hs.hotkey.bind([], "tab", onTab, null)
+    let wantsTab = false
+    /** @type {HSHotkey | null} */
+    let tab = null
     /** @type {HSHotkey | null} */
     let escape = null
     /** @type {Record<string, HSEventTapHotkey | null>} */
@@ -24,12 +26,16 @@ function takeKeys({ onPage, onTab, onEscape, onWrap }) {
         if (ends[name]) hs.eventtap.removeHotkey(ends[name])
         ends[name] = on ? hs.eventtap.bindHotkey([], name, () => onWrap(direction), null) : null
     }
-    tab?.disable()
     return {
-        /** Tab is only ours while there is a completion to take. */
+        /**
+         * Tab is only ours while there is a completion to take. When somebody else has it, it is asked for
+         * once for each completion, since Hammerspoon reports every refusal.
+         */
         setTab(on) {
-            if (on) tab?.enable()
-            else tab?.disable()
+            if (on === wantsTab) return
+            wantsTab = on
+            tab?.destroy()
+            tab = on ? hs.hotkey.bind([], "tab", onTab, null) : null
         },
         /** Escape is only ours while the menu is open. Otherwise it closes the native field. */
         setEscape(on) {
