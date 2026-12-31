@@ -1,5 +1,6 @@
 declare const _exports: {
     LETTERS: string;
+    OTHERS: string[];
     assign: typeof assign;
 };
 export = _exports;

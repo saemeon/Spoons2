@@ -4,7 +4,7 @@
 "use strict"
 
 const geometry = require("./geometry.js")
-const { LETTERS } = require("./keys.js")
+const { LETTERS, OTHERS } = require("./keys.js")
 const { checkOptions, checkContent } = require("./options.js")
 const { compose } = require("./layers/index.js")
 const { createGuard } = require("./report.js")
@@ -21,6 +21,12 @@ const { tint } = require("./host/tint.js")
  * @type {Set<{ hide: () => any, dismiss: (reason: string) => void }>}
  */
 const opened = new Set()
+
+const MOVES = ["left", "right", "up", "down"]
+const KEYS = [...LETTERS, ...OTHERS]
+
+/** Whether a pick of this row leaves the panel open. */
+const stays = (row) => Boolean(row.stay || row.leads)
 
 const systemAppearance = () => hs.hostinfo.interfaceStyle() === "dark" ? "dark" : "light"
 
@@ -40,8 +46,9 @@ function create(options) {
     model.update({ title: options.title, lines: options.lines, rows: options.rows })
 
     /**
-     * Everything that exists only while it is open.
-     * @type {{ look: any, screen: any, places: ReturnType<typeof geometry.measure>, surface: ReturnType<typeof createSurface>, keys?: ReturnType<typeof takeKeys>, clicks?: ReturnType<typeof watchClicks>, waiting?: HSTimer | null, pressed: number } | null}
+     * Everything that exists only while it is open. `pressed` is the tile where the mouse went
+     * down, and `down` the key that does something once it is let go.
+     * @type {{ look: any, screen: any, places: ReturnType<typeof geometry.measure>, surface: ReturnType<typeof createSurface>, keys?: ReturnType<typeof takeKeys>, clicks?: ReturnType<typeof watchClicks>, waiting?: HSTimer | null, pressed: number, paused: boolean, down: { key: string, row?: any } | null } | null}
      */
     let open = null
 
@@ -69,14 +76,53 @@ function create(options) {
         const row = model.state.rows[index]
         if (!open || !row || row.enabled === false) return
         const moved = model.select(index)
-        if (!row.stay && !row.leads) release()
+        if (!stays(row)) release()
         else if (moved) draw()
         call("onPick", row)
     }
 
-    function onLetter(letter, held) {
-        const index = model.find(letter)
-        if (!held || model.state.rows[index]?.repeat) pick(index)
+    // What closes the panel waits until the key is let go. If the keys were given back while it is
+    // still down, it would go on repeating in the app in front.
+
+    function onDown(key) {
+        if (!open) return
+        open.down = null
+        if (MOVES.includes(key)) {
+            onMove(key)
+            return
+        }
+        if (key === "escape" || key === "delete") {
+            open.down = { key }
+            return
+        }
+        const index = key === "return" ? model.state.selected : model.find(key)
+        const row = model.state.rows[index]
+        if (!row || row.enabled === false) return
+        if (stays(row)) {
+            pick(index)
+            return
+        }
+        open.down = { key, row }
+        if (model.select(index)) draw()
+    }
+
+    function onUp(key) {
+        const down = open?.down
+        if (!open || down?.key !== key) return
+        open.down = null
+        if (key === "escape") dismiss("escape")
+        else if (key === "delete") onBack()
+        else if (model.isHighlighted(down.row)) pick(model.state.selected)
+    }
+
+    function onHeld(key) {
+        if (MOVES.includes(key)) {
+            onMove(key)
+            return
+        }
+        const index = model.find(key)
+        const row = model.state.rows[index]
+        if (row?.repeat && stays(row)) pick(index)
     }
 
     function onMove(direction) {
@@ -92,7 +138,7 @@ function create(options) {
     }
 
     function onMouse(message, x, y) {
-        if (!open) return
+        if (!open || open.paused) return
         const index = geometry.at(open.places, x, y)
         if (message === "mouseDown") open.pressed = index
         if (message !== "mouseUp") return
@@ -110,15 +156,25 @@ function create(options) {
 
     // --- Opening and closing
 
+    function listen() {
+        if (!open) return
+        open.keys = takeKeys(KEYS, { onDown, onHeld, onUp })
+        open.clicks = watchClicks(onClick)
+    }
+
+    function stopListening() {
+        open?.clicks?.release()
+        open?.keys?.release()
+    }
+
     function start() {
         const screen = (call("screen") ?? hs.screen.main())?.frame
         if (!screen) throw new Error("KeyPanel: there is no screen")
         const look = lookFor(options.appearance ?? systemAppearance())
         const places = geometry.measure(model.state, look, screen)
-        open = { look, screen, places, surface: createSurface(places.canvas, onMouse), pressed: -1 }
+        open = { look, screen, places, surface: createSurface(places.canvas, onMouse), pressed: -1, paused: false, down: null }
         // The keys work before it is drawn, so a person who knows them sees nothing.
-        open.keys = takeKeys(LETTERS, { onLetter, onMove, onReturn: () => pick(model.state.selected), onBack, onEscape: () => dismiss("escape") })
-        open.clicks = watchClicks(onClick)
+        listen()
         draw()
         if (options.delay) open.waiting = hs.timer.doAfter(options.delay, appear)
         else appear()
@@ -132,11 +188,10 @@ function create(options) {
 
     /** Gives back all that was taken. Can be called twice. */
     function release() {
+        stopListening()
         const was = open
         open = null
         was?.waiting?.stop()
-        was?.clicks?.release()
-        was?.keys?.release()
         was?.surface.destroy()
         opened.delete(handle)
     }
@@ -167,6 +222,24 @@ function create(options) {
         },
         /** Closes the panel and reports nothing. */
         hide() { release(); return panel },
+        /**
+         * Gives the keys back and ignores clicks, but stays on the screen: for a chooser or a
+         * text prompt, which would not get the keys that the panel has.
+         */
+        pause() {
+            if (!open || open.paused) return panel
+            stopListening()
+            open.paused = true
+            open.down = null
+            return panel
+        },
+        /** Takes the keys again after `pause()`. */
+        resume() {
+            if (!open?.paused) return panel
+            open.paused = false
+            listen()
+            return panel
+        },
         /**
          * Changes the title, the lines or the rows, also while it is closed. What is not given stays.
          * @param {{ title?: string, lines?: any[], rows?: any[] }} content

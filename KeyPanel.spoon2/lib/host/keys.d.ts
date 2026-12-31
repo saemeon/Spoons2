@@ -4,18 +4,14 @@ declare const _exports: {
 export = _exports;
 /**
  * Takes the keys until `release()`. A key that is a hotkey already stays with its owner.
- * @param {string} letters The letters and digits to take
- * @param {{
- *   onLetter: (letter: string, held: boolean) => void, onMove: (direction: "left" | "right" | "up" | "down") => void,
- *   onReturn: () => void, onBack: () => void, onEscape: () => void,
- * }} events `held` is true when the key is held down and repeats
+ * @param {string[]} names
+ * @param {{ onDown: (name: string) => void, onHeld: (name: string) => void, onUp: (name: string) => void }} events
+ *   `onHeld` is called again and again while the key is held down
  */
-declare function takeKeys(letters: string, { onLetter, onMove, onReturn, onBack, onEscape }: {
-    onLetter: (letter: string, held: boolean) => void;
-    onMove: (direction: "left" | "right" | "up" | "down") => void;
-    onReturn: () => void;
-    onBack: () => void;
-    onEscape: () => void;
+declare function takeKeys(names: string[], { onDown, onHeld, onUp }: {
+    onDown: (name: string) => void;
+    onHeld: (name: string) => void;
+    onUp: (name: string) => void;
 }): {
     release(): void;
 };

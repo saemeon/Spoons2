@@ -68,10 +68,15 @@ import panelModule = require("./lib/panel.js");
  * **What it calls:** `onPick(row)`, `onBack()` for backspace, which closes the panel without it,
  * and `onDismiss(reason)`, with `"escape"` or `"away"`.
  *
+ * **Good to know:** a pick that closes the panel happens when the key is let go, so that a held key
+ * does not type into the app in front. A row that stays is picked when the key goes down. Before a
+ * row that stays opens a chooser or a text prompt, call `pause()`, and `resume()` when that is done:
+ * until then the panel would have the keys.
+ *
  * An unknown option throws. A callback or layer that throws later is named in the console, and the
  * rest goes on.
  * @param {Record<string, any>} options What it shows and what it calls
- * @returns {ReturnType<typeof panelModule.create>} The panel: `show()`, `hide()`, `update({ title, lines, rows })`, `select(index)`, `selected` and `isVisible`
+ * @returns {ReturnType<typeof panelModule.create>} The panel: `show()`, `hide()`, `update({ title, lines, rows })`, `select(index)`, `pause()`, `resume()`, `selected` and `isVisible`
  */
 declare function create(options: Record<string, any>): ReturnType<typeof panelModule.create>;
 /**

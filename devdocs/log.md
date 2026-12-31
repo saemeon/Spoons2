@@ -60,3 +60,9 @@ Read at dmgerman/hammer2spoons f7b08fe (readme, on-screen presenter, notes on de
 - A hotkey gets a key before a chooser does. So it gives its keys back while a chooser of its author's other Spoon is open. KeyPanel does not: a row with `stay` that opens a chooser would leave the letters with the panel.
 - An action runs when the key comes up. KeyPanel picks when it goes down, so a key held after the panel has closed may type into the app in front (not tried).
 - Its Spoons need each other and throw in `start()` when one is missing; only their test files are copied, with a script that checks the copies. For us that does not fit, since CommandLayer ships its Spoons inside itself.
+
+## [2026-12-31] done | KeyPanel 0.2.0, not yet tried in the app
+The three weak spots from the comparison with hs_menu-gt; the owner asked for the fixes. Whether the first and the last really showed was not seen on screen.
+- A symbol is made larger before it is tinted. The app draws the symbol again at the new size (`HSImage.swift`, `resizeImage`), so it should be sharp.
+- `pause()` gives the keys and clicks back while the panel stays on the screen, and `resume()` takes them again. The panel cannot know by itself that a chooser opens, so whoever opens it has to call them.
+- What closes the panel (a row without `stay` or `leads`, escape, backspace) happens when the key is let go. Its row is highlighted while the key is down. A row that stays is still picked at once.

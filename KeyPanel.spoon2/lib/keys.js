@@ -1,9 +1,12 @@
-// Which row gets which key. Pure.
+// Which keys there are, and which row gets which. Pure.
 
 "use strict"
 
 /** The keys that can stand for a row. The ones under the fingers come first. */
 const LETTERS = "asdfghjklqwertyuiopzxcvbnm1234567890"
+
+/** The keys that do the same in every panel. `delete` is backspace. */
+const OTHERS = ["left", "right", "up", "down", "return", "delete", "escape"]
 
 const isLetter = (key) => key.length === 1 && LETTERS.includes(key)
 
@@ -44,4 +47,4 @@ function assign(rows, report = () => {}) {
     return keys
 }
 
-module.exports = { LETTERS, assign }
+module.exports = { LETTERS, OTHERS, assign }

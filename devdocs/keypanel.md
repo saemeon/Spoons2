@@ -23,6 +23,9 @@ One canvas draws everything, and hotkeys take the keys. The parts are split as i
 | A colour or a size is wrong | `looks.js` |
 | One thing is drawn wrongly or missing | its layer in `layers/`; the console names one that failed |
 | A symbol has the wrong colour | `host/tint.js` |
+| A key acts too early, too late or twice | `panel.js` (`onDown`, `onUp`, `onHeld`) |
+| A chooser over the panel gets no letters | whoever opened it has to call `pause()` first |
+| A symbol is blurred | `host/tint.js` (`enlarge`) |
 | A key does nothing | `host/keys.js`; somebody else may have it as a hotkey |
 | A click beside the panel does not close it | `host/clicks.js`, or the Accessibility permission |
 | Something stays on the screen, or a key stays taken | `panel.js` (`release`) |

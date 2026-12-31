@@ -30,6 +30,8 @@ declare function createModel(report: (part: string, error: unknown) => void): {
      * @returns {boolean} Whether that changed anything
      */
     select(index: any): boolean;
+    /** Whether the highlighted row is this one, or the one that took its place in an update. */
+    isHighlighted: (row: any) => boolean;
     /** The place of the row that a key picks, or -1. */
     find: (key: any) => number;
 };

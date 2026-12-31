@@ -52,6 +52,9 @@ function createModel(report) {
             return true
         },
 
+        /** Whether the highlighted row is this one, or the one that took its place in an update. */
+        isHighlighted: (row) => model.row !== null && identity(model.row) === identity(row),
+
         /** The place of the row that a key picks, or -1. */
         find: (key) => state.keys.indexOf(key),
     }

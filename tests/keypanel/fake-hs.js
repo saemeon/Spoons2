@@ -11,7 +11,7 @@ function fakeCanvas(frame, world) {
         setFrame(to) { canvas.at = to; return canvas },
         show() { canvas.shown = true; return canvas },
         destroy() { world.canvases.delete(canvas) },
-        imageFromCanvas() { world.tints++; return new globalThis.HSImage(canvas.elements[1].fillColor) },
+        imageFromCanvas() { world.tints.push(canvas.elements[0].image.size); return new globalThis.HSImage(canvas.elements[1].fillColor) },
     }
     for (const name of ["level", "behaviorList", "clickActivating", "canvasMouseEvents"]) canvas[name] = () => canvas
     world.canvases.add(canvas)
@@ -25,13 +25,15 @@ function fakeCanvas(frame, world) {
  */
 function install({ permission = true, owned = [] } = {}) {
     const world = {
-        canvases: new Set(), keys: {}, taps: new Set(), timers: new Set(), tints: 0, errors: [], mouse: null,
+        canvases: new Set(), keys: {}, taps: new Set(), timers: new Set(), tints: [], errors: [], mouse: null,
         get canvas() { return [...world.canvases].at(-1) },
         get texts() { return world.canvas.elements.filter((one) => one.type === "text").map((one) => one.text) },
         /** What is still taken: nothing, once every panel is closed. */
         get taken() { return [world.canvases.size, Object.keys(world.keys).length, world.taps.size + world.timers.size] },
-        press(...names) { for (const name of names) world.keys[name].pressed() },
-        hold(name) { world.keys[name].repeated?.() },
+        down(name) { world.keys[name].pressed() },
+        hold(name) { world.keys[name]?.repeated?.() },
+        up(name) { world.keys[name]?.released?.() },
+        press(...names) { for (const name of names) { world.down(name); world.up(name) } },
         /** Lets the timers fire that are due. */
         tick() { for (const timer of [...world.timers]) { world.timers.delete(timer); timer.run() } },
         /** A click at a point of the screen: everybody who listens hears of it first. */
@@ -43,7 +45,11 @@ function install({ permission = true, owned = [] } = {}) {
             world.mouse("mouseUp", x - at.x, y - at.y)
         },
     }
-    class HSImage { constructor(shows) { this.shows = shows } }
+    class HSSize { constructor(w, h) { Object.assign(this, { w, h }) } }
+    class HSImage {
+        constructor(shows, size = new HSSize(20, 10)) { Object.assign(this, { shows, size }) }
+        duplicate() { return new HSImage(this.shows, this.size) }
+    }
     Object.assign(HSImage, { fromAppBundle: (app) => new HSImage(app), iconForFile: (file) => new HSImage(file), fromPath: (path) => new HSImage(path), fromSymbol: (name) => name === "none" ? null : new HSImage(name) })
     const { error } = console
     console.error = (message) => world.errors.push(message)
@@ -53,10 +59,10 @@ function install({ permission = true, owned = [] } = {}) {
         screen: { main: () => ({ frame: { x: 0, y: 0, w: 1400, h: 900 } }) },
         timer: { doAfter(seconds, run) { const timer = { seconds, run, stop() { world.timers.delete(timer) } }; world.timers.add(timer); return timer } },
         hotkey: {
-            create: (_, name, pressed, _released, repeated) => ({
+            create: (_, name, pressed, released, repeated) => ({
                 enable() {
                     if (owned.includes(name) || world.keys[name]) return false
-                    world.keys[name] = { pressed, repeated, owner: this }
+                    world.keys[name] = { pressed, released, repeated, owner: this }
                     return true
                 },
                 destroy() { if (world.keys[name]?.owner === this) delete world.keys[name] },
@@ -68,10 +74,10 @@ function install({ permission = true, owned = [] } = {}) {
             removeWatcher: ({ run }) => { world.taps.delete(run) },
         },
     }
-    Object.assign(globalThis, { HSImage, hs })
+    Object.assign(globalThis, { HSImage, HSSize, hs })
     world.remove = () => {
         console.error = error
-        for (const name of ["hs", "HSImage"]) delete globalThis[name]
+        for (const name of ["hs", "HSImage", "HSSize"]) delete globalThis[name]
     }
     return world
 }

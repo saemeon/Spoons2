@@ -43,7 +43,8 @@ describe("a key panel", () => {
     it("tints a symbol once, and leaves an app's picture as it is", () => {
         const { panel } = open({ rows: [{ label: "a", icon: { symbol: "tinted.once" } }, { label: "b", icon: { app: "x" } }] })
         panel.update({ title: "again" })
-        assert.equal(world.tints, 1)
+        // A symbol of 20 by 10 is made larger first, or it would be blurred.
+        assert.deepEqual(world.tints.map(({ w, h }) => [w, h]), [[128, 64]])
         assert.deepEqual(world.canvas.elements.filter((one) => one.type === "image").map((one) => one.image.shows), ["#F2F2F2", "x"])
     })
     it("draws the rest when an icon cannot be made", () => {
@@ -64,6 +65,85 @@ describe("a key panel", () => {
         world.hold("d")
         world.hold("z")
         assert.deepEqual(log, ["Louder"])
+    })
+    it("closes only when the key is let go, so that a held key does not reach the app in front", () => {
+        for (const [key, said] of [["q", "Quit"], ["escape", "escape"], ["delete", "escape"]]) {
+            const { panel, log } = open()
+            world.down(key)
+            world.hold(key)
+            assert.deepEqual([log, panel.isVisible], [[], true], key)
+            world.up(key)
+            assert.deepEqual([log, world.taken], [[said], NOTHING], key)
+        }
+    })
+    it("highlights a row while its key is down, and picks that row and no other", () => {
+        const { panel, log } = open()
+        world.down("q")
+        assert.equal(panel.selected.label, "Quit")
+        // Another key comes in between.
+        world.press("left")
+        world.up("q")
+        assert.deepEqual(log, [])
+        // Its row is gone when the key comes up.
+        world.down("q")
+        panel.update({ rows: ["a", "b", "c"] })
+        world.up("q")
+        assert.deepEqual([log, panel.isVisible], [[], true])
+        // It has moved.
+        panel.update({ rows: ROWS })
+        world.down("q")
+        panel.update({ rows: ["a", ...ROWS] })
+        world.up("q")
+        assert.deepEqual(log, ["Quit"])
+    })
+    it("is not confused by two keys at once", () => {
+        const { panel, log } = open()
+        world.down("d")
+        world.down("q")
+        world.up("d")
+        assert.deepEqual([log, panel.isVisible], [["Pause"], true])
+        world.up("q")
+        assert.deepEqual(log, ["Pause", "Quit"])
+        // The later key counts.
+        panel.show()
+        world.down("escape")
+        world.press("d")
+        world.up("escape")
+        assert.deepEqual([log.splice(2), panel.isVisible], [["Pause"], true])
+    })
+    it("waits for the key to come up also when a row repeats but does not stay", () => {
+        const { log } = open({ rows: [{ label: "Once", key: "o", repeat: true }] })
+        world.down("o")
+        world.hold("o")
+        assert.deepEqual(log, [])
+        world.up("o")
+        assert.deepEqual(log, ["Once"])
+    })
+    it("does not pick a row of the next level with the key that led there", () => {
+        const { panel, log } = open({ rows: [{ label: "More", key: "m", leads: true }], onPick: (row) => { log2.push(row.label); panel.update({ rows: [{ label: "Mine", key: "m" }] }) } })
+        const log2 = []
+        world.press("m")
+        assert.deepEqual([log2, log, panel.isVisible], [["More"], [], true])
+    })
+    it("gives its keys back during a pause, and stays on the screen", () => {
+        const { panel, log } = open()
+        const [x, y] = tileAt(0)
+        world.down("q")
+        panel.pause().pause()
+        assert.deepEqual([world.taken, world.canvas.shown], [[1, 0, 0], true])
+        world.click(x, y)
+        world.click(1, 1)
+        panel.update({ title: "Still" })
+        assert.deepEqual([log, world.texts[0]], [[], "Still"])
+        panel.resume().resume()
+        world.up("q")
+        world.press("d")
+        world.click(1, 1)
+        assert.deepEqual([log, world.taken], [["Pause", "away"], NOTHING])
+        panel.show().pause().hide()
+        assert.deepEqual(world.taken, NOTHING)
+        panel.show().pause().hide().resume()
+        assert.deepEqual(world.taken, NOTHING)
     })
     it("does nothing for a letter without a tile and for a row that cannot be picked", () => {
         const { panel, log } = open()

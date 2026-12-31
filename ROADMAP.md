@@ -57,9 +57,8 @@ done when: each is proposed or dropped (owner)
 done when: the owner has used the demo in both looks and says what to change (owner)
 - [x] tiles, keys, highlight, mouse, delay, looks `tiles` and `guide`, light and dark
 - [ ] see it in the app: both looks, a tinted symbol, an app icon, a click beside the panel
-- [ ] sharp symbols: make the image larger before it is tinted (`host/tint.js`), if they look blurred
-- [ ] a row with `stay` that opens a chooser: the panel keeps the letters
-- [ ] a key held after the panel has closed: does it type into the app in front?
+- [x] 0.2.0: sharp symbols, keys that wait until they are let go, `pause()` and `resume()`
+- [ ] see 0.2.0 in the app: symbols are sharp, a held key types nothing into the app in front, a chooser gets its letters after `pause()`
 - Q: What does a letter without a tile do?
   - why: the panel takes all letters and digits, so such a letter reaches nobody
   - options: nothing | close the panel | reach the app in front
