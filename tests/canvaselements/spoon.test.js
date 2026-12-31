@@ -119,6 +119,7 @@ describe("a mistake", () => {
     const of = (...layers) => () => spoon.flat(any({ w: 9, h: 9, layers }), { x: 0, y: 0 })
     const said = {
         "a setting that is missing": [() => spoon.line("a", { w: 9, h: 9 }, any({ color: "#111111" })), 'line needs "size", a number above 0'],
+        "a size of nothing": [() => spoon.line("a", { w: 9, h: 9 }, { size: 0, color: "#111111" }), '"size" of line must be a number above 0'],
         "no settings at all": [() => spoon.line("a", { w: 9, h: 9 }, any(undefined)), "line needs an object with size, color"],
         "a name that is wrong": [() => spoon.framed({ w: 9, h: 9 }, { colour: "#111111" }), 'framed has no setting "colour". There are: fill, border, borderWidth, shadow, radius'],
         "a colour by its name": [() => spoon.framed({ w: 9, h: 9 }, { fill: "red" }), '"fill" of framed must be a colour such as "#FF9500" or "#FF950080", or a list of two or more'],
