@@ -64,10 +64,16 @@ const options = {
         text: "Rich Chooser",
         buttons: [
             ...row ? [{ id: "open", label: "Open", keys: ["↩"] }] : [],
-            { id: "actions", label: "Actions", keys: ["⌘", "K"] },
         ],
     }),
+    actions: (row) => [
+        { id: "open", label: `Open ${row.label}`, icon: row.icon, section: "open" },
+        { id: "copy", label: "Copy Name", icon: { symbol: "doc.on.doc" }, keys: ["⌥", "C"], section: "more" },
+        { id: "favourite", label: "Add to Favourites", icon: { symbol: "star" }, section: "more" },
+        { id: "delete", label: "Move to Trash", icon: { symbol: "trash" }, section: "end", enabled: false },
+    ],
     onPick: (row, modifiers) => say([...modifiers, row.label].join(" + ")),
+    onAction: (id, row) => say(`${id}: ${row.label}`),
     onButton: (id, row) => say(`${id}: ${row?.label ?? "nothing"}`),
 }
 

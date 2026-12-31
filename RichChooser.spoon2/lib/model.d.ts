@@ -1,5 +1,6 @@
 declare const _exports: {
     createModel: typeof createModel;
+    identity: typeof identity;
     rest: typeof rest;
 };
 export = _exports;
@@ -10,6 +11,8 @@ export = _exports;
  * @returns {string}
  */
 declare function rest(text: string, completion: unknown): string;
+/** What makes two rows the same one after the rows were asked for again. */
+declare const identity: (row: any) => any;
 /**
  * @param {any} look
  * @param {{ text?: string, title?: string, logo?: any, placeholder?: string, empty?: string }} [start]
@@ -31,6 +34,11 @@ declare function createModel(look: any, { text, title, logo, placeholder, empty 
         rows: any[];
         selected: number;
         scroll: number;
+        /** @type {{ x: number, y: number } | null} */
+        origin: {
+            x: number;
+            y: number;
+        } | null;
         hovered: number;
         /** @type {any} */
         hoveredButton: any;

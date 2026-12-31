@@ -61,6 +61,7 @@ function compose(given, guard) {
             elements.push(element)
         }
     })
+    if (clipped) elements.push({ type: "resetClip" })
     return { elements, buttons }
 }
 

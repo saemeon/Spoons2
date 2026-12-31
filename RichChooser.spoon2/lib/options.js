@@ -15,11 +15,13 @@ const TYPES = {
     hint: ["function"],
     chips: ["function"],
     footer: ["function", "object"],
+    actions: ["function"],
     screen: ["function"],
     onPick: ["function"],
     onDismiss: ["function"],
     onHighlight: ["function"],
     onButton: ["function"],
+    onAction: ["function"],
 }
 
 const typeOf = (value) => Array.isArray(value) ? "array" : typeof value

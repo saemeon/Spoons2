@@ -40,7 +40,8 @@ declare const _exports: {
      * - `when` in a mark: `"selected"`, `"hovered"`, `"starts"` (a section), `"divides"` (a
      *   section, but not the first), or a function of the row
      *
-     * Sizes and colours are values, or names of those in the look.
+     * Sizes and colours are values, or names of those in the look. `menu` in a look has what is
+     * different in the menu of actions.
      * @type {Record<string, any>}
      */
     looks: Record<string, any>;
@@ -78,10 +79,14 @@ import chooserModule = require("./lib/chooser.js");
  * - `chips(text)`: `{ from, to, color }` for each part of the text to tint
  * - `footer(row)`: `{ text, buttons: [{ id, label, keys }] }`. Keys with ⌘, ⌥ or ⌃, and function
  *   keys, run their button while the chooser is open. Others, such as `["↩"]`, are only drawn
+ * - `actions(row)`: `{ id, label, icon, keys, section, enabled }` for each action on the highlighted
+ *   row. ⌘K, or a button that is added to the footer, opens them as a small menu. Escape, typing or
+ *   a click elsewhere closes it. The `keys` of an action run it without the menu too
  * - `screen()`: the `HSScreen` to open on
  *
- * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`, and
- * `onHighlight(row)`, for the first row too, with null when there is none.
+ * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`,
+ * `onAction(id, row)`, with the chooser closed already, and `onHighlight(row)`, for the first row
+ * too, with null when there is none. An action without an `id` is known by its label.
  *
  * An unknown option throws. A callback or layer that throws later is named in the console, and the
  * rest goes on.

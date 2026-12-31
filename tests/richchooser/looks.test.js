@@ -19,6 +19,11 @@ describe("looks", () => {
         look.extends = look
         assert.throws(() => resolve(look, "dark"), /extends itself/)
     })
+    it("give the menu their own sizes and colours, but for what it says itself", () => {
+        const { menu } = resolve({ labelWeight: "bold", colors: { accent: "#123456" }, menu: { rowHeight: 50, colors: { background: "#654321" } } }, "dark")
+        assert.deepEqual([menu.labelWeight, menu.colors.accent, menu.colors.background, menu.rowHeight, menu.fieldHeight], ["bold", "#123456", "#654321", 50, 0])
+        assert.throws(() => resolve({ menu: { rowHeight: "9" } }, "dark"), /"rowHeight"/)
+    })
     it("describe the rows, and keep the part that is not given", () => {
         const slots = [{ lines: [[{ text: "label", size: 12 }]] }]
         assert.deepEqual(resolve({ row: { slots } }, "dark").row.slots, slots)

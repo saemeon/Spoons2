@@ -1,13 +1,13 @@
-// The keys that the search field does not know: page up and down, tab for the completion, and
-// those of the footer's buttons.
+// The keys that the search field does not know: page up and down, tab for the completion,
+// escape for the menu, and those of buttons and actions.
 
 "use strict"
 
 /**
  * Takes the keys until `release()`.
- * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void }} events
+ * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void, onEscape: () => void }} events
  */
-function takeKeys({ onPage, onTab }) {
+function takeKeys({ onPage, onTab, onEscape }) {
     // hs.hotkey does not see the page keys. Without the Accessibility permission there is no such
     // hotkey, and the native field moves by one row.
     const pages = [
@@ -15,6 +15,8 @@ function takeKeys({ onPage, onTab }) {
         hs.eventtap.bindHotkey([], "pagedown", () => onPage(1), null),
     ]
     const tab = hs.hotkey.bind([], "tab", onTab, null)
+    /** @type {HSHotkey | null} */
+    let escape = null
     tab?.disable()
     return {
         /** Tab is only ours while there is a completion to take. */
@@ -22,7 +24,13 @@ function takeKeys({ onPage, onTab }) {
             if (on) tab?.enable()
             else tab?.disable()
         },
+        /** Escape is only ours while the menu is open. Otherwise it closes the native field. */
+        setEscape(on) {
+            escape?.destroy()
+            escape = on ? hs.hotkey.bind([], "escape", onEscape, null) : null
+        },
         release() {
+            escape?.destroy()
             for (const key of pages) if (key) hs.eventtap.removeHotkey(key)
             tab?.destroy()
         },
@@ -30,7 +38,7 @@ function takeKeys({ onPage, onTab }) {
 }
 
 /**
- * Takes the keys of buttons, which change with the highlighted row. A key that stays is not
+ * Takes the keys of buttons and actions, which change with the highlighted row. A key that stays is not
  * given back in between.
  * @param {(id: any) => void} onPress
  */

@@ -6,18 +6,21 @@ declare const _exports: {
 export = _exports;
 /**
  * Takes the keys until `release()`.
- * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void }} events
+ * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void, onEscape: () => void }} events
  */
-declare function takeKeys({ onPage, onTab }: {
+declare function takeKeys({ onPage, onTab, onEscape }: {
     onPage: (direction: -1 | 1) => void;
     onTab: () => void;
+    onEscape: () => void;
 }): {
     /** Tab is only ours while there is a completion to take. */
     setTab(on: any): void;
+    /** Escape is only ours while the menu is open. Otherwise it closes the native field. */
+    setEscape(on: any): void;
     release(): void;
 };
 /**
- * Takes the keys of buttons, which change with the highlighted row. A key that stays is not
+ * Takes the keys of buttons and actions, which change with the highlighted row. A key that stays is not
  * given back in between.
  * @param {(id: any) => void} onPress
  */

@@ -32,6 +32,9 @@ function createModel(look, { text = "", title = "", logo = null, placeholder = "
         rows: [],
         selected: 0,
         scroll: 0,
+        // Where the panel begins on the canvas. Without it, at the margin of the look.
+        /** @type {{ x: number, y: number } | null} */
+        origin: null,
         hovered: -1,
         /** @type {any} */
         hoveredButton: null,
@@ -115,4 +118,4 @@ function createModel(look, { text = "", title = "", logo = null, placeholder = "
     return model
 }
 
-module.exports = { createModel, rest }
+module.exports = { createModel, identity, rest }

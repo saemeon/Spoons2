@@ -31,7 +31,7 @@ const backdrop = hs.canvas.create(area).levelValue(1).clickActivating(false)
 backdrop.replaceElements([
     { type: "rectangle", action: "fill", fillColor: "#8FA3B8" },
     {
-        type: "text", text: `RichChooser test: please leave the keyboard and the mouse for 35 seconds, starting in ${NOTICE}`,
+        type: "text", text: `RichChooser test: please leave the keyboard and the mouse for 45 seconds, starting in ${NOTICE}`,
         textSize: 18, textColor: "#FFFFFF", textAlignment: "center", frame: { x: 0, y: 20, w: area.w, h: 40 },
     },
 ])
@@ -58,6 +58,7 @@ const plain = {
     onButton: (id) => events.push(["button", id]),
     onDismiss: () => events.push(["dismiss"]),
 }
+const actions = () => [{ id: "open", label: "Open" }, { id: "copy", label: "Copy", keys: ["⌥", "C"] }]
 const LOOK = { top: F.h * 0.2, field: 54, padding: 6, row: 40, list: 400, footer: 40, width: 680 }
 const rowAt = (index) => F.y + LOOK.top + LOOK.field + LOOK.padding + LOOK.row * (index + 0.5)
 const open = (options, text) => {
@@ -109,6 +110,23 @@ const plan = [
     [0.3, () => { expect("the keys of a button may close it", chooser.isVisible, false); open({}) }],
     [0.3, () => key("k", ["cmd"])],
     [0.3, () => expect("and are taken again the next time", events, [["button", "more"]])],
+
+    [0, () => open({ footer: { text: "test" }, actions, onAction: (id, row) => events.push(["action", id, row.label]) })],
+    [0.3, () => { key("down"); key("k", ["cmd"]) }],
+    [0.3, () => key("down")],
+    [0.3, () => { expect("the arrow keys move in the menu, not in the list", [chooser.isVisible, selected()], [true, "beta"]); picture("14-menu") }],
+    [0.5, () => key("escape")],
+    [0.3, () => { expect("escape closes the menu only", [chooser.isVisible, events], [true, []]); key("down") }],
+    [0.3, () => { expect("then the arrow keys move in the list", selected(), "gamma"); key("k", ["cmd"]) }],
+    [0.3, () => { key("down"); key("return") }],
+    [0.4, () => { expect("return runs an action for the row", [chooser.isVisible, events], [false, [["action", "copy", "gamma"]]]); open({ actions, footer: {} }) }],
+    [0.3, () => key("k", ["cmd"])],
+    [0.3, () => { key("d"); key("e") }],
+    [0.3, () => { expect("typing goes to the list", [chooser.text, selected()], ["de", "delta"]); key("k", ["cmd"]) }],
+    [0.3, () => key("escape")],
+    [0.3, () => key("l")],
+    [0.3, () => { expect("the text and its caret outlast the menu", chooser.text, "del"); key("escape") }],
+    [0.3, () => expect("escape without the menu dismisses", [chooser.isVisible, events], [false, [["dismiss"]]])],
 
     [0, () => open({}, "ze")],
     [0.4, () => { expect("opens with a text", [chooser.text, selected()], ["ze", "zeta"]); picture("4-given-text"); key("t") }],
@@ -180,6 +198,17 @@ const plan = [
     [0.4, () => picture("12-spotlight-dark")],
     [0.5, () => { chooser.hide(); chooser = spoon.demo("spotlight", { screen: () => screen, appearance: "light" }) }],
     [0.4, () => picture("13-spotlight-light")],
+    [0.5, () => key("k", ["cmd"])],
+    [0.4, () => picture("15-spotlight-light-menu")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("vscode", { screen: () => screen, appearance: "light" }) }],
+    [0.3, () => key("k", ["cmd"])],
+    [0.4, () => picture("16-vscode-light-menu")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("raycast", { screen: () => screen, appearance: "dark" }) }],
+    [0.3, () => key("k", ["cmd"])],
+    [0.4, () => picture("17-raycast-dark-menu")],
+    [0.5, () => { chooser.setText("notes") }],
+    [0.3, () => key("k", ["cmd"])],
+    [0.4, () => picture("18-short-panel-menu")],
     [0.5, () => { chooser.hide(); expect("the app in front stayed there", front(), frontBefore) }],
 ]
 

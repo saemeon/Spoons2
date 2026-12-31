@@ -20,6 +20,7 @@ Small, reusable Spoons for Hammerspoon 2.
 done when: the owner has used the demo in both looks and says what to change (owner)
 - [x] field, list, sections, separators, matched letters, keys, footer, completion, mouse, wheel
 - [x] looks `raycast` and `vscode`, light and dark
+- [ ] one run of `npm run test:screen` for 0.5.0 while nobody types
 - [ ] an input method (Japanese, Chinese) and VoiceOver
 - [x] a text longer than the field, and the caret behind a text given to `show()`
 - [x] a logo in the header, and keys that run the footer's buttons
@@ -28,10 +29,11 @@ done when: the owner has used the demo in both looks and says what to change (ow
   - why: step 2 of `devdocs/design-core.md`; the rows took more code, not less, so it should pay off
   - options: do it now | wait until a look needs another header or footer
   - proposed: wait
-- Q: Do we build a small menu of actions on ⌘K?
-  - why: ⌘K only calls `onButton` now; a second chooser closes the first one
-  - options: no | one list of actions for the highlighted row, with arrow keys, Return and Escape | also nested menus and forms
-  - proposed: one list; it needs rules for the keys and the typed text while it is open
+- [x] a menu of actions for the highlighted row on ⌘K
+- Q: What does typing do while the menu is open?
+  - why: it closes the menu and goes on in the search field now; in Raycast it filters the actions
+  - options: keep it | filter the actions, which needs the field for a second text
+  - proposed: keep it, as long as the menus are short
 - Q: Does scrolling feel right on a trackpad?
   - why: an event gives whole lines, and we take a line for 10 points; slow movements can give no line at all
   - options: keep 10 | another number | ask Hammerspoon for the exact distance

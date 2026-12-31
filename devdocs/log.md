@@ -63,3 +63,10 @@ The native field goes to the upper of two points when it does not fit evenly. In
 
 ## [2026-12-31] finding | Typing during the screen test makes it fail
 One run failed 13 of 36 checks: the text "r ? " of the owner's own typing was in the field. The next run, without typing, passed.
+
+## [2026-12-31] decision | The menu of actions uses the native field and the code of the list
+The owner asked for a small menu on ⌘K. While it is open, the native field gets its rows, so the keys and clicks need no code of their own. It is drawn by the layers of the list with a small look of its own, `menu` in a look. Typing closes it. An action closes the chooser before `onAction` is called; a button in the footer does not. No menus in menus and no forms.
+
+## [2026-12-31] done | RichChooser 0.5.0: a menu of actions
+Unit tests: 190 of 190. Seven mistakes put in on purpose were each found by a test.
+`npm run test:screen`: no undisturbed run yet. Somebody typed during both runs of this code: 36 of 40 and 34 of 40 passed. The checks that failed are different ones, so each of the 40 passed once. All checks of the menu passed in both.
