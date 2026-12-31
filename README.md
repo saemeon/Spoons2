@@ -7,6 +7,7 @@ The launcher has a repository of its own: [CommandLayer.spoon2](https://github.c
 They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, text to read from the screen, and the servers of a media stack to ask. They are young, so a new version may rename an option.
 They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, the servers of a media stack to ask, and timers. They are young, so a new version may rename an option.
 They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, the servers of a media stack to ask, and a lock to clean the keyboard. They are young, so a new version may rename an option.
+They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, the servers of a media stack to ask, and apps that quit when you do not use them. They are young, so a new version may rename an option.
 
 | `standard` | `large` | `compact` |
 | --- | --- | --- |
@@ -52,6 +53,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
+| [AutoQuit](#autoquit) | 0.1.0 | Quits the apps you name when you have not used them for some minutes. |
 | [CanvasElements](#canvaselements) | 0.2.0 | Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns. |
 | [KeyboardLock](#keyboardlock) | 0.1.0 | Blocks the keyboard for some seconds, so that you can clean it. |
 | [KeyPanel](#keypanel) | 0.4.1 | A panel of tiles, each picked with one key, to build menus and key guides with. |
@@ -63,6 +65,34 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 | [WiiM](#wiim) | 0.3.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
+
+### AutoQuit
+
+Quits apps that you have not used for a while. You name the apps, each with its minutes; no other
+app is ever quit. An app is used while it is the app in front, and its minutes count from when it
+leaves the front. Time in which the Mac sleeps does not count.
+
+It asks an app to quit, as cmd+q does, and never forces it. So an app with unsaved work shows its
+own question and stays open until you answer. It is then not asked again until you have used it.
+It needs no permission.
+
+```js
+hs.spoons.use("AutoQuit", {
+    source: "saemeon/Spoons2",
+    config: { apps: { "com.apple.Preview": 30, "com.apple.Dictionary": 10 } },
+    start: true,
+})
+
+// or, with a key that pauses it and starts it again:
+hs.spoons.use("AutoQuit", {
+    source: "saemeon/Spoons2",
+    config: { apps: { "com.apple.Preview": 30 } },
+    hotkeys: { toggle: [["cmd", "alt", "ctrl"], "q"] },
+    start: true,
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/AutoQuit.html) · [Source](AutoQuit.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### CanvasElements
 

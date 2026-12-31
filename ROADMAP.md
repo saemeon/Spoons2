@@ -18,6 +18,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of ScreenText](#first-version-of-screentext) (owner)
 - [ ] [First version of Timers](#first-version-of-timers) (owner)
 - [ ] [First version of KeyboardLock](#first-version-of-keyboardlock) (owner)
+- [ ] [First version of AutoQuit](#first-version-of-autoquit) (owner)
 ## Review
 ## Ideas
 - A detail pane.
@@ -273,3 +274,13 @@ done when: the owner has cleaned a keyboard with it and says what to change (own
 - [ ] try in the app, in this order: a click on the message, 5 seconds, a reload, the shortcut held down, a password field, sleep
 - [ ] which keys get through: media, brightness, Mission Control, Spotlight, dictation, Caps Lock, the globe key
 - [ ] how the message looks on the screen
+### AutoQuit
+
+#### First version of AutoQuit
+done when: the owner has used it for a day and says what to change (owner)
+- [x] named apps with their minutes, the safety rules, a pause, a message, and actions for a launcher
+- [ ] an app that is not used is quit, with `apps: { "com.apple.Dictionary": 1 }`
+- [ ] an app with unsaved work shows its question once, stays open, and is not asked again until it was used
+- [ ] the minutes stand still while the Mac sleeps
+- [ ] a player that keeps the Mac awake is left alone
+- [ ] `toggle`, `pauseHour` and `showMessage` in Command Layer
