@@ -32,7 +32,8 @@
  * (`""` for off), `setRepeat(repeat)`, `setOutput(output)`, `setSleepTimer(minutes)` (0 for off) and
  * `restart()`.
  *
- * Each command resolves with whether the speaker answered. The new value is in `state` at once,
+ * Each command resolves with whether the speaker took it: false when it did not answer, or refused.
+ * Not every speaker takes every command: a WiiM Pro Plus refuses `restart()`. The new value is in `state` at once,
  * except for `setInput()`, and is read again when the speaker has it. `changeVolume()` adds up the
  * steps that come faster than the speaker answers, so a key can repeat.
  *

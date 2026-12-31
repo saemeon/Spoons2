@@ -64,6 +64,24 @@ describe("reading", () => {
     })
 })
 
+describe("a command that is refused", () => {
+    for (const refusal of ["unknown command", '{"status":"Failed"}']) it(`resolves with false, and the state is the speaker's again: ${refusal}`, async () => {
+        await speaker.read()
+        device.refusal = refusal
+        assert.deepEqual([await speaker.setVolume(55), speaker.state.volume], [false, 30])
+        assert.deepEqual([await speaker.changeVolume(5), speaker.state.volume], [false, 30])
+        assert.deepEqual([await speaker.restart(), speaker.state.volume], [false, 30])
+        assert.deepEqual(device.told, ["setPlayerCmd:vol:55", "setPlayerCmd:vol:35", "reboot"])
+    })
+    it("is not one that is answered with nothing, or with OK as JSON", async () => {
+        await speaker.read()
+        for (const answer of ["", '{"status":"OK"}']) {
+            device.answer = (question) => question === "reboot" ? answer : question === "getPlayerStatus" ? JSON.stringify(device.player) : "unknown command"
+            assert.equal(await speaker.restart(), true, answer)
+        }
+    })
+})
+
 describe("a command", () => {
     it("shows its value at once, and reads again when the speaker has it", async () => {
         await speaker.read()

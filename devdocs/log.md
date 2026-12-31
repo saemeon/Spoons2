@@ -27,4 +27,8 @@ Tested against a stand-in for Hammerspoon, and the requests with the real curl a
 Tried on one speaker on its optical input, with the owner's yes. The Spoon ran over Node with the real curl, not in Hammerspoon, and the address was given.
 - State, inputs, presets (none stored) and equalisers were read. One read of the state takes about 170 ms, `getPlayerStatus` alone about 80 ms.
 - One step down and up, mute and unmute arrived, each confirmed by a separate read.
-- A command it does not know is answered with `unknown command`. A command still resolves with true then, since the speaker answered; the read that follows shows the true state. No code was changed.
+- A command it does not know is answered with `unknown command`. See the next entry.
+
+## [2026-12-31] done | WiiM 0.1.1: a refused command resolves with false
+`restart()` on a WiiM Pro Plus (firmware 4.8) is answered with `unknown command`, and the speaker does not restart: it answered for 150 seconds without a gap. WiiM's document names `reboot` (2.5.1) with the answer `{"status":"OK"}`, so the command is kept.
+0.1.0 resolved with true, since the speaker answered. Now `unknown command` and `{"status":"Failed"}` resolve with false, and the state is read again. Seen on the speaker too: `restart()` gives false, a mute command true.
