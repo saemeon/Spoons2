@@ -302,7 +302,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => /*elided*/ any;
                         message: string;
@@ -582,7 +582,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -862,7 +862,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -1142,7 +1142,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -1422,7 +1422,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -1702,7 +1702,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -1982,7 +1982,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -2262,7 +2262,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -2542,7 +2542,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -2822,7 +2822,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -3102,7 +3102,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -3382,7 +3382,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -3662,7 +3662,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -3942,7 +3942,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -4222,7 +4222,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -4502,7 +4502,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -4782,7 +4782,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -5062,7 +5062,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -5342,7 +5342,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -5622,7 +5622,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -5902,7 +5902,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -6182,7 +6182,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -6222,7 +6222,7 @@ declare const _exports: {
             };
             keywords: string[];
         };
-        /** Lets elephants, penguins, rabbits and fish cross the screen. */
+        /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
         zoo: {
             pressed: () => {
                 /**
@@ -6462,7 +6462,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -6742,7 +6742,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -7022,7 +7022,7 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
                     zoo: {
                         pressed: () => any;
                         message: string;
@@ -7308,7 +7308,7 @@ declare const effects: {
             };
             keywords: string[];
         };
-        /** Lets elephants, penguins, rabbits and fish cross the screen. */
+        /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
         zoo: {
             pressed: () => /*elided*/ any;
             message: string;
@@ -7351,7 +7351,8 @@ declare const effects: {
  * The options are `text`, what falls in `"emoji"`, stands on the `"banner"` or is
  * demanded in the `"protest"` (with `|` between the slogans), is the `"gift"`, or the name of the band at the `"concert"`, in place of the
  * settings, `type`, how the banner comes: `"signs"`, `"cloth"`, `"bunting"` or `"plane"`, or how the gift gets to
- * the other one: `"hand"` or `"found"`, or which animals of the zoo come: `"elephant"`, `"fish"`, `"penguin"` or `"rabbit"`
+ * the other one: `"hand"` or `"found"`, or which animals of the zoo come: `"giraffe"`,
+ * `"elephant"`, `"lion"`, `"kangaroo"`, `"fish"`, `"penguin"`, `"crocodile"` or `"rabbit"`
  * in place of some of each, `style`, how people look: `"drawn"`, or `"paper"` for ones that
  * are cut out of paper, or the birds: `"drawn"`, `"paper"`, `"parrot"`, `"gull"`, `"swan"` or
  * `"goose"`, `colors`, those of the banner: `"party"`, `"pastel"`, `"gold"` or `"forest"`,

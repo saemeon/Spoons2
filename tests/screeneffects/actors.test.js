@@ -224,7 +224,7 @@ describe("a flock", () => {
 describe("the kinds of actors", () => {
     const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
     const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
-    const kinds = { bird: birdOf(), "bird of paper": birdOf("paper"), parrot: birdOf("parrot"), gull: birdOf("gull"), swan: birdOf("swan"), goose: birdOf("goose"), horse: load("horse"), racehorse: load("racers").racehorse(1), greyhound: load("racers").greyhound(1), lure: load("racers").lure, beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rocket: load("rocket").rocket, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
+    const kinds = { bird: birdOf(), "bird of paper": birdOf("paper"), parrot: birdOf("parrot"), gull: birdOf("gull"), swan: birdOf("swan"), goose: birdOf("goose"), horse: load("horse"), racehorse: load("racers").racehorse(1), greyhound: load("racers").greyhound(1), lure: load("racers").lure, beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rocket: load("rocket").rocket, giraffe: load("giraffe"), lion: load("lion"), kangaroo: load("kangaroo"), crocodile: load("crocodile"), rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
 
     for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A", LOOK), clothPole, trumpet, trombone, drum, placard: placard("Yes", 200), megaphone, flag, shield: shield(false), "raised shield": shield(true) })) {
         for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
@@ -281,13 +281,15 @@ describe("the kinds of actors", () => {
         const tip = (phase) => frameAt(birdOf().animations.flap.frames, phase).nearWing[3][1]
         assert.ok(Math.abs(tip(0.25) + 19.73) < 0.02 && Math.abs(tip(0.75) - 1.9) < 0.02, `${tip(0.25)} ${tip(0.75)}`)
     })
-    it("animals: have their feet on the ground, but for a rabbit that hops", () => {
+    it("animals: have their feet on the ground, but for a rabbit and a kangaroo that hop", () => {
         const lowest = ({ limbs, animations }, name) => PHASES.map((phase) => Math.max(...limbs.map((limb) => extent(frameAt(animations[name].frames, phase)[limb.name])[1][1])))
-        for (const [name, animation] of [["elephant", "walk"], ["elephant", "trumpet"], ["penguin", "waddle"], ["penguin", "slide"], ["rabbit", "sit"]]) {
+        for (const [name, animation] of [["elephant", "walk"], ["elephant", "trumpet"], ["penguin", "waddle"], ["penguin", "slide"], ["rabbit", "sit"], ["giraffe", "walk"], ["giraffe", "look"], ["lion", "walk"], ["lion", "roar"], ["kangaroo", "stand"], ["crocodile", "crawl"], ["crocodile", "snap"]]) {
             for (const y of lowest(kinds[name], animation)) assert.ok(Math.abs(y) < 4.5, `${name} ${animation}: ${y}`)
         }
-        const hop = lowest(kinds.rabbit, "hop")
-        assert.ok(Math.min(...hop) < -15 && Math.max(...hop) > -3 && Math.max(...hop) < 4.5, hop.join(" "))
+        for (const [name, high] of /** @type {const} */ ([["rabbit", 15], ["kangaroo", 25]])) {
+            const hop = lowest(kinds[name], "hop")
+            assert.ok(Math.min(...hop) < -high && Math.max(...hop) > -3 && Math.max(...hop) < 4.5, `${name}: ${hop.join(" ")}`)
+        }
     })
     it("penguin: looks ahead when it stands and when it slides", () => {
         for (const [animation, height] of [["waddle", 61], ["slide", 25]]) {
@@ -313,6 +315,28 @@ describe("the kinds of actors", () => {
         assert.ok(trunk[0] < head[0] + 15, `${trunk[0]} ${head[0]}`)
         for (const frame of [frameAt(trumpet.frames, 0), frameAt(walk.frames, 0)]) assert.ok(extent(frame.trunk)[1][1] > -30)
         assert.ok(kinds.elephant.states.trumpet.lasts + 1 / 15 < trumpet.duration)
+    })
+    it("giraffe, lion and crocodile: stop for what they do, and are as before when they go on", () => {
+        const middle = (points) => extent(points).map(([low, high]) => (low + high) / 2)
+        const gap = (frame, upper, lower) => middle(frame[lower])[1] - middle(frame[upper])[1]
+        // How far down the head comes, and how much further open a mouth is, halfway
+        for (const [name, action, much, before] of /** @type {const} */ ([
+            ["giraffe", "look", (frame) => middle(frame.head)[1], [-185, -125]], ["lion", "roar", (frame) => frame.jaw[2][1] - middle(frame.nose)[1], [14, 20]], ["crocodile", "snap", (frame) => gap(frame, "nostril", "lowTooth4"), [10, 30]],
+        ])) {
+            const { animations, states } = kinds[name]
+            const at = (phase) => much(frameAt(animations[action].frames, phase))
+            const [start, half, end] = [at(0), at(0.45), at(0.999)]
+            assert.ok(Math.abs(start - end) < 1.5 && start < before[0] && half > before[1], `${name}: ${start} ${half} ${end}`)
+            assert.ok(states[action].speed === 0 && states[action].lasts + 1 / 15 < animations[action].duration)
+        }
+    })
+    it("kangaroo: has a young one in the pouch, which moves with the body", () => {
+        for (const animation of ["hop", "stand"]) for (const phase of PHASES) {
+            const { joey, pouch } = frameAt(kinds.kangaroo.animations[animation].frames, phase)
+            const [[left, right], [top, bottom]] = extent(joey)
+            const [[from, to], [high, low]] = extent(pouch)
+            assert.ok(right > from && left < to && bottom > high && top < low, `${animation} at ${phase}`)
+        }
     })
     it("fish: moves its tail much, and its nose hardly", () => {
         const range = (limb, index) => extent(PHASES.map((phase) => frameAt(kinds.fish.animations.swim.frames, phase)[limb][index]))[1]

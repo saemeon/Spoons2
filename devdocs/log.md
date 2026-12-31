@@ -635,3 +635,6 @@ A post comes up from the ground and sees whose nose is first over the line (`act
 - An instrument is a thing like the trumpet. New: what a thing does can also move the legs and lean the body, as a gesture could before.
 - The crowd is a file of its own now (`lib/crowd.js`), for both effects. `lights()` can do without the ball.
 - The drums stand by the shoulders of who plays them: at fixed heights, the sticks went past them.
+
+## [2026-12-31] done | Four more animals in the zoo, 0.18.0
+A giraffe that bends its neck, a lion that roars, a kangaroo with a young one in its pouch, and a crocodile that snaps. Each is a file with its drawing and one row in `effects/zoo.js`. New in a row: `later`, as the slow ones walked in one heap.

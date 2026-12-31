@@ -116,7 +116,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, "birds of paper": { style: "paper" }, "birds parrots": { style: "parrot" }, "birds gulls": { style: "gull" }, "birds swans": { style: "swan" }, "birds geese": { style: "goose" }, horses: {}, horserace: {}, dograce: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: { bpm: 120 }, "dancers of paper": { style: "paper", bpm: 90 }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, "birds of paper": { style: "paper" }, "birds parrots": { style: "parrot" }, "birds gulls": { style: "gull" }, "birds swans": { style: "swan" }, "birds geese": { style: "goose" }, horses: {}, horserace: {}, dograce: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: { bpm: 120 }, "dancers of paper": { style: "paper", bpm: 90 }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "zoo of giraffes": { type: "giraffe" }, "zoo of lions": { type: "lion" }, "zoo of kangaroos": { type: "kangaroo" }, "zoo of crocodiles": { type: "crocodile" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -196,9 +196,13 @@ describe("the effects with actors", () => {
     })
     it("zoo: has all sorts of animals, or many of one, and refuses one that it does not have", () => {
         const count = (options) => effects.zoo(SCREEN, seeded(1), options).actors.length
-        // Two elephants, five fish, three penguins and two rabbits
-        assert.deepEqual([{}, { type: "elephant" }, { type: "fish" }, { type: "penguin" }, { type: "rabbit" }].map(count), [12, 4, 14, 7, 5])
-        assert.throws(() => effects.zoo(SCREEN, seeded(1), { type: "lion" }), /no animal "lion" in the zoo, only elephant, fish, penguin, rabbit/)
+        // A giraffe, two elephants, a lion, two kangaroos, five fish, three penguins, a crocodile and two rabbits
+        assert.deepEqual([{}, { type: "elephant" }, { type: "fish" }, { type: "penguin" }, { type: "rabbit" }, { type: "giraffe" }, { type: "lion" }, { type: "kangaroo" }, { type: "crocodile" }].map(count), [17, 4, 14, 7, 5, 4, 4, 5, 4])
+        assert.throws(() => effects.zoo(SCREEN, seeded(1), { type: "unicorn" }), /no animal "unicorn" in the zoo, only giraffe, elephant, lion, kangaroo, fish, penguin, crocodile, rabbit/)
+        // The slow ones come one after the other: the lion starts 730 outside, and the giraffe 1000.
+        const { actors: [giraffe, elephant, , lion] } = effects.zoo(SCREEN, seeded(1), {})
+        const outside = ({ position: { x } }) => Math.max(-x, x - 1800)
+        assert.deepEqual([elephant, lion, giraffe].map(outside).map(Math.round), [260, 730, 1000])
     })
     it("dancers, disco and concert: all begin to dance together, on the beat, and stop together", () => {
         // At 100 a minute a beat takes 0.6 seconds. The 4.6 seconds to come end on the eighth beat, at 4.8.
