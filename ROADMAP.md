@@ -175,6 +175,8 @@ done when: the owner has seen the first animals and says which come next (owner)
 - [x] our own animals, each only data, that move in clearly different ways: first an elephant, a rabbit, a penguin and a fish
 - [x] own moving versions of typical emoji: a rocket that takes off, people who run, and people who dance in a row; all others stay pictures of the sign
 - [x] what an actor does and how it looks stay apart, as with humans (`drawn`, `paper`), so that a new movement works for each look; the same for birds
+- [x] a giraffe, a lion, a kangaroo and a crocodile
+- [ ] the new animals, and the finish of the two races with the winner and the cup: seen and right (owner)
 
 #### A disco that dances to the beat
 done when: the owner has seen dancers and lights in the beat of a song and says what to change (owner)
@@ -186,6 +188,8 @@ done when: the owner has seen dancers and lights in the beat of a song and says 
 - [x] the beat from what is playing: `listen()`
 - [x] hear a real song: 150 was right (in Hammerspoon, with the disco)
 - [ ] see whether the dancers are on the beat, also with loudspeakers over Bluetooth or the network (owner)
+- [x] a concert with a band on the same beat, which `listen("concert")` can start
+- [ ] the concert with a real song, and `soundDelay` with a loudspeaker that plays late (owner)
 
 ### WiiM
 

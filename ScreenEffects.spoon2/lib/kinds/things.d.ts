@@ -29,9 +29,7 @@ export type Pose = {
 };
 export type Thing = {
     limbs: (size: number) => import("../sprites/sprite.js").Limb[];
-    use: (phase: number, pose: Pose) => {
-        far: Arm;
-        near: Arm;
+    use: (phase: number, pose: Pose) => import("./human/arms.js").Posture & {
         frame: import("../sprites/animation.js").Frame;
     };
 };

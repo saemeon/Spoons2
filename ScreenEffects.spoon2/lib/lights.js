@@ -1,4 +1,5 @@
-// The light of a disco: a ball comes down, turns, and throws coloured light over a dark screen, all on the beat.
+// Coloured light over a dark screen, all on the beat: that of a disco, where a ball comes down and turns, or that
+// of a concert, from lamps along the upper edge.
 // The light moves and changes its colour, but never flashes, as fast flashing can harm.
 
 "use strict"
@@ -25,9 +26,10 @@ const turned = ({ x, y }, angle) => ({ transformation: { m11: Math.cos(angle), m
  * @param {{ w: number, h: number }} size
  * @param {() => number} random
  * @param {number} bpm
+ * @param {{ hasBall?: boolean }} [options]
  * @returns {Part[]}
  */
-function lights({ w, h }, random, bpm) {
+function lights({ w, h }, random, bpm, { hasBall = true } = {}) {
     const beat = beatOf(bpm)
     const count = Math.round(untilBeat(COME, beat) / beat) + DANCE + 4
     const end = count * beat
@@ -56,8 +58,10 @@ function lights({ w, h }, random, bpm) {
         const wide = long * between(random, 0.05, 0.08)
         const look = (hex, alpha) => ({ fillColor: color(hex, alpha) })
         const phase = random() * 2 * Math.PI
-        const middle = (index - (BEAMS - 1) / 2) * 0.42
-        const angle = (number) => turned(ball, middle + 0.36 * Math.sin(phase + number * Math.PI / 4))
+        // From the ball to all sides, or from lamps in a row, so that they cross
+        const off = index - (BEAMS - 1) / 2
+        const [from, middle] = hasBall ? [ball, off * 0.42] : [{ x: w / 2 + off * w / BEAMS, y: 0 }, off * 0.12]
+        const angle = (number) => turned(from, middle + 0.36 * Math.sin(phase + number * Math.PI / 4))
         return { element: polygon([[-3, 0], [3, 0], [wide, long], [-wide, long]], { ...look(COLORS[index % COLORS.length], 0), ...angle(0) }), steps: [...steps(1, angle), ...colours(index, 0.17, look)] }
     }
 
@@ -90,10 +94,10 @@ function lights({ w, h }, random, bpm) {
     const round = many(40, (index) => [radius * 1.02 * Math.cos(index * Math.PI / 20), radius * 1.02 * Math.sin(index * Math.PI / 20)])
     const glow = (alpha) => ({ fillGradientColors: [color("#ffffff", alpha), color("#cfd8ff", alpha * 0.5), color("#cfd8ff", 0)] })
 
+    const light = [dark, ...many(BEAMS, beam), ...many(hasBall ? SPOTS : SPOTS / 2, spot)]
+    if (!hasBall) return light
     return [
-        dark,
-        ...many(BEAMS, beam),
-        ...many(SPOTS, spot),
+        ...light,
         { element: { type: "oval", action: "fill", fillGradient: "radial", ...glow(0), frame: around(ball, radius * 5) }, steps: [{ ...show, to: glow(0.4) }, { ...hide, to: glow(0) }] },
         part([[-1, 0], [1, 0], [1, -ball.y - radius], [-1, -ball.y - radius]], { fillColor: color("#9aa3b2", 1) }),
         part([[-radius * 0.16, -radius * 1.12], [radius * 0.16, -radius * 1.12], [radius * 0.2, -radius * 0.94], [-radius * 0.2, -radius * 0.94]], { fillColor: color("#4a5160", 1) }),

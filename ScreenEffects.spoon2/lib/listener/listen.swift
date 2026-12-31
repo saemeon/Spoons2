@@ -1,4 +1,4 @@
-// Listens to what this Mac plays, and prints how hard something is hit in it: { "at": …, "hits": […] }.
+// Listens to what this Mac plays, and prints how hard something is hit in it: { "at": …, "hits": […], "middles": […] }.
 // `at` is the time of the first number, in seconds since 1970. No sound is kept, and none is printed.
 //
 // Usage: listener SECONDS, or for tests: listener FILE
@@ -10,9 +10,9 @@ func fail(_ reason: String) -> Never {
     exit(1)
 }
 
-func tell(_ hits: [Float], at: Double) {
-    let numbers = hits.map { String(format: "%.4f", $0) }.joined(separator: ",")
-    print("{\"at\":\(at),\"hits\":[\(numbers)]}")
+func tell(_ hits: [Hit], at: Double) {
+    let list = { (numbers: [Float]) in numbers.map { String(format: "%.4f", $0) }.joined(separator: ",") }
+    print("{\"at\":\(at),\"hits\":[\(list(hits.map(\.all)))],\"middles\":[\(list(hits.map(\.middle)))]}")
 }
 
 /// The first number is for the middle of the first piece of sound.
@@ -20,7 +20,7 @@ let MIDDLE = Double(SIZE) / 2 / RATE
 
 final class Ear: NSObject, SCStreamOutput, SCStreamDelegate {
     private let ear = Hits()
-    private(set) var hits: [Float] = []
+    private(set) var hits: [Hit] = []
     private(set) var at = 0.0
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sound: CMSampleBuffer, of type: SCStreamOutputType) {

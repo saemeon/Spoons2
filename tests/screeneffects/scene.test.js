@@ -9,6 +9,7 @@ const { Meeting } = require("../../ScreenEffects.spoon2/lib/actors/meeting.js")
 const { Missile, HITS } = require("../../ScreenEffects.spoon2/lib/actors/missile.js")
 const { MISSILES } = require("../../ScreenEffects.spoon2/lib/kinds/missiles.js")
 const { propOf } = require("../../ScreenEffects.spoon2/lib/kinds/props.js")
+const { Finish } = require("../../ScreenEffects.spoon2/lib/actors/finish.js")
 const { Prop } = require("../../ScreenEffects.spoon2/lib/actors/prop.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
 const { effects } = require("../../ScreenEffects.spoon2/lib/effects.js")
@@ -115,7 +116,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, "birds of paper": { style: "paper" }, "birds parrots": { style: "parrot" }, "birds gulls": { style: "gull" }, "birds swans": { style: "swan" }, "birds geese": { style: "goose" }, horses: {}, horserace: {}, dograce: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: { bpm: 120 }, "dancers of paper": { style: "paper", bpm: 90 }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, "birds of paper": { style: "paper" }, "birds parrots": { style: "parrot" }, "birds gulls": { style: "gull" }, "birds swans": { style: "swan" }, "birds geese": { style: "goose" }, horses: {}, horserace: {}, dograce: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: { bpm: 120 }, "dancers of paper": { style: "paper", bpm: 90 }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "zoo of giraffes": { type: "giraffe" }, "zoo of lions": { type: "lion" }, "zoo of kangaroos": { type: "kangaroo" }, "zoo of crocodiles": { type: "crocodile" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -128,8 +129,8 @@ describe("the effects with actors", () => {
                     if (Math.abs(m11) < 0.01) return false
                     const points = outlines[index] ?? [{ x: 0, y: 0 }]
                     const [xs, ys] = [points.map(({ x }) => tX + m11 * x), points.map(({ y }) => tY + m22 * y)]
-                    // Birds can leave over the upper edge too.
-                    return Math.max(...xs) > 0 && Math.min(...xs) < SCREEN.w && Math.max(...ys) > 0
+                    // Birds can leave over the upper edge too, and a finish comes over the lower one.
+                    return Math.max(...xs) > 0 && Math.min(...xs) < SCREEN.w && Math.max(...ys) > 0 && Math.min(...ys) < SCREEN.h
                 }
                 assert.ok(!act.elements.some(isSeen), "starts in sight")
                 const steps = run(act)
@@ -143,44 +144,71 @@ describe("the effects with actors", () => {
                 }
                 assert.ok(isInMiddle, "never came")
                 // What was thrown lies there until the end, or is too small to be seen.
-                const thrown = cast.actors.filter((one) => !("mind" in one)).reduce((sum, { sprite }) => sum + sprite.elements().length, 0)
-                assert.ok(![...last].some(([index, values]) => index < act.elements.length - thrown && isSeen(values, index)), "ends in sight")
+                const isThrown = cast.actors.flatMap((one) => one.sprite.elements().map(() => !("mind" in one) && !(one instanceof Finish)))
+                const before = act.elements.length - isThrown.length
+                assert.ok(![...last].some(([index, values]) => !isThrown[index - before] && isSeen(values, index)), "ends in sight")
                 assert.ok(steps.at(-1).now < LIMIT, "stayed until the limit")
             }
         })
     }
 
-    it("horserace and dograce: six with their numbers, the nearest one drawn last, and the lure stays in front", () => {
+    it("horserace and dograce: six in lanes who overtake each other, one winner with its number and the cup", () => {
+        const winners = new Set()
         for (const name of ["horserace", "dograce"]) for (let seed = 1; seed <= 8; seed++) {
             const { actors } = effects[name](SCREEN, seeded(seed), {})
-            const [lure, runners] = name === "dograce" ? [actors[0], actors.slice(1)] : [null, actors]
-            const numbers = runners.map(({ sprite }) => sprite.look.limbs.find((limb) => limb.name === "number").thing.layers.at(-1).text)
-            assert.deepEqual(numbers, ["1", "2", "3", "4", "5", "6"])
+            const world = new EntityManager()
+            for (const actor of actors) world.add(actor)
+            const runners = actors.filter(({ sprite }) => sprite.look.limbs.some((limb) => limb.name === "number"))
+            const [finish, lure, burst, cup] = [actors[0], actors[1], actors.at(-2), actors.at(-1)]
+            assert.deepEqual(runners.map(({ sprite }) => sprite.look.limbs.find((limb) => limb.name === "number").thing.layers.at(-1).text), ["1", "2", "3", "4", "5", "6"])
             const lanes = runners.map(({ position }) => position.y)
             assert.ok(lanes.every((y, index) => !index || y > lanes[index - 1]), lanes.join())
+
             const { facing } = runners[0].sprite
-            const places = () => runners.map((one, index) => [one.position.x * facing, index]).sort(([a], [b]) => b - a).map(([, index]) => index)
-            const orders = new Set([places().join()])
-            for (let tick = 0; tick < 75; tick++) {
-                for (const actor of actors) actor.update(TICK)
-                orders.add(places().join())
-                if (lure) assert.ok(runners.every((one) => (lure.position.x - one.position.x) * facing > 60), `${seed} at ${tick}`)
+            const line = facing > 0 ? 0.72 * 1800 : 0.28 * 1800
+            // Their noses are 98 ahead.
+            const past = () => runners.map(({ position }) => (position.x - line) * facing + 98)
+            const order = () => past().map((way, index) => [way, index]).sort(([one], [other]) => other - one).map(([, index]) => index).join()
+            const orders = new Set([order()])
+            assert.ok(finish.position.y - 480 > SCREEN.h * 1800 / SCREEN.w, "it begins under the edge")
+            let first = null
+            for (let tick = 0; tick < 200 && !finish.isGone(); tick++) {
+                if (first === null) assert.deepEqual([finish.sprite.playing, cup.holder === finish, burst.isGone()], ["waits", true, true])
+                // They move, and see where the others are at the next tick.
+                const before = past()
+                world.update(TICK)
+                orders.add(order())
+                if (first === null && Math.max(...past()) >= 0) {
+                    if (finish.sprite.playing === "waits") continue
+                    first = past().indexOf(Math.max(...past()))
+                    assert.ok(before.every((way) => way < 45), before.join())
+                    assert.equal(finish.sprite.playing, `won${first + 1}`)
+                    assert.ok(!burst.isGone() && cup.holder === runners[first])
+                }
+                if (first !== null) assert.deepEqual(runners.map(({ mind }) => mind.currentState?.doing.lasts === 60), runners.map((_, index) => index === first))
+                if (name === "dograce" && past().some((way) => way > -900) && first === null) assert.ok(runners.every((one) => (lure.position.x - one.position.x) * facing > 60), `${seed} at ${tick}`)
             }
-            // They overtake each other.
+            assert.ok(first !== null && finish.isGone() && past().every((way) => way > 0))
             assert.ok(orders.size > 1, `${name} ${seed}`)
+            winners.add(first)
         }
+        assert.ok(winners.size > 2, [...winners].join())
     })
     it("zoo: has all sorts of animals, or many of one, and refuses one that it does not have", () => {
         const count = (options) => effects.zoo(SCREEN, seeded(1), options).actors.length
-        // Two elephants, five fish, three penguins and two rabbits
-        assert.deepEqual([{}, { type: "elephant" }, { type: "fish" }, { type: "penguin" }, { type: "rabbit" }].map(count), [12, 4, 14, 7, 5])
-        assert.throws(() => effects.zoo(SCREEN, seeded(1), { type: "lion" }), /no animal "lion" in the zoo, only elephant, fish, penguin, rabbit/)
+        // A giraffe, two elephants, a lion, two kangaroos, five fish, three penguins, a crocodile and two rabbits
+        assert.deepEqual([{}, { type: "elephant" }, { type: "fish" }, { type: "penguin" }, { type: "rabbit" }, { type: "giraffe" }, { type: "lion" }, { type: "kangaroo" }, { type: "crocodile" }].map(count), [17, 4, 14, 7, 5, 4, 4, 5, 4])
+        assert.throws(() => effects.zoo(SCREEN, seeded(1), { type: "unicorn" }), /no animal "unicorn" in the zoo, only giraffe, elephant, lion, kangaroo, fish, penguin, crocodile, rabbit/)
+        // The slow ones come one after the other: the lion starts 730 outside, and the giraffe 1000.
+        const { actors: [giraffe, elephant, , lion] } = effects.zoo(SCREEN, seeded(1), {})
+        const outside = ({ position: { x } }) => Math.max(-x, x - 1800)
+        assert.deepEqual([elephant, lion, giraffe].map(outside).map(Math.round), [260, 730, 1000])
     })
-    it("dancers and disco: all begin to dance together, on the beat, and stop together", () => {
+    it("dancers, disco and concert: all begin to dance together, on the beat, and stop together", () => {
         // At 100 a minute a beat takes 0.6 seconds. The 4.6 seconds to come end on the eighth beat, at 4.8.
         // The dance begins 0.1 earlier, at the first tick after that, and lasts 32 beats, or 19.2 seconds.
-        for (const name of ["dancers", "disco"]) for (const style of ["drawn", "paper"]) {
-            const { actors } = effects[name](SCREEN, seeded(1), { style, bpm: 100 })
+        for (const name of ["dancers", "disco", "concert"]) for (const style of ["drawn", "paper"]) {
+            const { actors } = effects[name](SCREEN, seeded(1), { style, bpm: 100, text: "Us" })
             const seen = []
             for (let tick = 1; tick <= 420; tick++) {
                 for (const actor of actors) actor.update(TICK)
@@ -214,6 +242,29 @@ describe("the effects with actors", () => {
         for (let tick = 0; tick < 420; tick++) for (const actor of actors) actor.update(TICK)
         assert.ok(crowd.every((one, index) => one.position.x < 900 === starts[index] < 900 && one.isGone(SCREEN)))
         assert.ok(parts.length > 100)
+    })
+    it("concert: four play on a stage that they come and leave with, before the crowd of the disco", () => {
+        for (const seed of [1, 2, 3]) {
+            const { actors, parts } = effects.concert(SCREEN, seeded(seed), { bpm: 120, text: "Us" })
+            const [band, crowd] = [actors.slice(0, 4), actors.slice(4)]
+            const names = ({ sprite }) => sprite.look.limbs.map(({ name }) => name)
+            assert.deepEqual(["platform", "g-guitar", "g-guitar", "ball"].map((name, index) => names(band[index]).includes(name)), [true, true, true, true])
+            assert.deepEqual([crowd.length, names(crowd[0])], [18, ["farArm", "torso", "head", "hair", "nearArm"]])
+            const { facing } = band[0].sprite
+            // The stage reaches from 240 behind the drummer to 420 ahead, and its floor is 24 under the drummer's feet.
+            const apart = () => band.map(({ position }) => Math.round((position.x - band[0].position.x) * facing))
+            const start = apart()
+            assert.ok(start.every((way) => way > -240 && way < 420), start.join())
+            assert.deepEqual(band.map(({ position }) => Math.round(position.y - band[0].position.y)), [0, 24, 24, 24])
+            for (let tick = 0; tick < 420; tick++) {
+                for (const actor of actors) actor.update(TICK)
+                assert.deepEqual(apart(), start)
+                // The middle of the stage is 90 ahead of the drummer, and stands in that of the screen.
+                if (tick === 100) assert.ok(Math.abs(band[0].position.x + facing * 90 - 900) < 25, `${band[0].position.x}`)
+            }
+            // No ball, so no mirrors
+            assert.equal(parts.length, 1 + 7 + 12)
+        }
     })
     it("rocket: comes straight up, stands while it smokes, and flies away faster and faster", () => {
         const { actors: [rocket], parts } = effects.rocket(SCREEN, seeded(1), {})

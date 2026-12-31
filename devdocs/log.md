@@ -623,6 +623,22 @@ Closed by the owner ("Yes, close it") at KeyPanel 0.4.1. The owner saw both look
 ## [2026-12-31] done | The README shows `standard` of RichChooser in its new colours
 Taken with `npm run test:screen -- readme`, which now takes a picture of its menu of actions too. The menu looks right: the same outline, and a calmer brown for its highlight.
 
+## [2026-12-31] done | The disco is on the beat more often, 0.15.0
+All hits together tell exactly where a beat can be, but often as well between two beats, on a cymbal. The listener now also gives the middle sounds alone (560 to 2800 Hz: snares, claps), and they choose among four places in a beat. Of the 320 mixes, 286 have the beat within 40 ms, 251 before. The bass, all sounds with equal weight, and the change from bass drum to snare were no better.
+`soundDelay` is for a loudspeaker that plays later than the Mac. The Mac does not tell how late that is, so the owner sets it by eye.
+
+## [2026-12-31] done | The races have a finish, 0.16.0
+A post comes up from the ground and sees whose nose is first over the line (`actors/finish.js`). It shows the number, throws confetti, and the cup flies to the winner: that is the `Prop` that people use for presents, so a jockey takes it into the hand and a greyhound into the mouth. The engine did not change.
+
+## [2026-12-31] done | A concert, 0.17.0
+`concert`: a singer, a guitar, a bass and drums on a stage that rolls in, with the crowd and the light of the disco. All are on the beat, and `listen("concert")` starts it in time with the music. The name on the stage is the setting `concert`, or `text`.
+- An instrument is a thing like the trumpet. New: what a thing does can also move the legs and lean the body, as a gesture could before.
+- The crowd is a file of its own now (`lib/crowd.js`), for both effects. `lights()` can do without the ball.
+- The drums stand by the shoulders of who plays them: at fixed heights, the sticks went past them.
+
+## [2026-12-31] done | Four more animals in the zoo, 0.18.0
+A giraffe that bends its neck, a lion that roars, a kangaroo with a young one in its pouch, and a crocodile that snaps. Each is a file with its drawing and one row in `effects/zoo.js`. New in a row: `later`, as the slow ones walked in one heap.
+
 ## [2026-12-31] decision | RichChooser 0.20.1: 20 points of the menu of actions are over the edge
 The owner wanted it "a bit further to the right", cut at the golden ratio. Seen on the screen, 115 points of 300 outside were "too far", and the owner wanted it "slightly more to the right than before": 20 points, in place of 8. The canvas has as much room at the right as the menu needs, and the menu never leaves the screen at the right.
 

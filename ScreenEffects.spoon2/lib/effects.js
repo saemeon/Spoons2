@@ -38,6 +38,7 @@ const effects = {
     people: require("./effects/people.js"),
     runners: require("./effects/runners.js"),
     disco: require("./effects/disco.js"),
+    concert: require("./effects/concert.js"),
     dancers: require("./effects/dancers.js"),
     protest: require("./effects/protest.js"),
     chase: require("./effects/chase.js"),
