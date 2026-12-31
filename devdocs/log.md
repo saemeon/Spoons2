@@ -683,3 +683,13 @@ Asked by the owner. Wrong: `wrap` still said that an input method loses the arro
 ## [2026-12-31] decision | Text from the screen: TextCapture, no Spoon of our own
 Owner: "Use TextCapture". `hugoh/TextCapture.spoon2` (MIT, 2026-12-30) lets a person draw an area and copies its text, so ScreenText 0.1.0 is taken out again. It is whole in commit cd265fd, never tried in Hammerspoon. It also gave the text back to a caller, read the whole screen and picture files, and read QR codes and barcodes: a reason to look at it again if one of these is needed.
 The removal was merged only after 0.1.0 had been published. The owner was asked again, since a launcher could use the parts that TextCapture does not have, and chose TextCapture again.
+
+## [2026-12-31] done | KeyPanel 0.4.3: documentation checked against the code
+Asked by the owner. The examples and the statements were run against the stand-in. No behaviour changed.
+- Misleading: `repeat` was described without saying that it needs `stay` or `leads`; alone it does nothing.
+- Not said before: what the arrows, Return and a click on a tile do; that other keys go to the app in front; what `"away"` means; that `guide` shows no description; what the context of a layer has.
+- The text in the README says now what it is good for. The page has examples for levels, a guide that waits, and drawing on tiles. `tests/keypanel/docs.test.js` runs all of them as they are written.
+- The pictures of the README are drawn by `tests/screen/keypanel-pictures.js`, which the owner ran in the console of Hammerspoon: as RichChooser's `picture()`, on canvases that are never shown. It opens no panel and records no screen. After a change to the script or the Spoon, run it from another path, since Hammerspoon keeps loaded files by path.
+
+## [2026-12-31] finding | Timers and KeyboardLock work in the app
+Owner: "timers and keyboardlock works". Which parts were tried was not said, so the single tries stay open in ROADMAP.md.

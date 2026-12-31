@@ -16,6 +16,12 @@ They are building blocks for your own config and for other Spoons: lists and key
 
 Four looks of [RichChooser](#richchooser), with made-up rows. Each has a light and a dark version. There is a fifth, `plain`, and you can make your own.
 
+<img src="pictures/keypanel-tiles.png" width="596" alt="KeyPanel with the look tiles: a dark panel of six tiles, each with an icon, a name and its key">
+
+![KeyPanel with the look guide: a strip of small tiles for media, each with its key, and the volume above them](pictures/keypanel-guide.png)
+
+The two looks of KeyPanel, with made-up rows: a menu, and a guide to the keys that can come next. An arrow leads to more tiles, and a pin keeps the panel open.
+
 ![The elements of CanvasElements, in light and dark: texts, icons, key caps, bars, boxes, rows, columns and a sign built from layers](pictures/canvaselements.png)
 
 The elements of CanvasElements, in light and dark.
@@ -59,7 +65,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [AutoQuit](#autoquit) | 0.1.0 | Quits the apps you name when you have not used them for some minutes. |
 | [CanvasElements](#canvaselements) | 0.2.1 | Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns. |
 | [KeyboardLock](#keyboardlock) | 0.1.0 | Blocks the keyboard for some seconds, so that you can clean it. |
-| [KeyPanel](#keypanel) | 0.4.2 | A panel of tiles, each picked with one key, to build menus and key guides with. |
+| [KeyPanel](#keypanel) | 0.4.3 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
 | [RichChooser](#richchooser) | 0.21.3 | A list with a search field for launchers: icons, sections, completions, a menu of actions, and looks of your own. |
 | [ScreenEffects](#screeneffects) | 0.19.0 | 36 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text. |
@@ -151,15 +157,21 @@ hs.spoons.use("KeyboardLock", {
 
 ### KeyPanel
 
-A short, fixed list as tiles, each with a key that picks it. A look is data: sizes, colours,
-where things are in a tile, and the names of the layers that are drawn. The look `tiles` is a
-panel in the middle of the screen; `guide` shows small tiles along the lower edge, for the keys
-that can follow another key.
+A menu that you pick from with one key. A hotkey of yours opens a panel of tiles, each with an icon,
+a name and its key. Press the key, or click the tile, and your function gets the row.
 
-It is a building block for a config or another Spoon. The app in front stays in front. While the
-panel is open it takes the letters, the digits, the arrows, return, backspace and escape. A click
-beside the panel closes it, which needs the Accessibility permission. For a list to search, use
-RichChooser.
+- **Two looks:** `tiles` is a panel in the middle of the screen, for a menu. `guide` is a strip of
+  small tiles along the lower edge, to show which keys can come next. Both have a light and a dark
+  side, and you can change every size and colour or draw on the tiles.
+- **Keys by themselves:** a row without a key gets a free letter of its name. The arrows and Return
+  work too.
+- **Menus with levels, and keys that repeat:** a tile can lead to other tiles, stay open, or act
+  again while its key is held, as for the volume.
+- **Only when you need it:** with a `delay`, a person who knows the key never sees the panel.
+
+The app in front stays in front, and the letters you press do not reach it while the panel is open. A
+click beside the panel closes it, which needs the Accessibility permission; the rest works without.
+For a long list with a search field, use RichChooser.
 
 ```js
 hs.spoons.use("KeyPanel", {
@@ -177,8 +189,8 @@ hs.spoons.use("KeyPanel", {
     },
 })
 
-// or, to see what it can do:
-hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("guide") })
+// or, to see what it can do, with "tiles" or "guide":
+hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("tiles") })
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/KeyPanel.html) · [Source](KeyPanel.spoon2) · Needs Hammerspoon 2 2.0.1 or later
