@@ -12,6 +12,7 @@ const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js"
 const { flock } = require("../../ScreenEffects.spoon2/lib/actors/flock.js")
 const { human, acting, BODIES } = require("../../ScreenEffects.spoon2/lib/kinds/human/human.js")
 const { stoop } = require("../../ScreenEffects.spoon2/lib/kinds/human/arms.js")
+const moves = require("../../ScreenEffects.spoon2/lib/kinds/human/moves.js")
 const { sign, clothPole, trumpet, trombone, drum, placard, megaphone, flag, shield, HOLD } = require("../../ScreenEffects.spoon2/lib/kinds/things.js")
 const { cloth } = require("../../ScreenEffects.spoon2/lib/kinds/cloth.js")
 const { words, board } = require("../../ScreenEffects.spoon2/lib/sprites/things.js")
@@ -220,7 +221,7 @@ describe("a flock", () => {
 describe("the kinds of actors", () => {
     const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
     const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
-    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
+    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rocket: load("rocket").rocket, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
 
     for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A", LOOK), clothPole, trumpet, trombone, drum, placard: placard("Yes", 200), megaphone, flag, shield: shield(false), "raised shield": shield(true) })) {
         for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
@@ -317,6 +318,49 @@ describe("the kinds of actors", () => {
             }
             assert.ok(at(0).hand[0][1] * size < at(0.5).hand[0][1] * size - 15, `${body} ${at(0).hand}`)
             assert.ok(at(0.5).hand[0][1] * size > -45, `${body} ${at(0.5).hand}`)
+        }
+    })
+    /** The frame of a move at a phase, for a body. */
+    const moving = (body, move, phase) => {
+        const { animations } = acting(always(0), { body, does: { move: { gesture: moves[move], seconds: 1, speed: 0, lasts: 1, next: ["move"] } } })
+        return frameAt(animations.move.frames, phase)
+    }
+    it("human: a move works for each body, and has the lower foot on the ground but for a jump", () => {
+        // How high the lower foot is: a jump is 34 high in its middle, a run 7, and a kick 4.
+        const heights = { run: [[0, 7], [0.25, 0]], disco: [[0, 0], [0.25, 0], [0.5, 0]], kick: [[0, 0], [0.25, 4]], spin: [[0, 0], [0.5, 0]], jump: [[0, 0], [0.15, 0], [0.575, 34]] }
+        assert.deepEqual(Object.keys(heights), Object.keys(moves))
+        for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) for (const [move, places] of Object.entries(heights)) for (const [phase, height] of places) {
+            const { farLeg, nearLeg } = moving(body, move, phase)
+            const lowest = Math.max(...[...farLeg, ...nearLeg].map(([, y]) => y))
+            // Paper people lean from side to side as well.
+            assert.ok(Math.abs(lowest + height) < (BODIES[body].wobble ? 1 : 1e-9), `${body} ${move} at ${phase}: ${lowest}`)
+        }
+    })
+    it("human: kicks ahead with one leg and then with the other", () => {
+        const ahead = (limb) => Math.max(...limb.map(([x]) => x))
+        const [near, far] = [0.25, 0.75].map((phase) => moving("man", "kick", phase))
+        // Legs of 20 and 19 that point ahead
+        assert.ok(ahead(near.nearLeg) > 35 && ahead(near.farLeg) < 15, `${ahead(near.nearLeg)} ${ahead(near.farLeg)}`)
+        assert.ok(ahead(far.farLeg) > 35 && ahead(far.nearLeg) < 15, `${ahead(far.nearLeg)} ${ahead(far.farLeg)}`)
+    })
+    it("human: turns around, and looks ahead again at the end", () => {
+        const eye = (phase) => moving("man", "spin", phase).eye.reduce((sum, [x]) => sum + x, 0) / 4
+        near([0, 0.25, 0.5, 1].map(eye), [7, 0, -7, 7])
+    })
+    it("human: bends the knees before it jumps, and leans ahead when it runs", () => {
+        const top = (phase) => Math.min(...moving("man", "jump", phase).head.map(([, y]) => y))
+        assert.ok(top(0.15) > top(0) + 5 && top(0.575) < top(0) - 20, [0, 0.15, 0.575].map(top).join())
+        // The eye is 7 ahead when one stands; 9 degrees over the 48 from the hip are 7.5 more.
+        const eye = moving("man", "run", 0.25).eye.reduce((sum, [x]) => sum + x, 0) / 4
+        assert.ok(Math.abs(eye - 14.5) < 1.2, `${eye}`)
+    })
+    it("human: dances from one move to the next without a jump", () => {
+        const { torso, head } = moving("man", "spin", 0)
+        for (const move of ["disco", "kick", "jump"]) for (const phase of [0, 1]) {
+            const other = moving("man", move, phase)
+            for (const [limb, points] of Object.entries({ torso, head })) {
+                for (const [index, [x, y]] of points.entries()) assert.ok(Math.hypot(other[limb][index][0] - x, other[limb][index][1] - y) < 6, `${move} ${limb}`)
+            }
         }
     })
     it("human: a paper one leans from side to side when it walks, but not when it holds something", () => {

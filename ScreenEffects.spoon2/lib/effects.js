@@ -32,10 +32,13 @@ const effects = {
     horses: require("./effects/horses.js"),
     beaver: require("./effects/beaver.js"),
     people: require("./effects/people.js"),
+    runners: require("./effects/runners.js"),
+    dancers: require("./effects/dancers.js"),
     protest: require("./effects/protest.js"),
     chase: require("./effects/chase.js"),
     gift: require("./effects/gift.js"),
     zoo: require("./effects/zoo.js"),
+    rocket: require("./effects/rocket.js"),
     banner: require("./effects/banner.js"),
 }
 

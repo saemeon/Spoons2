@@ -1,4 +1,5 @@
-// The arms of a human: how they are drawn, and what they do when they hold nothing.
+// The arms of a human: how they are drawn, and what they do when they hold nothing. Gestures that need
+// the legs too are in moves.js.
 
 "use strict"
 
@@ -9,9 +10,15 @@ const { bones, end } = require("../../sprites/outline.js")
  * up.
  * @typedef {[number, number]} Arm
  *
+ * A leg in the same way, and its foot, which is flat at 84 and points down at less.
+ * @typedef {[number, number, number]} Leg
+ *
  * The far and the near arm at a phase of a double step. `crouch` is how far one goes down on the
- * knees, from 0 to 1.
- * @typedef {(phase: number) => { far: Arm, near: Arm, crouch?: number }} Gesture
+ * knees, from 0 to 1. A gesture that has its own `legs` stands on the lower one, or is `lift` above
+ * the ground. `lean` is how many degrees the body leans ahead, and `turn` goes from 1 to -1 and back
+ * for one who turns around.
+ * @typedef {{ far: Arm, near: Arm, crouch?: number, legs?: { far: Leg, near: Leg }, lift?: number, lean?: number, turn?: number }} Posture
+ * @typedef {(phase: number) => Posture} Gesture
  */
 
 const ARM = { upper: 14, lower: 18 }

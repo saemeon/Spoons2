@@ -388,3 +388,8 @@ On the MacBook's screen, longest delay: zoo 45 ms, elephants 39 ms, penguins 48 
 
 ## [2026-12-31] finding | Effects stutter while something else in Hammerspoon is busy
 Some runs had delays of 100 to 500 ms for a few seconds, also at the end of the confetti, when hardly anything is left to draw. Without an effect there was none in 75 seconds. In the one run that was compared with the system's log, they began in the second in which a text field became active in Hammerspoon, as when a launcher opens. The RichChooser session then said that its test on screen had run at the same time as the effects. So that test is the likely cause; the times of the two were not compared. Compare the log (`log show`, process `Hammerspoon 2`) before blaming an effect.
+
+## [2026-12-31] done | A rocket, runners and dancers, 0.10.0
+A gesture of a human can now place the legs too, lean, turn around and leave the ground (`lib/kinds/human/moves.js`). A move is written once and works for all bodies, drawn and of paper. The dance is a table of moves in `lib/effects/dancers.js`; all dancers have the same states with the same times, so they stay in step without a message. The rocket is an actor whose states get faster and faster, and its smoke is parts with steps. The engine and the actors are as before.
+On the MacBook's screen, one run, longest delay: rocket 27 ms, runners 34 ms, dancers 48 ms.
+Asked whether the zoo should move to the shared drawing core: no. The core draws things that keep their shape, and an animal changes its outline at each tick.

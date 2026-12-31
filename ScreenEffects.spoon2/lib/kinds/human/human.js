@@ -37,15 +37,34 @@ function leg(phase, hip, length, crouch) {
 }
 
 /**
+ * A frame for legs that a gesture places: the body leans from the hip, turns around, and goes down as
+ * far as the lower foot is from the ground.
+ * @param {import("../../sprites/animation.js").Frame} all
+ * @param {import("./bodies.js").Body} body
+ * @param {Corner} hip
+ * @param {import("./arms.js").Posture} posture
+ * @returns {import("../../sprites/animation.js").Frame}
+ */
+function placed(all, body, hip, { legs, lift = 0, lean = 0, turn = 1 }) {
+    const leg = ([upper, lower, foot], dx) => bones([hip[0] + dx, hip[1]], 11, [[20 * body.legs, upper, 8], [19 * body.legs, lower, 5.5], [8, foot, 4]])
+    const own = { farLeg: leg(legs.far, 1), nearLeg: leg(legs.near, -1) }
+    const down = -lift - Math.max(...[...own.farLeg, ...own.nearLeg].map(([, y]) => y))
+    const [cos, sin] = [Math.cos(radians(lean)), Math.sin(radians(lean))]
+    const leaning = ([x, y]) => [hip[0] + (x - hip[0]) * cos - (y - hip[1]) * sin, hip[1] + (x - hip[0]) * sin + (y - hip[1]) * cos]
+    return Object.fromEntries(Object.entries(all).map(([name, points]) => [name, (own[name] ?? points.map(leaning)).map(([x, y]) => [x * turn, y + down])]))
+}
+
+/**
  * The frame at a phase.
  * @param {import("./bodies.js").Body} body
  * @param {keyof typeof HAIR} hair
  * @param {import("../things.js").Thing["use"]} use
  * @param {number} phase
- * @param {{ stands?: boolean, crouch?: number, wobble?: number }} [pose]
+ * @param {{ stands?: boolean, posture?: import("./arms.js").Posture | null, wobble?: number }} [pose] `posture` is there without a thing to use
  * @returns {import("../../sprites/animation.js").Frame}
  */
-function frame(body, hair, use, phase, { stands = false, crouch = 0, wobble = 0 } = {}) {
+function frame(body, hair, use, phase, { stands = false, posture = null, wobble = 0 } = {}) {
+    const crouch = posture?.crouch ?? 0
     const shapes = { ...SHAPES, ...body.shapes }
     // The body is highest when the legs pass each other, twice in a double step.
     const lift = stands ? 0 : 1.5 * Math.cos(4 * Math.PI * phase)
@@ -65,7 +84,7 @@ function frame(body, hair, use, phase, { stands = false, crouch = 0, wobble = 0 
     const skirt = [[-8, -60], [-15 + sway, -25], [0, -23], [15 + sway, -25], [8, -60]]
     const { outline: nearArm, hand } = arm(near, using.near, 6.5)
     /** @type {import("../../sprites/animation.js").Frame} */
-    const all = {
+    let all = {
         farArm: arm(far, using.far).outline,
         // A phase of 0.22 is where a leg is nearly straight down, and stands on the ground.
         farLeg: leg(stands ? 0.23 : phase + 0.5, up([stands ? 4 : 1, -42]), body.legs, crouch),
@@ -83,6 +102,7 @@ function frame(body, hair, use, phase, { stands = false, crouch = 0, wobble = 0 
         // Not drawn: where a thing is that they hold (see ../../actors/prop.js)
         hand: [hand],
     }
+    if (posture?.legs) all = placed(all, body, up([0, -42]), posture)
     if (!wobble) return all
     // From one foot to the other, once in a double step
     const lean = radians(wobble * Math.sin(2 * Math.PI * phase))
@@ -119,7 +139,7 @@ function acting(random, { body: name, has, inUniform = false, does }) {
         const use = uses ? uses.use : (phase) => ({ ...gesture(phase), frame: {} })
         animations[key] = {
             // Whoever has something keeps it upright.
-            frames: (phase) => frame(body, hair, use, phase, { stands, crouch: uses ? 0 : gesture(phase).crouch, wobble: stands || uses ? 0 : body.wobble }),
+            frames: (phase) => frame(body, hair, use, phase, { stands, posture: uses ? null : gesture(phase), wobble: stands || uses ? 0 : body.wobble }),
             duration: seconds ?? [DOUBLE_STEP[0] * body.size, DOUBLE_STEP[1] * body.size],
             // What takes its own time begins at its beginning.
             keepsPhase: seconds === undefined,

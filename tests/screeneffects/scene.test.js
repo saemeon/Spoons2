@@ -115,7 +115,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, horses: {}, beaver: {}, people: {}, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, horses: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: {}, "dancers of paper": { style: "paper" }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -153,6 +153,43 @@ describe("the effects with actors", () => {
         // Two elephants, five fish, three penguins and two rabbits
         assert.deepEqual([{}, { type: "elephant" }, { type: "fish" }, { type: "penguin" }, { type: "rabbit" }].map(count), [12, 4, 14, 7, 5])
         assert.throws(() => effects.zoo(SCREEN, seeded(1), { type: "lion" }), /no animal "lion" in the zoo, only elephant, fish, penguin, rabbit/)
+    })
+    it("dancers: run to the middle, do every move at the same time, and run on", () => {
+        const { actors } = effects.dancers(SCREEN, seeded(1), {})
+        const seen = []
+        for (let now = 0; now < 22; now += TICK) {
+            for (const actor of actors) actor.update(TICK)
+            const doing = new Set(actors.map(({ sprite }) => sprite.playing))
+            assert.equal(doing.size, 1, `at ${now}: ${[...doing]}`)
+            const [name] = doing
+            if (name === seen.at(-1)) continue
+            seen.push(name)
+            if (name === "dance1") {
+                const xs = actors.map(({ position }) => position.x)
+                // It takes some way to stop, 330 a second at first
+                assert.ok(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - 900) < 130, xs.join())
+            }
+        }
+        assert.deepEqual(seen, ["come", "dance0", "dance1", "dance2", "dance3", "dance4", "dance5", "dance6", "leave"])
+    })
+    it("rocket: comes straight up, stands while it smokes, and flies away faster and faster", () => {
+        const { actors: [rocket], parts } = effects.rocket(SCREEN, seeded(1), {})
+        const { x } = rocket.position
+        const at = {}
+        for (let tick = 1; tick <= 150; tick++) {
+            rocket.update(TICK)
+            assert.ok(Math.abs(rocket.position.x - x) < 0.01, `${rocket.position.x} ${x}`)
+            at[tick] = 1090 - rocket.position.y
+        }
+        // It rises for 2.4 seconds from 300 below the ground, and stands until 5 seconds.
+        assert.ok(Math.abs(at[50]) < 40 && Math.abs(at[74] - at[50]) < 3, `${at[50]} ${at[74]}`)
+        const ways = [90, 105, 120].map((tick) => at[tick] - at[tick - 15])
+        assert.ok(ways[0] > 10 && ways[1] > 2 * ways[0] && ways[2] > 2 * ways[1], ways.join())
+        assert.ok(rocket.isGone(SCREEN), `${rocket.position.y}`)
+        const { now } = run(scene([effects.rocket(SCREEN, seeded(1), {})], SCREEN)).at(-1)
+        assert.ok(now < 15, `${now}`)
+        // The smoke begins when the fire does: 2.4 seconds to rise and 1 to wait.
+        assert.ok(Math.abs(Math.min(...parts.map(({ steps }) => steps[0].at)) - 3.4) < 1e-9)
     })
     it("birds: keep together, but not in one place", () => {
         for (let seed = 1; seed <= 6; seed++) {
