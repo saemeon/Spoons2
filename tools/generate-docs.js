@@ -47,6 +47,11 @@ function mdInline(text) {
     return markdown.parseInline((text ?? "").replace(/\s*\n\s*/g, " "))
 }
 
+// A description of several paragraphs keeps its lists and code; a short one stays in one line.
+function mdCell(text) {
+    return /\n\s*\n/.test(text ?? "") ? md(text) : mdInline(text)
+}
+
 // Shifts Markdown headings so the biggest is an h2, like the page's other sections
 function promoteHeadings(text) {
     let inFence = false
@@ -175,7 +180,7 @@ ${settings.map((m) => `<tr id="${escapeHTML(m.name)}">
   <td><code>${escapeHTML(m.name)}</code></td>
   <td>${m.type ? `<code>${escapeHTML(m.type)}</code>` : ""}</td>
   <td>${m.defaultValue !== null ? `<code>${escapeHTML(m.defaultValue)}</code>` : (m.accessor ? "<i>computed</i>" : "")}</td>
-  <td>${mdInline(m.description)}${m.deprecated ? ` <strong>Deprecated.</strong> ${mdInline(m.deprecated.description)}` : ""}</td>
+  <td>${mdCell(m.description)}${m.deprecated ? ` <strong>Deprecated.</strong> ${mdInline(m.deprecated.description)}` : ""}</td>
 </tr>`).join("\n")}
 </tbody>
 </table>`)

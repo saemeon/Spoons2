@@ -33,26 +33,26 @@ function stack(rows, look) {
 
 /**
  * Works out every rectangle of the panel, in the coordinates of the canvas.
- * @param {any} state `rows`, `selected`, `scroll`, `title`, `footer` and `empty`
+ * @param {any} state `rows`, `selected`, `scroll`, `title`, `logo`, `footer`, `empty` and `origin`
  * @param {any} look
+ * @param {ReturnType<typeof stack>} [all] The stacked rows, when they are known already
  */
-function measure(state, look) {
-    const x = look.margin
+function measure(state, look, all = stack(state.rows, look)) {
+    const { x, y: top } = state.origin ?? { x: look.margin, y: look.margin }
     const w = look.width
-    let y = look.margin
+    let y = top
     const take = (h) => { const frame = { x, y, w, h }; y += h; return frame }
-    const header = state.title ? take(look.headerHeight) : null
+    const header = state.title || state.logo ? take(look.headerHeight) : null
     const field = take(look.fieldHeight)
-    const all = stack(state.rows, look)
     const message = !state.rows.length && state.empty ? take(look.rowHeight + 2 * look.listPadding) : null
-    const list = take(Math.min(all.height, look.listHeight))
+    const list = take(listHeight(all, look))
     const footer = state.footer ? take(look.footerHeight) : null
     const scroll = clampScroll(state.scroll, all.height, list.h)
     const shown = (item) => item.y + item.h > scroll && item.y < scroll + list.h
     const place = (item) => ({ x: x + look.inset, y: list.y + item.y - scroll, w: w - 2 * look.inset, h: item.h })
     return {
         header, field, message, list, footer, scroll,
-        panel: { x, y: look.margin, w, h: y - look.margin },
+        panel: { x, y: top, w, h: y - top },
         contentHeight: all.height,
         rows: all.rows.map((item, index) => ({ item, index })).filter(({ item }) => shown(item)).map(({ item, index }) => ({
             index, row: state.rows[index], frame: place(item), starts: item.starts, selected: index === state.selected, hovered: index === state.hovered,
@@ -61,6 +61,10 @@ function measure(state, look) {
     }
 }
 
+/** The height of the list on screen. */
+const listHeight = (all, look) => Math.min(all.height, look.listHeight)
+
+/** A scroll position that does not go past the ends. */
 function clampScroll(scroll, content, height) {
     return Math.max(0, Math.min(scroll, content - height))
 }
@@ -69,11 +73,11 @@ function clampScroll(scroll, content, height) {
  * The scroll position that brings a row in sight, moving as little as possible.
  * @param {any} state
  * @param {any} look
+ * @param {ReturnType<typeof stack>} [all]
  * @returns {number}
  */
-function reveal(state, look) {
-    const all = stack(state.rows, look)
-    const height = Math.min(all.height, look.listHeight)
+function reveal(state, look, all = stack(state.rows, look)) {
+    const height = listHeight(all, look)
     const row = all.rows[state.selected]
     if (!row) return 0
     let scroll = state.scroll
@@ -90,6 +94,48 @@ function reveal(state, look) {
 function canvasSize(look) {
     const empty = look.rowHeight + 2 * look.listPadding
     return { w: look.width + 2 * look.margin, h: look.headerHeight + look.fieldHeight + Math.max(look.listHeight, empty) + look.footerHeight + 2 * look.margin }
+}
+
+/**
+ * Where the canvas goes on a screen: centred, with the panel's top as far down as the look says.
+ * @param {any} look
+ * @param {Frame} screen
+ * @returns {Frame}
+ */
+function placeOn(look, screen) {
+    const size = canvasSize(look)
+    return { x: Math.round(screen.x + (screen.w - size.w) / 2), y: Math.round(screen.y + screen.h * look.top - look.margin), ...size }
+}
+
+/**
+ * The look with its width and list cut down to what the screen has room for.
+ * @param {any} look
+ * @param {Frame} screen
+ */
+function fit(look, screen) {
+    const others = look.headerHeight + look.fieldHeight + look.footerHeight
+    const room = Math.floor(screen.h * (1 - look.top)) - others - look.inset
+    const least = look.rowHeight + 2 * look.listPadding
+    const width = Math.min(look.width, screen.w - 2 * look.inset)
+    const listHeight = Math.max(least, Math.min(look.listHeight, room))
+    const { menu } = look
+    return {
+        ...look, width, listHeight,
+        menu: { ...menu, width: Math.min(menu.width, width - 2 * look.inset), listHeight: Math.min(menu.listHeight, listHeight - 2 * look.inset) },
+    }
+}
+
+/**
+ * Where the menu begins: above the footer at the right, but never over the field. In a short panel
+ * it goes past the lower edge, where the canvas has room for the longest list.
+ * @param {ReturnType<typeof measure>} places
+ * @param {any} look
+ * @param {number} height Of the menu
+ * @returns {{ x: number, y: number }}
+ */
+function placeMenu({ panel, field, footer }, look, height) {
+    const bottom = footer?.y ?? panel.y + panel.h
+    return { x: panel.x + panel.w - look.inset - look.menu.width, y: Math.max(field.y + field.h + look.inset, bottom - look.inset - height) }
 }
 
 /**
@@ -115,4 +161,4 @@ function at(geometry, buttons, x, y) {
     return row ? { row: row.index } : {}
 }
 
-module.exports = { measure, reveal, canvasSize, pageSize, at, inside, stack }
+module.exports = { measure, reveal, stack, listHeight, clampScroll, canvasSize, placeOn, placeMenu, fit, pageSize, at, inside }

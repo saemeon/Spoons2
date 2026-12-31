@@ -1,0 +1,146 @@
+// The search field: a Hammerspoon Chooser that is clear and shows no rows. It keeps the keyboard,
+// the caret and input methods, and tells which row the arrow keys are on. Everything that is odd
+// about `hs.chooser` is in this file.
+
+"use strict"
+
+// What the native field has left of its text: a margin, the magnifying glass, a gap. Read off
+// pictures at sizes 13 and 18.
+const GLASS = { left: 28, perSize: 0.95 }
+
+/**
+ * @typedef {object} Events
+ * @property {(text: string) => void} onText The person typed
+ * @property {(index: number) => void} onHighlight The highlight is on another row
+ * @property {(index: number) => void} onPick Return; the field is closed already
+ * @property {() => void} onDismiss Escape, or a click elsewhere; the field is closed already
+ * @property {() => void} onClose It closed, for whatever reason. Comes before the two above
+ */
+
+// The only choice when there are no rows and Return shall not close: one that cannot be picked.
+const NOTHING = { text: "", valid: false, index: 0 }
+
+/**
+ * @param {Events} events
+ * @param {boolean} [stay] Whether Return leaves it open when there are no rows
+ */
+function createField(events, stay = false) {
+    const native = hs.chooser.create()
+    /** @type {{ text: string, valid: boolean, index: number }[]} */
+    let choices = stay ? [NOTHING] : []
+    // The highlighted row. The native one goes back to the first at every change.
+    let selected = 0
+    // The text that the native field had when we last knew.
+    let known = ""
+    // Set while we change the native field ourselves: what it reports then is not the person.
+    let silent = false
+
+    /** Changes the native field, and puts its highlight back. */
+    function quietly(change) {
+        silent = true
+        try {
+            change()
+            if (native.selectedRow !== selected) native.selectedRow = selected
+        } finally { silent = false }
+    }
+
+    function highlight(index) {
+        if (index === selected || !choices[index]) return
+        selected = index
+        quietly(() => {})
+        events.onHighlight(index)
+    }
+
+    function putText(text) {
+        if (text === known) return
+        known = text
+        quietly(() => {
+            native.query = text
+            // Setting the text filters the rows, which is not wanted.
+            native.refreshChoices()
+        })
+    }
+
+    /**
+     * Puts the caret behind the text. The native field selects a text that it has when it opens or
+     * that replaces an empty one, and the next key would replace it. A right arrow ends that. It is
+     * posted to ourselves only, and lost without the Accessibility permission.
+     */
+    function caretToEnd() {
+        const app = hs.application.matchingBundleID(hs.appinfo.bundleIdentifier)
+        if (!app) return
+        for (const down of [true, false]) hs.eventtap.makeKeyEvent("right", down, [])?.post(app)
+    }
+
+    native.visibleRows = 0
+    native.placeholder = ""
+    native.setChoices(() => choices)
+    native.onSelectionChange = (_, choice) => {
+        // Typing sends the native highlight to the first of the old rows, before it tells the text.
+        if (silent || !choice || native.query !== known) return
+        highlight(/** @type {any} */ (choice).index)
+    }
+    native.onQueryChange = (text) => {
+        known = text
+        quietly(() => {})
+        events.onText(text)
+    }
+    native.onHide = () => events.onClose()
+    native.onSelect = (choice) => {
+        if (choice) events.onPick(/** @type {any} */ (choice).index)
+        else events.onDismiss()
+    }
+
+    return {
+        /**
+         * Puts the field over a frame drawn by us, with its text where ours would be.
+         * @param {{ x: number, y: number, w: number, h: number }} frame On the screen
+         * @param {any} look
+         */
+        place(frame, look) {
+            const clear = HSColor.rgb(0, 0, 0, 0)
+            native.querySize = look.fieldSize
+            native.backgroundColor = clear
+            native.placeholderColor = clear
+            native.queryColor = HSColor.hex(look.colors.text)
+            const left = GLASS.left + GLASS.perSize * look.fieldSize
+            // Without the line below the field, which is there as soon as there are rows.
+            const h = (native.frame?.h ?? 0) - (choices.length ? 1 : 0)
+            const x = frame.x + look.fieldPadding - left
+            // Down, since its text is half a point lower than ours already.
+            const y = Math.floor(frame.y + (frame.h - h) / 2)
+            native.frame = new HSRect(x, y, frame.w - 2 * look.fieldPadding + left + 16, 0)
+        },
+
+        /** Hands the rows over, so that the arrow keys know them. */
+        setRows(rows, index) {
+            choices = rows.map((row, place) => ({ text: row.label, valid: row.enabled !== false, index: place }))
+            if (stay && !choices.length) choices = [NOTHING]
+            selected = index
+            quietly(() => native.refreshChoices())
+        },
+
+        setText(text) {
+            putText(text)
+            if (text && native.isVisible) caretToEnd()
+        },
+
+        /** Moves the highlight as an arrow key would: it is reported. */
+        highlight,
+
+        /** Picks a row as Return would. One that is not enabled stays unpicked and the field open. */
+        pick(index) { native.select(/** @type {any} */ (index)) },
+
+        /** Opens it with a text. */
+        show(text = "") {
+            putText(text)
+            quietly(() => native.show())
+            if (text) caretToEnd()
+        },
+
+        /** Closes it. Only `onClose` is told. */
+        hide() { native.hide() },
+    }
+}
+
+module.exports = { createField }

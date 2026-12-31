@@ -1,0 +1,7 @@
+{
+    "name": "KeyPanel",
+    "author": "Simon Niederberger",
+    "version": "0.3.2",
+    "description": "A panel of tiles, each picked with one key, to build menus and key guides with.",
+    "minimumHSVersion": "2.0.1"
+}

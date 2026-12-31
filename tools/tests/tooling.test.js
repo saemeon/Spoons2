@@ -12,6 +12,7 @@ const { RuleTester } = require("eslint")
 const { analyseSource, parseJSDoc, addSourceToExample, formatHotkey } = require("../lib/extract")
 const { checkRepository } = require("../validate-spoons")
 const { render, update, summary } = require("../generate-readme")
+const { spoonPage } = require("../generate-docs")
 const plugin = require("../eslint-plugin-spoon")
 const { ROOT } = require("../lib/discover")
 const { registration, buildSpoon } = require("../build")
@@ -424,5 +425,21 @@ describe("check-template-updates", () => {
     test("says so when GitHub can't compare the versions", () => {
         const { body } = renderIssue({ repository: "a/b", version: "1.0.0", releases: [{ tag_name: "v1.1.0" }], files: null })
         assert.match(body, /couldn't compare v1\.0\.0 with v1\.1\.0/)
+    })
+})
+
+describe("docs", () => {
+    const pageOf = (comment) => spoonPage({
+        spoon: { name: "X", relDir: "X.spoon2", json: { version: "1.0.0" } }, spoons: [], repoName: "spoons", slug: null,
+        analysis: analyseSource(`/** Does it. */\nmodule.exports = {\n    /**\n${comment.map((line) => `     * ${line}\n`).join("")}     */\n    size: 1,\n}\n`),
+    })
+
+    test("keeps lists and code in the long description of a setting", () => {
+        const page = pageOf(["How large.", "", "- `a`: small", "- `b`: large"])
+        assert.match(page, /<li><code>a<\/code>: small<\/li>/)
+    })
+
+    test("keeps the short description of a setting in one line", () => {
+        assert.match(pageOf(["How large", "it is."]), /<td>How large it is\.<\/td>/)
     })
 })

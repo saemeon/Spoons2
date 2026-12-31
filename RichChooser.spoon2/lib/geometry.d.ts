@@ -1,11 +1,16 @@
 declare const _exports: {
     measure: typeof measure;
     reveal: typeof reveal;
+    stack: typeof stack;
+    listHeight: typeof listHeight;
+    clampScroll: typeof clampScroll;
     canvasSize: typeof canvasSize;
+    placeOn: typeof placeOn;
+    placeMenu: typeof placeMenu;
+    fit: typeof fit;
     pageSize: typeof pageSize;
     at: typeof at;
     inside: typeof inside;
-    stack: typeof stack;
 };
 export = _exports;
 export type Frame = {
@@ -39,10 +44,11 @@ declare function stack(rows: any[], look: any): {
 };
 /**
  * Works out every rectangle of the panel, in the coordinates of the canvas.
- * @param {any} state `rows`, `selected`, `scroll`, `title`, `footer` and `empty`
+ * @param {any} state `rows`, `selected`, `scroll`, `title`, `logo`, `footer`, `empty` and `origin`
  * @param {any} look
+ * @param {ReturnType<typeof stack>} [all] The stacked rows, when they are known already
  */
-declare function measure(state: any, look: any): {
+declare function measure(state: any, look: any, all?: ReturnType<typeof stack>): {
     header: {
         x: any;
         y: any;
@@ -104,13 +110,18 @@ declare function measure(state: any, look: any): {
         };
     }[];
 };
+/** The height of the list on screen. */
+declare const listHeight: (all: any, look: any) => number;
+/** A scroll position that does not go past the ends. */
+declare function clampScroll(scroll: any, content: any, height: any): number;
 /**
  * The scroll position that brings a row in sight, moving as little as possible.
  * @param {any} state
  * @param {any} look
+ * @param {ReturnType<typeof stack>} [all]
  * @returns {number}
  */
-declare function reveal(state: any, look: any): number;
+declare function reveal(state: any, look: any, all?: ReturnType<typeof stack>): number;
 /**
  * The size of the canvas: the largest the panel can get, so that it never has to be resized.
  * @param {any} look
@@ -119,6 +130,31 @@ declare function reveal(state: any, look: any): number;
 declare function canvasSize(look: any): {
     w: number;
     h: number;
+};
+/**
+ * Where the canvas goes on a screen: centred, with the panel's top as far down as the look says.
+ * @param {any} look
+ * @param {Frame} screen
+ * @returns {Frame}
+ */
+declare function placeOn(look: any, screen: Frame): Frame;
+/**
+ * The look with its width and list cut down to what the screen has room for.
+ * @param {any} look
+ * @param {Frame} screen
+ */
+declare function fit(look: any, screen: Frame): any;
+/**
+ * Where the menu begins: above the footer at the right, but never over the field. In a short panel
+ * it goes past the lower edge, where the canvas has room for the longest list.
+ * @param {ReturnType<typeof measure>} places
+ * @param {any} look
+ * @param {number} height Of the menu
+ * @returns {{ x: number, y: number }}
+ */
+declare function placeMenu({ panel, field, footer }: ReturnType<typeof measure>, look: any, height: number): {
+    x: number;
+    y: number;
 };
 /**
  * How many rows Page Up and Page Down move by.
