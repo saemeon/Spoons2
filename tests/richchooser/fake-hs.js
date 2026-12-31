@@ -100,7 +100,7 @@ function fakeCanvas(frame, world) {
  */
 function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } } = {}) {
     const world = {
-        natives: [], canvases: new Set(), keys: {}, taps: new Set(), draws: 0, measured: 0, errors: [], mouse: null, focused: null, modifiers: ["cmd", "capslock"],
+        natives: [], canvases: new Set(), keys: {}, taps: new Set(), draws: 0, measured: 0, bound: 0, errors: [], mouse: null, focused: null, modifiers: ["cmd", "capslock"],
         get native() { return world.natives.at(-1) },
         get canvas() { return [...world.canvases].at(-1) },
         get texts() { return (world.canvas?.elements ?? []).filter((one) => one.type === "text").map((one) => one.text) },
@@ -127,7 +127,9 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } }
         application: { matchingBundleID: (id) => id },
         // macOS refuses a hotkey that is taken already.
         hotkey: {
-            bind(_, key, pressed) {
+            bind(mods, name, pressed) {
+                const key = [...mods, name].join("+")
+                world.bound++
                 if (world.keys[key]?.enabled) return null
                 const hotkey = { pressed, enabled: true, enable() { this.enabled = true }, disable() { this.enabled = false }, destroy() { if (world.keys[key] === hotkey) delete world.keys[key] } }
                 return (world.keys[key] = hotkey)

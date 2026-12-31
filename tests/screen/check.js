@@ -97,10 +97,18 @@ const plan = [
     [0, () => open({})],
     [0.4, () => click(middle, rowAt(1))],
     [0.3, () => expect("a click on a row that is not enabled does nothing", [chooser.isVisible, events], [true, []])],
+    [0, () => key("k", ["cmd"])],
+    [0.3, () => { expect("the keys of a button run it and stay open", [chooser.isVisible, events], [true, [["button", "more"]]]); events = [] }],
     [0, () => click(middle + LOOK.width / 2 - 40, F.y + LOOK.top + LOOK.field + LOOK.list + LOOK.footer / 2)],
     [0.3, () => { expect("a click on a button runs it and stays open", [chooser.isVisible, events], [true, [["button", "more"]]]); key("d") }],
     [0.3, () => { expect("the field has the keyboard after a click", chooser.text, "d"); key("return", ["alt"]) }],
     [0.4, () => expect("return reports the modifiers", events.at(-1), ["pick", "delta", "alt"])],
+
+    [0, () => open({ onButton: () => chooser.hide() })],
+    [0.3, () => key("k", ["cmd"])],
+    [0.3, () => { expect("the keys of a button may close it", chooser.isVisible, false); open({}) }],
+    [0.3, () => key("k", ["cmd"])],
+    [0.3, () => expect("and are taken again the next time", events, [["button", "more"]])],
 
     [0, () => open({}, "ze")],
     [0.4, () => { expect("opens with a text", [chooser.text, selected()], ["ze", "zeta"]); picture("4-given-text"); key("t") }],

@@ -36,7 +36,7 @@ function stack(rows, look) {
 
 /**
  * Works out every rectangle of the panel, in the coordinates of the canvas.
- * @param {any} state `rows`, `selected`, `scroll`, `title`, `footer` and `empty`
+ * @param {any} state `rows`, `selected`, `scroll`, `title`, `logo`, `footer` and `empty`
  * @param {any} look
  * @param {ReturnType<typeof stack>} [all] The stacked rows, when they are known already
  */
@@ -45,7 +45,7 @@ function measure(state, look, all = stack(state.rows, look)) {
     const w = look.width
     let y = look.margin
     const take = (h) => { const frame = { x, y, w, h }; y += h; return frame }
-    const header = state.title ? take(look.headerHeight) : null
+    const header = state.title || state.logo ? take(look.headerHeight) : null
     const field = take(look.fieldHeight)
     const message = !state.rows.length && state.empty ? take(look.rowHeight + 2 * look.listPadding) : null
     const list = take(listHeight(all, look))

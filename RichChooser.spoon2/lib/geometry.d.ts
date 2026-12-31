@@ -42,7 +42,7 @@ declare function stack(rows: any[], look: any): {
 };
 /**
  * Works out every rectangle of the panel, in the coordinates of the canvas.
- * @param {any} state `rows`, `selected`, `scroll`, `title`, `footer` and `empty`
+ * @param {any} state `rows`, `selected`, `scroll`, `title`, `logo`, `footer` and `empty`
  * @param {any} look
  * @param {ReturnType<typeof stack>} [all] The stacked rows, when they are known already
  */

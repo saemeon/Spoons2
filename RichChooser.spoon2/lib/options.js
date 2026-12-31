@@ -8,6 +8,7 @@ const TYPES = {
     appearance: ["string"],
     layers: ["array"],
     title: ["string"],
+    logo: ["object"],
     placeholder: ["string"],
     empty: ["string"],
     rows: ["function", "array"],

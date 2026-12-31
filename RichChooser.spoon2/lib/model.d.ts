@@ -12,17 +12,19 @@ export = _exports;
 declare function rest(text: string, completion: unknown): string;
 /**
  * @param {any} look
- * @param {{ text?: string, title?: string, placeholder?: string, empty?: string }} [start]
+ * @param {{ text?: string, title?: string, logo?: any, placeholder?: string, empty?: string }} [start]
  */
-declare function createModel(look: any, { text, title, placeholder, empty }?: {
+declare function createModel(look: any, { text, title, logo, placeholder, empty }?: {
     text?: string;
     title?: string;
+    logo?: any;
     placeholder?: string;
     empty?: string;
 }): {
     state: {
         text: string;
         title: string;
+        logo: any;
         placeholder: string;
         empty: string;
         /** @type {any[]} */

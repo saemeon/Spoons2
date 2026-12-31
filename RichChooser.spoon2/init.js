@@ -51,6 +51,7 @@ module.exports = {
  * **A row** is `{ label, description, icon, section, keys, accessory, positions, enabled, id }`, or
  * only a text. `label` is needed; fields of your own are handed back to you. `icon` is an
  * `HSImage`, `{ app: bundleID }`, `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`.
+ * A symbol is light or dark as macOS is, not as `appearance` says.
  * `keys` is a list such as `["⌘", "P"]`, and `positions` the places of the matched letters in
  * `label`. `id` tells rows with the same label apart when `refresh()` keeps the highlighted one.
  *
@@ -59,10 +60,12 @@ module.exports = {
  * - `look`: the name of a look, or an object
  * - `appearance`: `"light"` or `"dark"`, in place of that of macOS
  * - `layers`: more layers, drawn on top
+ * - `logo`: an icon in the header, given like that of a row
  * - `title`, `placeholder`, and `empty`, the message when there are no rows
  * - `hint(text, row)`: a completion of the text
  * - `chips(text)`: `{ from, to, color }` for each part of the text to tint
- * - `footer(row)`: `{ text, buttons: [{ id, label, keys }] }`
+ * - `footer(row)`: `{ text, buttons: [{ id, label, keys }] }`. Keys with ⌘, ⌥ or ⌃, and function
+ *   keys, run their button while the chooser is open. Others, such as `["↩"]`, are only drawn
  * - `screen()`: the `HSScreen` to open on
  *
  * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`, and

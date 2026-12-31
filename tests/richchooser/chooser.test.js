@@ -229,6 +229,76 @@ describe("the mouse", () => {
     })
 })
 
+describe("the footer's keys", () => {
+    const more = { id: "more", label: "More", keys: ["⌘", "K"] }
+
+    it("run their button for the highlighted row and stay open", () => {
+        const ran = []
+        const chooser = create({ rows: many(2), footer: { buttons: [more] }, onButton: (id, row) => ran.push(id, row.label) }).show()
+        world.native.press("down")
+        world.keys["cmd+k"].pressed()
+        assert.deepEqual([ran, chooser.isVisible], [["more", "row 1"], true])
+        chooser.hide()
+        assert.deepEqual(world.taken, [0, 0, 0])
+    })
+    it("follow the footer of the row, and are taken only once while they stay", () => {
+        const ran = []
+        create({
+            rows: many(3), onButton: (id) => ran.push(id),
+            footer: (row) => ({ buttons: [{ ...more, id: row.label }, ...row.label === "row 2" ? [{ id: 2, label: "x", keys: ["⌥", "X"] }] : []] }),
+        }).show()
+        const { bound } = world
+        world.native.press("down")
+        world.keys["cmd+k"].pressed()
+        assert.deepEqual([ran, world.bound], [["row 1"], bound])
+        world.native.press("down")
+        assert.ok(world.keys["alt+x"])
+        world.native.press("up")
+        assert.ok(!world.keys["alt+x"] && world.keys["cmd+k"])
+    })
+    it("may close the chooser", () => {
+        const chooser = create({ rows: many(1), footer: { buttons: [more] }, onButton: () => chooser.hide() }).show()
+        world.keys["cmd+k"].pressed()
+        assert.deepEqual([chooser.isVisible, world.taken, world.errors], [false, [0, 0, 0], []])
+    })
+    it("leave Return to the field", () => {
+        const picked = []
+        create({ rows: many(1), footer: { buttons: [{ id: "open", label: "Open", keys: ["↩"] }] }, onPick: (row) => picked.push(row.label) }).show()
+        assert.deepEqual(Object.keys(world.keys).sort(), ["pagedown", "pageup", "tab"])
+        world.native.press("return")
+        assert.deepEqual(picked, ["row 0"])
+    })
+    it("that are taken already are named once, and the button can still be clicked", () => {
+        globalThis.hs.hotkey.bind(["cmd"], "k", () => {})
+        const ran = []
+        create({ rows: many(2), footer: { buttons: [more, { ...more, id: "same", label: "Same" }] }, onButton: (id) => ran.push(id) }).show()
+        world.native.press("down")
+        assert.deepEqual(world.errors, ["[RichChooser] footer: two buttons have the keys ⌘ K", "[RichChooser] footer: the keys ⌘ K are taken already"])
+        const label = world.canvas.elements.find((one) => one.text === "More")
+        world.click(label.frame.x + 5, label.frame.y + 5)
+        assert.deepEqual(ran, ["more"])
+        delete world.keys["cmd+k"]
+    })
+})
+
+describe("the logo", () => {
+    const images = () => world.canvas.elements.filter((one) => one.type === "image")
+
+    it("is drawn in the header, also without a title", () => {
+        create({ rows: many(1), logo: { app: "x" } }).show()
+        const [logo] = images()
+        // The header is 28 high at 48, so 16 begin at 54. It stands where the text of the field begins.
+        assert.deepEqual(logo.frame, { x: 48 + 20, y: 54, w: 16, h: 16 })
+        // The field is below the header: 28 lower than at 160.
+        assert.equal(world.native.frame.y, 188)
+    })
+    it("that has no image leaves the title, and a bad one is named", () => {
+        create({ rows: many(1), title: "T", logo: { nope: 1 } }).show()
+        assert.deepEqual([images().length, world.texts.includes("T"), world.errors.length], [0, true, 1])
+        assert.throws(() => create({ logo: "file.png" }), /"logo" must be/)
+    })
+})
+
 describe("a mistake", () => {
     it("in a callback is named, and the rest goes on", () => {
         for (const name of ["hint", "chips", "footer", "onHighlight", "screen"]) {
@@ -264,8 +334,8 @@ describe("a mistake", () => {
         create({ rows: many(1), layers: [function broken() { return [null] }, () => [{ button: "x" }]] }).show()
         assert.ok(world.texts.includes("row 0"))
         assert.deepEqual(world.errors, [
-            '[RichChooser] layer 16 "broken": an element is not an object',
-            "[RichChooser] layer 17: a button has no frame",
+            '[RichChooser] layer 17 "broken": an element is not an object',
+            "[RichChooser] layer 18: a button has no frame",
         ])
     })
     it("in the look throws before anything is taken", () => {

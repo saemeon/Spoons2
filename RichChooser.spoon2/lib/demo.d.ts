@@ -1,6 +1,9 @@
 declare const _exports: {
     options: {
         title: string;
+        logo: {
+            symbol: string;
+        };
         placeholder: string;
         rows: (text: any) => any[];
         hint: (text: any) => any;

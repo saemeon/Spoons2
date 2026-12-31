@@ -9,10 +9,11 @@ const { clean } = require("./rows.js")
 const { compose } = require("./layers/index.js")
 const { createGuard } = require("./report.js")
 const { createModel } = require("./model.js")
+const { parse } = require("./shortcut.js")
 const { resolve } = require("./looks.js")
 const { createField } = require("./host/field.js")
 const { createSurface } = require("./host/surface.js")
-const { takeKeys, heldModifiers } = require("./host/keys.js")
+const { takeKeys, takeShortcuts, heldModifiers } = require("./host/keys.js")
 const { watchWheel } = require("./host/wheel.js")
 const { imageOf } = require("./host/icons.js")
 
@@ -39,7 +40,7 @@ function create(options) {
 
     /**
      * Everything that exists only while it is open.
-     * @type {{ look: any, model: ReturnType<typeof createModel>, surface: ReturnType<typeof createSurface>, keys?: ReturnType<typeof takeKeys>, wheel?: ReturnType<typeof watchWheel>, places?: any, buttons: any[], pressed: any } | null}
+     * @type {{ look: any, model: ReturnType<typeof createModel>, surface: ReturnType<typeof createSurface>, keys?: ReturnType<typeof takeKeys>, shortcuts?: ReturnType<typeof takeShortcuts>, wheel?: ReturnType<typeof watchWheel>, places?: any, buttons: any[], pressed: any } | null}
      */
     let open = null
     // Counts the questions for rows, so that an answer to an older one is dropped.
@@ -108,6 +109,7 @@ function create(options) {
         // One of these may have closed it.
         if (!open) return
         keys?.setTab(model.state.hint !== "")
+        guard("footer", () => setShortcuts(model.state.footer?.buttons ?? []))
         open.places = model.places
         const drawn = compose({ geometry: open.places, state: model.state, look, width: surface.width, image: (icon) => guard("icon", () => imageOf(icon), null) }, guard)
         open.buttons = drawn.buttons
@@ -164,6 +166,20 @@ function create(options) {
         field.highlight(model.clamp(model.state.selected + direction * geometry.pageSize(look)))
     }
 
+    /** Takes the keys of the buttons. Of two buttons with the same keys the first one gets them. */
+    function setShortcuts(buttons) {
+        const name = ({ keys }) => keys.join(" ")
+        const wanted = []
+        for (const { id, keys } of buttons) {
+            const hotkey = parse(keys)
+            if (!hotkey) continue
+            const same = wanted.some((one) => one.key === hotkey.key && one.mods.join() === hotkey.mods.join())
+            if (same) report("footer", `two buttons have the keys ${name({ keys })}`)
+            else wanted.push({ id, keys, ...hotkey })
+        }
+        for (const index of open?.shortcuts?.set(wanted) ?? []) report("footer", `the keys ${name(wanted[index])} are taken already`)
+    }
+
     function takeHint() {
         const hint = open?.model.state.hint
         if (hint) setText(open?.model.state.text + hint)
@@ -182,10 +198,11 @@ function create(options) {
         const screen = (call("screen") ?? hs.screen.main())?.frame
         if (!screen) throw new Error("RichChooser: there is no screen")
         const look = geometry.fit(lookFor(options.appearance ?? systemAppearance()), screen)
-        const model = createModel(look, { text, title: options.title, placeholder: options.placeholder, empty: options.empty ?? "No results" })
+        const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results" })
         const frame = geometry.placeOn(look, screen)
         open = { look, model, surface: createSurface(frame, onMouse), buttons: [], pressed: null }
         open.keys = takeKeys({ onPage: movePage, onTab: takeHint })
+        open.shortcuts = takeShortcuts((id) => { if (open) call("onButton", id, open.model.row) })
         open.wheel = watchWheel(onWheel)
         // The rows come before the place: once the field has a window, each change lays it out.
         ask()
@@ -207,6 +224,7 @@ function create(options) {
         asked++
         was?.wheel?.release()
         was?.keys?.release()
+        was?.shortcuts?.release()
         was?.surface.destroy()
         opened.delete(handle)
     }

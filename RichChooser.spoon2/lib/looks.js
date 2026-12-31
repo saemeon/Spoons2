@@ -4,13 +4,13 @@
 
 const BASE = {
     width: 680, margin: 48, radius: 12, shadow: 26, inset: 8,
-    headerHeight: 28, fieldHeight: 54, fieldSize: 18, fieldPadding: 20,
+    headerHeight: 28, logoSize: 16, fieldHeight: 54, fieldSize: 18, fieldPadding: 20,
     listHeight: 400, listPadding: 6, rowHeight: 40, rowRadius: 8, rowPadding: 10,
     headingHeight: 28, sectionNames: false, sectionSize: 11,
     iconSize: 20, labelSize: 14, labelWeight: "medium", descriptionSize: 12.5, footerHeight: 40,
     keycap: { size: 11, height: 18, gap: 3 },
     layers: [
-        "panel", "title", "chips", "placeholder", "hint", "divider", "empty",
+        "panel", "title", "logo", "chips", "placeholder", "hint", "divider", "empty",
         "headings", "hover", "selection", "icons", "labels", "accessories", "scrollbar", "footer",
     ],
     colors: {
@@ -33,7 +33,7 @@ const looks = {
         listHeight: 440, listPadding: 4, rowHeight: 24, rowRadius: 3, rowPadding: 8,
         headingHeight: 0, sectionNames: true, iconSize: 0, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,
         layers: [
-            "panel", "title", "fieldBox", "chips", "placeholder", "hint", "empty",
+            "panel", "title", "logo", "fieldBox", "chips", "placeholder", "hint", "empty",
             "hover", "selection", "separators", "labels", "accessories", "sectionNames", "scrollbar", "footer",
         ],
         colors: {

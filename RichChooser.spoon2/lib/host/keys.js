@@ -1,4 +1,5 @@
-// The keys that the search field does not know: page up and down, and tab for the completion.
+// The keys that the search field does not know: page up and down, tab for the completion, and
+// those of the footer's buttons.
 
 "use strict"
 
@@ -28,9 +29,41 @@ function takeKeys({ onPage, onTab }) {
     }
 }
 
+/**
+ * Takes the keys of buttons, which change with the highlighted row. A key that stays is not
+ * given back in between.
+ * @param {(id: any) => void} onPress
+ */
+function takeShortcuts(onPress) {
+    /** @type {Map<string, { id: any, hotkey: HSHotkey | null }>} */
+    const taken = new Map()
+    const giveBack = (name) => {
+        taken.get(name)?.hotkey?.destroy()
+        taken.delete(name)
+    }
+    return {
+        /**
+         * @param {{ id: any, mods: string[], key: string }[]} shortcuts
+         * @returns {number[]} The places of those that somebody else has
+         */
+        set(shortcuts) {
+            const names = shortcuts.map(({ mods, key }) => [...mods, key].join("+"))
+            for (const name of [...taken.keys()]) if (!names.includes(name)) giveBack(name)
+            shortcuts.forEach(({ id, mods, key }, index) => {
+                const name = names[index]
+                const known = taken.get(name)
+                if (known) known.id = id
+                else taken.set(name, { id, hotkey: hs.hotkey.bind(mods, key, () => { if (taken.has(name)) onPress(taken.get(name)?.id) }, null) })
+            })
+            return [...names.keys()].filter((index) => !taken.get(names[index])?.hotkey)
+        },
+        release() { for (const name of [...taken.keys()]) giveBack(name) },
+    }
+}
+
 const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]
 
 /** The modifiers that are held down. */
 const heldModifiers = () => hs.eventtap.currentModifiers().filter((name) => MODIFIERS.includes(name))
 
-module.exports = { takeKeys, heldModifiers }
+module.exports = { takeKeys, takeShortcuts, heldModifiers }

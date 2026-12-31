@@ -10,7 +10,7 @@ export type Context = {
      */
     geometry: any;
     /**
-     * `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `footer`, `empty`, `placeholder`, `chips`
+     * `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `logo`, `footer`, `empty`, `placeholder`, `chips`
      */
     state: any;
     /**

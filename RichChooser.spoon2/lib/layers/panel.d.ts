@@ -1,6 +1,7 @@
 declare const _exports: {
     panel: typeof panel;
     title: typeof title;
+    logo: typeof logo;
     divider: typeof divider;
     empty: typeof empty;
 };
@@ -44,6 +45,24 @@ declare function title({ geometry: { header }, state, look }: {
     textColor: any;
     textAlignment: string;
     textLineBreak: string;
+    frame: {
+        x: any;
+        y: any;
+        w: any;
+        h: any;
+    };
+}[];
+/** The logo in the header, above the beginning of the field's text. */
+declare function logo({ geometry: { header }, state, look, image }: {
+    geometry: {
+        header: any;
+    };
+    image: any;
+    look: any;
+    state: any;
+}): {
+    type: string;
+    image: any;
     frame: {
         x: any;
         y: any;
