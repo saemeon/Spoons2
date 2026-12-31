@@ -25,6 +25,10 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] a logo in the header, and keys that run the footer's buttons
 - [x] rows described as data (slots and marks), and a look `large` made only of data
 - [ ] one run of `npm run test:screen -- settings` that goes to its end
+- Q: Do RichChooser and KeyPanel get one shared drawing core?
+  - why: asked by the owner. Both have layers, looks, a framed box, key caps, icons and a report of their own, and need the same settings; VoiceInput draws a small panel too
+  - options: no, copies and a test | a folder that the build copies into each Spoon | a Spoon that the others need
+  - proposed: the folder, after the branches are merged, with the elements as its first part. It has no geometry of a panel and no keyboard
 - Q: Do buttons, key caps and badges become elements with settings, and footer and field line slots?
   - why: the owner wants to be able to rebuild looks they know, with round buttons, key caps with an outline and a floating footer; see "Step 2" in `devdocs/design-core.md`
   - options: only the elements | elements, then footer and field line | wait
