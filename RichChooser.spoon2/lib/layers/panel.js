@@ -5,6 +5,7 @@
 const { flat } = require("../drawing/objects.js")
 const { framed, icon, line } = require("../drawing/elements.js")
 const { box, fill } = require("../drawing/shapes.js")
+const { hasLogo } = require("../geometry.js")
 const { typeface } = require("./texts.js")
 
 function panel({ geometry, look }) {
@@ -21,7 +22,7 @@ function title({ geometry: { header }, state, look }) {
 
 /** The logo in the header, above the beginning of the field's text. */
 function logo({ geometry: { header }, state, look, image }) {
-    const drawn = header && state.logo ? image(state.logo) : null
+    const drawn = header && state.logo && !hasLogo(look) ? image(state.logo) : null
     if (!drawn) return []
     const size = look.logoSize
     return flat(icon(drawn, { w: size, h: size }), { x: header.x + look.fieldPadding, y: header.y + (header.h - size) / 2 })

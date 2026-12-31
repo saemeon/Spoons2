@@ -66,6 +66,25 @@ describe("geometry", () => {
         assert.deepEqual(geometry.at(g, [{ id: "x", frame: { x: 40, y: 90, w: 20, h: 20 } }], 50, 101), { button: "x" })
         assert.deepEqual(geometry.at(g, [], 50, 185), {})
     })
+    it("lets a footer float over the end of the list, with room behind the last row", () => {
+        const look = { ...LOOK, footer: { ...LOOK.footer, floating: true } }
+        const g = geometry.measure(state(), look)
+        // The panel ends with the list at 180; the footer is 25 high, 4 above that and 4 from the sides
+        assert.deepEqual([g.panel.h, g.footer], [170, { x: 14, y: 151, w: 192, h: 25 }])
+        assert.deepEqual(geometry.measure(state(), { ...look, footer: { ...look.footer, width: 100 } }).footer, { x: 60, y: 151, w: 100, h: 25 })
+        // 160 and the room of 29; the last row ends at 155 and has 5 and 29 below it
+        assert.equal(g.contentHeight, 189)
+        assert.equal(geometry.reveal(state({ selected: 3 }), look), 89)
+        // b is from 130 to 160
+        assert.deepEqual([geometry.at(g, [], 50, 145), geometry.at(g, [], 50, 155)], [{ row: 1 }, {}])
+        assert.equal(geometry.measure(state({ rows: [] }), look).message?.h, 69)
+    })
+    it("has no header for a logo that is somewhere else", () => {
+        const look = { ...LOOK, field: { slots: [{ image: "logo", size: 10 }, { input: true }] } }
+        assert.equal(geometry.measure(state({ title: "", logo: "x" }), LOOK).header?.h, 20)
+        assert.equal(geometry.measure(state({ title: "", logo: "x" }), look).header, null)
+        assert.equal(geometry.measure(state({ title: "T", logo: "x" }), look).header?.h, 20)
+    })
     it("cuts the look down to a small screen, and leaves it on a large one", () => {
         const large = geometry.fit(LOOK, { x: 0, y: 0, w: 1000, h: 800 })
         assert.deepEqual([large.width, large.listHeight], [200, 100])

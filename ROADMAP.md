@@ -51,10 +51,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [ ] look at the menu of a short panel (picture 18 of the part `looks`); the last picture was taken too late
 - [x] a shared core for RichChooser and KeyPanel, see `devdocs/drawing.md`; key caps and badges are elements with settings
 - [ ] ScreenEffects draws with the shared core, one object at a time; first try signs that are drawn once as pictures, since 30 moving signs stall
-- Q: Do the footer and the line of the search field become slots?
-  - why: the owner wants to be able to rebuild looks they know, with round buttons, a logo beside the text and a floating footer; see "Step 2" in `devdocs/design-core.md`
-  - options: both | only the footer | wait
-  - proposed: both, the footer first
+- [x] the footer and the line of the search field as slots, round buttons with icons, and a footer that floats; see "Step 2" in `devdocs/design-core.md`
 - [x] a menu of actions for the highlighted row on ⌘K
 - Q: What does typing do while the menu is open?
   - why: it closes the menu and goes on in the search field now; in Raycast it filters the actions

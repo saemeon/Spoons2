@@ -7,6 +7,15 @@
 
 const inside = (frame, x, y) => x >= frame.x && x < frame.x + frame.w && y >= frame.y && y < frame.y + frame.h
 
+/** The room at the end of the list for a footer that floats over it. */
+const cover = ({ footer, footerHeight, inset }) => footer.floating && footerHeight ? footerHeight + inset : 0
+
+/** Whether the look has the logo in the footer or beside the field, and so not in the header. */
+const hasLogo = ({ field, footer }) => [...field.slots, ...footer.slots].some((slot) => [slot, ...slot.first ?? [], ...(slot.lines ?? []).flat()].some(({ image }) => image === "logo"))
+
+/** The height of the message in place of the rows, and the least that a list gets. */
+const least = (look) => look.rowHeight + 2 * look.listPadding + cover(look)
+
 /**
  * Stacks the rows and their headings, from 0 down, as if the list had no end.
  * @param {any[]} rows
@@ -28,7 +37,7 @@ function stack(rows, look) {
         placed.push({ y, h: look.rowHeight, top, starts })
         y += look.rowHeight
     })
-    return { rows: placed, headings, height: rows.length ? y + look.listPadding : 0 }
+    return { rows: placed, headings, height: rows.length ? y + look.listPadding + cover(look) : 0 }
 }
 
 /**
@@ -42,11 +51,11 @@ function measure(state, look, all = stack(state.rows, look)) {
     const w = look.width
     let y = top
     const take = (h) => { const frame = { x, y, w, h }; y += h; return frame }
-    const header = state.title || state.logo ? take(look.headerHeight) : null
+    const header = state.title || state.logo && !hasLogo(look) ? take(look.headerHeight) : null
     const field = take(look.fieldHeight)
-    const message = !state.rows.length && state.empty ? take(look.rowHeight + 2 * look.listPadding) : null
+    const message = !state.rows.length && state.empty ? take(least(look)) : null
     const list = take(listHeight(all, look))
-    const footer = state.footer ? take(look.footerHeight) : null
+    const footer = !state.footer ? null : look.footer.floating ? floatAt(x, y, look) : take(look.footerHeight)
     const scroll = clampScroll(state.scroll, all.height, list.h)
     const shown = (item) => item.y + item.h > scroll && item.y < scroll + list.h
     const place = (item) => ({ x: x + look.inset, y: list.y + item.y - scroll, w: w - 2 * look.inset, h: item.h })
@@ -59,6 +68,13 @@ function measure(state, look, all = stack(state.rows, look)) {
         })),
         headings: all.headings.filter(shown).map((item) => ({ text: item.text, frame: place(item) })),
     }
+}
+
+/** The frame of a footer that floats over the end of a panel. */
+function floatAt(x, bottom, { width, inset, footerHeight, footer }) {
+    const most = width - 2 * inset
+    const w = footer.width ? Math.min(footer.width, most) : most
+    return { x: x + (width - w) / 2, y: bottom - inset - footerHeight, w, h: footerHeight }
 }
 
 /** The height of the list on screen. */
@@ -80,8 +96,9 @@ function reveal(state, look, all = stack(state.rows, look)) {
     const height = listHeight(all, look)
     const row = all.rows[state.selected]
     if (!row) return 0
+    const end = row.y + row.h + look.listPadding + cover(look)
     let scroll = state.scroll
-    if (row.y + row.h + look.listPadding > scroll + height) scroll = row.y + row.h + look.listPadding - height
+    if (end > scroll + height) scroll = end - height
     if (row.top - look.listPadding < scroll) scroll = row.top - look.listPadding
     return clampScroll(scroll, all.height, height)
 }
@@ -92,8 +109,7 @@ function reveal(state, look, all = stack(state.rows, look)) {
  * @returns {{ w: number, h: number }}
  */
 function canvasSize(look) {
-    const empty = look.rowHeight + 2 * look.listPadding
-    return { w: look.width + 2 * look.margin, h: look.headerHeight + look.fieldHeight + Math.max(look.listHeight, empty) + look.footerHeight + 2 * look.margin }
+    return { w: look.width + 2 * look.margin, h: look.headerHeight + look.fieldHeight + Math.max(look.listHeight, least(look)) + look.footerHeight + 2 * look.margin }
 }
 
 /**
@@ -115,9 +131,8 @@ function placeOn(look, screen) {
 function fit(look, screen) {
     const others = look.headerHeight + look.fieldHeight + look.footerHeight
     const room = Math.floor(screen.h * (1 - look.top)) - others - look.inset
-    const least = look.rowHeight + 2 * look.listPadding
     const width = Math.min(look.width, screen.w - 2 * look.inset)
-    const listHeight = Math.max(least, Math.min(look.listHeight, room))
+    const listHeight = Math.max(least(look), Math.min(look.listHeight, room))
     const { menu } = look
     return {
         ...look, width, listHeight,
@@ -143,7 +158,7 @@ function placeMenu({ panel, field, footer }, look, height) {
  * @param {any} look
  * @returns {number}
  */
-const pageSize = (look) => Math.max(1, Math.floor(look.listHeight / look.rowHeight) - 1)
+const pageSize = (look) => Math.max(1, Math.floor((look.listHeight - cover(look)) / look.rowHeight) - 1)
 
 /**
  * What is at a point: a button first, then a row.
@@ -156,9 +171,9 @@ const pageSize = (look) => Math.max(1, Math.floor(look.listHeight / look.rowHeig
 function at(geometry, buttons, x, y) {
     const button = buttons.findLast((one) => inside(one.frame, x, y))
     if (button) return { button: button.id }
-    if (!inside(geometry.list, x, y)) return {}
+    if (!inside(geometry.list, x, y) || geometry.footer && inside(geometry.footer, x, y)) return {}
     const row = geometry.rows.find((one) => inside(one.frame, x, y))
     return row ? { row: row.index } : {}
 }
 
-module.exports = { measure, reveal, stack, listHeight, clampScroll, canvasSize, placeOn, placeMenu, fit, pageSize, at, inside }
+module.exports = { measure, reveal, stack, listHeight, clampScroll, canvasSize, placeOn, placeMenu, fit, pageSize, hasLogo, at, inside }

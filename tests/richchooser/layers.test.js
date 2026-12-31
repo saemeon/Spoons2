@@ -158,6 +158,37 @@ describe("the footer", () => {
     })
 })
 
+describe("slots of the footer and the field", () => {
+    const round = { ...LOOK.button, height: 20, radius: 99, fill: "chip", iconSize: 12 }
+
+    it("draw a logo, a title and round buttons in a floating footer", () => {
+        const footer = { ...LOOK.footer, floating: true, radius: 99, slots: [{ image: "logo", size: 10, gap: 5 }, { lines: [[{ text: "title", size: 10 }]] }, { buttons: "buttons" }] }
+        const { elements, buttons, failed } = draw({ logo: "x", footer: { buttons: [{ id: 1, icon: "a" }, { id: 2, icon: "b" }] } }, { ...only("footer"), footer, button: round })
+        assert.deepEqual(failed, [])
+        // The footer is from 14 to 206 and 25 high at 151. Buttons of 24 end 4 before its edge, 6 apart.
+        assert.deepEqual(buttons, [{ id: 2, frame: { x: 178, y: 153.5, w: 24, h: 20 } }, { id: 1, frame: { x: 148, y: 153.5, w: 24, h: 20 } }])
+        assert.deepEqual(fills(elements).map((one) => one.roundedRectRadii), [12.5, 10, 10])
+        // The logo begins after 4 and 10, the title 10 and 5 behind it; an icon is in the middle of its button
+        assert.deepEqual(elements.filter((one) => one.type === "image").map(({ frame }) => frame.x), [28, 184, 154])
+        assert.deepEqual(texts(elements).map((one) => [one.text, one.frame.x]), [["T", 43]])
+    })
+    it("move the text of the field, and all that is drawn behind it", () => {
+        const look = { ...LOOK, button: round, field: { slots: [{ image: "logo", size: 16, gap: 8 }, { input: true }, { buttons: "buttons", gap: 6 }] } }
+        const more = { logo: "x", placeholder: "p", chips: [{ from: 0, to: 1 }], fieldButtons: [{ id: "plus", icon: "a" }] }
+        const { elements, buttons } = draw(more, { ...look, layers: ["fieldSlots", "placeholder", "logo"] })
+        // 10 + 20 for the logo, then 16 and 8. The button is from 182 to 206; 6 and the 16 of the native field before it.
+        assert.deepEqual(elements.at(-1)?.frame.x, 54)
+        assert.equal(elements.at(-1)?.frame.w, 182 - 6 - 16 - 54)
+        assert.deepEqual(buttons.map(({ id, frame }) => [id, frame.x, frame.w]), [["plus", 182, 24]])
+        assert.equal(elements.filter((one) => one.type === "image").length, 2)
+    })
+    it("show an icon, a label and keys in one button", () => {
+        const { elements } = draw({ footer: { buttons: [{ id: 1, icon: "a", label: "Go", keys: ["K"] }] } }, only("footer"))
+        const left = elements.find((one) => one.type === "rectangle" && one.frame.h === 17).frame.x
+        assert.deepEqual([elements.find((one) => one.type === "image").frame.x - left, texts(elements).find((one) => one.text === "Go").frame.x - left], [6, 28])
+    })
+})
+
 describe("shapes", () => {
     it("split a label into matched and other letters", () => {
         assert.deepEqual(runs("Safari", [0, 1, 5]), [{ text: "Sa", matched: true }, { text: "far", matched: false }, { text: "i", matched: true }])

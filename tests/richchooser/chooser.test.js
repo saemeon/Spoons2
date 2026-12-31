@@ -286,6 +286,25 @@ describe("the footer's keys", () => {
         chooser.hide()
         assert.deepEqual([world.taken, world.keys, world.errors], [[0, 0, 0], {}, []])
     })
+    it("run a button beside the search field too, whose text ends before it", () => {
+        const ran = []
+        const look = { extends: "large", field: { slots: [{ image: "logo", size: 20, gap: 10 }, { input: true }, { buttons: "buttons" }] } }
+        const place = (options) => {
+            const chooser = create({ rows: many(1), ...options }).show()
+            const { x, w } = world.native.place
+            return { chooser, x, end: x + w }
+        }
+        const plain = place({ look: "large" })
+        plain.chooser.hide()
+        const own = place({ look, logo: { symbol: "star" }, fieldButtons: [{ id: "add", icon: { symbol: "plus" }, keys: ["⌘", "J"] }], onButton: (id) => ran.push(id) })
+        world.keys["cmd+j"].pressed()
+        const area = world.canvas.elements.findLast((one) => one.roundedRectRadii === 6)
+        world.click(area.frame.x + 2, area.frame.y + 2)
+        assert.deepEqual(ran, ["add", "add"])
+        assert.equal(own.x - plain.x, 30)
+        assert.equal(own.end, 160 + area.frame.x - 48)
+        own.chooser.hide()
+    })
     it("that are taken already are named once, and the button can still be clicked", () => {
         globalThis.hs.hotkey.bind(["cmd"], "k", () => {})
         const ran = []
@@ -504,8 +523,8 @@ describe("a mistake", () => {
         create({ rows: many(1), layers: [function broken() { return [null] }, () => [{ button: "x" }]] }).show()
         assert.ok(world.texts.includes("row 0"))
         assert.deepEqual(world.errors, [
-            '[RichChooser] layer 13 "broken": an element is not an object',
-            "[RichChooser] layer 14: a button has no frame",
+            '[RichChooser] layer 14 "broken": an element is not an object',
+            "[RichChooser] layer 15: a button has no frame",
         ])
     })
     it("in the look throws before anything is taken", () => {

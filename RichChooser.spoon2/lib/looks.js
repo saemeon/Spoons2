@@ -3,7 +3,7 @@
 "use strict"
 
 const { chain, merge } = require("./drawing/looks.js")
-const { checkRow } = require("./rowcheck.js")
+const { checkRow, checkSlots } = require("./rowcheck.js")
 
 // The marks that rows are made of. `text`, `image`, `keys` and `badge` name a field of the row, sizes and
 // colours name those of the look. See devdocs/design-core.md.
@@ -21,7 +21,7 @@ const DIVIDER = { when: "divides", line: "line" }
 // Colours of texts and lines. The others are areas, and can be a list for a gradient.
 const PLAIN = ["border", "shadow", "text", "dim", "hint", "accent", "match"]
 // Settings that are objects. One that is given changes only what it names.
-const OBJECTS = ["keycap", "badge", "row"]
+const OBJECTS = ["keycap", "badge", "button", "row", "footer", "field"]
 const DESIGNS = ["default", "monospaced", "rounded", "serif"]
 
 const BASE = {
@@ -36,13 +36,25 @@ const BASE = {
     // Objects: a short text in a box. A colour is one of the look by its name, or a value.
     keycap: { size: 11, height: 18, gap: 3, padding: 5, radius: 4, color: "text", fill: "keycap", border: null, borderWidth: 1 },
     badge: { size: 10.5, height: 16, padding: 7, radius: 8, color: "accent", fill: "chip", border: null, borderWidth: 1 },
+    // A height of 0 is what the line has room for.
+    button: {
+        size: "descriptionSize", height: 0, padding: 6, gap: 6, space: 6, radius: 6, iconSize: 16,
+        color: "text", fill: null, hover: "hover", border: null, borderWidth: 1,
+    },
     layers: [
-        "panel", "title", "logo", "chips", "placeholder", "hint", "divider", "empty",
+        "panel", "title", "logo", "fieldSlots", "chips", "placeholder", "hint", "divider", "empty",
         "headings", "rows", "scrollbar", "footer",
     ],
     row: {
         behind: [HOVER, SELECTION],
         slots: [ICON, { lines: [[LABEL, { ...DESCRIPTION, gap: 8 }]] }, { first: [KEYS, ACCESSORY], gap: 10 }],
+    },
+    // The line of the search field. Its text goes where `input` is.
+    field: { slots: [{ input: true }] },
+    // A box is only drawn when it floats. A width of 0 is that of the panel.
+    footer: {
+        floating: false, width: 0, radius: 12, fill: "background", border: "border", borderWidth: 1,
+        slots: [{ lines: [[{ text: "text", size: "descriptionSize", color: "dim" }]] }, { buttons: "buttons", gap: 12 }],
     },
     // The menu of actions: what differs from the look it is in.
     menu: {
@@ -75,7 +87,7 @@ const looks = {
     large: {
         radius: 22, fieldHeight: 61, fieldSize: 24, fieldPadding: 22, listHeight: 420, listPadding: 8,
         rowHeight: 52, rowRadius: 12, iconSize: 32, headerHeight: 0, footerHeight: 0,
-        layers: ["panel", "chips", "placeholder", "hint", "divider", "empty", "headings", "rows", "scrollbar"],
+        layers: ["panel", "fieldSlots", "chips", "placeholder", "hint", "divider", "empty", "headings", "rows", "scrollbar"],
         row: { slots: [{ ...ICON, gap: 12 }, { lines: [[LABEL], [DESCRIPTION]] }, { first: [KEYS, ACCESSORY], gap: 10 }] },
         colors: {
             dark: { background: "#262629", border: "#505055", selection: "#FFFFFF24" },
@@ -88,7 +100,7 @@ const looks = {
         headingHeight: 0, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,
         menu: { width: 260, radius: 6, rowHeight: 24, rowRadius: 3, listPadding: 4 },
         layers: [
-            "panel", "title", "logo", "fieldBox", "chips", "placeholder", "hint", "empty",
+            "panel", "title", "logo", "fieldBox", "fieldSlots", "chips", "placeholder", "hint", "empty",
             "rows", "scrollbar", "footer",
         ],
         row: {
@@ -105,7 +117,11 @@ const looks = {
 function checkObject(look, name) {
     for (const [key, value] of Object.entries(BASE[name])) {
         const given = look[name][key]
-        if (typeof value === "number") {
+        if (key === "slots") continue
+        if (key === "size" && typeof given === "string" && typeof look[given] === "number") continue
+        if (typeof value === "boolean") {
+            if (typeof given !== "boolean") throw new Error(`RichChooser: "${name}.${key}" of a look must be true or false`)
+        } else if (typeof value === "number" || key === "size") {
             if (!(given >= 0)) throw new Error(`RichChooser: "${name}.${key}" of a look must be 0 or more`)
         } else if (typeof given !== "string" && !(given === null && key !== "color")) {
             throw new Error(`RichChooser: "${name}.${key}" of a look must be a colour, or the name of one${key === "color" ? "" : ", or null for none"}`)
@@ -116,7 +132,7 @@ function checkObject(look, name) {
 /** Throws when a size or a colour of a look has the wrong type. Names of your own are fine. */
 function check(look) {
     for (const [name, value] of Object.entries(BASE)) {
-        if (name === "colors" || name === "layers" || name === "row" || name === "menu") continue
+        if (["colors", "layers", "row", "menu"].includes(name)) continue
         const given = look[name]
         // A weight can be a name or a number.
         if (name !== "labelWeight" && typeof given !== typeof value) throw new Error(`RichChooser: "${name}" of a look must be a ${typeof value}`)
@@ -124,6 +140,8 @@ function check(look) {
     }
     checkObject(look, "keycap")
     checkObject(look, "badge")
+    checkObject(look, "button")
+    checkObject(look, "footer")
     for (const name of Object.keys(BASE.colors.dark)) {
         const color = look.colors[name]
         if (Array.isArray(color) && color.length > 1 && color.every((one) => typeof one === "string") && !PLAIN.includes(name)) continue
@@ -134,6 +152,8 @@ function check(look) {
     if (!(look.rowHeight > 0)) throw new Error('RichChooser: "rowHeight" of a look must be more than 0')
     if (!Array.isArray(look.layers)) throw new Error('RichChooser: "layers" of a look must be a list')
     checkRow(look)
+    checkSlots(look.footer.slots, look, "footer")
+    checkSlots(look.field.slots, look, "field")
 }
 
 /**

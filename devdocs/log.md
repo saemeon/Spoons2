@@ -317,3 +317,9 @@ Only posted keys were tried, not F6 on the keyboard. The event tap does not say 
 
 ## [2026-12-31] decision | Return without rows leaves the chooser open
 The owner agreed to the proposal in the roadmap, and to work on all open points of RichChooser. `stayOpenWhenEmpty: false` closes it as before. Version 0.11.0.
+
+## [2026-12-31] done | RichChooser 0.12.0: the footer and the line of the search field are slots
+Step 2 of `design-core.md`. Rows, footer and field share `layers/slots.js`. New in a look: `footer`, `field` and `button`; new option: `fieldButtons`; a button can have an icon.
+- Buttons can only be at the right of the text: the native field begins about 45 points before its text and would lie over them. At the right it ends where the first button begins. Its place is worked out once, at opening, so these buttons do not change with the row.
+- 8000 random panels in the three looks are drawn as by 0.10.1, but for one thing: a footer text that is too long and has no buttons beside it is cut 6 points earlier. The frame around the footer's text is as wide as the text now.
+- Unit tests: 158 of RichChooser, 7 of them new. Six mistakes put in on purpose were each found by a test or by the comparison, two of them only after those were made stricter.

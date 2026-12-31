@@ -6,9 +6,30 @@
 const { flat } = require("../drawing/objects.js")
 const { framed, line } = require("../drawing/elements.js")
 const { box, inset, fill } = require("../drawing/shapes.js")
+const { arrange, drawFound, edges } = require("./slots.js")
+
+// The native field ends this far behind its text. A button must not be under it.
+const OVERHANG = 16
+
+/** The slots beside the field with their places, and the room for its text. */
+function lineOf(context) {
+    const { geometry: { field }, state, look } = context
+    const { slots } = look.field
+    if (slots.length === 1) return { found: [], place: null, text: inset(field, look.fieldPadding) }
+    const place = { row: { title: state.title, logo: state.logo, buttons: state.fieldButtons }, frame: field }
+    const { found, left, right } = arrange(slots, place, context, edges(slots, field, look, look.fieldPadding - look.inset), "field")
+    const end = slots.at(-1).input ? right : right - OVERHANG
+    return { found, place, text: box(left, field.y, end - left, field.h) }
+}
 
 /** Where the text of the field is. */
-const textFrame = ({ geometry: { field }, look }) => inset(field, look.fieldPadding)
+const textFrame = (context) => lineOf(context).text
+
+/** What is beside the text: a logo, buttons. */
+function fieldSlots(context) {
+    const { found, place } = lineOf(context)
+    return drawFound(found, place, context, "field")
+}
 
 /** The frame around the field. */
 function fieldBox({ geometry: { field }, look }) {
@@ -50,4 +71,4 @@ function chips(context) {
         })
 }
 
-module.exports = { fieldBox, placeholder, hint, chips }
+module.exports = { textFrame, layers: { fieldBox, fieldSlots, placeholder, hint, chips } }

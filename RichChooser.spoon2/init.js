@@ -56,6 +56,9 @@ module.exports = {
      * - a key cap and a badge: `keycap` and `badge`, each `{ size, height, padding, radius, color, fill, border, borderWidth }`,
      *   and `gap` between key caps. `border` and `fill` can be `null`: `keycap: { fill: null, border: "dim" }`
      *   has only an outline
+     * - a button: `button`, with `{ size, height, padding, gap, space, radius, iconSize, color, fill, hover, border, borderWidth }`.
+     *   `space` is the room between two buttons, and a `height` of 0 is what the line has room for. With only an
+     *   icon and `radius: 99` it is round
      *
      * **`top`** is the part of the screen above the panel, such as 0.2.
      *
@@ -81,6 +84,18 @@ module.exports = {
      * - `when` in a mark: `"selected"`, `"hovered"`, `"starts"` (a section), `"divides"` (a
      *   section, but not the first), or a function of the row
      *
+     * **`footer`** in a look has `slots` like those of a row, and more: `{ buttons }` for buttons. The marks take their
+     * values from what the option `footer` gives, and from `title` and `logo`. With `floating: true` the footer is a
+     * box over the end of the list, with `width` (0 for that of the panel), `radius`, `fill`, `border` and `borderWidth`.
+     *
+     * **`field`** in a look has `slots` too, for what is beside the text of the search field. Exactly one is
+     * `{ input: true }`, where the text goes. The others can use `title`, `logo` and `buttons`, which are the
+     * `fieldButtons` of `create()`. Buttons can only be at the right. A logo that is here or in the footer is not in the header:
+     *
+     * ```js
+     * field: { slots: [{ image: "logo", size: 20, gap: 10 }, { input: true }, { buttons: "buttons" }] }
+     * ```
+     *
      * Sizes and colours in a row are values, or names of those in the look. **`menu`** in a look has what is
      * different in the menu of actions.
      * @type {Record<string, any>}
@@ -89,7 +104,7 @@ module.exports = {
 
     /**
      * The built-in layers, by name. A layer is a function that takes a context and returns the
-     * elements of an `hs.canvas`. They are `panel`, `title`, `logo`, `fieldBox`, `chips`, `placeholder`,
+     * elements of an `hs.canvas`. They are `panel`, `title`, `logo`, `fieldBox`, `fieldSlots`, `chips`, `placeholder`,
      * `hint`, `divider`, `empty`, `headings`, `rows`, `scrollbar` and `footer`.
      * @type {Record<string, Function>}
      */
@@ -117,8 +132,10 @@ module.exports = {
  * - `title`, `placeholder`, and `empty`, the message when there are no rows
  * - `hint(text, row)`: a completion of the text
  * - `chips(text)`: `{ from, to, color }` for each part of the text to tint
- * - `footer(row)`: `{ text, buttons: [{ id, label, keys }] }`. Keys with ⌘, ⌥ or ⌃, and function
+ * - `footer(row)`: `{ text, buttons: [{ id, label, icon, keys }] }`. Keys with ⌘, ⌥ or ⌃, and function
  *   keys, run their button while the chooser is open. Others, such as `["↩"]`, are only drawn
+ * - `fieldButtons`: a list of such buttons beside the search field, for a look that has a place for them in
+ *   `field`. They stay the same while the chooser is open
  * - `actions(row)`: `{ id, label, icon, keys, section, enabled }` for each action on the highlighted
  *   row. ⌘K, or a button that is added to the footer, opens them as a small menu. Escape, typing or
  *   a click elsewhere closes it. The `keys` of an action run it without the menu too

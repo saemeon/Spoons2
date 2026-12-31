@@ -6,7 +6,7 @@
 const geometry = require("./geometry.js")
 const { check } = require("./options.js")
 const { clean } = require("./rows.js")
-const { compose } = require("./layers/index.js")
+const { compose, placeText } = require("./layers/index.js")
 const { createGuard } = require("./drawing/report.js")
 const { BUTTON, createMenu, withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
@@ -150,6 +150,9 @@ function create(options) {
 
     // --- Drawing
 
+    /** What the layers need of Hammerspoon. */
+    const toolsFor = (surface) => ({ width: surface.width, image: (icon) => guard("icon", () => imageOf(icon), null) })
+
     /** After the highlighted row is another one. */
     function changed() {
         draw()
@@ -169,10 +172,10 @@ function create(options) {
         // One of these may have closed it.
         if (!open) return
         keys?.setTab(model.state.hint !== "")
-        guard("footer", () => setShortcuts(model.state.footer?.buttons ?? [], actions))
+        guard("footer", () => setShortcuts([...model.state.footer?.buttons ?? [], ...model.state.fieldButtons], actions))
         setEnds()
         open.places = model.places
-        const tools = { width: surface.width, image: (icon) => guard("icon", () => imageOf(icon), null) }
+        const tools = toolsFor(surface)
         const drawn = compose({ geometry: open.places, state: model.state, look, ...tools }, guard)
         open.buttons = drawn.buttons
         const onTop = menu ? compose({ geometry: menu.placeIn(open.places), state: menu.model.state, look: menu.look, ...tools }, guard).elements : []
@@ -291,7 +294,7 @@ function create(options) {
         const screen = (call("screen") ?? hs.screen.main())?.frame
         if (!screen) throw new Error("RichChooser: there is no screen")
         const look = geometry.fit(lookFor(options.appearance ?? systemAppearance()), screen)
-        const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results" })
+        const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results", fieldButtons: options.fieldButtons ?? [] })
         const frame = geometry.placeOn(look, screen)
         open = { look, model, surface: createSurface(frame, onMouse), buttons: [], pressed: null }
         open.keys = takeKeys({ onPage: movePage, onTab: takeHint, onEscape: closeMenu, onWrap: wrapTo })
@@ -304,7 +307,7 @@ function create(options) {
         // The answer is late, so the panel opens without rows.
         if (!open.places) draw()
         if (!open) return
-        const { field: place } = model.places
+        const place = placeText({ geometry: model.places, state: model.state, look, ...toolsFor(open.surface) }, guard)
         field.place({ ...place, x: frame.x + place.x, y: frame.y + place.y }, look)
         open.surface.show()
         field.show(text)

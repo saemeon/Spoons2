@@ -9,6 +9,7 @@ declare const _exports: {
     placeMenu: typeof placeMenu;
     fit: typeof fit;
     pageSize: typeof pageSize;
+    hasLogo: typeof hasLogo;
     at: typeof at;
     inside: typeof inside;
 };
@@ -21,6 +22,11 @@ export type Frame = {
 };
 /** @typedef {{ x: number, y: number, w: number, h: number }} Frame */
 declare const inside: (frame: any, x: any, y: any) => boolean;
+/** Whether the look has the logo in the footer or beside the field, and so not in the header. */
+declare const hasLogo: ({ field, footer }: {
+    field: any;
+    footer: any;
+}) => boolean;
 /**
  * Stacks the rows and their headings, from 0 down, as if the list had no end.
  * @param {any[]} rows

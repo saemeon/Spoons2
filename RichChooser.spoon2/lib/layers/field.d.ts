@@ -1,10 +1,23 @@
 declare const _exports: {
-    fieldBox: typeof fieldBox;
-    placeholder: typeof placeholder;
-    hint: typeof hint;
-    chips: typeof chips;
+    textFrame: typeof textFrame;
+    layers: {
+        fieldBox: typeof fieldBox;
+        fieldSlots: typeof fieldSlots;
+        placeholder: typeof placeholder;
+        hint: typeof hint;
+        chips: typeof chips;
+    };
 };
 export = _exports;
+/** Where the text of the field is. */
+declare const textFrame: (context: any) => {
+    x: any;
+    y: any;
+    w: any;
+    h: any;
+};
+/** What is beside the text: a logo, buttons. */
+declare function fieldSlots(context: any): any;
 /** The frame around the field. */
 declare function fieldBox({ geometry: { field }, look }: {
     geometry: {

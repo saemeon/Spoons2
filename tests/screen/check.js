@@ -259,6 +259,33 @@ parts.objects = [
     [0.4, () => { chooser.hide() }],
 ]
 
+// A look with a logo and round buttons beside the text, and a footer that floats over the list.
+parts.slots = [
+    [0, () => open({
+        look: {
+            extends: "large", radius: 18, footerHeight: 44, keycap: { radius: 9, fill: null, border: "dim" },
+            layers: ["panel", "fieldSlots", "chips", "placeholder", "hint", "divider", "empty", "headings", "rows", "scrollbar", "footer"],
+            button: { height: 28, radius: 99, fill: "keycap" },
+            field: { slots: [{ image: "logo", size: 24, gap: 12 }, { input: true }, { buttons: "buttons", gap: 6 }] },
+            footer: { floating: true, radius: 99, slots: [{ lines: [[{ text: "text", size: "descriptionSize", color: "dim" }]] }, { buttons: "buttons" }] },
+        },
+        logo: { app: "com.apple.finder" }, placeholder: "Search",
+        fieldButtons: [{ id: "add", icon: { symbol: "plus" } }, { id: "settings", icon: { symbol: "gearshape" }, keys: ["⌘", "J"] }],
+        footer: { text: "30 rows", buttons: [{ id: "open", label: "Open", keys: ["↩"] }, { id: "more", icon: { symbol: "ellipsis" } }] },
+    })],
+    [0.5, () => picture("22-slots")],
+    // The last button ends at the inset of 8, and is 28 wide; the one before it is 6 further left.
+    [0.5, () => click(middle + LOOK.width / 2 - 8 - 14, F.y + LOOK.top + 30)],
+    [0.3, () => { expect("a click on a button beside the field runs it", [chooser.isVisible, events], [true, [["button", "settings"]]]); events = []; click(middle + LOOK.width / 2 - 8 - 28 - 6 - 14, F.y + LOOK.top + 30) }],
+    [0.3, () => { expect("and on the one nearest to the text", events, [["button", "add"]]); events = []; key("g") }],
+    [0.3, () => { expect("the field has the keyboard after that", chooser.text, "g"); picture("23-slots-typed") }],
+    [0.5, () => { key("delete") }],
+    [0.3, () => chooser.select(29)],
+    [0.3, () => { expect("goes to the last row", selected(), "row 29"); picture("24-slots-last-row") }],
+    [0.5, () => click(middle, F.y + LOOK.top + 61 + 420 - 8 - 22)],
+    [0.3, () => expect("a click on the floating footer picks no row under it", [chooser.isVisible, events], [true, []])],
+]
+
 /** @type {string[]} */
 const chosen = require(`${__dirname}/parts.json`)
 const plan = [

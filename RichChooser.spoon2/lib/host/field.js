@@ -94,7 +94,7 @@ function createField(events, stay = false) {
     return {
         /**
          * Puts the field over a frame drawn by us, with its text where ours would be.
-         * @param {{ x: number, y: number, w: number, h: number }} frame On the screen
+         * @param {{ x: number, y: number, w: number, h: number }} frame Of the text, on the screen
          * @param {any} look
          */
         place(frame, look) {
@@ -106,10 +106,10 @@ function createField(events, stay = false) {
             const left = GLASS.left + GLASS.perSize * look.fieldSize
             // Without the line below the field, which is there as soon as there are rows.
             const h = (native.frame?.h ?? 0) - (choices.length ? 1 : 0)
-            const x = frame.x + look.fieldPadding - left
+            const x = frame.x - left
             // Down, since its text is half a point lower than ours already.
             const y = Math.floor(frame.y + (frame.h - h) / 2)
-            native.frame = new HSRect(x, y, frame.w - 2 * look.fieldPadding + left + 16, 0)
+            native.frame = new HSRect(x, y, frame.w + left + 16, 0)
         },
 
         /** Hands the rows over, so that the arrow keys know them. */

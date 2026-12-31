@@ -5,12 +5,13 @@
 
 const { onRows, layers: inList } = require("./list.js")
 const { rows } = require("./rows.js")
+const { layers: inField, textFrame } = require("./field.js")
 const { oneLine } = require("../drawing/shapes.js")
 
 /**
  * @typedef {object} Context What a layer gets
  * @property {any} geometry The rectangles, from `geometry.measure`
- * @property {any} state `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `logo`, `footer`, `empty`, `placeholder`, `chips`
+ * @property {any} state `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `logo`, `footer`, `empty`, `placeholder`, `chips`, `fieldButtons`
  * @property {any} look Sizes and colours
  * @property {(text: string, font: object) => number} width Measures a text on one line
  * @property {(icon: any) => any} image Makes the image of an icon
@@ -18,7 +19,7 @@ const { oneLine } = require("../drawing/shapes.js")
  */
 
 /** @type {Record<string, any>} */
-const layers = { ...require("./panel.js"), ...require("./field.js"), ...inList, rows, ...require("./footer.js") }
+const layers = { ...require("./panel.js"), ...inField, ...inList, rows, ...require("./footer.js") }
 
 function nameOf(entry, index) {
     if (typeof entry === "string") return `layer "${entry}"`
@@ -38,6 +39,12 @@ function drawOne(entry, context) {
     return { elements, inList: draw.area === "list" }
 }
 
+/** What a layer gets: a text is measured as it is drawn. */
+const prepare = (given, guard) => ({ ...given, guard, width: (text, font) => given.width(oneLine(text), font) })
+
+/** Where the text of the search field goes, for the native field. */
+const placeText = (given, guard) => textFrame(prepare(given, guard))
+
 /**
  * Draws all layers of a look, one above the other. A layer that fails is left out.
  * @param {Context} given
@@ -45,7 +52,7 @@ function drawOne(entry, context) {
  * @returns {{ elements: any[], buttons: { id: any, frame: any }[] }} The canvas elements, and where the buttons are
  */
 function compose(given, guard) {
-    const context = { ...given, guard, width: (text, font) => given.width(oneLine(text), font) }
+    const context = prepare(given, guard)
     const elements = []
     const buttons = []
     let clipped = false
@@ -65,4 +72,4 @@ function compose(given, guard) {
     return { elements, buttons }
 }
 
-module.exports = { layers, compose, onRows }
+module.exports = { layers, compose, placeText, onRows }
