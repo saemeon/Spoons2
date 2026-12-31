@@ -11,6 +11,7 @@ const { resolve } = require(`${lib}/looks.js`)
 const { measure } = require(`${lib}/geometry.js`)
 const { createModel } = require(`${lib}/model.js`)
 const { imageOf, enlarge } = require(`${lib}/drawing/host/icons.js`)
+const themeFiles = require(`${lib}/drawing/host/themes.js`)
 const { optionsFor } = require(`${lib}/demo.js`)
 
 const fail = (part, error) => { throw new Error(`${part}: ${error instanceof Error ? error.message : error}`) }
@@ -26,13 +27,13 @@ function contentOf(behind) {
     return model.state
 }
 
-function draw(name, look, behind) {
-    const filled = resolve(look, "dark")
+function draw(name, options, behind) {
+    const filled = resolve(options, options.appearance ?? "dark", themeFiles)
     const state = contentOf(behind)
     const places = measure(state, filled, { x: 0, y: 0, w: 1440, h: 900 })
     // The icons of apps are HDR, and most programs show such a picture pale.
-    const image = (icon) => {
-        const found = imageOf(icon, filled.colors.symbol)
+    const image = (icon, color = filled.colors.symbol) => {
+        const found = imageOf(icon, color)
         return found && icon.app ? enlarge(found) : found
     }
     const { w, h } = places.canvas
@@ -44,7 +45,7 @@ function draw(name, look, behind) {
     } finally { canvas.destroy() }
 }
 
-draw("keypanel-tiles", "tiles", false)
-draw("keypanel-guide", "guide", true)
+draw("keypanel-tiles", { layout: "tiles" }, false)
+draw("keypanel-guide", { layout: "guide", theme: "Violet" }, true)
 
 module.exports = "KeyPanel: two pictures saved"

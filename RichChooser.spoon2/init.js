@@ -55,9 +55,9 @@
 const chooserModule = require("./lib/chooser.js")
 const { layers, onRows } = require("./lib/layers/index.js")
 const { layouts } = require("./lib/layouts.js")
-const { themes: ownThemes } = require("./lib/themes.js")
-const { themeNames } = require("./lib/looks.js")
-const themeFiles = require("./lib/host/themes.js")
+const { themes: ownThemes } = require("./lib/drawing/themes.js")
+const { themeNames } = require("./lib/drawing/theming.js")
+const themeFiles = require("./lib/drawing/host/themes.js")
 
 module.exports = {
     /**

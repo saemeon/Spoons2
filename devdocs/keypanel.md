@@ -4,12 +4,13 @@ One canvas draws everything, and hotkeys take the keys. The parts are split as i
 
 | Part | Does | Must not |
 | --- | --- | --- |
-| `lib/options.js`, `rows.js`, `looks.js` | check options and rows, fill in a look | touch `hs` |
+| `lib/layouts.js` | sizes and places | have a colour |
+| `lib/options.js`, `rows.js`, `looks.js` | check options and rows, put a layout and a theme together to a look | touch `hs` |
 | `lib/keys.js` | which row gets which key | touch `hs` |
 | `lib/model.js` | title, lines, rows, highlight | touch `hs`, draw |
 | `lib/geometry.js` | rectangles from a state, a look and a screen, and what is at a point | touch `hs`, draw |
 | `lib/layers/` | canvas elements from a context | touch `hs`, change the state |
-| `lib/drawing/` | the shared core: objects, elements, the merging of looks, icons, reports | be changed here |
+| `lib/drawing/` | the shared core: objects, elements, themes, icons, reports | be changed here |
 | `lib/host/` | one piece of Hammerspoon in each file | require any other file |
 | `lib/panel.js` | connects the parts; the only file that knows all of them | hold rules of its own |
 
@@ -19,8 +20,9 @@ One canvas draws everything, and hotkeys take the keys. The parts are split as i
 | What you see | File |
 | --- | --- |
 | A row has the wrong letter | `keys.js`; the console names a letter that is used twice |
-| A tile, or a thing in a tile, is at the wrong place | `looks.js` (`parts`), then `geometry.js` |
-| A colour or a size is wrong | `looks.js` |
+| A tile, or a thing in a tile, is at the wrong place | `layouts.js` (`parts`), then `geometry.js` |
+| A size is wrong | `layouts.js` |
+| A colour is wrong | `drawing/themes.js`; `withTiles()` in `looks.js` for what only tiles have |
 | One thing is drawn wrongly or missing | its layer in `layers/`; the console names one that failed |
 | A box, a key or a text is wrong in all Spoons | `drawing/` in the repository |
 | A symbol has the wrong colour | `imageOf` in `drawing/host/icons.js` |

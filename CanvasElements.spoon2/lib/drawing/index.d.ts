@@ -90,7 +90,8 @@ declare const _exports: {
         gap?: number;
         align?: "start" | "center" | "end";
     }) => import("./objects.js").Thing;
-    chain: (look: string | Record<string, any>, looks: Record<string, any>, spoon: string) => any[];
+    chain: (first: any, find: (one: any) => Record<string, any>, what: string) => Record<string, any>[];
+    layoutsOf: (layout: string | Record<string, any>, layouts: Record<string, any>, spoon: string) => Record<string, any>[];
     merge: (all: any[], appearance: "light" | "dark", inner?: string[]) => any;
     createGuard: (spoon: string, write?: (message: string) => void) => {
         guard: (part: string, run: () => any, fallback?: any) => any;

@@ -1,5 +1,5 @@
 // The layouts: sizes, and what the panel is made of. Sizes are in points; `layers` goes from the bottom to
-// the top. No colours: those are in themes.js.
+// the top. No colours: those are in drawing/themes.js.
 
 "use strict"
 

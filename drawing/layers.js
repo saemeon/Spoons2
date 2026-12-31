@@ -38,4 +38,16 @@ function elementsOf(draw, context) {
     return elements
 }
 
-module.exports = { nameOf, layerOf, elementsOf }
+const SELECTED = { text: "selectedText", symbol: "selectedText", dim: "selectedDim", match: "selectedMatch", accent: "selectedMatch" }
+
+/**
+ * The look for what is on the highlight: with the colours that its theme has for that.
+ * @param {any} look
+ * @returns {any}
+ */
+function onHighlight(look) {
+    const own = Object.entries(SELECTED).filter(([, name]) => look.colors[name]).map(([name, selected]) => [name, look.colors[selected]])
+    return own.length ? { ...look, colors: { ...look.colors, ...Object.fromEntries(own) } } : look
+}
+
+module.exports = { nameOf, layerOf, elementsOf, onHighlight }

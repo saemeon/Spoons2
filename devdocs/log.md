@@ -714,3 +714,13 @@ Checked: 645 tests of ScreenEffects; 5 of 6 faults put in on purpose were found,
 Asked by the owner as the last things before this version stays. `surprise` is a name that stands for any effect, also in a scene, in `clock` and in a link. It is never the same twice in a row, and it gets no options, since most effects refuse a `type` that is not theirs. The fruit ends with a sign such as "18 of 20", which does not come when none was cut.
 
 Checked: 5 of 5 faults put in on purpose were found. On the MacBook's screen with a mouse that a script moved: the sign can be read, longest delay 34 ms.
+
+## [2026-12-31] decision | KeyPanel 0.5.0: a layout and a theme, with the themes of RichChooser
+Asked by the owner, who said yes to "a layout, and the same themes as RichChooser". `tiles` and `guide` are the layouts, as they were; they never had colours of their own. The themes, the reader of those for VS Code and the rules of `extends` moved from RichChooser to `drawing/`.
+- The default is Amber, as in RichChooser. The grey from before is near to Graphite, but the highlighted tile has a blue outline there, where it was grey.
+- A theme has no names for tiles. KeyPanel takes `hover` for a tile, `line` for its border, `keycap` for a key and `accent` for the outline of the highlight, unless a theme names `tile`, `tileBorder`, `key` or `selectionBorder`. In Monokai hovering and the highlight have nearly the same colour, so a theme for VS Code brings its own `tile`.
+- The highlighted tile takes `selectedText` and `selectedDim`, also for a symbol: in light Violet it would be black on violet.
+- A hard cut, as in RichChooser: `look` and `looks` are gone, and `demo()` takes one object. CommandLayer changes at the same time.
+- ScreenEffects and CanvasElements only get the new copy of `looks.js` and `layers.js`; nothing changes in them.
+- `spoon.ownThemes` is a list for each Spoon, as each has its own copy: a theme of a person's own has to be added to both.
+- Seen as pictures from Hammerspoon: both layouts in Amber, Violet, Graphite, Monokai and Light Modern, beside the list in the same themes. Not tried: keys and clicks in the running app since the change.

@@ -3,6 +3,7 @@
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
+const { onHighlight } = require("../drawing/layers.js")
 const { FAINT, framed, icon, keycap, text } = require("../drawing/elements.js")
 
 /**
@@ -16,7 +17,8 @@ function onTiles(where, draw) {
         .flatMap((tile) => draw(tile, context))
 }
 
-const everyTile = (draw) => onTiles(() => true, draw)
+/** For each tile; the highlighted one with the colours that the theme has for that. */
+const everyTile = (draw) => onTiles(() => true, (tile, context) => draw(tile, tile.selected ? { ...context, look: onHighlight(context.look) } : context))
 
 /** A text in its place in a tile. */
 const line = (value, { w, h }, size, color) => text(value, { w, height: h, size, color })
@@ -27,8 +29,8 @@ const tiles = everyTile(({ frame }, { look }) =>
 const selection = everyTile(({ frame, selected }, { look }) =>
     selected ? flat(framed(frame, { fill: look.colors.selection, radius: look.tileRadius, border: look.colors.selectionBorder, borderWidth: 2 }), frame) : [])
 
-const icons = everyTile(({ row, parts }, { image }) => {
-    const drawn = row.icon && parts.icon ? image(row.icon) : null
+const icons = everyTile(({ row, parts }, { image, look }) => {
+    const drawn = row.icon && parts.icon ? image(row.icon, look.colors.symbol) : null
     return drawn ? flat(icon(drawn, parts.icon, row.enabled === false ? FAINT : 1), parts.icon) : []
 })
 
@@ -46,9 +48,9 @@ const descriptions = everyTile(({ row, parts }, { look }) =>
 /** What a pick does to the panel: an arrow leads to other rows, a pin keeps it open. */
 const markOf = (row) => row.leads ? "chevron.right" : row.stay ? "pin" : null
 
-const marks = everyTile(({ row, parts }, { image }) => {
+const marks = everyTile(({ row, parts }, { image, look }) => {
     const symbol = markOf(row)
-    const drawn = symbol && parts.mark ? image({ symbol }) : null
+    const drawn = symbol && parts.mark ? image({ symbol }, look.colors.symbol) : null
     return drawn ? flat(icon(drawn, parts.mark, 0.6), parts.mark) : []
 })
 

@@ -46,7 +46,7 @@ function parse(text, path) {
     const plain = text.replace(/^\uFEFF/, "")
         .replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_, string) => string ?? "")
         .replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, (_, string) => string ?? "")
-    try { return JSON.parse(plain) } catch { throw new Error(`RichChooser: ${path} is not a theme in JSON`) }
+    try { return JSON.parse(plain) } catch { throw new Error(`${path} is not a theme in JSON`) }
 }
 
 /** A path in a file is from the folder of that file. */
@@ -55,9 +55,9 @@ const folderOf = (path) => path.slice(0, path.lastIndexOf("/"))
 
 /** The colours of a theme file, over those of the file that it includes. */
 function readColors(path, read, seen = []) {
-    if (seen.includes(path)) throw new Error(`RichChooser: the theme ${path} includes itself`)
+    if (seen.includes(path)) throw new Error(`the theme ${path} includes itself`)
     const text = read(path)
-    if (text === null) throw new Error(`RichChooser: the theme ${path} cannot be read`)
+    if (text === null) throw new Error(`the theme ${path} cannot be read`)
     const theme = parse(text, path)
     const below = theme.include ? readColors(join(folderOf(path), theme.include), read, [...seen, path]) : { colors: {}, type: undefined }
     const own = Object.fromEntries(Object.entries(theme.colors ?? {}).filter(([, color]) => isColor(color)).map(([name, color]) => [name, long(color)]))
@@ -132,7 +132,8 @@ function colorsFrom(theme, type) {
         match: readable([highlight, text], background),
         line: pick("pickerGroup.border") ?? mix(text, background, 0.2),
         hover: pick("list.hoverBackground") ?? `${text}14`,
-        keycap: `${text}24`, chip: `${over(highlight, background)}40`,
+        // Themes can have the same colour for hovering and for the highlight, which tiles have to differ from.
+        tile: `${text}0F`, keycap: `${text}24`, chip: `${over(highlight, background)}40`,
         scrollbar: pick("scrollbarSlider.background") ?? `${text}40`,
         shadow: rest.shadow,
     }

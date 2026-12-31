@@ -5,17 +5,10 @@
 
 const { flat } = require("../drawing/objects.js")
 const { framed } = require("../drawing/elements.js")
+const { onHighlight } = require("../drawing/layers.js")
 const { box, fill } = require("../drawing/shapes.js")
 const { sizeOf, colorOf } = require("./marks.js")
 const { applies, drawSlots } = require("./slots.js")
-
-const SELECTED = { text: "selectedText", dim: "selectedDim", match: "selectedMatch", accent: "selectedMatch" }
-
-/** The look for what is on the highlight: with the colours that it has for that. */
-function onHighlight(look) {
-    const own = Object.entries(SELECTED).filter(([, name]) => look.colors[name]).map(([name, selected]) => [name, look.colors[selected]])
-    return own.length ? { ...look, colors: { ...look.colors, ...Object.fromEntries(own) } } : look
-}
 
 function drawBehind(mark, place, { look }) {
     if (!applies(mark, place)) return []

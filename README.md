@@ -16,11 +16,11 @@ They are building blocks for your own config and for other Spoons: lists and key
 
 Four layouts of [RichChooser](#richchooser), each in another theme, with made-up rows. Each layout goes with each theme. There is a fifth layout, `plain`, and you can make your own of both.
 
-<img src="pictures/keypanel-tiles.png" width="596" alt="KeyPanel with the look tiles: a dark panel of six tiles, each with an icon, a name and its key">
+<img src="pictures/keypanel-tiles.png" width="596" alt="KeyPanel with the layout tiles: a dark panel of six tiles, each with an icon, a name and its key">
 
-![KeyPanel with the look guide: a strip of small tiles for media, each with its key, and the volume above them](pictures/keypanel-guide.png)
+![KeyPanel with the layout guide: a strip of small tiles for media, each with its key, and the volume above them](pictures/keypanel-guide.png)
 
-The two looks of KeyPanel, with made-up rows: a menu, and a guide to the keys that can come next. An arrow leads to more tiles, and a pin keeps the panel open.
+The two layouts of KeyPanel, with made-up rows: a menu, here in Amber, and a guide to the keys that can come next, here in Violet. It has the themes of RichChooser. An arrow leads to more tiles, and a pin keeps the panel open.
 
 ![The elements of CanvasElements, in light and dark: texts, icons, key caps, bars, boxes, rows, columns and a sign built from layers](pictures/canvaselements.png)
 
@@ -63,12 +63,12 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | Spoon | Version | What it does |
 | --- | --- | --- |
 | [AutoQuit](#autoquit) | 0.1.0 | Quits the apps you name when you have not used them for some minutes. |
-| [CanvasElements](#canvaselements) | 0.2.1 | Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns. |
+| [CanvasElements](#canvaselements) | 0.2.2 | Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns. |
 | [KeyboardLock](#keyboardlock) | 0.1.0 | Blocks the keyboard for some seconds, so that you can clean it. |
-| [KeyPanel](#keypanel) | 0.4.3 | A panel of tiles, each picked with one key, to build menus and key guides with. |
+| [KeyPanel](#keypanel) | 0.5.0 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
-| [RichChooser](#richchooser) | 0.22.0 | A list with a search field for launchers: icons, sections, completions, a menu of actions, layouts and themes. |
-| [ScreenEffects](#screeneffects) | 0.21.0 | 37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text. |
+| [RichChooser](#richchooser) | 0.22.1 | A list with a search field for launchers: icons, sections, completions, a menu of actions, layouts and themes. |
+| [ScreenEffects](#screeneffects) | 0.21.1 | 37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text. |
 | [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 | [WiiM](#wiim) | 0.3.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
@@ -160,9 +160,11 @@ hs.spoons.use("KeyboardLock", {
 A menu that you pick from with one key. A hotkey of yours opens a panel of tiles, each with an icon,
 a name and its key. Press the key, or click the tile, and your function gets the row.
 
-- **Two looks:** `tiles` is a panel in the middle of the screen, for a menu. `guide` is a strip of
-  small tiles along the lower edge, to show which keys can come next. Both have a light and a dark
-  side, and you can change every size and colour or draw on the tiles.
+- **Two layouts:** `tiles` is a panel in the middle of the screen, for a menu. `guide` is a strip of
+  small tiles along the lower edge, to show which keys can come next. You can change every size, and draw
+  on the tiles.
+- **Themes** for the colours, light and dark: `Amber`, `Violet` and `Graphite`, those of VS Code on
+  your Mac, or your own. They are the themes of RichChooser, so that a list and a panel can match.
 - **Keys by themselves:** a row without a key gets a free letter of its name. The arrows and Return
   work too.
 - **Menus with levels, and keys that repeat:** a tile can lead to other tiles, stay open, or act
@@ -189,8 +191,8 @@ hs.spoons.use("KeyPanel", {
     },
 })
 
-// or, to see what it can do, with "tiles" or "guide":
-hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("tiles") })
+// or, to see what it can do, with the layout "tiles" or "guide":
+hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo({ layout: "tiles", theme: "Violet" }) })
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/KeyPanel.html) · [Source](KeyPanel.spoon2) · Needs Hammerspoon 2 2.0.1 or later

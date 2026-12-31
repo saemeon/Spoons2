@@ -13,7 +13,8 @@ const CONTENT = {
 /** @type {Record<string, string[]>} */
 const OPTIONS = {
     ...CONTENT,
-    look: ["string", "object"],
+    layout: ["string", "object"],
+    theme: ["string", "object"],
     appearance: ["string"],
     layers: ["array"],
     delay: ["number"],
@@ -40,6 +41,8 @@ function check(given, types) {
  * @param {Record<string, any>} options
  */
 function checkOptions(options) {
+    if (typeof options !== "object") throw new Error("KeyPanel: the options must be an object, such as { layout, theme }")
+    if ("look" in options) throw new Error('KeyPanel: the option "look" is now two: "layout" for the sizes and the places, and "theme" for the colours')
     check(options, OPTIONS)
     if (options.appearance && !["light", "dark"].includes(options.appearance)) {
         throw new Error('KeyPanel: the option "appearance" must be "light" or "dark"')

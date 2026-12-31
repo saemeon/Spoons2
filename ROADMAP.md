@@ -78,7 +78,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] a look made from a theme for VS Code, by its name
 - [x] a layout and a theme in place of a look: each goes with each
 - [ ] the picture of `large` in the README, taken again in Graphite (it takes the keyboard for some seconds)
-- [ ] the same two words in KeyPanel: a layout and a theme
+- [x] the same in KeyPanel: a layout and a theme, with the same themes from the shared core
 - [x] take the picture of `standard` for the README again, in the new colours
 
 #### CommandLayer draws with RichChooser

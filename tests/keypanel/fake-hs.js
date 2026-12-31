@@ -55,6 +55,8 @@ function install({ permission = true, owned = [] } = {}) {
     console.error = (message) => world.errors.push(message)
     const hs = {
         canvas: { create: (frame) => fakeCanvas(frame, world) },
+        // No VS Code
+        fs: { isDirectory: () => false, isFile: () => false },
         hostinfo: { interfaceStyle: () => "dark" },
         screen: { main: () => ({ frame: { x: 0, y: 0, w: 1400, h: 900 } }) },
         timer: { doAfter(seconds, run) { const timer = { seconds, run, stop() { world.timers.delete(timer) } }; world.timers.add(timer); return timer } },

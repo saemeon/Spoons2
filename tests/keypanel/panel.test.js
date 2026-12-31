@@ -45,7 +45,7 @@ describe("a key panel", () => {
         panel.update({ title: "again" })
         // A symbol of 20 by 10 is made larger first, or it would be blurred.
         assert.deepEqual(world.tints.map(({ w, h }) => [w, h]), [[128, 64]])
-        assert.deepEqual(world.canvas.elements.filter((one) => one.type === "image").map((one) => one.image.shows), ["#F2F2F2", "x"])
+        assert.deepEqual(world.canvas.elements.filter((one) => one.type === "image").map((one) => one.image.shows), ["#F5EFE7", "x"])
     })
     it("draws the rest when an icon cannot be made", () => {
         open({ rows: [{ label: "a", icon: { symbol: "none" } }, { label: "b", icon: {} }] })
@@ -274,14 +274,17 @@ describe("a key panel", () => {
         panel.hide()
         assert.deepEqual(world.taken, NOTHING)
     })
-    it("says at once that a look is wrong", () => {
-        assert.throws(() => spoon.create({ look: "nope" }), /no look "nope"/)
+    it("says at once that the layout, the theme or an old option is wrong", () => {
+        assert.throws(() => spoon.create({ layout: "nope" }), /no layout "nope"/)
+        assert.throws(() => spoon.create({ theme: "nope" }), /no theme "nope"/)
+        assert.throws(() => spoon.create({ look: "guide" }), /"look" is now two: "layout".*"theme"/)
+        assert.throws(() => spoon.demo(/** @type {any} */ ("guide")), /must be an object/)
     })
 })
 
 describe("the demo", () => {
     it("leads to other rows and back", () => {
-        const panel = spoon.demo("guide")
+        const panel = spoon.demo({ layout: "guide" })
         world.press("m", "k")
         assert.deepEqual(world.texts.slice(0, 2), ["Media", "Volume: 40"])
         world.press("delete")

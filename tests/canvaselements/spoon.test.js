@@ -13,7 +13,7 @@ const { gallery } = require("../../CanvasElements.spoon2/lib/gallery.js")
 
 const SOURCE = fs.readFileSync(path.join(__dirname, "../../CanvasElements.spoon2/init.js"), "utf8")
 // What the core has for the Spoons of this repository, and not for drawing.
-const OURS = ["chain", "merge", "createGuard"]
+const OURS = ["chain", "layoutsOf", "merge", "createGuard"]
 const square = spoon.framed({ w: 40, h: 20 }, { fill: "#111111" })
 
 /** @type {any} */

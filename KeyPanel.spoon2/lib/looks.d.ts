@@ -1,13 +1,19 @@
 declare const _exports: {
-    looks: Record<string, any>;
     resolve: typeof resolve;
 };
 export = _exports;
 /**
- * Fills a look in: from what it extends, then from the base, with the colours of one appearance.
- * @param {string | Record<string, any>} look A name, or an object that can name another in `extends`
+ * Puts a layout and a theme together. What they leave open comes from the bases of both.
+ * @param {{ layout?: any, theme?: any, layers?: any[] }} options Each a name, or an object that can name another in `extends`; and layers put on top
  * @param {"light" | "dark"} appearance
- * @param {any[]} [more] Layers put on top
+ * @param {{ extensions: () => string[], read: (path: string) => string | null }} [files] Where the themes for VS Code are
  * @returns {any}
  */
-declare function resolve(look: string | Record<string, any>, appearance: "light" | "dark", more?: any[]): any;
+declare function resolve({ layout, theme, layers }: {
+    layout?: any;
+    theme?: any;
+    layers?: any[];
+}, appearance: "light" | "dark", files?: {
+    extensions: () => string[];
+    read: (path: string) => string | null;
+}): any;

@@ -4,7 +4,7 @@
 
 const { flat, whole, changes, matrix } = require("./objects.js")
 const { framed, text, icon, keycap, FAINT, row, column } = require("./elements.js")
-const { chain, merge } = require("./looks.js")
+const { chain, layoutsOf, merge } = require("./looks.js")
 const { createGuard } = require("./report.js")
 const { imageOf } = require("./host/icons.js")
 const { createThings } = require("./host/things.js")
@@ -12,6 +12,6 @@ const { createThings } = require("./host/things.js")
 module.exports = {
     flat, whole, changes, matrix,
     framed, text, icon, keycap, FAINT, row, column,
-    chain, merge,
+    chain, layoutsOf, merge,
     createGuard, imageOf, createThings,
 }

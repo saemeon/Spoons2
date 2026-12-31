@@ -14,6 +14,7 @@ const { createSurface } = require("./host/surface.js")
 const { takeKeys } = require("./host/keys.js")
 const { watchClicks } = require("./host/clicks.js")
 const { imageOf } = require("./drawing/host/icons.js")
+const themeFiles = require("./drawing/host/themes.js")
 
 /**
  * The panel that is open, or none. This also keeps one alive that nobody else holds.
@@ -35,8 +36,8 @@ const systemAppearance = () => hs.hostinfo.interfaceStyle() === "dark" ? "dark" 
  */
 function create(options) {
     checkOptions(options)
-    const lookFor = (appearance) => resolve(options.look ?? "tiles", appearance, options.layers)
-    // A mistake in the look shows now, not when it is opened.
+    const lookFor = (appearance) => resolve(options, appearance, themeFiles)
+    // A mistake in the layout or the theme shows now, not when it is opened.
     lookFor(options.appearance ?? "light")
 
     const { guard, report, reset } = createGuard("KeyPanel")
@@ -60,7 +61,7 @@ function create(options) {
         const places = geometry.measure(state, look, screen)
         open.places = places
         surface.place(places.canvas)
-        surface.draw(compose({ places, state, look, image: (icon) => guard("icon", () => imageOf(icon, look.colors.symbol), null) }, guard))
+        surface.draw(compose({ places, state, look, image: (icon, color = look.colors.symbol) => guard("icon", () => imageOf(icon, color), null) }, guard))
     }
 
     // --- What a person does

@@ -2,9 +2,11 @@
  * A menu that you pick from with one key. A hotkey of yours opens a panel of tiles, each with an icon,
  * a name and its key. Press the key, or click the tile, and your function gets the row.
  *
- * - **Two looks:** `tiles` is a panel in the middle of the screen, for a menu. `guide` is a strip of
- *   small tiles along the lower edge, to show which keys can come next. Both have a light and a dark
- *   side, and you can change every size and colour or draw on the tiles.
+ * - **Two layouts:** `tiles` is a panel in the middle of the screen, for a menu. `guide` is a strip of
+ *   small tiles along the lower edge, to show which keys can come next. You can change every size, and draw
+ *   on the tiles.
+ * - **Themes** for the colours, light and dark: `Amber`, `Violet` and `Graphite`, those of VS Code on
+ *   your Mac, or your own. They are the themes of RichChooser, so that a list and a panel can match.
  * - **Keys by themselves:** a row without a key gets a free letter of its name. The arrows and Return
  *   work too.
  * - **Menus with levels, and keys that repeat:** a tile can lead to other tiles, stay open, or act
@@ -65,7 +67,7 @@
  * let brightness = 50
  * const lines = () => [`Brightness: ${brightness}`]
  * const guide = spoon.create({
- *     look: "guide",
+ *     layout: "guide",
  *     delay: 0.5,
  *     lines: lines(),
  *     rows: [
@@ -112,25 +114,24 @@
  *     },
  * })
  *
- * // or, to see what it can do, with "tiles" or "guide":
- * hs.spoons.use("KeyPanel", { fn: (spoon) => spoon.demo("tiles") })
+ * // or, to see what it can do, with the layout "tiles" or "guide":
+ * hs.spoons.use("KeyPanel", { fn: (spoon) => spoon.demo({ layout: "tiles", theme: "Violet" }) })
  */
 
 const panelModule = require("./lib/panel.js")
 const { layers, onTiles } = require("./lib/layers/index.js")
-const { looks } = require("./lib/looks.js")
+const { layouts } = require("./lib/layouts.js")
+const { themes: ownThemes } = require("./lib/drawing/themes.js")
+const { themeNames } = require("./lib/drawing/theming.js")
+const themeFiles = require("./lib/drawing/host/themes.js")
 
 module.exports = {
     /**
-     * The looks, by name: `tiles` and `guide`. Add your own; it can name another one in `extends`,
-     * and then gives only what differs:
+     * The layouts, by name: `tiles` and `guide`. They have sizes and places, and no colours. Add your own; it
+     * can name another one in `extends`, and then gives only what differs:
      *
      * ```js
-     * spoon.looks.mine = {
-     *     extends: "tiles",
-     *     columns: 3,
-     *     colors: { dark: { key: "#FF9F0A" } },
-     * }
+     * spoon.layouts.mine = { extends: "tiles", columns: 3 }
      * ```
      *
      * **Sizes**, in points:
@@ -147,26 +148,47 @@ module.exports = {
      * `{ left, top, w, h }`, with `right` in place of `left`, or both and no `w`. A part that is null
      * is left out, as `description` is in `guide`.
      *
-     * **`colors`** is one set, or `{ light, dark }`: `background`, `border`, `text`, `dim`, `symbol`,
-     * `tile`, `tileBorder`, `selection`, `selectionBorder`, `key`. Each is a text such as `"#FF9F0A"`, or
-     * `"#FF9F0A80"` for half its strength.
-     *
      * **`layers`** is what is drawn, from the bottom to the top: names of `layers`, or functions.
      * @type {Record<string, any>}
      */
-    looks,
+    layouts,
+
+    /**
+     * The themes of our own, by name: all colours, without sizes. `Amber` is orange and gold, `Violet` has a
+     * strong violet highlight, and `Graphite` is a neutral grey. Each has colours for dark and for light.
+     * RichChooser has the same ones. Add your own here, and `themes()` lists it too. It can name another
+     * one in `extends`, also one of VS Code, and then gives only what differs:
+     *
+     * ```js
+     * spoon.ownThemes.Mint = { extends: "Graphite", colors: { dark: { accent: "#63E6BE" }, light: { accent: "#087F5B" } } }
+     * ```
+     *
+     * **`colors`** is one set, or `{ light, dark }`. Each is a text such as `"#FF9F0A"`, or `"#FF9F0A80"` for half
+     * its strength. What is not given is that of `Graphite`:
+     * - the panel: `background`, `border`, `shadow`, `text`, `dim` (the lines and the descriptions) and `symbol`,
+     *   which is `text` when it is not given
+     * - a tile: `tile`, `tileBorder` and `key`. Without them they are `hover`, `line` and `keycap`, the names that a
+     *   theme has for both Spoons
+     * - the highlighted tile: `selection`, `selectionBorder` (without it, `accent`), and `selectedText` and
+     *   `selectedDim` for a strong highlight
+     *
+     * `background`, `tile`, `selection` and `key` can be a list: a gradient from left to right. A theme object made
+     * for RichChooser works here too; what a panel of tiles has no use for is left aside.
+     * @type {Record<string, any>}
+     */
+    ownThemes,
 
     /**
      * The built-in layers, by name. A layer is a function that takes a context and returns the
      * elements of an `hs.canvas`. They are `panel`, `title`, `lines`, `tiles`, `selection`, `icons`,
      * `keys`, `labels`, `descriptions` and `marks`. The context has `places` (the frames of the `panel`
      * and of the `tiles`), `state` (`title`, `lines`, `rows`, `keys`, `selected`), `look`, and
-     * `image(icon)`, which makes the image of an icon.
+     * `image(icon, color)`, which makes the image of an icon, a symbol in the colour.
      * @type {Record<string, Function>}
      */
     layers,
 
-    create, onTiles: tileLayer, demo, shutdown,
+    create, themes, onTiles: tileLayer, demo, shutdown,
 }
 
 /**
@@ -176,8 +198,8 @@ module.exports = {
  * - `label`: its name, which is needed
  * - `key`: a letter or a digit. Without one, the row gets a free letter of its label, or the next free one
  * - `icon`: `{ app: bundleID }`, `{ symbol: name }` for an SF Symbol, `{ file: path }` for the icon of a
- *   file, `{ path: imageFile }`, or an `HSImage`. A symbol gets the colour of the look
- * - `description`: a small text below the label. The look `guide` does not show it
+ *   file, `{ path: imageFile }`, or an `HSImage`. A symbol gets the colour of the text
+ * - `description`: a small text below the label. The layout `guide` does not show it
  * - `enabled`: `false` makes it dim, and it cannot be picked
  * - `stay`: a pick leaves the panel open
  * - `leads`: the same, for a row that leads to other rows
@@ -186,7 +208,9 @@ module.exports = {
  *
  * **What it shows:**
  * - `title`, `lines`, a list of texts above the tiles, and `rows`
- * - `look`: the name of a look, or an object. It is `"tiles"` without one
+ * - `layout`: the sizes and the places, as the name of one of `layouts` or an object; `tiles` by default
+ * - `theme`: the colours, `Amber` by default. It is the name of one of `themes()`, the path of a theme file for
+ *   VS Code, `{ dark, light }` with one for each, or an object as in `ownThemes`
  * - `appearance`: `"light"` or `"dark"`, in place of that of macOS
  * - `layers`: more layers, drawn on top
  * - `delay`: the seconds until it is drawn. Its keys work at once
@@ -219,7 +243,7 @@ function create(options) {
 }
 
 /**
- * Makes a layer that draws on some tiles, for the option `layers` or a look.
+ * Makes a layer that draws on some tiles, for the option `layers` or a layout.
  * @param {(row: any, index: number) => boolean} where Which rows
  * @param {(tile: any, context: any) => any[]} draw Returns the canvas elements for one tile. `tile` has `row`, `index`, `key`, `frame`, `parts` (the frame of each part) and `selected`. `context` is that of a layer
  * @returns {Function} The layer
@@ -229,13 +253,26 @@ function tileLayer(where, draw) {
 }
 
 /**
+ * The names for the option `theme`: those of `ownThemes`, with the type `"both"`, then the themes for VS Code that
+ * are on this Mac, by the name that VS Code shows.
+ *
+ * Such a theme is dark or light, and stays the same when macOS changes, unless you give two: `{ dark: "Dark
+ * Modern", light: "Light Modern" }`. An unknown name throws, and says which there are. Each theme is read once,
+ * so reload your config after a change to its file.
+ * @returns {{ name: string, type: "both" | "dark" | "light" }[]}
+ */
+function themes() {
+    return themeNames(themeFiles)
+}
+
+/**
  * Opens a panel with made-up rows. A pick only shows the name of the row.
- * @param {string | Record<string, any>} [look] A look or its name
- * @param {Record<string, any>} [options] Options put over those of the demo
+ * @param {Record<string, any>} [options] Options of `create()`, put over those of the demo
  * @returns {ReturnType<typeof panelModule.create>} The panel
  */
-function demo(look = "tiles", options = {}) {
-    const panel = create({ ...require("./lib/demo.js").optionsFor(() => panel), look, ...options })
+function demo(options = {}) {
+    // A name alone is left as it is, so that it is named as a mistake.
+    const panel = create(typeof options === "object" ? { ...require("./lib/demo.js").optionsFor(() => panel), ...options } : options)
     return panel.show()
 }
 

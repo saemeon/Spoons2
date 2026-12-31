@@ -18,9 +18,9 @@ export type Context = {
      */
     look: any;
     /**
-     * Makes the image of an icon
+     * Makes the image of an icon, a symbol in the colour
      */
-    image: (icon: any) => any;
+    image: (icon: any, color?: string) => any;
 };
 /**
  * Draws all layers of a look, one above the other. A layer that fails is left out.

@@ -1,5 +1,5 @@
-// The themes of our own: all colours, for the panel and for the menu of actions, in dark and in light. No sizes:
-// those are in layouts.js. Themes for VS Code are read by vscode.js.
+// The themes of our own: all colours, for a panel and for a menu in it, in dark and in light. No sizes: those are in
+// the layouts of each Spoon. Themes for VS Code are read by vscode.js, and theming.js finds a theme and puts it together.
 
 "use strict"
 

@@ -2,6 +2,7 @@ declare const _exports: {
     nameOf: typeof nameOf;
     layerOf: typeof layerOf;
     elementsOf: typeof elementsOf;
+    onHighlight: typeof onHighlight;
 };
 export = _exports;
 /**
@@ -24,3 +25,9 @@ declare function layerOf(entry: string | Function, layers: Record<string, any>):
  * @returns {any[]}
  */
 declare function elementsOf(draw: (context: any) => any, context: any): any[];
+/**
+ * The look for what is on the highlight: with the colours that its theme has for that.
+ * @param {any} look
+ * @returns {any}
+ */
+declare function onHighlight(look: any): any;

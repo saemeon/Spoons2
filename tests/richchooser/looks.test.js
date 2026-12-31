@@ -4,7 +4,7 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
 const { layouts } = require("../../RichChooser.spoon2/lib/layouts.js")
-const { themes } = require("../../RichChooser.spoon2/lib/themes.js")
+const { themes } = require("../../RichChooser.spoon2/lib/drawing/themes.js")
 
 /** Only a layout. */
 const sized = (layout) => resolve({ layout }, "dark")

@@ -16,6 +16,10 @@ const SOURCE = "drawing"
 /** The Spoons that have a copy. */
 const USERS = ["CanvasElements", "KeyPanel", "RichChooser", "ScreenEffects"]
 
+/** The Spoons that have themes. The others do not get these files. */
+const THEMED = ["KeyPanel", "RichChooser"]
+const THEMES = ["themes.js", "theming.js", "vscode.js", path.join("host", "themes.js")]
+
 const scriptsIn = (dir) => fs.existsSync(dir)
     ? fs.readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".js")).sort()
     : []
@@ -34,8 +38,8 @@ function outdated(root = ROOT) {
     const names = scriptsIn(path.join(root, SOURCE))
     return USERS.flatMap((spoon) => {
         const dir = path.join(root, `${spoon}.spoon2`, "lib", SOURCE)
-        const wanted = names.map((name) => ({ file: path.join(dir, name), wanted: copyOf(name, root) }))
-        const left = scriptsIn(dir).filter((name) => !names.includes(name)).map((name) => ({ file: path.join(dir, name), wanted: null }))
+        const wanted = names.filter((name) => !THEMES.includes(name) || THEMED.includes(spoon)).map((name) => ({ file: path.join(dir, name), wanted: copyOf(name, root) }))
+        const left = scriptsIn(dir).map((name) => path.join(dir, name)).filter((file) => !wanted.some((one) => one.file === file)).map((file) => ({ file, wanted: null }))
         return [...wanted, ...left].filter((one) => read(one.file) !== one.wanted)
     })
 }

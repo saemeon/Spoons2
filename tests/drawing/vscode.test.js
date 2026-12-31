@@ -2,8 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { themeNames, contrast } = require("../../RichChooser.spoon2/lib/vscode.js")
-const { resolve, themeNames: allNames } = require("../../RichChooser.spoon2/lib/looks.js")
+const { themeNames, contrast } = require("../../drawing/vscode.js")
+const { colorsOf: find, themeNames: allNames } = require("../../drawing/theming.js")
 
 // Two extensions: one as VS Code has them, with a name for translations, and one of a person.
 const FILES = {
@@ -29,7 +29,7 @@ const FILES = {
 }
 const from = (...folders) => ({ extensions: () => folders, read: (path) => FILES[path] ?? null })
 const files = from("/app/one", "/app/two")
-const colorsOf = (theme, given = files) => resolve({ theme }, "light", given).colors
+const colorsOf = (theme, given = files) => find(theme, "light", "Test", given).colors
 
 describe("a theme for VS Code", () => {
     it("is found by its id or the name that is shown, in any case", () => {
@@ -45,11 +45,11 @@ describe("a theme for VS Code", () => {
         assert.deepEqual([background, text, selection, field], ["#202020", "#EEEEEE", "#0060C0", "#202020"])
     })
     it("stays as it is when macOS is light or dark, or has one for each", () => {
-        const at = (theme, appearance) => resolve({ theme }, appearance, files)
+        const at = (theme, appearance) => find(theme, appearance, "Test", files)
         assert.deepEqual(at("Night", "light").colors, at("Night", "dark").colors)
         const both = { dark: "Night", light: "Day" }
         assert.deepEqual([at(both, "dark").colors.background, at(both, "light").colors.background], ["#202020", "#FFFFFF"])
-        assert.equal(at(both, "dark").menu.colors.background, "#202020")
+        assert.equal(at(both, "dark").menu.background, "#202020")
     })
     it("comes after those of our own, and another can extend it", () => {
         assert.deepEqual(allNames(files).map(({ name, type }) => `${name} ${type}`), ["Amber both", "Violet both", "Graphite both", "Day light", "Night Sky dark"])

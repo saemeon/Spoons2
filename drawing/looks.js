@@ -1,21 +1,22 @@
-// How looks are put over each other. A look is an object that can name another one in `extends`, and
+// How layouts and themes are put over each other. Each is an object that can name another one in `extends`, and
 // then has only what differs. Pure.
 
 "use strict"
 
 /**
- * A look and all that it extends, with the one that the others are put over first.
- * @param {string | Record<string, any>} look A name, or an object
- * @param {Record<string, any>} looks The looks by name
- * @param {string} spoon The name that stands before a mistake
- * @returns {any[]}
+ * What a layout or a theme extends, with the one that the others are put over first.
+ * @param {any} first
+ * @param {(one: any) => Record<string, any>} find Gives the object, and throws when there is none
+ * @param {string} what What a mistake calls it
  */
-function chain(look, looks, spoon) {
+function chain(first, find, what) {
+    /** @type {Record<string, any>[]} */
     const found = []
-    for (let next = look; next !== undefined;) {
-        const one = typeof next === "string" ? looks[next] : next
-        if (!one) throw new Error(`${spoon}: there is no look "${next}". There are: ${Object.keys(looks).join(", ")}`)
-        if (found.includes(one)) throw new Error(`${spoon}: a look extends itself`)
+    const seen = []
+    for (let next = first; next !== undefined;) {
+        if (seen.includes(next)) throw new Error(`${what} extends itself`)
+        seen.push(next)
+        const one = find(next)
         found.unshift(one)
         next = one.extends
     }
@@ -23,7 +24,22 @@ function chain(look, looks, spoon) {
 }
 
 /**
- * Puts looks over each other, the last one on top.
+ * A layout and all that it extends.
+ * @param {string | Record<string, any>} layout A name, or an object
+ * @param {Record<string, any>} layouts The layouts by name
+ * @param {string} spoon The name that stands before a mistake
+ */
+function layoutsOf(layout, layouts, spoon) {
+    return chain(layout, (next) => {
+        const one = typeof next === "string" ? layouts[next] : next
+        if (!one) throw new Error(`${spoon}: there is no layout "${next}". There are: ${Object.keys(layouts).join(", ")}`)
+        if (one.colors || one.menu?.colors) throw new Error(`${spoon}: a layout has no "colors". They go into the option "theme"`)
+        return one
+    }, `${spoon}: a layout`)
+}
+
+/**
+ * Puts layouts or themes over each other, the last one on top.
  * @param {any[]} all
  * @param {"light" | "dark"} appearance Colours are one set, or one for light and one for dark
  * @param {string[]} [inner] Settings that are objects, and are put over each other too
@@ -36,4 +52,4 @@ function merge(all, appearance, inner = []) {
     })
 }
 
-module.exports = { chain, merge }
+module.exports = { chain, layoutsOf, merge }

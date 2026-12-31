@@ -2,7 +2,7 @@
 
 What the Spoons draw with. Read this before you write a Spoon that draws, or change how one looks. The source is `drawing/` in this repository. Each Spoon that uses it has a copy in its `lib/drawing/`, since a Spoon is installed alone.
 
-RichChooser, KeyPanel and ScreenEffects use it, each with its own copy. The Spoon CanvasElements offers it to other people: `init.js` passes on what the entry has for drawing (not `chain`, `merge` and `createGuard`) and documents it, `lib/check.js` names a wrong setting, `lib/stage.js` has `show`, `lib/bar.js` the bar, which no Spoon here needs, and `lib/gallery.js` is what `demo()` shows. No Spoon here needs it.
+RichChooser, KeyPanel and ScreenEffects use it, each with its own copy. The Spoon CanvasElements offers it to other people: `init.js` passes on what the entry has for drawing (not `chain`, `layoutsOf`, `merge` and `createGuard`) and documents it, `lib/check.js` names a wrong setting, `lib/stage.js` has `show`, `lib/bar.js` the bar, which no Spoon here needs, and `lib/gallery.js` is what `demo()` shows. No Spoon here needs it.
 
 ## What it offers
 `index.js` is the entry. It has all that is meant to be used from outside; what is not in it is an inner helper and can change.
@@ -12,11 +12,11 @@ RichChooser, KeyPanel and ScreenEffects use it, each with its own copy. The Spoo
 | `flat`, `whole`, `changes`, `matrix` | drawing an object, and moving it |
 | `framed`, `text`, `icon`, `keycap`, `FAINT` | ready-made elements |
 | `row`, `column` | putting objects side by side, or one below the other |
-| `chain`, `merge` | looks that extend each other |
+| `chain`, `layoutsOf`, `merge` | layouts and themes that extend each other |
 | `createGuard` | keeping a mistake to the part it is in |
 | `imageOf`, `createThings` | what needs Hammerspoon: the image of an icon, and the canvases for `whole` |
 
-The Spoons here require the single files, so that their pure parts do not load those that touch `hs`. They also use `shapes.js` and `layers.js`. These are for the Spoons here and not for other people, so they can change, together with the Spoons.
+The Spoons here require the single files, so that their pure parts do not load those that touch `hs`. They also use `shapes.js`, `layers.js` and the files for themes. These are for the Spoons here and not for other people, so they can change, together with the Spoons.
 
 ## What is in it
 | File | Has |
@@ -25,16 +25,22 @@ The Spoons here require the single files, so that their pure parts do not load t
 | `objects.js` | the format of an object, and its two ways of drawing |
 | `elements.js` | ready-made objects: `framed`, `text`, `icon`, `keycap`, and `row` and `column` |
 | `shapes.js` | frames, and the canvas elements of a rectangle and a text |
-| `looks.js` | `chain` and `merge`: how one look extends another |
-| `layers.js` | what a look's layers have in common: their names, finding one, and checking what it draws |
+| `looks.js` | `chain`, `layoutsOf` and `merge`: how one layout or theme extends another |
+| `themes.js` | the colours of our own themes: Amber, Violet and Graphite |
+| `vscode.js` | makes a theme from one for VS Code: finds it, reads it, chooses colours that can be read |
+| `theming.js` | `colorsOf` and `themeNames`: a theme by its name or as an object, and the list of all |
+| `layers.js` | what a look's layers have in common: their names, finding one, checking what it draws, and the colours on the highlight |
 | `report.js` | `createGuard(spoon)`: keeps a mistake to the part it is in, and names it once |
 | `host/icons.js` | the image of an icon, a symbol in a colour, and a large copy in ordinary colours |
+| `host/themes.js` | the files of the themes for VS Code |
 | `host/things.js` | the canvases of objects that are drawn as a whole |
 
 ## Rules
 - It says what an object is. It never decides where something goes or when it moves; each Spoon does. `row` and `column` place things only inside one object.
 - It knows none of the Spoons. `objects.js` knows none of the ready-made elements.
 - Only `host/` touches `hs`, and its files require nothing.
+- A theme has the same names of colours for all Spoons. What only one of them has, it makes from these, as KeyPanel does for its tiles.
+- Only the Spoons with themes get the files for them: `THEMED` and `THEMES` in `tools/copy-drawing.js`.
 - Something enters when a second Spoon needs it, or when a Spoon cannot be built cleanly without it. Until then it stays in the one Spoon, as `button` in RichChooser's `layers/composed.js` does.
 
 `tests/drawing/` checks the second and the third, and that the copies are equal to the source.

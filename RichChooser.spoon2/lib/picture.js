@@ -11,7 +11,7 @@ const { text: textOf } = require("./drawing/elements.js")
 const { withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
 const { resolve } = require("./looks.js")
-const themeFiles = require("./host/themes.js")
+const themeFiles = require("./drawing/host/themes.js")
 const { createPage, systemAppearance } = require("./host/page.js")
 const { imageOf, enlarge } = require("./drawing/host/icons.js")
 

@@ -11,7 +11,10 @@ const { clean } = require("../../KeyPanel.spoon2/lib/rows.js")
 const { createModel } = require("../../KeyPanel.spoon2/lib/model.js")
 const { checkOptions, checkContent } = require("../../KeyPanel.spoon2/lib/options.js")
 const { measure, placePart, at } = require("../../KeyPanel.spoon2/lib/geometry.js")
-const { looks, resolve } = require("../../KeyPanel.spoon2/lib/looks.js")
+const { resolve } = require("../../KeyPanel.spoon2/lib/looks.js")
+const { layouts } = require("../../KeyPanel.spoon2/lib/layouts.js")
+const { themes } = require("../../KeyPanel.spoon2/lib/drawing/themes.js")
+const { contrast } = require("../../KeyPanel.spoon2/lib/drawing/vscode.js")
 const { compose, onTiles } = require("../../KeyPanel.spoon2/lib/layers/index.js")
 
 const row = (label, more = {}) => ({ label, ...more })
@@ -50,7 +53,7 @@ describe("the options", () => {
         assert.throws(() => checkOptions({ rows: () => [] }), /"rows" must be: array/)
         assert.throws(() => checkOptions({ appearance: "blue" }), /"light" or "dark"/)
         assert.throws(() => checkOptions({ delay: -1 }), /"delay" must be 0 or more/)
-        assert.throws(() => checkContent({ look: "guide" }), /no option "look"/)
+        assert.throws(() => checkContent({ layout: "guide" }), /no option "layout"/)
         checkOptions({ rows: [], title: undefined, delay: 0 })
     })
 })
@@ -78,8 +81,8 @@ describe("the model", () => {
 
 describe("the geometry", () => {
     const SCREEN = { x: 100, y: 0, w: 1400, h: 800 }
-    const place = (count, look = "tiles", more = {}) =>
-        measure({ title: "T", lines: [], rows: Array.from({ length: count }, (_, n) => row(`${n}`)), keys: [], selected: 0, ...more }, { ...resolve(look, "dark"), margin: 10 }, more.screen ?? SCREEN)
+    const place = (count, layout = "tiles", more = {}) =>
+        measure({ title: "T", lines: [], rows: Array.from({ length: count }, (_, n) => row(`${n}`)), keys: [], selected: 0, ...more }, { ...resolve({ layout }, "dark"), margin: 10 }, more.screen ?? SCREEN)
     const onScreen = ({ canvas, panel }) => ({ x: canvas.x + panel.x, y: canvas.y + panel.y, w: panel.w, h: panel.h })
 
     it("puts large tiles in the middle, four in a row, and six when there are many", () => {
@@ -118,48 +121,76 @@ describe("the geometry", () => {
     })
 })
 
-describe("the looks", () => {
-    it("fill in what a look leaves out, and take away a part that is null", () => {
-        assert.deepEqual(Object.keys(resolve("guide", "dark").parts).sort(), ["icon", "key", "label", "mark"])
-        const mine = resolve({ extends: "guide", tileWidth: 99, parts: { mark: null }, colors: { text: "#111111" } }, "light")
-        assert.deepEqual([mine.tileWidth, mine.tileHeight, mine.parts.mark, mine.colors.text, mine.colors.dim], [99, 32, undefined, "#111111", "#66666C"])
+describe("a layout", () => {
+    const sized = (layout) => resolve({ layout }, "dark")
+    it("gives only what differs, and a part that is null is taken away", () => {
+        assert.deepEqual(Object.keys(sized("guide").parts).sort(), ["icon", "key", "label", "mark"])
+        const mine = sized({ extends: "guide", tileWidth: 99, parts: { mark: null } })
+        assert.deepEqual([mine.tileWidth, mine.tileHeight, mine.parts.mark], [99, 32, undefined])
     })
-    it("throw when something is wrong", () => {
-        assert.throws(() => resolve("nope", "dark"), /no look "nope". There are: tiles, guide/)
-        assert.throws(() => resolve({ gap: "8" }, "dark"), /"gap" of a look must be a number/)
-        assert.throws(() => resolve({ tileWidth: 0 }, "dark"), /more than 0/)
-        assert.throws(() => resolve({ place: "top" }, "dark"), /middle or bottom/)
-        assert.throws(() => resolve({ parts: { icon: { left: 1 } } }, "dark"), /part "icon"/)
-        assert.throws(() => resolve({ colors: { text: 1 } }, "dark"), /colour "text"/)
+    it("throws when something is wrong", () => {
+        assert.throws(() => sized("nope"), /KeyPanel: there is no layout "nope". There are: tiles, guide/)
+        assert.throws(() => sized({ gap: "8" }), /"gap" of a layout must be a number/)
+        assert.throws(() => sized({ tileWidth: 0 }), /more than 0/)
+        assert.throws(() => sized({ place: "top" }), /middle or bottom/)
+        assert.throws(() => sized({ parts: { icon: { left: 1 } } }), /part "icon"/)
+        assert.throws(() => sized({ colors: { text: "#111111" } }), /no "colors".*"theme"/)
         const loop = {}
         loop.extends = loop
-        assert.throws(() => resolve(loop, "dark"), /extends itself/)
+        assert.throws(() => sized(loop), /extends itself/)
     })
-    it("work in light and dark", () => {
-        for (const name of Object.keys(looks)) for (const appearance of /** @type {const} */ (["light", "dark"])) resolve(name, appearance)
+})
+
+describe("a theme", () => {
+    const painted = (theme, appearance = /** @type {"dark" | "light"} */ ("dark")) => resolve({ theme }, appearance).colors
+    it("is Amber when none is given, and goes with each layout", () => {
+        for (const layout of Object.keys(layouts)) {
+            assert.equal(resolve({ layout }, "dark").colors.background, "#1F1B18")
+            assert.equal(resolve({ layout, theme: "Violet" }, "light").colors.selection, "#5A54A6")
+        }
+    })
+    it("gives the tiles their colours, or names them itself", () => {
+        const plain = painted({ colors: { text: "#111111", keycap: "#222222" } })
+        assert.deepEqual([plain.symbol, plain.key], ["#111111", "#222222"])
+        const own = painted({ colors: { text: "#111111", symbol: "#333333", key: "#444444", tile: "#555555", selectionBorder: "#666666" } })
+        assert.deepEqual([own.symbol, own.key, own.tile, own.selectionBorder], ["#333333", "#444444", "#555555", "#666666"])
+    })
+    it("takes a gradient for an area, and names a mistake", () => {
+        assert.deepEqual(painted({ colors: { background: ["#111111", "#222222"] } }).background, ["#111111", "#222222"])
+        assert.throws(() => painted({ colors: { text: 1 } }), /colour "text" of a theme/)
+        assert.throws(() => painted({ colors: { text: ["#111111", "#222222"] } }), /colour "text"/)
+        assert.throws(() => painted("nope"), /KeyPanel: there is no theme "nope".*Amber, Violet, Graphite/)
+        assert.throws(() => painted({ tileWidth: 5 }), /KeyPanel: .*not "tileWidth".*"layout"/)
+    })
+    it("can be read on the highlight", () => {
+        for (const name of Object.keys(themes)) for (const appearance of /** @type {const} */ (["dark", "light"])) {
+            const { selection, selectedText, text } = painted(name, appearance)
+            // Graphite has a highlight that lets the ground through, and the same text on both.
+            if (selection.length === 7) assert.ok(contrast(selectedText ?? text, selection) >= 4.5, `${name}, ${appearance}`)
+        }
     })
 })
 
 describe("the border", () => {
-    it("is as wide as the look says", () => {
-        const width = (look) => {
-            const filled = { ...resolve(look, "dark"), layers: ["panel"] }
+    it("is as wide as the layout says", () => {
+        const width = (layout) => {
+            const filled = { ...resolve({ layout }, "dark"), layers: ["panel"] }
             const state = { title: "", lines: [], rows: [], keys: [], selected: 0 }
             return compose({ places: measure(state, filled, { x: 0, y: 0, w: 1400, h: 900 }), state, look: filled, image: () => null }, (_, run) => run())[0].strokeWidth
         }
         assert.deepEqual([width("tiles"), width({ extends: "guide", borderWidth: 3 })], [1, 3])
-        assert.throws(() => resolve({ borderWidth: -1 }, "dark"), /"borderWidth"/)
+        assert.throws(() => resolve({ layout: { borderWidth: -1 } }, "dark"), /"borderWidth"/)
     })
 })
 
 describe("the layers", () => {
     const SCREEN = { x: 0, y: 0, w: 1400, h: 900 }
-    function draw(rows, look, layers) {
+    function draw(rows, layout, layers, theme = "Amber") {
         const failed = []
         const guard = (part, run, fallback) => { try { return run() } catch (error) { failed.push(`${part}: ${error.message}`); return fallback } }
-        const filled = { ...resolve(look, "dark"), layers }
+        const filled = { ...resolve({ layout, theme }, "light"), layers }
         const state = { title: "", lines: [], rows, keys: rows.map(() => "k"), selected: 0 }
-        return { failed, elements: compose({ places: measure(state, filled, SCREEN), state, look: filled, image: (icon) => icon.symbol }, guard) }
+        return { failed, elements: compose({ places: measure(state, filled, SCREEN), state, look: filled, image: (icon, color) => ({ symbol: icon.symbol, color }) }, guard) }
     }
     it("leave out one that fails, name it, and draw the others", () => {
         const { elements, failed } = draw([row("a")], "tiles", ["panel", "nope", onTiles(() => true, () => { throw new Error("oh") }), function mine() {}, "labels"])
@@ -170,12 +201,17 @@ describe("the layers", () => {
     })
     it("mark a row that leads on and one that stays", () => {
         const { elements } = draw([row("a", { leads: true, stay: true }), row("b", { stay: true }), row("c")], "tiles", ["marks"])
-        assert.deepEqual(elements.map((one) => one.image), ["chevron.right", "pin"])
+        assert.deepEqual(elements.map((one) => one.image.symbol), ["chevron.right", "pin"])
     })
-    it("draw no description where the look has no place for it", () => {
+    it("draw no description where the layout has no place for it", () => {
         const rows = [row("a", { description: "d" })]
         assert.equal(draw(rows, "tiles", ["descriptions"]).elements.length, 1)
         assert.equal(draw(rows, "guide", ["descriptions"]).elements.length, 0)
+    })
+    it("write on the highlight in the colours that the theme has for it", () => {
+        const rows = ["a", "b"].map((label) => row(label, { description: "d", icon: { symbol: "star" } }))
+        const { elements } = draw(rows, "tiles", ["icons", "labels", "descriptions"], "Violet")
+        assert.deepEqual(elements.map((one) => one.image?.color ?? one.textColor), ["#FFFFFF", "#1D1D1F", "#FFFFFF", "#1D1D1F", "#DEDCF5", "#6E6E75"])
     })
     it("draw on the chosen tiles only", () => {
         const { elements } = draw([row("a"), row("b")], "tiles", [onTiles((one) => one.label === "b", ({ frame }) => [{ type: "circle", frame }])])
@@ -192,7 +228,7 @@ describe("the parts", () => {
         const pure = [...read("."), ...read("layers")].filter(([name]) => !["demo.js"].includes(name))
             // lib/panel.js connects them all; layers/panel.js has the same name and is pure.
             .filter(([, text]) => !text.includes("host/"))
-        assert.equal(pure.length, 9)
+        assert.equal(pure.length, 10)
         for (const [name, text] of pure) assert.doesNotMatch(text, /\bhs\.|\bHS[A-Z]\w+/, name)
     })
     it("in host/ know nothing of each other or of the rest", () => {

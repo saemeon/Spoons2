@@ -11,7 +11,7 @@ const { nameOf, layerOf, elementsOf } = require("../drawing/layers.js")
  * @property {any} places The rectangles, from `geometry.measure`
  * @property {any} state `title`, `lines`, `rows`, `keys`, `selected`
  * @property {any} look Sizes and colours
- * @property {(icon: any) => any} image Makes the image of an icon
+ * @property {(icon: any, color?: string) => any} image Makes the image of an icon, a symbol in the colour
  */
 
 /** @type {Record<string, any>} */

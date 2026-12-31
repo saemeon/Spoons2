@@ -2,11 +2,11 @@
 
 "use strict"
 
-const { merge } = require("./drawing/looks.js")
+const { layoutsOf, merge } = require("./drawing/looks.js")
+const { colorsOf } = require("./drawing/theming.js")
+const { BASE: GREY } = require("./drawing/themes.js")
 const { checkRow, checkSlots } = require("./rowcheck.js")
 const { BASE, layouts } = require("./layouts.js")
-const { BASE: GREY, themes } = require("./themes.js")
-const vscode = require("./vscode.js")
 
 // Colours of texts and lines. The others are areas, and can be a list for a gradient.
 const PLAIN = ["border", "shadow", "text", "dim", "hint", "accent", "match"]
@@ -64,67 +64,18 @@ function checkPlace({ place, shift }) {
 }
 
 /**
- * What a layout or a theme extends, with the one that the others are put over first.
- * @param {any} first
- * @param {(one: any) => Record<string, any>} find Gives the object, and throws when there is none
- * @param {string} kind
- */
-function chain(first, find, kind) {
-    /** @type {Record<string, any>[]} */
-    const found = []
-    const seen = []
-    for (let next = first; next !== undefined;) {
-        if (seen.includes(next)) throw new Error(`RichChooser: a ${kind} extends itself`)
-        seen.push(next)
-        const one = find(next)
-        found.unshift(one)
-        next = one.extends
-    }
-    return found
-}
-
-function findLayout(layout) {
-    const one = typeof layout === "string" ? layouts[layout] : layout
-    if (!one) throw new Error(`RichChooser: there is no layout "${layout}". There are: ${Object.keys(layouts).join(", ")}`)
-    if (one.colors || one.menu?.colors) throw new Error('RichChooser: a layout has no "colors". They go into the option "theme"')
-    return one
-}
-
-/** The themes of our own first, then those of VS Code. */
-const themeNames = (files) => [...Object.keys(themes).map((name) => ({ name, type: "both" })), ...vscode.themeNames(files)]
-
-function namedTheme(name, files) {
-    const own = Object.keys(themes).find((one) => one.toLowerCase() === name.toLowerCase())
-    const one = own ? themes[own] : vscode.readTheme(name, files)
-    if (!one) throw new Error(`RichChooser: there is no theme "${name}". Give the path of its file, or one of: ${themeNames(files).map((theme) => theme.name).join(", ")}`)
-    return one
-}
-
-function findTheme(theme, appearance, files) {
-    if (typeof theme === "string") return namedTheme(theme, files)
-    if (theme?.dark || theme?.light) {
-        if (!theme.dark || !theme.light) throw new Error("RichChooser: a theme for one appearance needs one for the other too: { dark, light }")
-        return { extends: theme[appearance] }
-    }
-    const wrong = Object.keys(theme ?? {}).find((name) => !["extends", "colors", "menu"].includes(name)) ?? Object.keys(theme?.menu ?? {}).find((name) => name !== "colors")
-    if (!theme || wrong) throw new Error(`RichChooser: a theme has only "extends", "colors" and "menu: { colors }"${wrong ? `, not "${wrong}". Sizes go into the option "layout"` : ""}`)
-    return theme
-}
-
-/**
  * Puts a layout and a theme together. What they leave open comes from the bases of both.
  * @param {{ layout?: any, theme?: any, layers?: any[] }} options Each a name, or an object that can name another in `extends`; and layers put on top
  * @param {"light" | "dark"} appearance
  * @param {{ extensions: () => string[], read: (path: string) => string | null }} [files] Where the themes for VS Code are
  * @returns {any}
  */
-function resolve({ layout, theme, layers }, appearance, files = { extensions: () => [], read: () => null }) {
-    const sizes = [BASE, ...chain(layout ?? "standard", findLayout, "layout")]
-    const paints = [GREY, ...chain(theme ?? "Amber", (one) => findTheme(one, appearance, files), "theme")]
-    const colorsOf = (all) => ({ colors: merge(all.map((one) => ({ colors: one?.colors })), appearance).colors })
-    const look = merge([...sizes, colorsOf(paints)], appearance, OBJECTS)
+function resolve({ layout, theme, layers }, appearance, files) {
+    const sizes = [BASE, ...layoutsOf(layout ?? "standard", layouts, "RichChooser")]
+    const { colors, menu: menuColors } = colorsOf(theme ?? "Amber", appearance, "RichChooser", files)
+    const look = merge([...sizes, { colors }], appearance, OBJECTS)
     // The menu has all sizes and colours of the panel but for its own.
-    look.menu = merge([{ ...look, menu: undefined }, ...sizes.map(({ menu }) => menu ?? {}), colorsOf(paints.map(({ menu }) => menu))], appearance, OBJECTS)
+    look.menu = merge([{ ...look, menu: undefined }, ...sizes.map(({ menu }) => menu ?? {}), { colors: menuColors }], appearance, OBJECTS)
     check(look)
     check(look.menu)
     checkPlace(look.menu)
@@ -132,4 +83,4 @@ function resolve({ layout, theme, layers }, appearance, files = { extensions: ()
     return look
 }
 
-module.exports = { resolve, themeNames }
+module.exports = { resolve }

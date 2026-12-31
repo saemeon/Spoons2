@@ -1,92 +1,57 @@
-// The looks: a key panel as data. Sizes are in points; `layers` goes from the bottom to the top.
+// A look: a layout and a theme put together, for one appearance. This is what the panel is drawn from.
 
 "use strict"
 
-const { chain, merge } = require("./drawing/looks.js")
+const { layoutsOf, merge } = require("./drawing/looks.js")
+const { colorsOf } = require("./drawing/theming.js")
+const { BASE, layouts } = require("./layouts.js")
 
 const PLACES = ["middle", "bottom"]
-
-const BASE = {
-    place: "middle", edge: 32,
-    margin: 40, padding: 14, gap: 8, radius: 14, borderWidth: 1, shadow: 22,
-    titleSize: 13, lineHeight: 22,
-    tileWidth: 116, tileHeight: 104, tileRadius: 10,
-    // Up to `columns` tiles side by side, and `manyColumns` from `manyTiles` on.
-    leastColumns: 3, columns: 4, manyTiles: 13, manyColumns: 6,
-    keySize: 15, keyRadius: 6, labelSize: 13, descriptionSize: 11,
-    // Where things are in a tile: from its left or right edge, or from both without `w`.
-    parts: {
-        icon: { left: 12, top: 12, w: 28, h: 28 },
-        key: { right: 12, top: 12, w: 26, h: 26 },
-        label: { left: 10, right: 10, top: 50, h: 20 },
-        description: { left: 10, right: 24, top: 72, h: 18 },
-        mark: { right: 10, top: 76, w: 11, h: 11 },
-    },
-    layers: ["panel", "title", "lines", "tiles", "selection", "icons", "keys", "labels", "descriptions", "marks"],
-    colors: {
-        dark: {
-            background: "#212121F7", border: "#FFFFFF33", text: "#F2F2F2", dim: "#A0A0A6", symbol: "#F2F2F2",
-            tile: "#FFFFFF0F", tileBorder: "#FFFFFF14", selection: "#FFFFFF0F", selectionBorder: "#FFFFFF8C", key: "#FFFFFF24",
-        },
-        light: {
-            background: "#F5F5F5F7", border: "#00000033", text: "#1D1D1F", dim: "#66666C", symbol: "#262626",
-            tile: "#0000000F", tileBorder: "#00000014", selection: "#0000000F", selectionBorder: "#0000008C", key: "#00000024",
-        },
-    },
-}
-
-/** @type {Record<string, any>} */
-const looks = {
-    tiles: {},
-    // One line for each tile, along the lower edge of the screen.
-    guide: {
-        place: "bottom",
-        tileWidth: 230, tileHeight: 32, tileRadius: 7,
-        leastColumns: 1, columns: 4, manyColumns: 4,
-        keySize: 13,
-        parts: {
-            key: { left: 5, top: 5, w: 22, h: 22 },
-            icon: { left: 35, top: 7, w: 18, h: 18 },
-            label: { left: 61, right: 24, top: 6, h: 20 },
-            description: null,
-            mark: { right: 7, top: 11, w: 11, h: 11 },
-        },
-    },
-}
+const COLORS = ["background", "border", "shadow", "text", "dim", "symbol", "tile", "tileBorder", "selection", "selectionBorder", "key"]
+// These can be a list for a gradient.
+const AREAS = ["background", "tile", "selection", "key"]
 
 const fail = (message) => { throw new Error(`KeyPanel: ${message}`) }
 
-/** Throws when a size, a part or a colour of a look has the wrong type. Names of your own are fine. */
+/** Throws when a size, a part or a colour of a layout has the wrong type. Names of your own are fine. */
 function check(look) {
     for (const [name, value] of Object.entries(BASE)) {
-        if (typeof value === "number" && !(typeof look[name] === "number" && look[name] >= 0)) fail(`"${name}" of a look must be a number, 0 or more`)
+        if (typeof value === "number" && !(typeof look[name] === "number" && look[name] >= 0)) fail(`"${name}" of a layout must be a number, 0 or more`)
     }
-    if (!(look.tileWidth > 0 && look.tileHeight > 0)) fail('"tileWidth" and "tileHeight" of a look must be more than 0')
-    if (!PLACES.includes(look.place)) fail(`"place" of a look must be: ${PLACES.join(" or ")}`)
+    if (!(look.tileWidth > 0 && look.tileHeight > 0)) fail('"tileWidth" and "tileHeight" of a layout must be more than 0')
+    if (!PLACES.includes(look.place)) fail(`"place" of a layout must be: ${PLACES.join(" or ")}`)
     for (const [name, part] of Object.entries(look.parts)) {
         const sizes = Object.values(part)
-        if (!sizes.every((size) => typeof size === "number") || part.top === undefined || part.h === undefined) fail(`the part "${name}" of a look needs numbers, with "top" and "h"`)
+        if (!sizes.every((size) => typeof size === "number") || part.top === undefined || part.h === undefined) fail(`the part "${name}" of a layout needs numbers, with "top" and "h"`)
     }
-    for (const name of Object.keys(BASE.colors.dark)) {
-        if (typeof look.colors[name] !== "string") fail(`the colour "${name}" of a look must be a text such as "#FFFFFF"`)
+    for (const name of COLORS) {
+        const color = look.colors[name]
+        if (AREAS.includes(name) && Array.isArray(color) && color.length > 1 && color.every((one) => typeof one === "string")) continue
+        if (typeof color !== "string") fail(`the colour "${name}" of a theme must be a text such as "#FFFFFF"${AREAS.includes(name) ? ", or a list of two or more" : ""}`)
     }
-    if (!Array.isArray(look.layers)) fail('"layers" of a look must be a list')
+    if (!Array.isArray(look.layers)) fail('"layers" of a layout must be a list')
 }
+
+/** What only a panel of tiles has, from the colours that every theme has. A theme can name these itself. */
+const withTiles = (colors) => ({
+    symbol: colors.text, tile: colors.hover, tileBorder: colors.line, selectionBorder: colors.accent, key: colors.keycap, ...colors,
+})
 
 /**
- * Fills a look in: from what it extends, then from the base, with the colours of one appearance.
- * @param {string | Record<string, any>} look A name, or an object that can name another in `extends`
+ * Puts a layout and a theme together. What they leave open comes from the bases of both.
+ * @param {{ layout?: any, theme?: any, layers?: any[] }} options Each a name, or an object that can name another in `extends`; and layers put on top
  * @param {"light" | "dark"} appearance
- * @param {any[]} [more] Layers put on top
+ * @param {{ extensions: () => string[], read: (path: string) => string | null }} [files] Where the themes for VS Code are
  * @returns {any}
  */
-function resolve(look, appearance, more = []) {
-    const merged = merge([BASE, ...chain(look, looks, "KeyPanel")], appearance, ["parts"])
+function resolve({ layout, theme, layers }, appearance, files) {
+    const colors = withTiles(colorsOf(theme ?? "Amber", appearance, "KeyPanel", files).colors)
+    const look = merge([BASE, ...layoutsOf(layout ?? "tiles", layouts, "KeyPanel"), { colors }], appearance, ["parts"])
     // A part that is null is taken away.
-    merged.parts = Object.fromEntries(Object.entries(merged.parts).filter(([, part]) => part))
-    check(merged)
-    merged.layers = [...merged.layers, ...more]
-    return merged
+    look.parts = Object.fromEntries(Object.entries(look.parts).filter(([, part]) => part))
+    check(look)
+    look.layers = [...look.layers, ...layers ?? []]
+    return look
 }
 
-module.exports = { looks, resolve }
+module.exports = { resolve }

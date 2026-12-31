@@ -7,7 +7,7 @@ const { compose, onRows } = require("../../RichChooser.spoon2/lib/layers/index.j
 const { runs } = require("../../RichChooser.spoon2/lib/layers/texts.js")
 const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
 const { layouts } = require("../../RichChooser.spoon2/lib/layouts.js")
-const { themes } = require("../../RichChooser.spoon2/lib/themes.js")
+const { themes } = require("../../RichChooser.spoon2/lib/drawing/themes.js")
 const { LOOK, ROWS } = require("./look.js")
 
 /** A letter is 10 wide. */
