@@ -1,0 +1,69 @@
+// Where the sparks of a burst fly, for each shape of fireworks.
+
+"use strict"
+
+const { many, between } = require("./shapes.js")
+
+/**
+ * Where a spark ends, seen from the middle of the burst: 1 is as far as the burst reaches, and y
+ * grows downwards. The `inner` sparks have the second colour.
+ * @typedef {{ x: number, y: number, inner: boolean }} Direction
+ */
+
+/**
+ * `count` things around a circle, each made from its angle in radians and its index.
+ * @template T
+ * @param {number} count
+ * @param {(angle: number, index: number) => T} make
+ */
+function circle(count, make) {
+    return many(count, (index) => make((2 * Math.PI * index) / count, index))
+}
+
+/** @returns {Direction[]} */
+function heart() {
+    return circle(44, (angle) => ({
+        x: Math.sin(angle) ** 3,
+        y: -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) / 16,
+        inner: false,
+    }))
+}
+
+/**
+ * A tilted ring around a small ball.
+ * @returns {Direction[]}
+ */
+function ring(random) {
+    const tilt = between(random, -0.6, 0.6)
+    const outer = circle(30, (angle) => {
+        const [x, y] = [Math.cos(angle) * 1.15, Math.sin(angle) * 0.35]
+        return { x: x * Math.cos(tilt) - y * Math.sin(tilt), y: x * Math.sin(tilt) + y * Math.cos(tilt), inner: false }
+    })
+    const ball = circle(14, (angle) => ({ x: Math.cos(angle) * 0.5, y: Math.sin(angle) * 0.5, inner: true }))
+    return [...outer, ...ball]
+}
+
+/**
+ * A ball: seen from the front, its sparks end at all distances.
+ * @returns {Direction[]}
+ */
+function ball(count, random) {
+    return circle(count, (angle, index) => {
+        const inner = index % 3 === 0
+        const far = inner ? between(random, 0.35, 0.55) : between(random, 0.75, 1)
+        return { x: Math.cos(angle) * far, y: Math.sin(angle) * far, inner }
+    })
+}
+
+/**
+ * @param {string} kind "heart", "ring", "willow" or "ball"
+ * @param {() => number} random
+ * @returns {Direction[]}
+ */
+function directions(kind, random) {
+    if (kind === "heart") return heart()
+    if (kind === "ring") return ring(random)
+    return ball(kind === "willow" ? 40 : 60, random)
+}
+
+module.exports = { directions }

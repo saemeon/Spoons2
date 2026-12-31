@@ -1,0 +1,39 @@
+// The effects, by name. Each one makes a cast (see scene.js) for a screen of a size. None of them
+// touches `hs`.
+
+"use strict"
+
+/**
+ * `random` gives 0 to 1. `text` is what falls or is carried, `type` one of several sorts, and
+ * `band` whether there is music in front.
+ * @typedef {{ text: string, type?: string, band?: boolean }} Options
+ * @typedef {(size: { w: number, h: number }, random: () => number, options: Options) => import("./scene.js").Cast} Effect
+ */
+
+/**
+ * An effect whose parts are known from the start.
+ * @param {(size: { w: number, h: number }, random: () => number, options: Options) => import("./timeline.js").Part[]} make
+ * @returns {Effect}
+ */
+function fixed(make) {
+    return (size, random, options) => ({ parts: make(size, random, options) })
+}
+
+/** @type {Record<string, Effect>} */
+const effects = {
+    confetti: fixed(require("./effects/confetti.js")),
+    fireworks: fixed(require("./effects/fireworks.js")),
+    snow: fixed(require("./effects/snow.js")),
+    rain: fixed(require("./effects/rain.js")),
+    thunder: fixed(require("./effects/thunder.js")),
+    emoji: fixed(require("./effects/emoji.js")),
+    birds: require("./effects/birds.js"),
+    horses: require("./effects/horses.js"),
+    beaver: require("./effects/beaver.js"),
+    people: require("./effects/people.js"),
+    protest: require("./effects/protest.js"),
+    chase: require("./effects/chase.js"),
+    banner: require("./effects/banner.js"),
+}
+
+module.exports = { effects }
