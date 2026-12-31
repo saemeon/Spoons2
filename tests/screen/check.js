@@ -192,10 +192,10 @@ parts.speed = [
         const native = hs.chooser.create()
         native.setChoices(stateOf({}).rows.map(({ label }) => ({ text: label })))
         const ways = { "hs.chooser itself": { show: () => native.show(), hide: () => native.hide() } }
-        for (const name of ["small", "look large, all used", "look standard, all used"]) {
+        for (const name of ["small", "layout large, all used", "layout standard, all used"]) {
             const one = variants.find((variant) => variant.name === name)
             const { rows, title, logo, placeholder, footer } = stateOf(one)
-            const own = spoon.create({ look: one.look, appearance: "dark", screen: () => screen, rows, title, placeholder, ...logo ? { logo } : {}, ...footer ? { footer } : {} })
+            const own = spoon.create({ layout: one.layout, appearance: "dark", screen: () => screen, rows, title, placeholder, ...logo ? { logo } : {}, ...footer ? { footer } : {} })
             ways[name] = { show: () => own.show(), hide: () => own.hide() }
         }
         for (const [name, { show, hide }] of Object.entries(ways)) {
@@ -212,35 +212,35 @@ parts.speed = [
 ]
 
 parts.looks = [
-    [0, () => { chooser?.hide(); chooser = spoon.demo("compact", { screen: () => screen, appearance: "light" }).setText("files se") }],
+    [0, () => { chooser?.hide(); chooser = spoon.demo({ layout: "compact", theme: "Graphite", screen: () => screen, appearance: "light" }).setText("files se") }],
     [0.4, () => picture("5-compact-light")],
     // A picture is taken by another program, so it needs some time before the next change.
     [0.5, () => chooser.setText("a text that is much longer than the field, to see that the completion and the tint go away and nothing else breaks")],
     [0.3, () => picture("6-long-text")],
-    [0.4, () => { chooser.hide(); chooser = spoon.demo("standard", { screen: () => screen, appearance: "dark" }).setText("files s") }],
+    [0.4, () => { chooser.hide(); chooser = spoon.demo({ layout: "standard", screen: () => screen, appearance: "dark" }).setText("files s") }],
     [0.4, () => picture("7-standard-dark")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("compact", { screen: () => screen, appearance: "dark" }).setText("s") }],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo({ layout: "compact", theme: "Graphite", screen: () => screen, appearance: "dark" }).setText("s") }],
     [0.4, () => picture("8-compact-dark")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("standard", { screen: () => screen, appearance: "light" }) }],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo({ layout: "standard", screen: () => screen, appearance: "light" }) }],
     [0.4, () => { picture("9-standard-light") }],
     [0.5, () => { chooser.setText("files s") }],
     [0.3, () => picture("10-standard-light-text")],
     ...["dark", "light"].flatMap((appearance) => /** @type {[number, () => void][]} */ ([
-        [0.5, () => { chooser.hide(); chooser = spoon.demo("vivid", { screen: () => screen, appearance }).setText("s") }],
-        [0.4, () => picture(`25-vivid-${appearance}`)],
+        [0.5, () => { chooser.hide(); chooser = spoon.demo({ layout: "spacious", theme: "Violet", screen: () => screen, appearance }).setText("s") }],
+        [0.4, () => picture(`25-spacious-${appearance}`)],
     ])),
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("plain", { screen: () => screen, appearance: "dark" }) }],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo({ layout: "plain", screen: () => screen, appearance: "dark" }) }],
     [0.4, () => picture("26-plain-dark")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "dark" }).setText("s") }],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo({ layout: "large", theme: "Graphite", screen: () => screen, appearance: "dark" }).setText("s") }],
     [0.4, () => picture("12-large-dark")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "light" }) }],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo({ layout: "large", theme: "Graphite", screen: () => screen, appearance: "light" }) }],
     [0.4, () => picture("13-large-light")],
     [0.5, () => key("k", ["cmd"])],
     [0.4, () => picture("15-large-light-menu")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("compact", { screen: () => screen, appearance: "light" }) }],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo({ layout: "compact", theme: "Graphite", screen: () => screen, appearance: "light" }) }],
     [0.3, () => key("k", ["cmd"])],
     [0.4, () => picture("16-compact-light-menu")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("standard", { screen: () => screen, appearance: "dark" }) }],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo({ layout: "standard", screen: () => screen, appearance: "dark" }) }],
     [0.3, () => key("k", ["cmd"])],
     [0.4, () => picture("17-standard-dark-menu")],
     [0.5, () => { chooser.setText("notes") }],
@@ -251,25 +251,25 @@ parts.looks = [
 ]
 
 // The completion before and after Tab, for whoever compares the pictures: no letter may move.
-parts.completion = ["standard", "compact", "large", "vivid"].flatMap((look) => /** @type {[number, () => void][]} */ ([
-    [0.3, () => { chooser?.hide(); chooser = spoon.demo(look, { screen: () => screen, appearance: "dark", title: "" }).setText("sys") }],
-    [0.4, () => { expect(`${look}: has a text to complete`, chooser.text, "sys"); picture(`27-${look}-completion`) }],
+parts.completion = ["standard", "compact", "large", "spacious"].flatMap((layout) => /** @type {[number, () => void][]} */ ([
+    [0.3, () => { chooser?.hide(); chooser = spoon.demo({ layout, screen: () => screen, appearance: "dark", title: "" }).setText("sys") }],
+    [0.4, () => { expect(`${layout}: has a text to complete`, chooser.text, "sys"); picture(`27-${layout}-completion`) }],
     [0.3, () => key("tab")],
-    [0.4, () => { expect(`${look}: tab completes it`, chooser.text, "system Settings"); picture(`27-${look}-taken`) }],
+    [0.4, () => { expect(`${layout}: tab completes it`, chooser.text, "system Settings"); picture(`27-${layout}-taken`) }],
     [0.3, () => key("k", ["cmd"])],
-    [0.4, () => picture(`28-${look}-menu`)],
+    [0.4, () => picture(`28-${layout}-menu`)],
 ]))
 
 // The pictures of the README, without a row under the mouse.
 parts.readme = [
-    [0, () => { hs.mouse.setAbsolutePosition(area.x + 5, area.y + area.h - 5); chooser?.hide(); chooser = spoon.demo("standard", { screen: () => screen, appearance: "dark" }).setText("files s") }],
+    [0, () => { hs.mouse.setAbsolutePosition(area.x + 5, area.y + area.h - 5); chooser?.hide(); chooser = spoon.demo({ layout: "standard", screen: () => screen, appearance: "dark" }).setText("files s") }],
     [0.5, () => picture("readme-standard")],
     [0.4, () => key("k", ["cmd"])],
     [0.5, () => picture("menu-standard")],
-    [0.4, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "light" }) }],
+    [0.4, () => { chooser.hide(); chooser = spoon.demo({ layout: "large", theme: "Graphite", screen: () => screen, appearance: "light" }) }],
     [0.4, () => key("k", ["cmd"])],
     [0.5, () => picture("readme-large")],
-    [0.4, () => { chooser.hide(); chooser = spoon.demo("compact", { screen: () => screen, appearance: "dark" }).setText("s") }],
+    [0.4, () => { chooser.hide(); chooser = spoon.demo({ layout: "compact", theme: "Graphite", screen: () => screen, appearance: "dark" }).setText("s") }],
     [0.5, () => { picture("readme-compact"); expect("the pictures of the README are of open choosers", chooser.isVisible, true) }],
     [0.4, () => {}],
 ]
@@ -285,14 +285,16 @@ parts.settings = [
 
     [0, () => {
         chooser?.hide()
-        const edge = { borderWidth: 1.5, radius: 18, shadow: 32, shadowDrop: 0, colors: { border: "#FF9500", shadow: "#FF950099" } }
-        chooser = spoon.demo({ extends: "standard", ...edge }, { screen: () => screen, appearance: "dark" })
+        const edge = { borderWidth: 1.5, radius: 18, shadow: 32, shadowDrop: 0 }
+        const theme = { extends: "Graphite", colors: { border: "#FF9500", shadow: "#FF950099" } }
+        chooser = spoon.demo({ layout: { extends: "standard", ...edge }, theme, screen: () => screen, appearance: "dark" })
     }],
     [0.4, () => picture("19-orange-edge")],
     [0.5, () => {
         chooser.hide()
-        const own = { textDesign: "monospaced", keycap: { radius: 9 }, colors: { background: ["#1C1C1F", "#3A2A1A"], selection: ["#FF950066", "#FF950011"] } }
-        chooser = spoon.demo({ extends: "standard", ...own }, { screen: () => screen, appearance: "dark" })
+        const own = { textDesign: "monospaced", keycap: { radius: 9 } }
+        const theme = { extends: "Graphite", colors: { background: ["#1C1C1F", "#3A2A1A"], selection: ["#FF950066", "#FF950011"] } }
+        chooser = spoon.demo({ layout: { extends: "standard", ...own }, theme, screen: () => screen, appearance: "dark" })
     }],
     [0.4, () => picture("20-gradient-monospaced")],
 ]
@@ -301,21 +303,21 @@ parts.settings = [
 parts.objects = [
     [0, () => {
         const LABEL = { text: "label", size: "labelSize", weight: "labelWeight" }
-        const look = {
+        const layout = {
             extends: "standard", keycap: { fill: null, border: "dim", radius: 5 }, badge: {},
             row: { slots: [{ lines: [[LABEL, { badge: "badge", gap: 8 }]] }, { keys: "keys", gap: 10 }] },
         }
         const rows = [{ label: "Quick note", badge: "Pro", keys: ["⌘", "N"] }, { label: "Clipboard", badge: "New", keys: ["⌥", "Space"] }, { label: "Without a badge", keys: ["F6"] }]
-        open({ look, rows: () => rows, hint: undefined })
+        open({ layout, rows: () => rows, hint: undefined })
     }],
     [0.5, () => { expect("opens with badges and outlined key caps", selected(), "Quick note"); picture("21-badges") }],
     [0.4, () => { chooser.hide() }],
 ]
 
-// A look with a logo and round buttons beside the text, and a footer that floats over the list.
+// A layout with a logo and round buttons beside the text, and a footer that floats over the list.
 parts.slots = [
     [0, () => open({
-        look: {
+        layout: {
             extends: "large", radius: 18, footerHeight: 44, keycap: { radius: 9, fill: null, border: "dim" },
             layers: ["panel", "fieldSlots", "chips", "placeholder", "hint", "divider", "empty", "headings", "rows", "scrollbar", "footer"],
             button: { height: 28, radius: 99, fill: "keycap" },

@@ -6,15 +6,15 @@ The launcher has a repository of its own: [CommandLayer.spoon2](https://github.c
 
 They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, the servers of a media stack to ask, timers, a lock to clean the keyboard, and apps that quit when you do not use them. They are young, so a new version may rename an option.
 
-| `standard` | `large`, with the menu of actions |
+| `standard` in Amber | `large` in Graphite, with the menu of actions |
 | --- | --- |
-| ![RichChooser with the look standard: a dark panel with sections, icons and a footer](pictures/richchooser-standard.png) | ![RichChooser with the look large: large rows and a menu of actions](pictures/richchooser-large.png) |
+| ![RichChooser with the layout standard: a dark panel with sections, icons and a footer](pictures/richchooser-standard.png) | ![RichChooser with the layout large: large rows and a menu of actions](pictures/richchooser-large.png) |
 
-| `compact` | `vivid` |
+| `compact` in Dark Modern of VS Code | `spacious` in Violet |
 | --- | --- |
-| ![RichChooser with the look compact: narrow rows with lines between the sections](pictures/richchooser-compact.png) | ![RichChooser with the look vivid: a large search field and a violet highlight](pictures/richchooser-vivid.png) |
+| ![RichChooser with the layout compact: narrow rows with lines between the sections](pictures/richchooser-compact.png) | ![RichChooser with the layout spacious: a large search field and a violet highlight](pictures/richchooser-spacious.png) |
 
-Four looks of [RichChooser](#richchooser), with made-up rows. Each has a light and a dark version. There is a fifth, `plain`, and you can make your own.
+Four layouts of [RichChooser](#richchooser), each in another theme, with made-up rows. Each layout goes with each theme. There is a fifth layout, `plain`, and you can make your own of both.
 
 <img src="pictures/keypanel-tiles.png" width="596" alt="KeyPanel with the look tiles: a dark panel of six tiles, each with an icon, a name and its key">
 
@@ -67,7 +67,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [KeyboardLock](#keyboardlock) | 0.1.0 | Blocks the keyboard for some seconds, so that you can clean it. |
 | [KeyPanel](#keypanel) | 0.4.3 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
-| [RichChooser](#richchooser) | 0.21.3 | A list with a search field for launchers: icons, sections, completions, a menu of actions, and looks of your own. |
+| [RichChooser](#richchooser) | 0.22.0 | A list with a search field for launchers: icons, sections, completions, a menu of actions, layouts and themes. |
 | [ScreenEffects](#screeneffects) | 0.20.0 | 37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text. |
 | [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
@@ -249,9 +249,9 @@ text and say what happens with the one that is picked; the chooser draws them an
 - **Rows** with an icon, a description, key caps, matched letters and sections
 - **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
 - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
-- **Five looks**, light and dark: `standard`, `large`, `compact`, `vivid` and `plain`
-- **Looks of your own**, as data: sizes, colours, and what a row, the header, the footer and the field are made of. Or take the colours of a theme for VS Code
-- **A picture** of any look without opening it, for a preview in your settings
+- **Five layouts**: `standard`, `large`, `compact`, `spacious` and `plain`. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of
+- **Themes** for the colours, light and dark: `Amber`, `Violet` and `Graphite`, those of VS Code on your Mac, or your own. Each goes with each layout
+- **A picture** of any layout and theme without opening it, for a preview in your settings
 
 It filters and ranks nothing: which rows fit a text is up to you. The search field is Hammerspoon's own
 Chooser, so typing, accents, input methods and the arrow keys work as there. The mouse wheel, the page keys and `wrap` need the
@@ -263,7 +263,8 @@ hs.spoons.use("RichChooser", {
     fn: (spoon) => {
         const fruits = ["Apple", "Banana", "Cherry"]
         const chooser = spoon.create({
-            look: "compact",
+            layout: "compact",
+            theme: "Graphite",
             rows: (text) => fruits.filter((name) => name.toLowerCase().includes(text.toLowerCase())),
             onPick: (row) => hs.ui.alert(row.label).show(),
         })
@@ -294,7 +295,7 @@ hs.spoons.use("RichChooser", {
 })
 
 // or, to see what it can do:
-hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("standard") })
+hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo() })
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/RichChooser.html) · [Source](RichChooser.spoon2) · Needs Hammerspoon 2 2.0.1 or later

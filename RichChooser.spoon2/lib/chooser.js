@@ -12,6 +12,7 @@ const { BUTTON, createMenu, withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
 const { parse } = require("./shortcut.js")
 const { resolve } = require("./looks.js")
+const themeFiles = require("./host/themes.js")
 const { createField } = require("./host/field.js")
 const { createSurface } = require("./host/surface.js")
 const { takeKeys, takeShortcuts, heldModifiers } = require("./host/keys.js")
@@ -31,8 +32,8 @@ const opened = new Set()
  */
 function create(options) {
     check(options)
-    const lookFor = (appearance) => resolve(options.look ?? "standard", appearance, options.layers)
-    // A mistake in the look shows now, not when it is opened.
+    const lookFor = (appearance) => resolve(options, appearance, themeFiles)
+    // A mistake in the layout or the theme shows now, not when it is opened.
     lookFor(options.appearance ?? "light")
 
     const { guard, report, reset } = createGuard("RichChooser")

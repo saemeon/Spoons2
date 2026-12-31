@@ -1,6 +1,6 @@
 # Proposal: a generic core for RichChooser
 
-Status, 2026-12-31: option B accepted (owner). Step 1, the rows, is built in 0.4.0. Step 2, the footer and the field line, is built in 0.12.0, and the header in 0.13.0. The names in use are in the documentation of `looks` in `init.js`.
+Status, 2026-12-31: option B accepted (owner). Step 1, the rows, is built in 0.4.0. Step 2, the footer and the field line, is built in 0.12.0, and the header in 0.13.0. The names in use are in the documentation of `layouts` in `init.js`.
 
 ## What mpltablekit does
 Its model is one sentence: select cells, then say what happens to them (`t.loc[...].shade().outline()`).
@@ -99,7 +99,7 @@ row: { slots: [..., { text: "badge", size: 11, color: "accent", box: "badge" }] 
 | a search field in the menu | no | not part of this: a question of its own in the roadmap |
 | glass behind the panel | no | not possible: `hs.canvas` has none |
 
-Both steps are built: 2a in 0.9.0, 2b in 0.12.0. The names in use are in the documentation of `looks` in `init.js`.
+Both steps are built: 2a in 0.9.0, 2b in 0.12.0. The names in use are in the documentation of `layouts` in `init.js`.
 
 | Step | What | Effort | Risk |
 | --- | --- | --- | --- |

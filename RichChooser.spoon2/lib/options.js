@@ -6,7 +6,8 @@ const { parse } = require("./shortcut.js")
 
 /** @type {Record<string, string[]>} */
 const TYPES = {
-    look: ["string", "object"],
+    layout: ["string", "object"],
+    theme: ["string", "object"],
     appearance: ["string"],
     layers: ["array"],
     title: ["string"],
@@ -38,6 +39,8 @@ const typeOf = (value) => Array.isArray(value) ? "array" : typeof value
  * @param {Record<string, any>} options
  */
 function check(options) {
+    if (typeof options !== "object") throw new Error("RichChooser: the options must be an object, such as { layout, theme }")
+    if ("look" in options) throw new Error('RichChooser: the option "look" is now two: "layout" for the sizes and the parts, and "theme" for the colours')
     for (const [name, value] of Object.entries(options)) {
         const allowed = TYPES[name]
         if (!allowed) throw new Error(`RichChooser: there is no option "${name}". There are: ${Object.keys(TYPES).join(", ")}`)

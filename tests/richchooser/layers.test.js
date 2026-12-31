@@ -5,7 +5,9 @@ const assert = require("node:assert/strict")
 const geometry = require("../../RichChooser.spoon2/lib/geometry.js")
 const { compose, onRows } = require("../../RichChooser.spoon2/lib/layers/index.js")
 const { runs } = require("../../RichChooser.spoon2/lib/layers/texts.js")
-const { resolve, looks } = require("../../RichChooser.spoon2/lib/looks.js")
+const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
+const { layouts } = require("../../RichChooser.spoon2/lib/layouts.js")
+const { themes } = require("../../RichChooser.spoon2/lib/themes.js")
 const { LOOK, ROWS } = require("./look.js")
 
 /** A letter is 10 wide. */
@@ -38,7 +40,7 @@ describe("compose", () => {
 
 describe("the panel", () => {
     it("has the border and the shadow of the look, and a black shadow without them", () => {
-        const one = (look) => draw({}, { ...resolve({ layers: ["panel"], ...look }, "dark") }).elements[0]
+        const one = ({ colors = {}, ...layout } = {}) => draw({}, resolve({ layout: { layers: ["panel"], ...layout }, theme: { colors } }, "dark")).elements[0]
         const own = one({ borderWidth: 1.5, shadow: 30, shadowDrop: 0, colors: { border: "#FF9500", shadow: "#FF950080" } })
         assert.deepEqual([own.strokeColor, own.strokeWidth, own.shadow], ["#FF9500", 1.5, { blurRadius: 30, color: "#FF950080", offset: { x: 0, y: 0 } }])
         assert.deepEqual([one({}).strokeWidth, one({}).shadow.color], [1, "#00000066"])
@@ -118,7 +120,7 @@ describe("the rows", () => {
         assert.deepEqual(labels({ label: "x".repeat(30), keys: ["a", "b"] }).at(-1), ["x".repeat(30), 119])
     })
     it("mark the first row of a section, but draw no line above the first of the list", () => {
-        const { elements } = draw({ selected: -1 }, { ...only("rows"), headingHeight: 0, row: looks.compact.row })
+        const { elements } = draw({ selected: -1 }, { ...only("rows"), headingHeight: 0, row: layouts.compact.row })
         assert.equal(fills(elements).length, 1)
         assert.deepEqual(texts(elements).map((one) => one.text), ["one", "a", "b", "two", "c", "d"])
     })
@@ -194,8 +196,8 @@ describe("the header", () => {
         assert.deepEqual(elements.map(({ type, frame }) => [type, frame.x]), [["image", 180], ["text", 30]])
     })
     it("needs settings that make sense", () => {
-        assert.throws(() => resolve({ header: { slots: [{ lines: [], align: "middle" }] } }, "dark"), /"header" of a look: "align"/)
-        assert.throws(() => resolve({ header: { slots: [{ lines: [] }, { buttons: "x" }] } }, "dark"), /"header" of a look: a mark needs one of/)
+        assert.throws(() => resolve({ layout: { header: { slots: [{ lines: [], align: "middle" }] } } }, "dark"), /"header" of a layout: "align"/)
+        assert.throws(() => resolve({ layout: { header: { slots: [{ lines: [] }, { buttons: "x" }] } } }, "dark"), /"header" of a layout: a mark needs one of/)
     })
 })
 
@@ -272,9 +274,9 @@ describe("shapes", () => {
     })
 })
 
-describe("the look standard", () => {
+describe("the theme Amber", () => {
     it("writes the matched letters, the description and a row that is not enabled in colours for its highlight", () => {
-        const look = resolve("standard", "dark")
+        const look = resolve({}, "dark")
         const { text, match, dim, selectedDim, selectedMatch } = look.colors
         const colorsOf = (rows) => texts(draw({ rows, title: "" }, look).elements).map((one) => [one.text, one.textColor])
         const rows = ["ab", "cd"].map((label) => ({ label, positions: [0], description: "e" }))
@@ -286,34 +288,34 @@ describe("the look standard", () => {
 describe("the colours for the highlight", () => {
     const rows = ["a", "b"].map((label) => ({ label, keys: ["K"] }))
     const colorsOf = (look) => texts(draw({ rows, title: "" }, look).elements).map((one) => one.textColor)
-    it("work in every look, also on key caps, and only for the highlighted row", () => {
-        const look = resolve({ extends: "compact", colors: { text: "#111111", selectedText: "#222222" } }, "dark")
+    it("work in every layout, also on key caps, and only for the highlighted row", () => {
+        const look = resolve({ layout: "compact", theme: { colors: { text: "#111111", selectedText: "#222222" } } }, "dark")
         assert.deepEqual(colorsOf(look), ["#222222", "#222222", "#111111", "#111111"])
     })
-    it("are those of the other rows when a look has none", () => {
-        assert.deepEqual(colorsOf(resolve({ extends: "compact", colors: { text: "#111111" } }, "dark")), Array(4).fill("#111111"))
+    it("are those of the other rows when a theme has none", () => {
+        assert.deepEqual(colorsOf(resolve({ layout: "compact", theme: { colors: { text: "#111111" } } }, "dark")), Array(4).fill("#111111"))
     })
 })
 
-describe("the look vivid", () => {
+describe("the layout spacious in Violet", () => {
     it("writes on its strong highlight in a colour of its own", () => {
-        const look = resolve("vivid", "light")
+        const look = resolve({ layout: "spacious", theme: "Violet" }, "light")
         const rows = ["a", "b"].map((label) => ({ label, description: "d", accessory: "c" }))
         const all = texts(draw({ rows, title: "" }, look).elements).map((one) => [one.text, one.textColor])
         const { text, dim, selectedText, selectedDim } = look.colors
         assert.deepEqual(all, [["c", selectedDim], ["a", selectedText], ["d", selectedDim], ["c", dim], ["b", text], ["d", dim]])
     })
     it("dims the label of a row that is not enabled, also on the highlight", () => {
-        const look = resolve("vivid", "light")
+        const look = resolve({ layout: "spacious", theme: "Violet" }, "light")
         const rows = ["a", "b"].map((label) => ({ label, enabled: false }))
         assert.deepEqual(texts(draw({ rows, title: "" }, look).elements).map((one) => one.textColor), [look.colors.selectedDim, look.colors.dim])
     })
 })
 
-describe("all looks", () => {
-    for (const name of Object.keys(looks)) for (const appearance of /** @type {const} */ (["light", "dark"])) {
-        it(`${name} draws in ${appearance}, with sound colours`, () => {
-            const { elements, failed } = draw({ text: "a", hint: "b", chips: [{ from: 0, to: 1 }], hovered: 1 }, resolve(name, appearance))
+describe("each layout in each theme", () => {
+    for (const layout of Object.keys(layouts)) for (const theme of Object.keys(themes)) for (const appearance of /** @type {const} */ (["light", "dark"])) {
+        it(`${layout} draws in ${theme}, ${appearance}, with sound colours`, () => {
+            const { elements, failed } = draw({ text: "a", hint: "b", chips: [{ from: 0, to: 1 }], hovered: 1 }, resolve({ layout, theme }, appearance))
             assert.deepEqual(failed, [])
             const colors = elements.flatMap((one) => [one.fillColor, one.strokeColor, one.textColor]).filter((color) => color !== undefined)
             assert.ok(colors.length > 5 && colors.every((color) => /^#[0-9A-F]{6}([0-9A-F]{2})?$/i.test(color)))

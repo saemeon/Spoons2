@@ -141,6 +141,8 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 }, 
         ax: { applicationElement: () => ({ attributeValue: () => permission && world.native.isVisible ? { attributeValue: () => world.native.query + world.unfinished } : null }) },
         hostinfo: { interfaceStyle: () => "dark" },
         screen: { main: () => ({ frame: screen, mode: { scale } }) },
+        // No VS Code
+        fs: { isDirectory: () => false, isFile: () => false },
         appinfo: { bundleIdentifier: "hammerspoon" },
         application: { matchingBundleID: (id) => id },
         // macOS refuses a hotkey that is taken already.

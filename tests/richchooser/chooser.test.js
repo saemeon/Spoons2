@@ -59,7 +59,7 @@ describe("a chooser", () => {
     })
     it("places the native field on the upper of two points when it does not fit evenly", () => {
         // The field is 53 high and the native one 54, so half a point is left. Its text is half a point low already.
-        create({ rows: many(1), look: { fieldHeight: 53 } }).show()
+        create({ rows: many(1), layout: { fieldHeight: 53 } }).show()
         assert.equal(world.native.frame.y, 159)
     })
     it("keeps the two highlights together while it waits for rows", async () => {
@@ -210,7 +210,7 @@ describe("a chooser", () => {
         assert.deepEqual(world.taken, [0, 0, 0])
     })
     it("runs the demo in every look", () => {
-        for (const look of Object.keys(spoon.looks)) spoon.demo(look).setText("se").hide()
+        for (const layout of Object.keys(spoon.layouts)) spoon.demo({ layout }).setText("se").hide()
         assert.deepEqual(world.errors, [])
     })
 })
@@ -258,7 +258,7 @@ describe("the mouse", () => {
         world.wheel(-8, 112 + 200, 112 + ROW_1) // 80 points: two rows
         assert.ok(!world.texts.includes("row 0") && world.texts.includes("row 11"))
         assert.equal(chooser.selected.label, "row 0")
-        const hovered = world.canvas.elements.filter((one) => one.fillColor === resolve("standard", "dark").colors.hover)
+        const hovered = world.canvas.elements.filter((one) => one.fillColor === resolve({}, "dark").colors.hover)
         assert.deepEqual(hovered.map((one) => one.frame.y), [148])
         world.wheel(8, 5, 5)
         assert.ok(!world.texts.includes("row 0"))
@@ -328,15 +328,15 @@ describe("the footer's keys", () => {
     })
     it("run a button beside the search field too, whose text ends before it", () => {
         const ran = []
-        const look = { extends: "large", field: { slots: [{ image: "logo", size: 20, gap: 10 }, { input: true }, { buttons: "buttons" }] } }
+        const layout = { extends: "large", field: { slots: [{ image: "logo", size: 20, gap: 10 }, { input: true }, { buttons: "buttons" }] } }
         const place = (options) => {
             const chooser = create({ rows: many(1), ...options }).show()
             const { x, w } = world.native.place
             return { chooser, x, end: x + w }
         }
-        const plain = place({ look: "large" })
+        const plain = place({ layout: "large" })
         plain.chooser.hide()
-        const own = place({ look, logo: { symbol: "star" }, fieldButtons: [{ id: "add", icon: { symbol: "plus" }, keys: ["⌘", "J"] }], onButton: (id) => ran.push(id) })
+        const own = place({ layout, logo: { symbol: "star" }, fieldButtons: [{ id: "add", icon: { symbol: "plus" }, keys: ["⌘", "J"] }], onButton: (id) => ran.push(id) })
         world.keys["cmd+j"].pressed()
         const area = world.canvas.elements.findLast((one) => one.roundedRectRadii === 6)
         world.click(area.frame.x + 2, area.frame.y + 2)
@@ -567,8 +567,11 @@ describe("a mistake", () => {
             "[RichChooser] layer 14: a button has no frame",
         ])
     })
-    it("in the look throws before anything is taken", () => {
-        assert.throws(() => create({ look: "nope" }), /no look "nope"/)
+    it("in the layout, the theme or another option throws before anything is taken", () => {
+        assert.throws(() => create({ layout: "nope" }), /no layout "nope"/)
+        assert.throws(() => create({ theme: "nope" }), /no theme "nope".*Amber, Violet, Graphite/)
+        assert.throws(() => create({ look: "standard" }), /"look" is now two: "layout".*"theme"/)
+        assert.throws(() => spoon.demo(/** @type {any} */ ("large")), /must be an object/)
         assert.deepEqual(world.taken, [0, 0, 0])
     })
     it("of Hammerspoon while opening gives back what was taken", () => {
@@ -611,7 +614,7 @@ describe("any order of what a person does", () => {
             const pick = (list) => list[Math.floor(next() * list.length)]
             let size = 20
             const chooser = create({
-                look: pick(["standard", "compact"]),
+                layout: pick(["standard", "compact"]),
                 rows(text) {
                     const rows = Array.from({ length: Math.max(0, size - 5 * text.length) }, (_, index) => ({ label: `${text} ${index}`, section: `s${Math.floor(index / 4)}` }))
                     return next() < 0.3 ? Promise.resolve(rows) : rows

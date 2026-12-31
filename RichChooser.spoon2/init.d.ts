@@ -5,9 +5,9 @@
  * - **Rows** with an icon, a description, key caps, matched letters and sections
  * - **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
  * - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
- * - **Five looks**, light and dark: `standard`, `large`, `compact`, `vivid` and `plain`
- * - **Looks of your own**, as data: sizes, colours, and what a row, the header, the footer and the field are made of. Or take the colours of a theme for VS Code
- * - **A picture** of any look without opening it, for a preview in your settings
+ * - **Five layouts**: `standard`, `large`, `compact`, `spacious` and `plain`. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of
+ * - **Themes** for the colours, light and dark: `Amber`, `Violet` and `Graphite`, those of VS Code on your Mac, or your own. Each goes with each layout
+ * - **A picture** of any layout and theme without opening it, for a preview in your settings
  *
  * It filters and ranks nothing: which rows fit a text is up to you. The search field is Hammerspoon's own
  * Chooser, so typing, accents, input methods and the arrow keys work as there. The mouse wheel, the page keys and `wrap` need the
@@ -18,7 +18,8 @@
  *     fn: (spoon) => {
  *         const fruits = ["Apple", "Banana", "Cherry"]
  *         const chooser = spoon.create({
- *             look: "compact",
+ *             layout: "compact",
+ *             theme: "Graphite",
  *             rows: (text) => fruits.filter((name) => name.toLowerCase().includes(text.toLowerCase())),
  *             onPick: (row) => hs.ui.alert(row.label).show(),
  *         })
@@ -48,21 +49,17 @@
  * })
  *
  * // or, to see what it can do:
- * hs.spoons.use("RichChooser", { fn: (spoon) => spoon.demo("standard") })
+ * hs.spoons.use("RichChooser", { fn: (spoon) => spoon.demo() })
  */
 declare const _exports: {
     /**
-     * The looks, by name: `standard` in orange and gold, `compact` with small rows and a frame around the search
-     * field, `large` with rows of two lines, `vivid` with a large field and a strong highlight, and `plain`, which has
-     * only labels and a highlight. Add your own; it can name another one in
-     * `extends`, and then gives only what differs:
+     * The layouts, by name: sizes, and what the panel is made of, without colours. `standard` has a header, a footer and
+     * a line for each row, `compact` small rows and a frame around the search field, `large` rows of two lines with
+     * large icons, `spacious` a large field and no headings, and `plain` only labels and a highlight. Add your own; it
+     * can name another one in `extends`, and then gives only what differs:
      *
      * ```js
-     * spoon.looks.mine = {
-     *     extends: "standard",
-     *     width: 560,
-     *     colors: { dark: { accent: "#FF9F0A" } },
-     * }
+     * spoon.layouts.mine = { extends: "standard", width: 560, rowHeight: 36 }
      * ```
      *
      * **Sizes**, in points:
@@ -88,15 +85,11 @@ declare const _exports: {
      * **`textDesign`** is `"default"`, `"monospaced"`, `"rounded"` or `"serif"`, for all texts but
      * that in the search field.
      *
-     * **`colors`** is one set, or `{ light, dark }`: `background`, `border`, `shadow`, `field`, `text`,
-     * `dim`, `hint`, `accent`, `match`, `line`, `selection`, `hover`, `keycap`, `chip`, `scrollbar`. The
-     * colour of an area, such as `background` or `selection`, can be a list: a gradient from left to
-     * right. For a strong highlight there are `selectedText`, `selectedDim` and `selectedMatch`: what `text`, `dim` and
-     * `match` are on the highlighted row. Without them the colours stay.
+     * **Colours** in a layout, such as the `fill` of a key cap, are names of those in the theme, or values.
      *
      * **`layers`** is what is drawn, from the bottom to the top: names of `layers`, or functions.
      *
-     * **`row`** in a look says what a row is made of. `slots` go from left to right, and exactly one
+     * **`row`** in a layout says what a row is made of. `slots` go from left to right, and exactly one
      * has `lines`, which take the room that the others leave. `behind` is drawn below them.
      *
      * - a mark in a slot: `{ text, size, weight, design, color, matched }`, `{ image, size }`, `{ keys }` or
@@ -109,14 +102,14 @@ declare const _exports: {
      * - `when` in a mark: `"selected"`, `"hovered"`, `"starts"` (a section), `"divides"` (a
      *   section, but not the first), or a function of the row
      *
-     * **`header`** in a look has `slots` like those of a row. The marks take their values from `title` and `logo`, and the
-     * header is there when one of them has something to draw. For a look with the logo elsewhere, leave it out here.
+     * **`header`** in a layout has `slots` like those of a row. The marks take their values from `title` and `logo`, and the
+     * header is there when one of them has something to draw. For a layout with the logo elsewhere, leave it out here.
      *
-     * **`footer`** in a look has `slots` like those of a row, and more: `{ buttons }` for buttons. The marks take their
+     * **`footer`** in a layout has `slots` like those of a row, and more: `{ buttons }` for buttons. The marks take their
      * values from what the option `footer` gives, and from `title` and `logo`. With `floating: true` the footer is a
      * box over the end of the list, with `width` (0 for that of the panel), `radius`, `fill`, `border` and `borderWidth`.
      *
-     * **`field`** in a look has `slots` too, for what is beside the text of the search field. Exactly one is
+     * **`field`** in a layout has `slots` too, for what is beside the text of the search field. Exactly one is
      * `{ input: true }`, where the text goes. The others can use `title`, `logo` and `buttons`, which are the
      * `fieldButtons` of `create()`. Buttons can only be at the right. The logo beside the text, and only the title in the header:
      *
@@ -130,7 +123,7 @@ declare const _exports: {
      * counts is how many texts are new. Processor time of one draw, measured on an Apple M5 Pro that was busy with
      * other things, so take it as a comparison:
      *
-     * - `plain`, or a look of your own with only labels: 2 to 3 ms
+     * - `plain`, or a layout of your own with only labels: 2 to 3 ms
      * - everything in use: `standard`, `large` and `compact` 4 to 5 ms
      * - ten rows whose labels were never shown before, as when a letter brings other rows: 12 ms
      * - free, within what one can measure: icons, a shadow, a gradient, a divider, a scroll bar, a title, a
@@ -144,23 +137,42 @@ declare const _exports: {
      * Opening takes 6 to 11 ms, of which Hammerspoon's own chooser needs 2. A closed chooser costs nothing but the
      * memory for up to 500 pictures of texts, about 15 MB. `npm run price` in the repository measures the draws.
      *
-     * Sizes and colours in a row are values, or names of those in the look. **`menu`** in a look has what is
+     * Sizes and colours in a row are values, or names of those in the layout and the theme. **`menu`** in a layout has what is
      * different in the menu of actions, and where it goes:
      *
      * - `place`: `"row"` for level with the highlighted row, but not lower than above the footer, or `"corner"` for
      *   always the lower right corner
-     * - `shift`: `{ x, y }`, how far it is moved from there, to the right and down. In the looks here
+     * - `shift`: `{ x, y }`, how far it is moved from there, to the right and down. In the layouts here
      *   20 points of it are over the right edge of the panel: `{ x: 28, y: 0 }` in most. For the corner
      *   `{ x: 16, y: 16 }` looks good, and with `{ x: 0, y: 0 }` it stays inside. It never leaves the screen at the
      *   right, and goes no further than `margin` has room in the other directions
      *
      * ```js
      * // Always in the corner, for one chooser
-     * spoon.create({ look: { extends: "vivid", menu: { place: "corner", shift: { x: 16, y: 16 } } }, ... })
+     * spoon.create({ layout: { extends: "spacious", menu: { place: "corner", shift: { x: 16, y: 16 } } }, ... })
      * ```
      * @type {Record<string, any>}
      */
-    looks: Record<string, any>;
+    layouts: Record<string, any>;
+    /**
+     * The themes of our own, by name: all colours, without sizes. `Amber` is orange and gold, `Violet` has a strong
+     * violet highlight, and `Graphite` is a neutral grey. Each has colours for dark and for light. Add your own here,
+     * and `themes()` lists it too. It can name another one in `extends`, also one of VS Code, and then gives only what differs:
+     *
+     * ```js
+     * spoon.ownThemes.Mint = { extends: "Graphite", colors: { dark: { accent: "#63E6BE" }, light: { accent: "#087F5B" } } }
+     * ```
+     *
+     * **`colors`** is one set, or `{ light, dark }`: `background`, `border`, `shadow`, `field`, `text`,
+     * `dim`, `hint`, `accent`, `match`, `line`, `selection`, `hover`, `keycap`, `chip`, `scrollbar`. The
+     * colour of an area, such as `background` or `selection`, can be a list: a gradient from left to
+     * right. For a strong highlight there are `selectedText`, `selectedDim` and `selectedMatch`: what `text`, `dim` and
+     * `match` are on the highlighted row. Without them the colours stay. What is not given is that of `Graphite`.
+     *
+     * **`menu`** has `colors` too, for what differs in the menu of actions.
+     * @type {Record<string, any>}
+     */
+    ownThemes: Record<string, any>;
     /**
      * The built-in layers, by name. A layer is a function that takes a context and returns the
      * elements of an `hs.canvas`. They are `panel`, `header`, `fieldBox`, `fieldSlots`, `chips`, `placeholder`,
@@ -170,7 +182,7 @@ declare const _exports: {
      * - `geometry`: the frames of `panel`, `header`, `field`, `list` and `footer` on the canvas, and `rows`, those in sight,
      *   each with `row`, `index`, `frame`, `selected`, `hovered` and `starts`. What is not there is `null`
      * - `state`: `text`, `rows`, `selected` (its place in the list), `title`, `logo`, `footer` and more, to read only
-     * - `look`: the sizes, and the `colors` for the appearance now
+     * - `look`: the sizes of the layout, and the `colors` of the theme for the appearance now
      * - `width(text, { textSize })`: the width of a text on one line
      * - `image(icon, color)`: the image of an icon, a symbol in the colour
      *
@@ -181,7 +193,6 @@ declare const _exports: {
     layers: Record<string, Function>;
     create: typeof create;
     themes: typeof themes;
-    lookFromTheme: typeof lookFromTheme;
     onRows: typeof rowLayer;
     demo: typeof demo;
     picture: typeof picture;
@@ -206,7 +217,9 @@ import chooserModule = require("./lib/chooser.js");
  * **What it shows:**
  * - `rows(text)`: the rows, or a promise of them; an answer for an older text is dropped. It is asked when the
  *   chooser opens and at each change of the text. A list that never changes works too
- * - `look`: the name of a look, or an object
+ * - `layout`: the sizes and the parts, as the name of one of `layouts` or an object; `standard` by default
+ * - `theme`: the colours, `Amber` by default. It is the name of one of `themes()`, the path of a theme file for VS Code,
+ *   `{ dark, light }` with one for each, or an object as in `ownThemes`
  * - `appearance`: `"light"` or `"dark"`, in place of that of macOS
  * - `layers`: more layers, drawn on top
  * - `logo`: an icon in the header, given like that of a row
@@ -215,7 +228,7 @@ import chooserModule = require("./lib/chooser.js");
  * - `chips(text)`: `{ from, to, color }` for each part of the text to tint. `to` is the place behind it, and `color` can be left out
  * - `footer(row)`: `{ text, buttons: [{ id, label, icon, keys }] }`, or that object itself when it never changes. Keys with ⌘, ⌥ or ⌃, and function
  *   keys, run their button while the chooser is open. Others, such as `["↩"]`, are only drawn
- * - `fieldButtons`: a list of such buttons beside the search field, for a look that has a place for them in
+ * - `fieldButtons`: a list of such buttons beside the search field, for a layout that has a place for them in
  *   `field`. They stay the same while the chooser is open
  * - `actions(row)`: `{ id, label, icon, keys, section, enabled }` for each action on the highlighted
  *   row. ⌘K, or a button that is added to the footer, opens them as a small menu. Escape, typing or
@@ -254,7 +267,7 @@ import chooserModule = require("./lib/chooser.js");
  */
 declare function create(options: Record<string, any>): ReturnType<typeof chooserModule.create>;
 /**
- * Makes a layer that draws on some rows, for the option `layers` or a look.
+ * Makes a layer that draws on some rows, for the option `layers` or a layout.
  *
  * ```js
  * // A bar at the left of each row that has `isNew`, a field of your own
@@ -270,59 +283,43 @@ declare function create(options: Record<string, any>): ReturnType<typeof chooser
 declare function rowLayer(where: (row: any, index: number) => boolean, draw: (place: any, context: any) => any[]): Function;
 /**
  * Opens a chooser with made-up rows.
- * @param {string | Record<string, any>} [look] A look or its name
- * @param {Record<string, any>} [options] Options put over those of the demo
- * @returns {ReturnType<typeof chooserModule.create>} The chooser
- */
-declare function demo(look?: string | Record<string, any>, options?: Record<string, any>): ReturnType<typeof chooserModule.create>;
-/**
- * The themes for VS Code that are on this Mac, for `lookFromTheme()`. None without VS Code.
  *
  * ```js
- * for (const { name } of spoon.themes()) spoon.looks[name] = spoon.lookFromTheme(name)
+ * spoon.demo({ layout: "large", theme: "Violet" })
  * ```
- * @returns {{ name: string, type: "dark" | "light" }[]}
+ * @param {Record<string, any>} [options] Options of `create()`, put over those of the demo
+ * @returns {ReturnType<typeof chooserModule.create>} The chooser
+ */
+declare function demo(options?: Record<string, any>): ReturnType<typeof chooserModule.create>;
+/**
+ * The names for the option `theme`: those of `ownThemes`, with the type `"both"`, then the themes for VS Code that are on this
+ * Mac. These are the ones of VS Code itself and of the extensions in `~/.vscode/extensions`, by the name that VS Code shows.
+ *
+ * Such a theme is dark or light, and stays the same when macOS changes, unless you give two: `{ dark: "Dark Modern", light:
+ * "Light Modern" }`. A colour that it does not have is mixed from its others, and a text that could hardly be read
+ * gets another colour of the theme, or white or black. An unknown name throws, and says which there are. Each
+ * theme is read once, so reload your config after a change to its file.
+ * @returns {{ name: string, type: "both" | "dark" | "light" }[]}
  */
 declare function themes(): {
     name: string;
-    type: "dark" | "light";
+    type: "both" | "dark" | "light";
 }[];
 /**
- * Makes a look with the colours of a theme for VS Code. It reads the themes that are on this Mac: those of
- * VS Code and of the extensions in `~/.vscode/extensions`, by the name that VS Code shows, or any file by its path.
+ * Draws a panel as a picture, for a preview. It opens nothing: no window, no keys, and a chooser that is open stays.
  *
  * ```js
- * spoon.looks.code = spoon.lookFromTheme("Dark Modern")
- * spoon.looks.both = spoon.lookFromTheme({ dark: "Dark Modern", light: "Light Modern" }, "standard")
- * ```
- *
- * One theme stays the same when macOS changes between light and dark. A colour that the theme does not have is
- * mixed from its others, and a text that could hardly be read gets another colour of the theme, or white or black.
- * An unknown name throws, and says which there are. It reads files, so call it once and keep the look.
- * @param {string | { dark: string, light: string }} name The name of a theme or the path of its JSON file, or one for dark and one for light
- * @param {string | Record<string, any>} [look] The look that has the sizes and the parts
- * @returns {Record<string, any>} A look, for `looks` or for the option `look`
- */
-declare function lookFromTheme(name: string | {
-    dark: string;
-    light: string;
-}, look?: string | Record<string, any>): Record<string, any>;
-/**
- * Draws a look as a picture, for a preview. It opens nothing: no window, no keys, and a chooser that is open stays.
- *
- * ```js
- * const image = spoon.picture("vivid", { appearance: "light", text: "s" })
+ * const image = spoon.picture({ layout: "large", theme: "Violet", appearance: "light", text: "s" })
  * ```
  *
  * It is the panel as it opens, with its shadow on a clear ground, without a caret and without the menu of actions.
  * Rows and all else are made up, as in `demo()`, unless you give your own. The rows have to be there at once: a
- * promise throws, and so does a mistake in the look. A large list is cut as in a chooser, but the look is not cut
- * down to a screen.
- * @param {string | Record<string, any>} [look] A look or its name
+ * promise throws, and so does a mistake in the layout or the theme. A large list is cut as in a chooser, but the
+ * panel is not cut down to a screen.
  * @param {Record<string, any>} [options] Options of `create()`, put over those of the demo, and `text`: what is typed in the search field
  * @returns {HSImage | null} The picture, with two pixels for a point, or null when Hammerspoon cannot make one
  */
-declare function picture(look?: string | Record<string, any>, options?: Record<string, any>): HSImage | null;
+declare function picture(options?: Record<string, any>): HSImage | null;
 /**
  * Closes every chooser. Called by Hammerspoon 2 when your config is reloaded or it quits.
  */

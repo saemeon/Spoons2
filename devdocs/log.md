@@ -694,6 +694,17 @@ Asked by the owner. The examples and the statements were run against the stand-i
 ## [2026-12-31] finding | Timers and KeyboardLock work in the app
 Owner: "timers and keyboardlock works". Which parts were tried was not said, so the single tries stay open in ROADMAP.md.
 
+## [2026-12-31] decision | RichChooser 0.22.0: a layout and a theme in place of a look
+Owner: "I think we shouldn't have like look theme. Maybe they should be kind of the same thing, or it should be theme and layout. [...] Currently, this is really confusing." A look had sizes and colours, and a theme for VS Code took the place of its colours only. Now `layout` has the sizes and the parts, and `theme` all colours; neither can have what belongs to the other.
+- Layouts: `standard`, `large`, `compact`, `plain`, and `spacious`, which was `vivid`. Themes of our own: Amber (from `standard`), Violet (from `vivid`) and Graphite, the grey that everything begins with. `themes()` lists them before those of VS Code.
+- The default is `standard` with Amber, for every layout. The blue of `compact` and the lighter grey of `large` are gone: Dark Modern of VS Code and Graphite are near to them.
+- A hard cut: `look`, `looks` and `lookFromTheme()` are gone, and the option `look` throws and names the new ones. `demo()` and `picture()` take one object of options. CommandLayer changes at the same time.
+- Inside, "look" stays the word for both together, for one appearance: that is what layers get.
+- A theme for VS Code is read once, by its name, as CommandLayer makes a chooser for each level.
+- Seen as pictures from Hammerspoon: five layouts in Amber, Violet, Graphite and Dark Modern / Light Modern. In light Violet a matched letter on the highlight could not be seen, since `vivid` never marked one. Now a test asks for a contrast of 4 on the highlight in each theme of our own. Not tried: typing in the running app since the change.
+- An extension of VS Code with a broken file is left out. Before, it took all themes for VS Code with it, and `themes()` threw.
+- Not done: the same words in KeyPanel. The owner said yes to that as a later step.
+
 ## [2026-12-31] done | Fruit to slice in ScreenEffects, 0.20.0
 The owner saw the fourteen tricks of 0.19.0 on screen: they look good, and the balloons called for a Fruit Ninja. `fruit` throws fruit up, and a quick move of the mouse through one cuts it along that move. It needs no click, so clicks still go to what is below. The mouse is read 15 times a second, so the way between two places counts, not the places.
 

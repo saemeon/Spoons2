@@ -10,7 +10,7 @@ const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
 const { variants, stateOf } = require("../price/variants.js")
 
 const drawn = (variant) => {
-    const look = resolve(variant.look, "dark")
+    const look = resolve(variant, "dark")
     const state = stateOf(variant)
     return compose({ geometry: geometry.measure(state, look), state, look, width: (text) => text.length * 7, image: () => "image" }, (_, run) => run()).elements
 }
