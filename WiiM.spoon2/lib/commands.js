@@ -6,7 +6,7 @@
 const { REPEATS, OUTPUTS } = require("./words.js")
 
 function numberOf(table, word, what) {
-    const number = Object.hasOwn(table, word) ? table[word].command : undefined
+    const number = Object.hasOwn(table, word) ? table[word].number : undefined
     if (number === undefined) throw new Error(`[WiiM] "${word}" cannot be set as the ${what}`)
     return number
 }

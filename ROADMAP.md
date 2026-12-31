@@ -10,7 +10,6 @@ Small, reusable Spoons for Hammerspoon 2.
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
 - [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
-- [ ] [CommandLayer listens with VoiceInput](#commandlayer-listens-with-voiceinput)
 - [ ] [Publish the collection](#publish-the-collection) (owner)
 - [ ] [WiiM on a real speaker](#wiim-on-a-real-speaker) (owner)
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
@@ -134,10 +133,6 @@ done when: the owner has spoken to the demo and says what to change (owner)
 - [ ] try in the app, with the microphone: `demo()`, a held key, escape, a pause, a refused microphone, a reload while it listens
 - [ ] how the display looks on the screen
 
-#### CommandLayer listens with VoiceInput
-done when: its plugin `voice` uses a copy of the Spoon, and `lib/listen.swift` is gone there
-- [ ] the owner agrees to the proposal in `devdocs/voiceinput.md`
-
 ### ScreenEffects
 
 #### First version of ScreenEffects
@@ -193,7 +188,9 @@ done when: the owner says yes or no to this proposal (owner)
 #### WiiM on a real speaker
 done when: each line was tried on a speaker, with the owner's yes, since a command can change what plays (owner)
 - [x] the state is right for the optical input; volume steps, mute and unmute arrive
-- [ ] it is found with Bonjour from Hammerspoon, and the state is right for Wi-Fi, HDMI and Line In
+- [ ] it is found with Bonjour from Hammerspoon, and the state is right for HDMI, and for Wi-Fi while music plays
+- [x] a change to each input the speaker has
+- [ ] play, next, previous, a preset and each way to repeat, while music plays; another output
 - [ ] a volume key that repeats feels as quick as today: the first step reads five answers, not one (about 170 ms instead of 80 ms, measured outside Hammerspoon)
 - [x] what a speaker answers to a command it does not know: `unknown command`
 - [x] what a speaker answers to `restart()`: a WiiM Pro Plus refuses it with `unknown command`
@@ -201,7 +198,8 @@ done when: each line was tried on a speaker, with the owner's yes, since a comma
 
 #### Both callers use WiiM
 done when: the speaker code exists once (proposal, not decided)
-- [ ] CommandLayer's plugin `wiim` ships a copy and keeps its panel, commands, settings and context keys. Its parsing, requests, state and `host/services/network.js` go: nothing else uses that file
+- [x] the Spoon brings the plugin for Command Layer in `commandLayer`, with the same command ids and settings
+- [x] Command Layer drops its own plugin `wiim` and `host/services/network.js` (its commit 739d1ee)
 - [ ] the private media control keeps its keys, their target and the volume on screen, drawn from `onState`. Its search, requests, parsing and adding up of steps go
 - Q: Do the plugin's commands take the Spoon's words for repeat and output?
   - why: a key of a person's own may hold the speaker's number today, such as `-1` for Repeat All

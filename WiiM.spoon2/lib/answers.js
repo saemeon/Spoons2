@@ -32,7 +32,7 @@ function known(text) {
     return /^unknown?$/i.test(trimmed) ? "" : trimmed
 }
 
-const wordOf = (table, number) => Object.keys(table).find((word) => table[word].state === Number(number)) ?? ""
+const wordOf = (table, number) => Object.keys(table).find((word) => table[word].number === Number(number)) ?? ""
 
 /**
  * A speaker's state from its answers to STATE_QUESTIONS, or null when it did not tell its volume.
@@ -50,17 +50,24 @@ function stateOf(answers) {
         artist: known(meta?.metaData?.artist),
         source: SOURCE_OF_MODE[player.mode] ?? INPUTS[named],
         input: INPUT_OF_MODE[player.mode] ?? named,
-        repeat: wordOf(REPEATS, player.loop),
+        // WiiM's document sets "all" with -1, and a speaker may answer with it.
+        repeat: String(player.loop) === "-1" ? "all" : wordOf(REPEATS, player.loop),
         equaliser: equaliser?.EQStat === "On" ? equaliser.Name ?? "On" : "",
         output: wordOf(OUTPUTS, output?.hardware),
         sleepMinutes: Math.ceil(Math.max(0, Number(timer) || 0) / 60),
     }
 }
 
+const unknownCommand = (answer) => answer.trim().toLowerCase() === "unknown command"
+
 /** Whether the answer to a command says that the speaker did not take it. */
-function refused(answer) {
-    return answer.trim().toLowerCase() === "unknown command" || parse(answer)?.status === "Failed"
-}
+const refused = (answer) => unknownCommand(answer) || parse(answer)?.status === "Failed"
+
+/** The model, as the speaker calls it, or "". */
+const modelOf = (answer) => known(parse(answer)?.project)
+
+/** Whether the speaker told which presets it has. It may have told that there are none. */
+const tellsPresets = (answer) => Array.isArray(parse(answer)?.preset_list)
 
 /** The inputs a speaker has. One that does not tell may have any of them. */
 function inputsOf(answer) {
@@ -81,4 +88,4 @@ function presetsOf(answer) {
     return Array.isArray(presets) ? presets.map(({ number, name, source }) => ({ number: Number(number), name, source: known(source) })) : []
 }
 
-module.exports = { STATE_QUESTIONS, stateOf, refused, inputsOf, equalisersOf, presetsOf }
+module.exports = { STATE_QUESTIONS, stateOf, unknownCommand, refused, modelOf, tellsPresets, inputsOf, equalisersOf, presetsOf }

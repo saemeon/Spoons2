@@ -1,7 +1,7 @@
 {
     "name": "WiiM",
     "author": "Simon Niederberger",
-    "version": "0.1.1",
+    "version": "0.3.0",
     "description": "Finds WiiM network speakers and streamers, reads what they play and steers them.",
     "minimumHSVersion": "2.0.1"
 }

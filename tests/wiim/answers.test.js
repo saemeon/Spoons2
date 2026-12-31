@@ -41,7 +41,7 @@ describe("a state from the answers", () => {
         assert.deepEqual(["play", "loading", "stop", "pause"].map((status) => stateOf([player({ status })]).playing), [true, true, false, false])
     })
     it("knows each way to repeat, and none for another number", () => {
-        assert.deepEqual(["0", "1", "2", "3", "4", "9"].map((loop) => stateOf([player({ loop })]).repeat), ["all", "one", "shuffle", "shuffleOnce", "off", ""])
+        assert.deepEqual(["0", "-1", "1", "2", "3", "4", "9"].map((loop) => stateOf([player({ loop })]).repeat), ["all", "all", "one", "shuffle", "shuffleOnce", "off", ""])
     })
     it("rounds the sleep timer up, and takes a negative one for off", () => {
         assert.deepEqual(["1", "60", "1800", "-1"].map((left) => stateOf([player(), "", "", "", left]).sleepMinutes), [1, 1, 30, 0])
