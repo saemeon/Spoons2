@@ -1,5 +1,5 @@
 // An object: a list of layers in its own coordinates, such as a key cap, a badge or a sign. It is
-// data, and does not know where it goes or how it moves. There are two ways to draw it: `flat`,
+// data, and does not know where it goes or how it moves. Ready-made ones are in elements.js. There are two ways to draw it: `flat`,
 // among the other elements of a canvas, or `whole`, as a canvas of its own inside another. Pure.
 
 "use strict"
@@ -8,13 +8,14 @@ const { box, fill, text } = require("./shapes.js")
 
 /** @typedef {import("./shapes.js").Frame} Frame */
 /**
- * A layer has one of `box`, `outline`, `text` and `image`:
+ * A layer has one of `box`, `outline`, `text`, `image` and `object`:
  * - `{ box: frame, radius }` and `{ outline: points }`, with `fill`, `border` and `borderWidth`. A
  *   point is `[x, y]`, or `{ x, y, c1x, c1y, c2x, c2y }` at the end of a curve
  * - `{ text, frame, size, color, align, font }`, on one line
  * - `{ image, frame }`
+ * - `{ object, x, y }`: another object, with its 0, 0 at this place
  *
- * `shadow` is that of the whole object. Only `whole` draws it.
+ * `shadow` is that of the whole object. Only `whole` draws it, and not that of an object inside.
  * @typedef {{ w: number, h: number, layers: Record<string, any>[], shadow?: { blur: number, color: string, x: number, y: number } }} Thing
  *
  * @typedef {{ m11: number, m12: number, m21: number, m22: number, tX: number, tY: number }} Matrix
@@ -37,8 +38,9 @@ const kinds = {
 }
 
 function kindOf(layer) {
-    const kind = Object.keys(kinds).find((name) => name in layer)
-    if (!kind) throw new Error(`a layer of an object needs one of: ${Object.keys(kinds).join(", ")}`)
+    const names = [...Object.keys(kinds), "object"]
+    const kind = names.find((name) => name in layer)
+    if (!kind) throw new Error(`a layer of an object needs one of: ${names.join(", ")}`)
     return kind
 }
 
@@ -56,13 +58,19 @@ function movedLayer(layer, dx, dy) {
     return { ...layer, [key]: movedFrame(layer[key], dx, dy) }
 }
 
+/** The layers of an object, with those of the objects in it in their place. */
+const spread = ({ layers }) => layers.flatMap((layer) => kindOf(layer) === "object"
+    ? spread(layer.object).map((inner) => movedLayer(inner, layer.x, layer.y))
+    : [layer])
+
 /**
  * The elements of an object, to be put among others.
  * @param {Thing} thing
  * @param {{ x: number, y: number } | Matrix} at Where its 0, 0 goes, or a matrix, which can be animated
  * @returns {any[]}
  */
-function flat({ layers }, at) {
+function flat(thing, at) {
+    const layers = spread(thing)
     if ("m11" in at) return layers.map((layer) => ({ ...elementOf(layer), transformation: at }))
     return layers.map((layer) => elementOf(movedLayer(layer, at.x, at.y)))
 }
@@ -102,33 +110,9 @@ const matrix = ({ x, y, scale = 1, facing = 1 }) => ({ m11: scale * facing, m12:
  * @returns {Thing}
  */
 function shaded(thing, { color, x, y }) {
-    const dark = thing.layers.filter((layer) => layer.box || layer.outline)
+    const dark = spread(thing).filter((layer) => layer.box || layer.outline)
         .map((layer) => ({ ...movedLayer(layer, x, y), fill: layer.fill && color, border: layer.border && color }))
     return { ...thing, layers: [...dark, ...thing.layers] }
 }
 
-/**
- * A short text in a box: a key cap, a badge.
- * @param {string} value
- * @param {any} style `size`, `height`, `padding`, `radius`, `fill`, `border`, `borderWidth`, `color` and `font`
- * @param {(text: string, font: object) => number} width Measures a text
- * @returns {Thing}
- */
-function label(value, { size, height, padding, color, font, ...style }, width) {
-    const w = Math.max(height, width(value, { textSize: size, ...font }) + 2 * padding)
-    const frame = box(0, 0, w, height)
-    return { w, h: height, layers: [{ box: frame, ...style }, { text: value, frame, size, color, font }] }
-}
-
-/** Some objects side by side as one. @param {Thing[]} things @param {number} gap @returns {Thing} */
-function beside(things, gap) {
-    let x = 0
-    const layers = things.flatMap((thing) => {
-        const moved = thing.layers.map((layer) => movedLayer(layer, x, 0))
-        x += thing.w + gap
-        return moved
-    })
-    return { w: Math.max(0, x - gap), h: Math.max(0, ...things.map(({ h }) => h)), layers }
-}
-
-module.exports = { flat, whole, changes, matrix, shaded, label, beside }
+module.exports = { flat, whole, changes, matrix, shaded }

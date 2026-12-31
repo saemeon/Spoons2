@@ -4,8 +4,6 @@ declare const _exports: {
     changes: typeof changes;
     matrix: typeof matrix;
     shaded: typeof shaded;
-    label: typeof label;
-    beside: typeof beside;
 };
 export = _exports;
 export type Frame = import("./shapes.js").Frame;
@@ -34,7 +32,7 @@ export type Matrix = {
  * @param {{ x: number, y: number } | Matrix} at Where its 0, 0 goes, or a matrix, which can be animated
  * @returns {any[]}
  */
-declare function flat({ layers }: Thing, at: {
+declare function flat(thing: Thing, at: {
     x: number;
     y: number;
 } | Matrix): any[];
@@ -96,13 +94,3 @@ declare function shaded(thing: Thing, { color, x, y }: {
     x: number;
     y: number;
 }): Thing;
-/**
- * A short text in a box: a key cap, a badge.
- * @param {string} value
- * @param {any} style `size`, `height`, `padding`, `radius`, `fill`, `border`, `borderWidth`, `color` and `font`
- * @param {(text: string, font: object) => number} width Measures a text
- * @returns {Thing}
- */
-declare function label(value: string, { size, height, padding, color, font, ...style }: any, width: (text: string, font: object) => number): Thing;
-/** Some objects side by side as one. @param {Thing[]} things @param {number} gap @returns {Thing} */
-declare function beside(things: Thing[], gap: number): Thing;

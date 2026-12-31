@@ -4,7 +4,9 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { flat, whole, changes, matrix, shaded, label, beside } = require("../../RichChooser.spoon2/lib/layers/objects.js")
+const fs = require("node:fs")
+const { flat, whole, changes, matrix, shaded } = require("../../RichChooser.spoon2/lib/layers/objects.js")
+const { label, beside, button } = require("../../RichChooser.spoon2/lib/layers/elements.js")
 const { compose } = require("../../RichChooser.spoon2/lib/layers/index.js")
 const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
 const { measure } = require("../../RichChooser.spoon2/lib/geometry.js")
@@ -46,11 +48,40 @@ describe("an object", () => {
     })
     it("stands beside others with a gap between them, and none at all has no size", () => {
         const both = beside([square({}), square({})], 3)
-        assert.deepEqual([both.w, both.layers.map((layer) => layer.box.x)], [23, [0, 13]])
+        assert.deepEqual([both.w, flat(both, HOME).map((one) => one.frame.x)], [23, [0, 13]])
         assert.deepEqual(beside([], 3), { w: 0, h: 0, layers: [] })
     })
     it("says what is wrong with a layer", () => {
-        assert.throws(() => flat({ w: 1, h: 1, layers: [{ circle: 1 }] }, HOME), /needs one of: box, outline, text, image/)
+        assert.throws(() => flat({ w: 1, h: 1, layers: [{ circle: 1 }] }, HOME), /needs one of: box, outline, text, image, object/)
+    })
+    it("can hold others, which hold others, and is drawn in the order of its layers", () => {
+        const inner = { w: 0, h: 0, layers: [{ object: square({ fill: "#111111" }), x: 1, y: 2 }] }
+        const outer = { w: 0, h: 0, layers: [{ object: inner, x: 10, y: 20 }, { box: { x: 0, y: 0, w: 5, h: 5 }, fill: "#222222" }] }
+        assert.deepEqual(flat(outer, { x: 100, y: 200 }).map((one) => [one.fillColor, one.frame.x, one.frame.y]), [["#111111", 111, 222], ["#222222", 100, 200]])
+        const at = matrix({ x: 5, y: 5, scale: 3 })
+        assert.deepEqual(flat(outer, at).map((one) => [one.frame.x, one.transformation]), [[11, at], [0, at]])
+        assert.equal(flat(shaded(outer, { color: "#000000", x: 1, y: 1 }), HOME).length, 4)
+    })
+})
+
+describe("a button", () => {
+    const KEYCAP = { size: 11, height: 18, padding: 5, radius: 4, gap: 3, fill: "#FFFFFF1C", color: "#F2F2F2" }
+    const BUTTON = { size: 12.5, height: 32, padding: 6, gap: 6, radius: 6, fill: "#00000000", color: "#F2F2F2", keycap: KEYCAP }
+
+    it("draws what the footer draws, from a label and key caps", () => {
+        const look = resolve({ layers: ["footer"] }, "dark")
+        for (const keys of [["⌘", "K"], []]) {
+            const state = { text: "", rows: [], selected: 0, scroll: 0, hovered: -1, footer: { buttons: [{ id: 1, label: "More", keys }] }, title: "", hint: "", chips: [] }
+            const [, area, ...rest] = compose({ geometry: measure(state, look), state, look, width, image: () => null }, (_, run) => run()).elements
+            const thing = button("More", keys, BUTTON, width)
+            const own = flat(thing, { x: area.frame.x, y: area.frame.y })
+            assert.equal(thing.w, area.frame.w)
+            assert.deepEqual(own, [area, ...rest])
+        }
+    })
+    it("can have a look of its own, with key caps that have only an outline", () => {
+        const [area, cap] = flat(button("Open", ["↩"], { ...BUTTON, border: "#333333", radius: 16, keycap: { ...KEYCAP, fill: null, border: "#444444" } }, width), HOME)
+        assert.deepEqual([area.action, area.roundedRectRadii, cap.action], ["strokeAndFill", 16, "stroke"])
     })
 })
 
@@ -74,6 +105,13 @@ describe("an object that moves", () => {
         const layers = flat(shaded(sign("no"), { color: "#000000", x: 5, y: 7 }), HOME)
         assert.deepEqual(layers.map((one) => one.fillColor ?? one.type), ["#000000", "#000000", "#8a6238", "#fffaf0", "text"])
         assert.deepEqual([layers[0].coordinates[0].x - layers[2].coordinates[0].x, layers[0].coordinates[0].y - layers[2].coordinates[0].y], [5, 7])
+    })
+})
+
+describe("the format", () => {
+    it("does not know the ready-made elements", () => {
+        const code = fs.readFileSync(require.resolve("../../RichChooser.spoon2/lib/layers/objects.js"), "utf8")
+        assert.deepEqual([...code.matchAll(/require\("(.+?)"\)/g)].map(([, file]) => file), ["./shapes.js"])
     })
 })
 

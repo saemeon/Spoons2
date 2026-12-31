@@ -122,9 +122,35 @@ Built on the branch claude/richchooser-0e8faa with the owner's yes to a trial. `
 - `flat(object, at)`: elements among the others of a canvas. `at` is a place, or a matrix that can be animated.
 - `whole(object, canvas, matrix)`: one element that shows a canvas of its own. It can have one shadow for all layers. `changes(before, after)` gives what differs, for an outline that waves.
 
-`label` makes a key cap or a badge, `beside` puts objects next to each other, `shaded` puts a dark copy below.
+`shaded` puts a dark copy of the shapes below.
+
+**An object can hold objects**: a layer `{ object, x, y }`. When drawn, their layers are taken in at their place, so one matrix moves all.
+
+**Ready-made elements** are in `lib/layers/elements.js`, on top of the format, which knows none of them (a test checks that). Each is a function that gives an object:
+- `label(text, style, width)`: a key cap or a badge
+- `beside(objects, gap)`
+- `button(text, keys, style, width)`: a text and key caps in a box. With the settings of today's look it gives the same canvas elements as the footer's own code, with and without keys. The footer still uses its own code.
 
 **To know** (read in the app's source)
 - A nested canvas is drawn anew only when the canvas around it changes.
 - Without a shadow, `canvasAlpha` fades each layer on its own, so what is behind shows through. With one, the object fades as one.
 - Whoever made the nested canvases destroys them, after the canvas that shows them: `createThings().destroy()`.
+
+### Elements that the Spoons have in common
+From the code in main on 2026-12-31. "Nearly" means that a setting or a detail differs.
+
+| Element | RichChooser | KeyPanel | VoiceInput | ScreenEffects |
+| --- | --- | --- | --- | --- |
+| Panel box: fill, border, radius, shadow | `panel` | `panel`, nearly: fixed border width and shadow colour | the box, nearly: no border, no shadow | no |
+| Framed box: highlight, tile, search box | `selection`, `hover`, `fieldBox` | `tiles`, `selection` | no | the board of a sign, as an outline |
+| Key cap | `keys` | `keys`, nearly: fixed size, bold letter | no | no |
+| Text line, cut at its end | everywhere | title, lines, labels | nearly: cut at its beginning | no |
+| Icon, fainter when not enabled | rows, logo | `icons`, `marks` | no | no |
+| Icon with a label and a description | a row, by slots | a tile, by fixed places | dot and text, nearly | no |
+| Text in a box: badge, sign | `badge` of this trial | no | no | signs and the cloth, nearly: 27 to 59 points, an outline as the box |
+| Button | footer | no | no | no |
+| Emoji as a picture, so that it moves without stalls | no | no | no | falling emoji, things that are held |
+
+By the rule that something enters when a second Spoon needs it: panel box, framed box, key cap, text line and icon. The badge is close, the button and the emoji have one user each.
+
+The format lacks for these: a faint image (`imageAlpha`), and a text that is cut at its beginning. A dot is a box with a large radius.

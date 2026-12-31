@@ -4,7 +4,8 @@
 "use strict"
 
 const { box, text, typeface, runs, lineHeight } = require("./shapes.js")
-const { flat, label, beside } = require("./objects.js")
+const { flat } = require("./objects.js")
+const { label, beside } = require("./elements.js")
 
 /** A size of the look by its name, or a number as it is. */
 const sizeOf = (size, look) => typeof size === "string" ? look[size] : size

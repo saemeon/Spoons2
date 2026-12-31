@@ -37,7 +37,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | A rectangle has the wrong place or size | `geometry.js` (`measure`), then the look |
 | A colour, a size or an order is wrong | `looks.js` |
 | A row has the wrong parts | `row` of the look in `looks.js` |
-| A key cap or a badge is drawn wrongly | `layers/objects.js` (what it is made of), `looks.js` (`keycap`, `badge`) |
+| A key cap or a badge is drawn wrongly | `layers/elements.js` (what it is made of), `layers/objects.js` (how that is drawn), `looks.js` (`keycap`, `badge`) |
 | All rows of all looks are drawn wrongly | `layers/rows.js` (where a slot goes), `layers/marks.js` (what is in it) |
 | One thing is drawn wrongly | its layer: `panel.js`, `field.js`, `list.js` or `footer.js` in `layers/` |
 | One thing is missing | the console: a layer or callback that failed is named there once |
