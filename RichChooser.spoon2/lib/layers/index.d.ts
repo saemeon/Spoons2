@@ -23,9 +23,9 @@ export type Context = {
      */
     width: (text: string, font: object) => number;
     /**
-     * Makes the image of an icon
+     * Makes the image of an icon. A symbol gets the colour, without one that of the text
      */
-    image: (icon: any) => any;
+    image: (icon: any, color?: string) => any;
     /**
      * What is beside the text of the field, and where the text is. `compose` puts it there
      */

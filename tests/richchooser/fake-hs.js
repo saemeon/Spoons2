@@ -88,6 +88,7 @@ function fakeCanvas(frame, world) {
         minimumTextSize: (font, text) => { world.measured++; return { w: text.length * 10, h: font.textSize } },
         mouseCallback(run) { world.mouse = (message, x, y) => run(canvas, message, "_canvas", x, y); return canvas },
         replaceElements(elements) { canvas.elements = elements; world.draws++; return canvas },
+        appendElements(elements) { return canvas.replaceElements([...canvas.elements, ...elements]) },
         show() { canvas.shown = true; return canvas },
         destroy() { world.canvases.delete(canvas) },
         frame: () => frame,

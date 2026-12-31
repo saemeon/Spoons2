@@ -53,7 +53,10 @@ done when: the first push is out, both Spoons install from GitHub, and awesome-h
 done when: the owner has used the demo in both looks and says what to change (owner)
 - [x] field, list, sections, separators, matched letters, keys, footer, completion, mouse, wheel
 - [x] looks `standard` and `compact`, light and dark
-- [ ] an input method (Japanese, Chinese) and VoiceOver
+- [ ] an input method (Japanese, Chinese): hide the placeholder and the completion, and give back our keys, while a text is unfinished; see the log of 2026-12-31. Not tried with a real input method, which has to be added in the system settings
+- [ ] VoiceOver: it finds neither the rows nor a name of the field; see the log of 2026-12-31. Not tried with VoiceOver itself
+- [x] symbols in the colour of the text, also when the look is light and macOS is dark
+- [x] step 3 of the review of the core: `drawing/layers.js`, and the tint of symbols in the core
 - [x] a text longer than the field, and the caret behind a text given to `show()`
 - [x] a logo in the header, and keys that run the footer's buttons
 - [x] rows described as data (slots and marks), and a look `large` made only of data

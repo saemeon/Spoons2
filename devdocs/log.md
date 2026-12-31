@@ -646,3 +646,14 @@ The owner wanted it "a bit further to the right", cut at the golden ratio. Seen 
 Asked by the session of Command Layer, for the owner's "settings preview". `picture(look, options)` gives an `HSImage` of the panel with its shadow, drawn by the same model and layers on a canvas that is never shown. No window, no keys, and an open chooser stays. The option `text` is drawn as text, since there is no native field.
 - The icons of apps are HDR on macOS 27, and a picture with one of them was saved in HDR and looked pale. So it draws copies of the icons in ordinary colours.
 - Seen for six looks, saved as PNG in Hammerspoon: 8 to 61 ms each, the first the slowest.
+
+## [2026-12-31] done | Symbols in the colour of the look, and step 3 of the review; RichChooser 0.21.1, KeyPanel 0.4.2, CanvasElements 0.2.1
+- The tint of KeyPanel is in `drawing/host/icons.js` now: `imageOf(icon, color)`. RichChooser gives it the colour of the text, on the highlight that of the highlight. Before, a symbol was white on white when the look was light and macOS dark. Seen as pictures in three looks, light and dark. An `HSImage` that somebody hands over keeps its own colour.
+- `drawing/layers.js` has what the `compose` of RichChooser and KeyPanel had twice. `shapes.js` stays out of the entry: it is for the Spoons here.
+- ScreenEffects got the two files and does not use them. Its version is not raised, since a branch of it is at 0.17.0 already.
+
+## [2026-12-31] finding | RichChooser with unfinished input and for VoiceOver
+Tried in the app with the dead key ¨ of the Swiss keyboard, which composes as an input method does, and by reading the accessibility tree.
+- The native field takes unfinished input as it should, and tells its text only once it is finished. But our placeholder stays under it, and both are hard to read.
+- Read in the code, not tried: while a text is unfinished, our event taps still take page up and page down, up on the first row and down on the last with `wrap`, and tab while there is a completion. A list of candidates needs these keys.
+- The accessibility tree has the search field without a name, an empty list and an empty canvas. So VoiceOver can read what is typed, but no row and no highlight. `hs.speech.announce()` could say the highlighted row; macOS asks once whether Hammerspoon may control VoiceOver.

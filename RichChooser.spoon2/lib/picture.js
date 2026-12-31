@@ -12,7 +12,7 @@ const { withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
 const { resolve } = require("./looks.js")
 const { createPage, systemAppearance } = require("./host/page.js")
-const { imageOf } = require("./drawing/host/icons.js")
+const { imageOf, enlarge } = require("./drawing/host/icons.js")
 
 /**
  * @param {Record<string, any>} given The options of `create()`, and `text` for what is in the search field
@@ -39,10 +39,20 @@ function draw({ text = "", ...options }) {
     const footer = typeof options.footer === "function" ? call("footer", row) : options.footer
     model.dress({ completion: call("hint", text, row), chips: call("chips", text), footer: withButton(footer, actions, options.actionsButton) })
 
+    /** @type {Map<any, any>} */
+    const copies = new Map()
+    // The icons of apps are HDR, and then so is a picture with one of them: most programs show that pale.
+    function plain(icon, color) {
+        const image = imageOf(icon, color)
+        if (!image || image.template || icon.symbol) return image
+        if (!copies.has(image)) copies.set(image, enlarge(image))
+        return copies.get(image)
+    }
+
     const page = createPage()
     try {
         const { places: geometry, state } = model
-        const context = { geometry, state, look, width: page.width, image: (icon) => guard("icon", () => { const image = imageOf(icon); return image && !icon.symbol ? page.icon(image) : image }, null) }
+        const context = { geometry, state, look, width: page.width, image: (icon, color = look.colors.text) => guard("icon", () => plain(icon, color), null) }
         const { elements } = compose(context, guard)
         // There is no native field that shows the text.
         const frame = placeText(context, guard)

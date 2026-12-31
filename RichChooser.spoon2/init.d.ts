@@ -156,7 +156,7 @@ import chooserModule = require("./lib/chooser.js");
  * **A row** is `{ label, description, icon, section, keys, accessory, positions, enabled, id }`, or
  * only a text. `label` is needed; fields of your own are handed back to you. `icon` is an
  * `HSImage`, `{ app: bundleID }`, `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`.
- * A symbol is light or dark as macOS is, not as `appearance` says.
+ * A symbol has the colour of the text beside it; an `HSImage` of one is light or dark as macOS is.
  * `keys` is a list such as `["⌘", "P"]`, and `positions` the places of the matched letters in
  * `label`. `id` tells rows with the same label apart when `refresh()` keeps the highlighted one.
  *
