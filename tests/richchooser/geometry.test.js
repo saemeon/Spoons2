@@ -23,7 +23,7 @@ describe("geometry", () => {
         assert.equal(geometry.measure(state({ scroll: 0 }), LOOK).rows.length, 3)
     })
     it("puts the menu above the footer at the right, and never over the field", () => {
-        const look = { ...LOOK, menu: { ...LOOK.menu, width: 80, shift: { x: 0, y: 0 } } }
+        const look = { ...LOOK, menu: { ...LOOK.menu, width: 80, place: "corner", shift: { x: 0, y: 0 } } }
         const g = geometry.measure(state(), look)
         // The panel ends at 210, the footer begins at 180, the inset is 4
         assert.deepEqual(geometry.placeMenu(g, look, 60), { x: 126, y: 116 })

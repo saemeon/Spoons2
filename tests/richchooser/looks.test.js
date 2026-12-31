@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
+const { looks, resolve } = require("../../RichChooser.spoon2/lib/looks.js")
 
 describe("looks", () => {
     it("extend each other, and take one set of colours or two", () => {
@@ -25,8 +25,12 @@ describe("looks", () => {
         assert.throws(() => resolve({ menu: { rowHeight: "9" } }, "dark"), /"rowHeight"/)
     })
     it("say where the menu goes, and change only what they name", () => {
-        assert.deepEqual(resolve({ menu: { shift: { x: -4 } } }, "dark").menu.shift, { x: -4, y: 16 })
-        assert.equal(resolve({ menu: { place: "row" } }, "dark").menu.place, "row")
+        for (const name of Object.keys(looks)) {
+            const { place, shift } = resolve(name, "dark").menu
+            assert.deepEqual([place, shift], ["row", { x: 16, y: 0 }])
+        }
+        assert.deepEqual(resolve({ menu: { shift: { x: -4 } } }, "dark").menu.shift, { x: -4, y: 0 })
+        assert.equal(resolve({ menu: { place: "corner" } }, "dark").menu.place, "corner")
         assert.throws(() => resolve({ menu: { place: "left" } }, "dark"), /"menu.place" of a look must be one of: corner, row/)
         assert.throws(() => resolve({ menu: { shift: { x: "9" } } }, "dark"), /"menu.shift"/)
     })

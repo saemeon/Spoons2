@@ -65,7 +65,7 @@ const BASE = {
     // The menu of actions: what differs from the look it is in.
     menu: {
         // Its place in the panel, and how far it is moved from there: over the right edge.
-        place: "corner", shift: { x: 16, y: 16 },
+        place: "row", shift: { x: 16, y: 0 },
         width: 300, radius: 10, shadow: 18, shadowDrop: 6, inset: 5,
         headerHeight: 0, fieldHeight: 0, footerHeight: 0, headingHeight: 0,
         listHeight: 270, listPadding: 5, rowHeight: 32, rowRadius: 6, rowPadding: 9, iconSize: 16, labelSize: 13,

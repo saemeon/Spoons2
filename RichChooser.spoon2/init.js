@@ -124,9 +124,16 @@ module.exports = {
      * Sizes and colours in a row are values, or names of those in the look. **`menu`** in a look has what is
      * different in the menu of actions, and where it goes:
      *
-     * - `place`: `"corner"` for the lower right corner, above the footer, or `"row"` for level with the highlighted row
-     * - `shift`: `{ x, y }`, how far it is moved from there, to the right and down. The 16 points of the looks here put
-     *   it over the edge of the panel; with `{ x: 0, y: 0 }` it stays inside. It goes no further than `margin` has room
+     * - `place`: `"row"` for level with the highlighted row, but not lower than above the footer, or `"corner"` for
+     *   always the lower right corner
+     * - `shift`: `{ x, y }`, how far it is moved from there, to the right and down. The looks here have `{ x: 16, y: 0 }`,
+     *   which puts it over the right edge of the panel. For the corner `{ x: 16, y: 16 }` looks good, and with
+     *   `{ x: 0, y: 0 }` it stays inside. It goes no further than `margin` has room
+     *
+     * ```js
+     * // Always in the corner, for one chooser
+     * spoon.create({ look: { extends: "alfred", menu: { place: "corner", shift: { x: 16, y: 16 } } }, ... })
+     * ```
      * @type {Record<string, any>}
      */
     looks,

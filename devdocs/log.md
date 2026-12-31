@@ -430,3 +430,6 @@ Seen on the screen with `npm run test:screen -- completion`, a picture before an
 
 ## [2026-12-31] done | RichChooser 0.16.1: the placeholder begins where a typed text does
 The owner saw the first letter jump when they typed what the placeholder says. The 2 points of 0.14.0 that kept it clear of the caret are gone; the caret touches the first letter instead.
+
+## [2026-12-31] decision | The menu of actions opens beside the row
+The owner compared both places in `alfred` and chose the one level with the highlighted row, 16 points over the right edge. It is the default of all looks since 0.17.0; `menu: { place: "corner" }` in a look has the old place.
