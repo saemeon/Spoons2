@@ -569,3 +569,7 @@ Owner: "how complex is it now? For example, to define the greyhound race?", and 
 - `actors/group.js` turns rows (which kinds, how many, how far apart, how high) into actors. Seven effects use it: horses, zoo, beaver, people, runners, races and chase. The first six went from 183 to 130 lines. In 1,500 runs of each, numbers, starts and heights are as before; only the horses are no longer able to start before the one in front of them.
 - It is no collection type. A scene holds any mix of actors already, and what a group does together stays a part of its own: a flock, a meeting, dancers on a beat. To look at again when a third case has to act as one.
 - `lowest` and `raised` in `sprites/outline.js` keep feet on the ground, for the rabbit and the greyhound. No shared gait for four legs: its settings would be as long as the drawings.
+
+## [2026-12-31] finding | The beat finder heard a real song, and needed parts of a beat, 0.14.2
+In Hammerspoon, with the owner's music: it hears without gaps (960 numbers each 0.02 seconds), and the disco started 11.4 seconds after `listen()`. Two of four hearings gave 120, two gave 150: the song hits ten times a second, which is 150 with four hits to a beat, but 120 with five fitted as well.
+So a beat also has to fit its half and its quarter. On the same 320 mixes of Apple's loops as before, wrong tempos went from 9 to 0. Which half of the beat is the strong one is still not found better: that was no part of this.

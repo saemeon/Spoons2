@@ -11,10 +11,12 @@ const STEP = 0.1
 // Between two tempos that fit, such as 70 and 140, the one nearer to this wins.
 const USUAL = 120
 
-// How alike the sound has to be to itself some beats later, 0 to 1. Speech and noise are below it.
+// How alike the sound has to be to itself some beats later, on average, 0 to 1. Speech and noise are below it.
 const CLEAR = 0.2
 
-const BEATS = [1, 2, 3, 4, 8]
+// Parts of a beat and whole ones. Music divides a beat into halves and quarters: without them, ten hits a
+// second would fit 120 as well as 150, with five hits to a beat.
+const BEATS = [0.25, 0.5, 1, 2, 4, 8]
 
 // So many seconds are needed: eight beats of the slowest tempo, and some more to compare.
 const ENOUGH = 8

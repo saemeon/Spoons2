@@ -30,6 +30,13 @@ describe("the beat in what is heard", () => {
             assert.ok(Math.abs(found.first - first) < 0.02, `${bpm}: ${found.first}`)
         }
     })
+    it("has halves and quarters: ten hits a second are 150 with four to a beat, and not 120 with five", () => {
+        for (let start = 0; start < 5; start++) {
+            // Each second hit is stronger, as in the song in which this went wrong.
+            const hits = Array.from({ length: 900 }, (_, index) => [1, 0.4][(index + start) % 10] * (((index + start) % 20 < 10) ? 1 : 0.55) || 0.1)
+            assert.equal(beatIn(hits, 0.01)?.bpm, 150, `${start}`)
+        }
+    })
     it("is counted twice as fast or half as fast when a song is very slow or very fast", () => {
         // Nothing marks the middle between two beats of the slow one, so both 60 and its double fit.
         const [slow, fast] = [song(60, 0.2, { between: 0.5 }), song(200, 0.2, { between: 0 })].map((hits) => beatIn(hits, 0.01))

@@ -192,7 +192,8 @@ done when: the owner has seen dancers and lights in the beat of a song and says 
 - [x] a disco: a ball with coloured lights, a DJ, a crowd, and a star in a white suit
 - [x] tap the beat on a key: `tap()`
 - [x] the beat from what is playing: `listen()`
-- [ ] try it with real songs and loudspeakers (owner)
+- [x] hear a real song: 150 was right (in Hammerspoon, with the disco)
+- [ ] see whether the dancers are on the beat, also with loudspeakers over Bluetooth or the network (owner)
 
 ### WiiM
 
