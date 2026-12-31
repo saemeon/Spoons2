@@ -78,6 +78,13 @@ declare const _exports: {
      * @type {Record<string, string>}
      */
     outputs: Record<string, string>;
+    /**
+     * The speakers in the launcher Command Layer, from its version 0.114.0: a list, a panel for each
+     * speaker and commands. The launcher calls it by itself. Nothing else uses it.
+     * @param {any} cl What the launcher gives a plugin
+     * @returns {any} The plugin
+     */
+    commandLayer: (cl: any) => any;
     create: typeof create;
     shutdown: typeof shutdown;
 };

@@ -43,3 +43,8 @@ Tried on a WiiM Pro Plus with Wi-Fi, Bluetooth, Line In and optical. Each change
 - From Bluetooth to Wi-Fi the speaker says nothing for 3 to 5 seconds, drops the first question of a read and answers the others. The state was null then, as for a speaker that is off. Such a read is now asked again, once.
 - Each input has a volume of its own. A step of the volume right after a change counted from the old one. A command whose outcome is not known now makes the state old.
 - Play, next and previous are answered with `OK` also when there is nothing to play. The state then stays as it is.
+
+## [2026-12-31] done | WiiM 0.3.0 brings a plugin for Command Layer
+Command Layer 0.114.0 loads what a Spoon exports as `commandLayer` (its log, 2026-12-31). So WiiM holds the core, and `lib/commandlayer.js` only shows it. This replaces the plan of a copy in Command Layer. The launcher calls the Spoon; the core does not know it.
+The layer came from the session that works on Command Layer. Changed here: a refused command says "cannot do that", the row for a restart is hidden for a model that cannot, and `shuffleOnce` is offered.
+Its 11 tests with the launcher's code pass (one number for the repeat and an answer to `getStatusEx` changed in them). Not tried in Hammerspoon.

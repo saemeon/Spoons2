@@ -64,6 +64,7 @@
 
 const { createClient, stopAll } = require("./lib/client.js")
 const words = require("./lib/words.js")
+const layer = require("./lib/commandlayer.js")
 
 module.exports = {
     /**
@@ -84,6 +85,14 @@ module.exports = {
      * @type {Record<string, string>}
      */
     outputs: words.labels(words.OUTPUTS),
+
+    /**
+     * The speakers in the launcher Command Layer, from its version 0.114.0: a list, a panel for each
+     * speaker and commands. The launcher calls it by itself. Nothing else uses it.
+     * @param {any} cl What the launcher gives a plugin
+     * @returns {any} The plugin
+     */
+    commandLayer: (cl) => layer.commandLayer(cl, create),
 
     create, shutdown,
 }

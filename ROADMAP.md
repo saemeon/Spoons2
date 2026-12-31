@@ -54,7 +54,8 @@ done when: each line was tried on a speaker, with the owner's yes, since a comma
 
 #### Both callers use WiiM
 done when: the speaker code exists once (proposal, not decided)
-- [ ] CommandLayer's plugin `wiim` ships a copy and keeps its panel, commands, settings and context keys. Its parsing, requests, state and `host/services/network.js` go: nothing else uses that file
+- [x] the Spoon brings the plugin for Command Layer in `commandLayer`, with the same command ids and settings
+- [ ] Command Layer drops its own plugin `wiim` and `host/services/network.js`: nothing else uses that file. Until then its own one stays in use
 - [ ] the private media control keeps its keys, their target and the volume on screen, drawn from `onState`. Its search, requests, parsing and adding up of steps go
 - Q: Do the plugin's commands take the Spoon's words for repeat and output?
   - why: a key of a person's own may hold the speaker's number today, such as `-1` for Repeat All
