@@ -374,3 +374,7 @@ Open: the letters are pictures at twice their size, which was not compared on a 
 ## [2026-12-31] done | Richer confetti and fireworks
 Owner: "yes weather looks ok. confetti and firework could be a bit more complex". Confetti: paper, dots, triangles, stars and streamers, which sink to and fro and turn over in five swings; 4.25 s, before 2.9 s. The pieces move in six paces, as each time of its own costs a change, and with one pace all are seen from the edge at once. Fireworks: a star, a palm, and a kind whose sparks burst again; rockets lose embers. How the sparks of a kind look is a table (`STYLES`).
 On the MacBook's screen, two runs each, longest delay: confetti 29 and 30 ms, fireworks 30 and 33 ms.
+
+## [2026-12-31] done | Fireworks that are not too clean
+Owner: "the firework, I think there we need some randomness [...] that the things also be go in curves [...] it looks too perfect or too clean now." Each spark has its own direction, reach, bend and end. The air slows it down, it sinks, and its tail lies on the way it has come. The kinds come in another order each time, and the starts, places and sizes differ more. Heart, star and ring differ little, so that they can still be read (`wild` in `STYLES`).
+A canvas blends in straight lines, so a way is cut into up to ten pieces, at the same seconds for all sparks of a burst. On the MacBook's screen, two runs, longest delay: 32 and 31 ms.
