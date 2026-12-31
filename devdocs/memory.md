@@ -38,3 +38,4 @@
 - `hs.timer.absoluteTime()` stands still while the Mac sleeps; `secondsSinceEpoch()` does not (read in the source of 2.0.1).
 - `hs.power.currentAssertions()` names the process that holds an assertion. For much sound that is macOS's `coreaudiod`, not the app that plays, and Hammerspoon does not hand over for whom it holds it.
 - The `pid` of an application can be -1 when macOS has lost it (read in the source of 2.0.1), so compare `bundleID` too before you act on `fromPID()`.
+- `imageFromCanvas()` with the icon of an app on the canvas gives an HDR image (PQ, 16 bit), which most programs show pale. Setting the `size` of a copy of the icon draws it anew in ordinary colours (RichChooser, `lib/host/page.js`).

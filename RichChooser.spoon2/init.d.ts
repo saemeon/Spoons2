@@ -145,6 +145,7 @@ declare const _exports: {
     lookFromTheme: typeof lookFromTheme;
     onRows: typeof rowLayer;
     demo: typeof demo;
+    picture: typeof picture;
     shutdown: typeof shutdown;
 };
 export = _exports;
@@ -241,6 +242,22 @@ declare function lookFromTheme(name: string | {
     dark: string;
     light: string;
 }, look?: string | Record<string, any>): Record<string, any>;
+/**
+ * Draws a look as a picture, for a preview. It opens nothing: no window, no keys, and a chooser that is open stays.
+ *
+ * ```js
+ * const image = spoon.picture("vivid", { appearance: "light", text: "s" })
+ * ```
+ *
+ * It is the panel as it opens, with its shadow on a clear ground, without a caret and without the menu of actions.
+ * Rows and all else are made up, as in `demo()`, unless you give your own. The rows have to be there at once: a
+ * promise throws, and so does a mistake in the look. A large list is cut as in a chooser, but the look is not cut
+ * down to a screen.
+ * @param {string | Record<string, any>} [look] A look or its name
+ * @param {Record<string, any>} [options] Options of `create()`, put over those of the demo, and `text`: what is typed in the search field
+ * @returns {HSImage | null} The picture, with two pixels for a point, or null when Hammerspoon cannot make one
+ */
+declare function picture(look?: string | Record<string, any>, options?: Record<string, any>): HSImage | null;
 /**
  * Closes every chooser. Called by Hammerspoon 2 when your config is reloaded or it quits.
  */
