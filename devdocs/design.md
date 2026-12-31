@@ -44,7 +44,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | A click hits the wrong thing | `geometry.js` (`at`) |
 | The wheel is too fast, too slow or dead | `host/wheel.js`, or the Accessibility permission |
 | Page keys or Tab do nothing | `host/keys.js`, or the Accessibility permission for the page keys |
-| The keys of a button do nothing | `shortcut.js` (which keys we may take), `host/keys.js`, or the console: somebody else has them |
+| The keys of a button do nothing | `shortcut.js` (which keys we may take), `host/keys.js` (`takeKey`: function keys go through the event tap), or the console: somebody else has them |
 | The menu is at the wrong place | `geometry.js` (`placeMenu`) |
 | The menu stays, goes, or runs the wrong action | `chooser.js` (Menu) |
 | Old rows appear | `chooser.js` (`ask`) |

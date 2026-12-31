@@ -12,7 +12,7 @@
 - `leftClick(x, y)` takes two numbers, not a point.
 - `screencapture` starts late: leave about 0.5 seconds before the next change.
 - A clear chooser still draws a faint line below its field, wider than our panel by the magnifying glass, and the shadow of its letters.
-- `hs.hotkey.bind` on `pagedown` or `up` without modifiers was registered but never called; `hs.eventtap.bindHotkey` works and needs Accessibility.
+- `hs.hotkey.bind` on `pagedown` or `up` without modifiers was registered but never called; `hs.eventtap.bindHotkey` works and needs Accessibility. A posted F6 is the same; a pressed one was not tried. `bindHotkey` calls again for each repeat of a held key.
 - `hs.canvas` reports no wheel. The wheel is watched with an event tap while the chooser is open.
 - `hs.canvas` draws a text at the top of its frame, so the frame is as high as the line (1.2 times the size).
 - The canvas has the largest size the panel can get; only what is drawn on it changes. So nothing is resized while typing.

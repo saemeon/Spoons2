@@ -273,6 +273,19 @@ describe("the footer's keys", () => {
         world.native.press("return")
         assert.deepEqual(picked, ["row 0"])
     })
+    it("can be a function key, which runs its button once while it is held", () => {
+        const ran = []
+        const chooser = create({ rows: many(1), footer: { buttons: [{ ...more, keys: ["F6"] }] }, onButton: (id) => ran.push(id) }).show()
+        const key = world.keys.f6
+        key.pressed()
+        key.pressed()
+        assert.deepEqual(ran, ["more"])
+        key.released()
+        key.pressed()
+        assert.deepEqual(ran, ["more", "more"])
+        chooser.hide()
+        assert.deepEqual([world.taken, world.keys, world.errors], [[0, 0, 0], {}, []])
+    })
     it("that are taken already are named once, and the button can still be clicked", () => {
         globalThis.hs.hotkey.bind(["cmd"], "k", () => {})
         const ran = []

@@ -128,8 +128,9 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } }
         // macOS refuses a hotkey that is taken already.
         hotkey: {
             bind(mods, name, onPressed) {
-                // The app takes such a hotkey for the arrow and page keys, but never calls it.
-                const pressed = !mods.length && ["up", "down", "pageup", "pagedown"].includes(name) ? () => {} : onPressed
+                // The app takes such a hotkey for the arrow, page and function keys, but a posted key never calls it.
+                const deaf = !mods.length && (["up", "down", "pageup", "pagedown"].includes(name) || /^f\d+$/.test(name))
+                const pressed = deaf ? () => {} : onPressed
                 const key = [...mods, name].join("+")
                 world.bound++
                 if (world.keys[key]?.enabled) return null
@@ -142,7 +143,10 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } }
             currentModifiers: () => world.modifiers,
             // Only to ourselves: a key posted to the system could reach another app.
             makeKeyEvent: (key, down) => ({ post(app) { if (app !== "hammerspoon") throw new Error("posted to all"); if (down) world.posted.push(key) } }),
-            bindHotkey: (_, key, pressed) => permission ? (world.keys[key] = { pressed, key }) : null,
+            bindHotkey: (mods, name, pressed, released) => {
+                const key = [...mods, name].join("+")
+                return permission ? (world.keys[key] = { pressed, released, key }) : null
+            },
             removeHotkey: ({ key }) => { delete world.keys[key] },
             addWatcher: (_, run) => permission ? { run, start() { world.taps.add(run) } } : null,
             removeWatcher: ({ run }) => { world.taps.delete(run) },

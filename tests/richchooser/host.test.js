@@ -9,7 +9,7 @@ const path = require("node:path")
 const { install } = require("./fake-hs.js")
 const { createField } = require("../../RichChooser.spoon2/lib/host/field.js")
 const { createSurface } = require("../../RichChooser.spoon2/lib/host/surface.js")
-const { takeKeys } = require("../../RichChooser.spoon2/lib/host/keys.js")
+const { takeKeys, takeShortcuts } = require("../../RichChooser.spoon2/lib/host/keys.js")
 const { watchWheel } = require("../../RichChooser.spoon2/lib/host/wheel.js")
 const { imageOf } = require("../../RichChooser.spoon2/lib/drawing/host/icons.js")
 
@@ -122,6 +122,14 @@ describe("without the Accessibility permission", () => {
         takeKeys({ onPage() {}, onTab() {} }).release()
         watchWheel(() => {}).release()
         assert.deepEqual(world.taken, [0, 0, 0])
+    })
+    it("a function key is still taken, as a hotkey", () => {
+        world.remove()
+        world = install({ permission: false })
+        const shortcuts = takeShortcuts(() => {})
+        assert.deepEqual([shortcuts.set([{ id: 1, mods: [], key: "f6" }]), Object.keys(world.keys)], [[], ["f6"]])
+        shortcuts.release()
+        assert.deepEqual(world.keys, {})
     })
 })
 
