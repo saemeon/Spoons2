@@ -1,0 +1,7 @@
+{
+    "name": "Effects",
+    "author": "Simon Niederberger",
+    "version": "0.1.0",
+    "description": "Confetti, fireworks, snow, rain, thunder or falling emoji over the screen for a few seconds.",
+    "minimumHSVersion": "2.0.1"
+}

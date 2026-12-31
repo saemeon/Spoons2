@@ -31,7 +31,30 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
+| [Effects](#effects) | 0.1.0 | Confetti, fireworks, snow, rain, thunder or falling emoji over the screen for a few seconds. |
 | [RichChooser](#richchooser) | 0.1.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
+
+### Effects
+
+Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder or falling
+emoji. An effect takes no clicks and no keys, so you can go on working under it. It removes
+itself when it is over, after 3 to 10 seconds.
+
+Several effects can play at once, except thunder: while it plays, a second one is ignored, so
+that lightning never flashes fast.
+
+```js
+hs.spoons.use("Effects", {
+    source: "saemeon/Spoons2",
+    config: { emoji: "🎉🥳" },
+    hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"] },
+})
+
+// or, from your own code:
+hs.spoons.use("Effects", { source: "saemeon/Spoons2", fn: (spoon) => spoon.play("emoji", { text: "🍕" }) })
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/Effects.html) · [Source](Effects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### RichChooser
 

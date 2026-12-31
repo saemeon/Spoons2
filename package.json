@@ -18,7 +18,7 @@
     "readme": "node tools/generate-readme.js",
     "docs": "node tools/generate-docs.js",
     "template-updates": "node tools/check-template-updates.js",
-    "test": "node --test \"tools/tests/*.test.js\" \"tests/*.test.js\""
+    "test": "node --test \"tools/tests/*.test.js\" \"tests/**/*.test.js\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

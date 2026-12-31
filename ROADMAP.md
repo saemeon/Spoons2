@@ -5,6 +5,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of RichChooser](#first-version-of-richchooser) (owner)
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
+- [ ] [First version of Effects](#first-version-of-effects) (owner)
 ## Review
 ## Ideas
 - Looks for Alfred and Spotlight: rows with two lines, a detail pane.
@@ -36,3 +37,19 @@ done when: each is proposed or dropped (owner)
 - [ ] a chooser without its shadow, its line below the field and its magnifying glass, or better: a text field in `hs.canvas`
 - [ ] scroll events in `hs.canvas`
 - [ ] several styles in one text of `hs.canvas`
+
+### Effects
+
+#### First version of Effects
+done when: the owner has seen each effect on screen and says what to change (owner)
+- [x] confetti, fireworks, snow, rain, thunder and emoji, taken from CommandLayer
+- [ ] each effect looks as in CommandLayer and runs smoothly
+- [ ] two effects at once run smoothly, and clicks go through to the app below
+- [ ] `stop()` and a reload of the config in the middle of an effect leave nothing on the screen
+- [ ] an effect on a second screen, with `screen`, fills that screen
+
+#### CommandLayer plays its effects with Effects
+A proposal, not decided. done when: the owner says yes or no (owner)
+- [ ] CommandLayer ships a copy of `Effects.spoon2` and records its commit, as planned for RichChooser
+- [ ] `host.effects.play(name, text)` stays, and calls `play(name, { text })` of the copy, so no plugin and no user setting changes
+- [ ] its own drawing code in `host/services/effects.js` and the tests of it go

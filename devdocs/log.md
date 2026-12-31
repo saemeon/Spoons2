@@ -10,3 +10,10 @@ A field of our own would lose input methods, the caret and the keyboard without 
 Tried on the MacBook's screen in Hammerspoon 2.0.1 with posted keys and clicks: typing, tab for the completion, arrows, page down (nine rows), the wheel, a click on a row, return, escape. The app in front stayed in front. `demo()` returned after 34 to 66 ms, four openings; when the screen has drawn is not measured.
 Found on the way: single matched letters were not drawn, and the page keys moved by one row. Both have a test.
 One of the clicks closed the chooser instead of picking. It did not happen again in two more tries; the cause is not known.
+
+## [2026-12-31] done | Effects 0.1.0
+All six effects of CommandLayer (`host/services/effects.js` at 8db1ff6) are generic, so all moved into `Effects.spoon2`. Its commands, their titles and the question for the emoji stay there. One script compared elements and changes with the original: the same for confetti, thunder and fireworks with three seeds each, and for snow, rain and emoji with four constant numbers (they draw their random numbers in another order now).
+New: the timers are stopped with the canvas, `stop()`, a screen of choice, a setting for the emoji and hotkey actions. Not seen on screen: only tested against a fake `hs`.
+
+## [2026-12-31] decision | Thunder does not overlap with itself
+Its strikes are more than a second apart, as fast flashing can harm. Two storms at once would flash faster, so a second `play("thunder")` is ignored while one plays. The other effects can overlap.
