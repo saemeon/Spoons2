@@ -39,7 +39,7 @@ declare function title({ geometry: { header }, state, look }: {
     state: any;
 }): {
     type: string;
-    text: any;
+    text: string;
     textSize: any;
     textColor: any;
     textAlignment: string;
@@ -75,7 +75,7 @@ declare function empty({ geometry: { message }, state, look }: {
     state: any;
 }): {
     type: string;
-    text: any;
+    text: string;
     textSize: any;
     textColor: any;
     textAlignment: string;

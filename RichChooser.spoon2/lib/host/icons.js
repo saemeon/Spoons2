@@ -2,6 +2,9 @@
 
 "use strict"
 
+// Images that are remembered. Beyond that it starts afresh.
+const REMEMBERED = 500
+
 /** @type {Map<string, any>} */
 const images = new Map()
 
@@ -20,7 +23,11 @@ function load({ app, file, path, symbol }) {
 function imageOf(icon) {
     if (icon instanceof HSImage) return icon
     const key = JSON.stringify(icon)
-    if (!images.has(key)) images.set(key, load(icon) ?? null)
+    if (!images.has(key)) {
+        const image = load(icon) ?? null
+        if (images.size >= REMEMBERED) images.clear()
+        images.set(key, image)
+    }
     return images.get(key)
 }
 

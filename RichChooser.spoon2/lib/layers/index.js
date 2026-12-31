@@ -4,13 +4,14 @@
 "use strict"
 
 const { onRows, layers: inList } = require("./list.js")
+const { oneLine } = require("./shapes.js")
 
 /**
  * @typedef {object} Context What a layer gets
  * @property {any} geometry The rectangles, from `geometry.measure`
  * @property {any} state `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `footer`, `empty`, `placeholder`, `chips`
  * @property {any} look Sizes and colours
- * @property {(text: string, font: object) => number} width Measures a text
+ * @property {(text: string, font: object) => number} width Measures a text on one line
  * @property {(icon: any) => any} image Makes the image of an icon
  */
 
@@ -28,16 +29,21 @@ function drawOne(entry, context) {
     if (!draw) throw new Error(`there is none of that name. There are: ${Object.keys(layers).join(", ")}`)
     const elements = draw(context)
     if (!Array.isArray(elements)) throw new Error("it returned no list of elements")
+    for (const element of elements) {
+        if (typeof element !== "object" || element === null) throw new Error("an element is not an object")
+        if (element.button !== undefined && !element.frame) throw new Error("a button has no frame")
+    }
     return { elements, inList: draw.area === "list" }
 }
 
 /**
  * Draws all layers of a look, one above the other. A layer that fails is left out.
- * @param {Context} context
+ * @param {Context} given
  * @param {(part: string, run: () => any, fallback?: any) => any} guard
  * @returns {{ elements: any[], buttons: { id: any, frame: any }[] }} The canvas elements, and where the buttons are
  */
-function compose(context, guard) {
+function compose(given, guard) {
+    const context = { ...given, width: (text, font) => given.width(oneLine(text), font) }
     const elements = []
     const buttons = []
     let clipped = false

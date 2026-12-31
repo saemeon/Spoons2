@@ -17,8 +17,8 @@ const { watchWheel } = require("./host/wheel.js")
 const { imageOf } = require("./host/icons.js")
 
 /**
- * The choosers that are open. This also keeps one alive that nobody else holds.
- * @type {Set<{ hide: () => any }>}
+ * The chooser that is open, or none. This also keeps one alive that nobody else holds.
+ * @type {Set<{ hide: () => void, dismiss: () => void }>}
  */
 const opened = new Set()
 
@@ -187,15 +187,17 @@ function create(options) {
         open = { look, model, surface: createSurface(frame, onMouse), buttons: [], pressed: null }
         open.keys = takeKeys({ onPage: movePage, onTab: takeHint })
         open.wheel = watchWheel(onWheel)
-        const { field: place } = model.places
-        field.place({ ...place, x: frame.x + place.x, y: frame.y + place.y }, look)
-        field.setText(text)
-        draw()
+        // The rows come before the place: once the field has a window, each change lays it out.
         ask()
         // The callbacks may have closed it.
         if (!open) return
+        // The answer is late, so the panel opens without rows.
+        if (!open.places) draw()
+        if (!open) return
+        const { field: place } = model.places
+        field.place({ ...place, x: frame.x + place.x, y: frame.y + place.y }, look)
         open.surface.show()
-        field.show()
+        field.show(text)
     }
 
     /** Gives back all that was taken. Can be called twice. */
@@ -206,7 +208,19 @@ function create(options) {
         was?.wheel?.release()
         was?.keys?.release()
         was?.surface.destroy()
-        opened.delete(chooser)
+        opened.delete(handle)
+    }
+
+    const handle = {
+        hide() {
+            release()
+            field.hide()
+        },
+        /** Closes it as if the person had left it. */
+        dismiss() {
+            handle.hide()
+            call("onDismiss")
+        },
     }
 
     const chooser = {
@@ -216,8 +230,10 @@ function create(options) {
          */
         show(text = "") {
             if (open) return chooser
+            // Another one would lose the keyboard anyway, but only after we failed to get Tab.
+            for (const other of [...opened]) other.dismiss()
             reset()
-            opened.add(chooser)
+            opened.add(handle)
             try {
                 start(String(text))
             } catch (error) {
@@ -227,11 +243,7 @@ function create(options) {
             return chooser
         },
         /** Closes the chooser and reports nothing. */
-        hide() {
-            release()
-            field.hide()
-            return chooser
-        },
+        hide() { handle.hide(); return chooser },
         /** Asks for the rows again, for the text in the field. The highlighted row stays. */
         refresh() { ask(true); return chooser },
         /** Puts a text in the field, as if it was typed. */
@@ -248,9 +260,9 @@ function create(options) {
     return chooser
 }
 
-/** Closes every open chooser. */
+/** Closes the chooser that is open. */
 function closeAll() {
-    for (const chooser of [...opened]) chooser.hide()
+    for (const one of [...opened]) one.hide()
 }
 
 module.exports = { create, closeAll }

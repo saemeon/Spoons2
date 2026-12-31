@@ -33,11 +33,12 @@ describe("the search field", () => {
 
     it("reports arrow keys, but not what we changed ourselves", () => {
         const { field, log, native } = open()
-        field.setRows([...ROWS], 2)
+        field.setRows([...ROWS], 1)
         field.setText("x")
-        assert.deepEqual(log, [])
+        world.tick()
+        assert.deepEqual([log, native.query, native.selectedRow], [[], "x", 1])
         native.press("down")
-        assert.deepEqual(log, [["highlight", 1]])
+        assert.deepEqual(log, [["highlight", 2]])
     })
     it("closes before it reports a pick or a dismissal", () => {
         const first = open()
@@ -53,6 +54,21 @@ describe("the search field", () => {
         field.hide()
         assert.deepEqual(log, [["close"]])
     })
+    it("keeps what was typed before a given text was set", () => {
+        const { field, log, native } = open()
+        field.hide()
+        field.show("late")
+        native.letter("a")
+        world.tick()
+        assert.deepEqual([native.query, log.at(-1)], ["a", ["text", "a"]])
+    })
+    it("sets no text once it is closed", () => {
+        const { field, native } = open()
+        field.setText("late")
+        field.hide()
+        world.tick()
+        assert.equal(native.query, "")
+    })
     it("stays open on a row that is not enabled", () => {
         const { field, log, native } = open()
         field.pick(1)
@@ -61,6 +77,7 @@ describe("the search field", () => {
     it("keeps all rows when its text is set", () => {
         const { field, native } = open()
         field.setText("cherry")
+        world.tick()
         assert.equal(native.items.length, 3)
     })
 })
@@ -122,6 +139,11 @@ describe("icons", () => {
         assert.equal(imageOf(icon), imageOf({ ...icon }))
         assert.equal(imageOf({ app: "none.such" }), null)
         assert.throws(() => imageOf({ nope: 1 }), /needs app, file, path or symbol/)
+    })
+    it("are not remembered without end", () => {
+        const first = imageOf({ file: "/first" })
+        for (let n = 0; n < 1000; n++) imageOf({ file: `/${n}` })
+        assert.notEqual(imageOf({ file: "/first" }), first)
     })
 })
 

@@ -11,6 +11,9 @@ const inset = (frame, left, right = left) => box(frame.x + left, frame.y, frame.
 
 const fill = (frame, color, radius = 0) => ({ type: "rectangle", action: "fill", frame, fillColor: color, roundedRectRadii: radius })
 
+/** A text without line breaks. It keeps its length, so that places in it stay right. */
+const oneLine = (value) => String(value).replace(/[\r\n\t\u2028\u2029]/g, " ")
+
 // The height of a line of the system font. A canvas draws text at the top of its frame, so a
 // higher frame would lift it.
 const lineHeight = (size) => Math.ceil(size * 1.2)
@@ -19,7 +22,7 @@ const lineHeight = (size) => Math.ceil(size * 1.2)
 function text(value, frame, size, color, more = {}) {
     const h = lineHeight(size)
     return {
-        type: "text", text: value, textSize: size, textColor: color, textAlignment: "left", textLineBreak: "truncateTail",
+        type: "text", text: oneLine(value), textSize: size, textColor: color, textAlignment: "left", textLineBreak: "truncateTail",
         frame: box(frame.x, frame.y + (frame.h - h) / 2, frame.w, h), ...more,
     }
 }
@@ -62,4 +65,4 @@ function runs(label, positions) {
     return parts
 }
 
-module.exports = { box, inset, fill, text, caps, runs }
+module.exports = { box, inset, fill, text, oneLine, caps, runs }

@@ -22,7 +22,7 @@ declare function fieldBox({ geometry: { field }, look }: {
 }[];
 declare function placeholder(context: any): {
     type: string;
-    text: any;
+    text: string;
     textSize: any;
     textColor: any;
     textAlignment: string;
@@ -37,7 +37,7 @@ declare function placeholder(context: any): {
 /** The rest of a completion, right behind the text. */
 declare function hint(context: any): {
     type: string;
-    text: any;
+    text: string;
     textSize: any;
     textColor: any;
     textAlignment: string;

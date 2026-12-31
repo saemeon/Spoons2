@@ -25,5 +25,5 @@ declare function create(options: Record<string, any>): {
     readonly selected: any;
     readonly isVisible: boolean;
 };
-/** Closes every open chooser. */
+/** Closes the chooser that is open. */
 declare function closeAll(): void;

@@ -61,6 +61,16 @@ describe("the list's layers", () => {
         // The row is 192 wide, less 10 on each side and 10 before the end; 10 are taken by the first letter
         assert.deepEqual(labels({ label: `S${"x".repeat(30)}`, positions: [0] }).at(-1), ["x".repeat(30), 152])
     })
+    it("draw a text of several lines on one line", () => {
+        const { elements } = draw({ rows: [{ label: "a\nb", description: "c\r\n\td" }] }, only("labels"))
+        assert.deepEqual(drawn(elements).map((one) => one.text), ["a b", "c   d"])
+    })
+    it("measure a text as it is drawn", () => {
+        const measured = []
+        const context = { geometry: {}, state: {}, look: { layers: [({ width }) => { width("a\nb", {}); return [] }] }, width: (text) => measured.push(text), image: () => null }
+        compose(context, (_, run) => run())
+        assert.deepEqual(measured, ["a b"])
+    })
     it("end a label before the keys", () => {
         // Two caps of 20 and a gap of 3, so 43 less than the 162 above
         assert.deepEqual(labels({ label: "x".repeat(30), keys: ["a", "b"] }), [["x".repeat(30), 119]])

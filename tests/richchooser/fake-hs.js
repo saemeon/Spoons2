@@ -3,13 +3,16 @@
 
 "use strict"
 
-function fakeChooser() {
+function fakeChooser(world) {
     let choices = () => []
+    let all = []
     let filtered = []
     let selected = 0
     let shown = false
     let query = ""
     let last = null
+    // Whether the whole text is selected, so that the next letter replaces it.
+    let marked = false
 
     const report = () => {
         if (!shown) return
@@ -20,7 +23,7 @@ function fakeChooser() {
         native.onSelectionChange?.(selected, item)
     }
     const setSelected = (to) => { selected = to; report() }
-    const load = () => { filtered = choices(query); setSelected(0) }
+    const load = () => { all = choices(query).filter((one) => typeof one.text === "string"); filtered = all; setSelected(0) }
 
     const native = {
         visibleRows: 10, querySize: 20, place: null,
@@ -28,15 +31,31 @@ function fakeChooser() {
         setChoices(run) { choices = run; load() },
         refreshChoices() { load() },
         get isVisible() { return shown },
-        get frame() { return this.place ?? { x: 0, y: 0, w: 400, h: 55 } },
-        set frame(to) { this.place = { ...to, h: 55 } },
+        // The line below the field is only there with rows, even when none of them is shown.
+        get frame() { return { x: 0, y: 0, w: 400, ...this.place, h: filtered.length ? 55 : 54 } },
+        set frame(to) { this.place = { x: to.x, y: to.y, w: to.w } },
         get query() { return query },
         // Setting it filters the rows that are there by the text.
-        set query(to) { query = to; filtered = filtered.filter((one) => one.text.toLowerCase().includes(to.trim().toLowerCase())); setSelected(0) },
+        set query(to) { query = to; marked = false; filtered = all.filter((one) => one.text.toLowerCase().includes(to.trim().toLowerCase())); setSelected(0) },
         get selectedRow() { return selected },
         set selectedRow(to) { setSelected(Math.min(Math.max(0, to), Math.max(0, filtered.length - 1))) },
-        show() { load(); shown = true; report() },
-        hide() { if (shown) { shown = false; this.onHide?.() } },
+        show() {
+            load()
+            shown = true
+            const before = world.focused
+            world.focused = native
+            marked = query !== ""
+            // The one that loses the keyboard is dismissed.
+            if (before !== native) before?.select(-1)
+            report()
+        },
+        hide() {
+            if (!shown) return
+            shown = false
+            last = null
+            if (world.focused === native) world.focused = null
+            this.onHide?.()
+        },
         select(index) {
             // Without a number it takes the highlighted row.
             const item = filtered[typeof index === "number" ? index : selected]
@@ -45,7 +64,8 @@ function fakeChooser() {
             this.onSelect?.(item ?? null)
         },
         // What a person does
-        type(text) { query = text; load(); this.onQueryChange?.(text) },
+        type(text) { query = text; marked = false; load(); this.onQueryChange?.(text) },
+        letter(one) { this.type(marked ? one : query + one) },
         press(key) {
             if (key === "down") this.selectedRow = selected + 1
             if (key === "up") this.selectedRow = selected - 1
@@ -78,12 +98,15 @@ function fakeCanvas(frame, world) {
  */
 function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } } = {}) {
     const world = {
-        natives: [], canvases: new Set(), keys: {}, taps: new Set(), draws: 0, measured: 0, errors: [], mouse: null, modifiers: ["cmd", "capslock"],
+        natives: [], canvases: new Set(), keys: {}, taps: new Set(), draws: 0, measured: 0, errors: [], mouse: null, focused: null, modifiers: ["cmd", "capslock"],
         get native() { return world.natives.at(-1) },
         get canvas() { return [...world.canvases].at(-1) },
         get texts() { return (world.canvas?.elements ?? []).filter((one) => one.type === "text").map((one) => one.text) },
+        timers: new Set(),
+        /** Lets the timers fire that are due. */
+        tick() { for (const timer of [...world.timers]) { world.timers.delete(timer); timer.run() } },
         /** What is still taken: nothing, once every chooser is closed. */
-        get taken() { return [world.canvases.size, Object.keys(world.keys).length, world.taps.size] },
+        get taken() { return [world.canvases.size, Object.keys(world.keys).length, world.taps.size + world.timers.size] },
         wheel(lines, x, y) { for (const run of world.taps) run({ location: { x, y }, scrollingDeltaY: lines }) },
         click(x, y) { world.mouse("mouseDown", x, y); world.mouse?.("mouseUp", x, y) },
     }
@@ -94,11 +117,19 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } }
     console.error = (message) => world.errors.push(message)
     Object.assign(globalThis, { HSImage, HSRect, HSColor: { rgb: () => ({}), hex: () => ({}) } })
     globalThis.hs = {
-        chooser: { create: () => { const native = fakeChooser(); world.natives.push(native); return native } },
+        chooser: { create: () => { const native = fakeChooser(world); world.natives.push(native); return native } },
         canvas: { create: (frame) => fakeCanvas(frame, world), windowLevels: { floating: 3 } },
         hostinfo: { interfaceStyle: () => "dark" },
         screen: { main: () => ({ frame: screen }) },
-        hotkey: { bind: (_, key, pressed) => (world.keys[key] = { pressed, enabled: true, enable() { this.enabled = true }, disable() { this.enabled = false }, destroy() { delete world.keys[key] } }) },
+        timer: { doAfter(_, run) { const timer = { run, stop() { world.timers.delete(timer) } }; world.timers.add(timer); return timer } },
+        // macOS refuses a hotkey that is taken already.
+        hotkey: {
+            bind(_, key, pressed) {
+                if (world.keys[key]?.enabled) return null
+                const hotkey = { pressed, enabled: true, enable() { this.enabled = true }, disable() { this.enabled = false }, destroy() { if (world.keys[key] === hotkey) delete world.keys[key] } }
+                return (world.keys[key] = hotkey)
+            },
+        },
         eventtap: {
             eventTypes: { scrollWheel: 22 },
             currentModifiers: () => world.modifiers,

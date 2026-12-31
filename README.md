@@ -31,7 +31,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [RichChooser](#richchooser) | 0.1.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
+| [RichChooser](#richchooser) | 0.2.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
 
 ### RichChooser
 

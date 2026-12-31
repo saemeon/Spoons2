@@ -8,7 +8,7 @@ export type Events = {
      */
     onText: (text: string) => void;
     /**
-     * An arrow key moved the highlight
+     * The highlight is on another row
      */
     onHighlight: (index: number) => void;
     /**
@@ -27,7 +27,7 @@ export type Events = {
 /**
  * @typedef {object} Events
  * @property {(text: string) => void} onText The person typed
- * @property {(index: number) => void} onHighlight An arrow key moved the highlight
+ * @property {(index: number) => void} onHighlight The highlight is on another row
  * @property {(index: number) => void} onPick Return; the field is closed already
  * @property {() => void} onDismiss Escape, or a click elsewhere; the field is closed already
  * @property {() => void} onClose It closed, for whatever reason. Comes before the two above
@@ -46,13 +46,17 @@ declare function createField(events: Events): {
         h: number;
     }, look: any): void;
     /** Hands the rows over, so that the arrow keys know them. */
-    setRows(rows: any, selected: any): void;
+    setRows(rows: any, index: any): void;
     setText(text: any): void;
     /** Moves the highlight as an arrow key would: it is reported. */
-    highlight(index: any): void;
+    highlight: (index: any) => void;
     /** Picks a row as Return would. One that is not enabled stays unpicked and the field open. */
     pick(index: any): void;
-    show(): void;
+    /**
+     * Opens it with a text. The native field selects a text that it has when it opens, and the
+     * next key would replace it. So it opens empty and gets the text right after.
+     */
+    show(text?: string): void;
     /** Closes it. Only `onClose` is told. */
     hide(): void;
 };

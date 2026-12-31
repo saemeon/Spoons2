@@ -18,7 +18,7 @@ export type Context = {
      */
     look: any;
     /**
-     * Measures a text
+     * Measures a text on one line
      */
     width: (text: string, font: object) => number;
     /**
@@ -28,11 +28,11 @@ export type Context = {
 };
 /**
  * Draws all layers of a look, one above the other. A layer that fails is left out.
- * @param {Context} context
+ * @param {Context} given
  * @param {(part: string, run: () => any, fallback?: any) => any} guard
  * @returns {{ elements: any[], buttons: { id: any, frame: any }[] }} The canvas elements, and where the buttons are
  */
-declare function compose(context: Context, guard: (part: string, run: () => any, fallback?: any) => any): {
+declare function compose(given: Context, guard: (part: string, run: () => any, fallback?: any) => any): {
     elements: any[];
     buttons: {
         id: any;

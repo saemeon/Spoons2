@@ -34,7 +34,45 @@ describe("a chooser", () => {
     it("opens with a text", () => {
         const asked = []
         const chooser = create({ rows: (text) => { asked.push(text); return many(1) } }).show("abc")
+        world.tick()
         assert.deepEqual([asked, chooser.text, world.native.query], [["abc"], "abc", "abc"])
+    })
+    it("puts the caret behind a text it opens with, or gets right after", () => {
+        const first = create({ rows: many(1) }).show("ze")
+        world.tick()
+        world.native.letter("t")
+        assert.equal(first.text, "zet")
+        const second = create({ rows: many(1) }).show("old").setText("ze")
+        world.tick()
+        world.native.letter("t")
+        assert.equal(second.text, "zet")
+    })
+    it("has its text at the same height each time it opens", () => {
+        for (const rows of [many(3), []]) {
+            const chooser = create({ rows }).show()
+            const { y } = world.native.frame
+            // The panel begins at 160. The field is 54 high there, and so is the native one.
+            assert.equal(y, 160)
+            assert.equal(chooser.hide().show() && world.native.frame.y, y)
+        }
+    })
+    it("keeps the two highlights together while it waits for rows", async () => {
+        for (const change of [(chooser) => chooser.setText("x"), () => world.native.type("x")]) {
+            const picked = []
+            const waiting = new Promise(() => {})
+            const chooser = create({ rows: (text) => text ? waiting : Promise.resolve(many(5)), onPick: (row) => picked.push(row.label) }).show()
+            await settled()
+            chooser.select(3)
+            change(chooser)
+            assert.equal(chooser.selected.label, "row 3")
+            world.native.press("return")
+            assert.deepEqual(picked, ["row 3"])
+        }
+    })
+    it("can highlight another row while it opens", () => {
+        const chooser = create({ rows: many(5), onHighlight: () => chooser.select(2) })
+        chooser.show()
+        assert.deepEqual([chooser.selected.label, world.native.selectedRow], ["row 2", 2])
     })
     it("drops an answer to an older text", async () => {
         const answers = {}
@@ -89,6 +127,21 @@ describe("a chooser", () => {
         world.native.press("down")
         world.native.type("x")
         assert.deepEqual([told[0], told[1], told.at(-1)], ["row 0", "row 1", null])
+    })
+    it("does not tell the old rows when a text is typed", () => {
+        const told = []
+        create({ rows: (text) => many(3).map(({ label }) => ({ label: text + label })), onHighlight: (row) => told.push(row.label) }).show()
+        world.native.press("down")
+        world.native.type("x")
+        assert.deepEqual(told, ["row 0", "row 1", "xrow 0"])
+    })
+    it("dismisses another one that is open, before it takes the keys", () => {
+        let dismissed = 0
+        const first = create({ rows: many(1), hint: () => "Safari", onDismiss: () => dismissed++ }).show("sa")
+        const second = create({ rows: many(1), hint: () => "Safari" }).show("sa")
+        assert.deepEqual([first.isVisible, second.isVisible, dismissed, world.canvases.size], [false, true, 1, 1])
+        world.keys.tab.pressed()
+        assert.equal(second.text, "safari")
     })
     it("tells a dismissal from being closed, and leaves nothing behind", () => {
         let dismissed = 0
@@ -207,6 +260,14 @@ describe("a mistake", () => {
         assert.equal(world.canvas.elements.filter((one) => one.type === "image").length, 1)
         assert.match(world.errors[0], /icon: an icon needs/)
     })
+    it("in what a layer returns leaves out that layer", () => {
+        create({ rows: many(1), layers: [function broken() { return [null] }, () => [{ button: "x" }]] }).show()
+        assert.ok(world.texts.includes("row 0"))
+        assert.deepEqual(world.errors, [
+            '[RichChooser] layer 16 "broken": an element is not an object',
+            "[RichChooser] layer 17: a button has no frame",
+        ])
+    })
     it("in the look throws before anything is taken", () => {
         assert.throws(() => create({ look: "nope" }), /no look "nope"/)
         assert.deepEqual(world.taken, [0, 0, 0])
@@ -245,18 +306,24 @@ describe("any order of what a person does", () => {
     // A small generator, so that a failure can be repeated from its seed.
     const random = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 }
 
-    it("keeps the two highlights together, the highlighted row drawn, and all frames sound", () => {
+    it("keeps the two highlights together, the highlighted row drawn, and all frames sound", async () => {
         for (let seed = 1; seed <= 60; seed++) {
             const next = random(seed)
             const pick = (list) => list[Math.floor(next() * list.length)]
             let size = 20
             const chooser = create({
                 look: pick(["raycast", "vscode"]),
-                rows: (text) => Array.from({ length: Math.max(0, size - 5 * text.length) }, (_, index) => ({ label: `${text} ${index}`, section: `s${Math.floor(index / 4)}` })),
+                rows(text) {
+                    const rows = Array.from({ length: Math.max(0, size - 5 * text.length) }, (_, index) => ({ label: `${text} ${index}`, section: `s${Math.floor(index / 4)}` }))
+                    return next() < 0.3 ? Promise.resolve(rows) : rows
+                },
                 hint: (text) => `${text}!`, footer: { text: "x", buttons: [{ id: 1, label: "b" }] },
             }).show()
             const steps = {
                 type: () => world.native.type("abcdef".slice(0, Math.floor(next() * 6))),
+                set: () => chooser.setText("abcdef".slice(0, Math.floor(next() * 6))),
+                tick: () => world.tick(),
+                wait: () => settled(),
                 down: () => world.native.press("down"),
                 up: () => world.native.press("up"),
                 page: () => pick([world.keys.pageup, world.keys.pagedown]).pressed(),
@@ -267,7 +334,7 @@ describe("any order of what a person does", () => {
             }
             for (let step = 0; step < 40; step++) {
                 const name = pick(Object.keys(steps))
-                steps[name]()
+                await steps[name]()
                 const where = `seed ${seed}, step ${step}, ${name}`
                 const label = chooser.selected?.label ?? null
                 assert.equal(world.native.items[world.native.selectedRow]?.text ?? null, label, where)

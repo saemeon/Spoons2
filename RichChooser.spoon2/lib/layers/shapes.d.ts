@@ -3,6 +3,7 @@ declare const _exports: {
     inset: typeof inset;
     fill: typeof fill;
     text: typeof text;
+    oneLine: typeof oneLine;
     caps: typeof caps;
     runs: typeof runs;
 };
@@ -34,10 +35,12 @@ declare const fill: (frame: any, color: any, radius?: number) => {
     fillColor: any;
     roundedRectRadii: number;
 };
+/** A text without line breaks. It keeps its length, so that places in it stay right. */
+declare const oneLine: (value: any) => string;
 /** One line of text, centred on the height of `frame`. */
 declare function text(value: any, frame: any, size: any, color: any, more?: {}): {
     type: string;
-    text: any;
+    text: string;
     textSize: any;
     textColor: any;
     textAlignment: string;
@@ -62,7 +65,7 @@ declare function caps(keys: any, right: any, frame: any, { look, width }: {
         roundedRectRadii: number;
     } | {
         type: string;
-        text: any;
+        text: string;
         textSize: any;
         textColor: any;
         textAlignment: string;
