@@ -4,9 +4,23 @@ What the Spoons draw with. Read this before you write a Spoon that draws, or cha
 
 RichChooser and KeyPanel use it. ScreenEffects follows later, one object at a time.
 
+## What it offers
+`index.js` is the entry. It has all that is meant to be used from outside; what is not in it is an inner helper and can change.
+
+| Name | For |
+| --- | --- |
+| `flat`, `whole`, `changes`, `matrix` | drawing an object, and moving it |
+| `framed`, `line`, `icon`, `keycap`, `FAINT` | ready-made elements |
+| `chain`, `merge` | looks that extend each other |
+| `createGuard` | keeping a mistake to the part it is in |
+| `imageOf`, `createThings` | what needs Hammerspoon: the image of an icon, and the canvases for `whole` |
+
+RichChooser and KeyPanel require the single files, so that their pure parts do not load those that touch `hs`. They also use the inner helpers of `shapes.js`.
+
 ## What is in it
 | File | Has |
 | --- | --- |
+| `index.js` | the entry |
 | `objects.js` | the format of an object, and its two ways of drawing |
 | `elements.js` | ready-made objects: `framed`, `line`, `icon`, `keycap` |
 | `shapes.js` | frames, and the canvas elements of a rectangle and a text |
@@ -51,8 +65,7 @@ A list of layers from the back to the front, in its own coordinates, with its si
 A ready-made element takes its size and its look, and gives an object. The Spoon says where it goes:
 
 ```js
-const { flat } = require("../drawing/objects.js")
-const { framed, keycap } = require("../drawing/elements.js")
+const { flat, framed, keycap } = require("./drawing/index.js")
 
 const elements = [
     ...flat(framed(frame, { fill: "#212121", radius: 14, border: "#555555", borderWidth: 1.5 }), frame),
@@ -67,8 +80,9 @@ const elements = [
 
 ## Change or add something
 1. Change the source in `drawing/`, never a copy. Each copy says so in its first line.
-2. Run `npm run drawing`, which makes the copies. `npm run drawing:check` only says which are out of date.
-3. Add a test in `tests/drawing/`, and run `npm run build`.
-4. Look at every Spoon that has a copy, and raise its version. A change here changes all of them.
+2. If others may use it, add it to `drawing/index.js` and to the table above.
+3. Run `npm run drawing`, which makes the copies. `npm run drawing:check` only says which are out of date.
+4. Add a test in `tests/drawing/`, and run `npm run build`.
+5. Look at every Spoon that has a copy, and raise its version. A change here changes all of them.
 
 For a Spoon that starts to use it, add its name to `USERS` in `tools/copy-drawing.js`.

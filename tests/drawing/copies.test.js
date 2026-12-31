@@ -34,6 +34,17 @@ describe("the shared folder", () => {
     })
 })
 
+describe("the entry", () => {
+    it("offers all that the page for authors names, and nothing else", () => {
+        const page = fs.readFileSync(path.join(ROOT, "devdocs/drawing.md"), "utf8")
+        const table = page.slice(page.indexOf("## What it offers"), page.indexOf("## What is in it")).split("\n").filter((row) => row.startsWith("| `"))
+        const named = table.flatMap((row) => [...row.split("|")[1].matchAll(/`(\w+)`/g)].map(([, name]) => name))
+        const entry = require("../../drawing/index.js")
+        assert.deepEqual(Object.keys(entry).sort(), named.sort())
+        for (const [name, value] of Object.entries(entry)) assert.notEqual(value, undefined, name)
+    })
+})
+
 describe("the check of the copies", () => {
     it("finds one that was changed, one that is missing and one without a source", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), "drawing-"))

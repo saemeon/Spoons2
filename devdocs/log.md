@@ -241,5 +241,6 @@ Shared by copies that a script makes. A Spoon that the others need was turned do
 - In it: the format, `framed` (panel box and framed box are the same thing, with and without a shadow), `line`, `icon`, `keycap`, the merging of looks, reports, icons. Not in it: `tint` (only KeyPanel has it), `compose` (the lists and buttons of RichChooser would bend it), badge and button (only RichChooser).
 - Both draw as before: 8000 random panels each, 338,811 and 447,080 elements, none differs, and the order is the same. An image that names its defaults counts as equal to one that does not. RichChooser's footer draws its buttons with `button` now.
 - New: `borderWidth` in a look of KeyPanel.
+- `drawing/index.js` is the one entry with what others may use. The owner is thinking about offering the core as a Spoon; that is not decided, and nothing is built for it.
 - Lines of code without comments in `lib/`: 2,197 before; 2,101 now, 162 of them in the core. A copy of the core is in each Spoon on top of that.
 - Not seen on the screen since the change.
