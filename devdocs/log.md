@@ -714,3 +714,6 @@ Checked: 645 tests of ScreenEffects; 5 of 6 faults put in on purpose were found,
 Asked by the owner as the last things before this version stays. `surprise` is a name that stands for any effect, also in a scene, in `clock` and in a link. It is never the same twice in a row, and it gets no options, since most effects refuse a `type` that is not theirs. The fruit ends with a sign such as "18 of 20", which does not come when none was cut.
 
 Checked: 5 of 5 faults put in on purpose were found. On the MacBook's screen with a mouse that a script moved: the sign can be read, longest delay 34 ms.
+
+## [2026-12-31] done | A picture of each effect in the README
+Asked by the owner: one for each, in a collapsed section. 37 pictures of about 10 KB from the running app, over made-up windows; small figures are shown larger.
