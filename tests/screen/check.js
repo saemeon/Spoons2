@@ -264,6 +264,8 @@ parts.completion = ["standard", "compact", "large", "vivid"].flatMap((look) => /
 parts.readme = [
     [0, () => { hs.mouse.setAbsolutePosition(area.x + 5, area.y + area.h - 5); chooser?.hide(); chooser = spoon.demo("standard", { screen: () => screen, appearance: "dark" }).setText("files s") }],
     [0.5, () => picture("readme-standard")],
+    [0.4, () => key("k", ["cmd"])],
+    [0.5, () => picture("menu-standard")],
     [0.4, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "light" }) }],
     [0.4, () => key("k", ["cmd"])],
     [0.5, () => picture("readme-large")],

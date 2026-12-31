@@ -619,3 +619,6 @@ The owner opened `demo("guide")` of KeyPanel 0.4.1, paused, with an `hs.chooser`
 
 ## [2026-12-31] done | First version of KeyPanel
 Closed by the owner ("Yes, close it") at KeyPanel 0.4.1. The owner saw both looks in the app and named no change to them; a held key and a chooser after `pause()` work there. `npm test`: 1207 of 1207 tests pass, for all Spoons. Not tried in the app: a click beside the panel, and light and dark each on purpose.
+
+## [2026-12-31] done | The README shows `standard` of RichChooser in its new colours
+Taken with `npm run test:screen -- readme`, which now takes a picture of its menu of actions too. The menu looks right: the same outline, and a calmer brown for its highlight.
