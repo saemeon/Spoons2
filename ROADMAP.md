@@ -7,7 +7,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
 ## Review
 ## Ideas
-- Looks for Alfred and Spotlight: rows with two lines, a detail pane.
+- A look for Alfred, and a detail pane.
 - A grid of tiles.
 - Voice as a second source of the text, with the unfinished part in grey.
 - Glass behind the panel: `hs.canvas` has none.
@@ -23,10 +23,15 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [ ] an input method (Japanese, Chinese) and VoiceOver
 - [x] a text longer than the field, and the caret behind a text given to `show()`
 - [x] a logo in the header, and keys that run the footer's buttons
-- Q: Do we build a generic core of parts, slots and marks?
-  - why: each new thing needs its own code now; see `devdocs/design-core.md`
-  - options: A leave it | B slots and marks for rows, header and footer | C also parts side by side, a detail pane, a grid
-  - proposed: B, tested by a Spotlight look that is data only
+- [x] rows described as data (slots and marks), and a look `spotlight` made only of data
+- Q: Do header and footer get slots and marks too?
+  - why: step 2 of `devdocs/design-core.md`; the rows took more code, not less, so it should pay off
+  - options: do it now | wait until a look needs another header or footer
+  - proposed: wait
+- Q: Do we build a small menu of actions on ⌘K?
+  - why: ⌘K only calls `onButton` now; a second chooser closes the first one
+  - options: no | one list of actions for the highlighted row, with arrow keys, Return and Escape | also nested menus and forms
+  - proposed: one list; it needs rules for the keys and the typed text while it is open
 - Q: Does scrolling feel right on a trackpad?
   - why: an event gives whole lines, and we take a line for 10 points; slow movements can give no line at all
   - options: keep 10 | another number | ask Hammerspoon for the exact distance

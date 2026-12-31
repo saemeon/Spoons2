@@ -25,6 +25,10 @@ export type Context = {
      * Makes the image of an icon
      */
     image: (icon: any) => any;
+    /**
+     * Keeps a mistake to the part it is in. `compose` puts it there
+     */
+    guard?: (part: string, run: () => any, fallback?: any) => any;
 };
 /**
  * Draws all layers of a look, one above the other. A layer that fails is left out.

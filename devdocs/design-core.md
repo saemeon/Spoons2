@@ -1,6 +1,6 @@
 # Proposal: a generic core for RichChooser
 
-Status: proposal, 2026-12-31. Nothing is built.
+Status, 2026-12-31: option B accepted (owner). Step 1, the rows, is built in 0.4.0. Step 2, header and footer, is open. The names in use are in the documentation of `looks` in `init.js`.
 
 ## What mpltablekit does
 Its model is one sentence: select cells, then say what happens to them (`t.loc[...].shade().outline()`).
@@ -61,6 +61,13 @@ Proposed: B, built so that C stays possible. C only when a real use needs it.
 3. Opening does not get slower than 17.7 ms (30 rows, median of 9).
 
 If 2 fails, the core is not generic enough, and we stop there.
+
+## Result of step 1
+1. Met. 8000 random panels in both looks, light and dark, with 339 536 elements: none differs from 0.3.0. An error of one point, put in on purpose, was found in 6484 of them. Only the order of elements that do not overlap changed. Images of size 0 are no longer made.
+2. Met. `spotlight` is data only.
+3. Close: 18.1 and 18.3 ms in two runs that nobody disturbed, against 17.7 ms in one run before. That is within what one run varies.
+
+The price: `list.js`, `rows.js` and `marks.js` have 200 lines together, before `list.js` had 114. Another 55 check the description. The gain is in the next look, not in less code.
 
 ## What not to take over
 - Chained verbs on a selection. A table is drawn once, a chooser again at each key, so a description that is data fits better than calls.

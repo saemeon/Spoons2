@@ -101,7 +101,8 @@ function createField(events) {
             // Without the line below the field, which is there as soon as there are rows.
             const h = (native.frame?.h ?? 0) - (choices.length ? 1 : 0)
             const x = frame.x + look.fieldPadding - left
-            const y = Math.round(frame.y + (frame.h - h) / 2)
+            // Down, since its text is half a point lower than ours already.
+            const y = Math.floor(frame.y + (frame.h - h) / 2)
             native.frame = new HSRect(x, y, frame.w - 2 * look.fieldPadding + left + 16, 0)
         },
 

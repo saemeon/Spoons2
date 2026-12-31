@@ -15,7 +15,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 ## What each part may know
 | Part | Does | Must not |
 | --- | --- | --- |
-| `lib/options.js`, `rows.js`, `looks.js`, `shortcut.js` | check options and rows, fill in a look, read the keys of a button | touch `hs` |
+| `lib/options.js`, `rows.js`, `looks.js`, `rowcheck.js`, `shortcut.js` | check options and rows, fill in a look, check what it says about rows, read the keys of a button | touch `hs` |
 | `lib/model.js` | all rules about the highlight, scrolling and hovering | touch `hs`, draw |
 | `lib/geometry.js` | rectangles from a state and a look, and what is at a point | touch `hs`, draw |
 | `lib/layers/` | canvas elements from a context | touch `hs`, change the state |
@@ -34,6 +34,8 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | The list jumps, or the highlighted row is out of sight | `model.js`, `geometry.js` (`reveal`) |
 | A rectangle has the wrong place or size | `geometry.js` (`measure`), then the look |
 | A colour, a size or an order is wrong | `looks.js` |
+| A row has the wrong parts | `row` of the look in `looks.js` |
+| All rows of all looks are drawn wrongly | `layers/rows.js` (where a slot goes), `layers/marks.js` (what is in it) |
 | One thing is drawn wrongly | its layer: `panel.js`, `field.js`, `list.js` or `footer.js` in `layers/` |
 | One thing is missing | the console: a layer or callback that failed is named there once |
 | A click hits the wrong thing | `geometry.js` (`at`) |

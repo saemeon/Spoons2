@@ -1,6 +1,6 @@
 /**
  * A list with a search field that can look like the launcher you know. A look is data: sizes,
- * colours, and the names of the layers that are drawn. You give the rows for a text; the
+ * colours, what a row is made of, and the names of the layers that are drawn. You give the rows for a text; the
  * chooser draws them with sections, separators, matched letters, keys and buttons.
  *
  * It is a building block for a config or another Spoon, and filters nothing itself. The search
@@ -25,7 +25,22 @@
  */
 declare const _exports: {
     /**
-     * The looks, by name. Add your own; it can name another one in `extends`.
+     * The looks, by name: `raycast`, `vscode` and `spotlight`. Add your own; it can name another
+     * one in `extends`.
+     *
+     * `row` in a look says what a row is made of. `slots` go from left to right, and exactly one
+     * has `lines`, which take the room that the others leave. `behind` is drawn below them.
+     *
+     * - a mark in a slot: `{ text, size, weight, color, matched }`, `{ image, size }` or `{ keys }`.
+     *   `text`, `image` and `keys` name a field of the row, or are a function of the row
+     * - `{ first: [mark, ...] }`: the first mark that has something to draw
+     * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out
+     * - behind the row: `{ fill, radius }`, or `{ line }` for a line above it
+     * - `gap` in a mark or slot: the room next to it
+     * - `when` in a mark: `"selected"`, `"hovered"`, `"starts"` (a section), `"divides"` (a
+     *   section, but not the first), or a function of the row
+     *
+     * Sizes and colours are values, or names of those in the look.
      * @type {Record<string, any>}
      */
     looks: Record<string, any>;

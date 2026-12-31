@@ -53,3 +53,13 @@ Keys with ⌘, ⌥ or ⌃, and function keys, run their button while the chooser
 
 ## [2026-12-31] done | RichChooser 0.3.0: a logo, and working footer keys
 `npm run test:screen`: 33 of 33. Unit tests: 170 of 170. Opening with 30 rows, median of 9: 17.7 ms.
+
+## [2026-12-31] decision | Rows are described in the look
+Option B of `devdocs/design-core.md` (owner), rows first. `row` of a look has `behind` and `slots`. The layers `hover`, `selection`, `separators`, `sectionNames`, `icons`, `labels` and `accessories` are now one layer `rows`, and the size `sectionNames` is gone. Nobody used them yet, so there is no old name.
+
+## [2026-12-31] done | RichChooser 0.4.0: rows as data, and the look `spotlight`
+`npm run test:screen`: 33 of 33. Unit tests: 177 of 177. The comparison with 0.3.0 is in `devdocs/design-core.md`.
+The native field goes to the upper of two points when it does not fit evenly. In `spotlight` the typed text was one point below the completion, and is half a point below it now.
+
+## [2026-12-31] finding | Typing during the screen test makes it fail
+One run failed 13 of 36 checks: the text "r ? " of the owner's own typing was in the field. The next run, without typing, passed.

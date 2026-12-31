@@ -31,12 +31,12 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [RichChooser](#richchooser) | 0.3.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
+| [RichChooser](#richchooser) | 0.4.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
 
 ### RichChooser
 
 A list with a search field that can look like the launcher you know. A look is data: sizes,
-colours, and the names of the layers that are drawn. You give the rows for a text; the
+colours, what a row is made of, and the names of the layers that are drawn. You give the rows for a text; the
 chooser draws them with sections, separators, matched letters, keys and buttons.
 
 It is a building block for a config or another Spoon, and filters nothing itself. The search

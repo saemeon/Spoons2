@@ -2,13 +2,6 @@ declare const _exports: {
     onRows: typeof onRows;
     layers: {
         headings: any;
-        hover: any;
-        selection: any;
-        separators: any;
-        sectionNames: any;
-        icons: any;
-        labels: any;
-        accessories: any;
         scrollbar: any;
     };
 };

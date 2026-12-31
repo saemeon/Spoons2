@@ -56,6 +56,11 @@ describe("a chooser", () => {
             assert.equal(chooser.hide().show() && world.native.frame.y, y)
         }
     })
+    it("places the native field on the upper of two points when it does not fit evenly", () => {
+        // The field is 53 high and the native one 54, so half a point is left. Its text is half a point low already.
+        create({ rows: many(1), look: { fieldHeight: 53 } }).show()
+        assert.equal(world.native.frame.y, 159)
+    })
     it("keeps the two highlights together while it waits for rows", async () => {
         for (const change of [(chooser) => chooser.setText("x"), () => world.native.type("x")]) {
             const picked = []
@@ -334,8 +339,8 @@ describe("a mistake", () => {
         create({ rows: many(1), layers: [function broken() { return [null] }, () => [{ button: "x" }]] }).show()
         assert.ok(world.texts.includes("row 0"))
         assert.deepEqual(world.errors, [
-            '[RichChooser] layer 17 "broken": an element is not an object',
-            "[RichChooser] layer 18: a button has no frame",
+            '[RichChooser] layer 13 "broken": an element is not an object',
+            "[RichChooser] layer 14: a button has no frame",
         ])
     })
     it("in the look throws before anything is taken", () => {

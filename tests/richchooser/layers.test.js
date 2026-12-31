@@ -53,8 +53,11 @@ describe("the field's layers", () => {
     })
 })
 
-describe("the list's layers", () => {
-    const labels = (row) => drawn(draw({ rows: [row] }, only("labels")).elements).map((one) => [one.text, one.frame.w])
+const texts = (elements) => elements.filter((one) => one.type === "text")
+const fills = (elements) => drawn(elements).filter((one) => one.type === "rectangle")
+
+describe("the rows", () => {
+    const labels = (row) => texts(draw({ rows: [row] }, only("rows")).elements).map((one) => [one.text, one.frame.w])
 
     it("draw a single matched letter, and cut a label only where the row ends", () => {
         assert.deepEqual(labels({ label: "Show", positions: [0] }), [["S", 11], ["how", 31]])
@@ -62,8 +65,8 @@ describe("the list's layers", () => {
         assert.deepEqual(labels({ label: `S${"x".repeat(30)}`, positions: [0] }).at(-1), ["x".repeat(30), 152])
     })
     it("draw a text of several lines on one line", () => {
-        const { elements } = draw({ rows: [{ label: "a\nb", description: "c\r\n\td" }] }, only("labels"))
-        assert.deepEqual(drawn(elements).map((one) => one.text), ["a b", "c   d"])
+        const { elements } = draw({ rows: [{ label: "a\nb", description: "c\r\n\td" }] }, only("rows"))
+        assert.deepEqual(texts(elements).map((one) => one.text), ["a b", "c   d"])
     })
     it("measure a text as it is drawn", () => {
         const measured = []
@@ -73,20 +76,38 @@ describe("the list's layers", () => {
     })
     it("end a label before the keys", () => {
         // Two caps of 20 and a gap of 3, so 43 less than the 162 above
-        assert.deepEqual(labels({ label: "x".repeat(30), keys: ["a", "b"] }), [["x".repeat(30), 119]])
+        assert.deepEqual(labels({ label: "x".repeat(30), keys: ["a", "b"] }).at(-1), ["x".repeat(30), 119])
     })
     it("mark the first row of a section, but draw no line above the first of the list", () => {
-        const look = { ...only("separators", "sectionNames"), headingHeight: 0, sectionNames: true }
-        const elements = drawn(draw({}, look).elements)
-        assert.deepEqual(elements.filter((one) => one.type === "rectangle").length, 1)
-        assert.deepEqual(elements.filter((one) => one.type === "text").map((one) => one.text), ["one", "two"])
+        const { elements } = draw({ selected: -1 }, { ...only("rows"), headingHeight: 0, row: looks.vscode.row })
+        assert.equal(fills(elements).length, 1)
+        assert.deepEqual(texts(elements).map((one) => one.text), ["one", "a", "b", "two", "c", "d"])
     })
     it("draw the highlight above the hover, not both", () => {
-        assert.equal(drawn(draw({ hovered: 0 }, only("hover", "selection")).elements).length, 1)
-        assert.equal(drawn(draw({ hovered: 1 }, only("hover", "selection")).elements).length, 2)
+        assert.equal(fills(draw({ hovered: 0 }, only("rows")).elements).length, 1)
+        assert.equal(fills(draw({ hovered: 1 }, only("rows")).elements).length, 2)
     })
     it("leave out an icon that has no image", () => {
-        assert.equal(drawn(draw({ rows: [{ label: "a", icon: "none" }, { label: "b", icon: "x" }] }, only("icons")).elements).length, 1)
+        const { elements } = draw({ rows: [{ label: "a", icon: "none" }, { label: "b", icon: "x" }] }, { ...only("rows"), iconSize: 20 })
+        assert.equal(elements.filter((one) => one.type === "image").length, 1)
+        assert.deepEqual(texts(elements).map((one) => one.frame.x), [54, 54]) // 14 to the row, 10 inside, 20 and 10 for the icon
+    })
+    it("put lines one below the other, centred, and leave out an empty one", () => {
+        const row = { behind: [], slots: [{ lines: [[{ text: "label", size: 10 }], [{ text: "description", size: 5 }]] }] }
+        const y = (one) => texts(draw({ rows: [one] }, { ...only("rows"), row }).elements).map(({ frame }) => frame.y)
+        // The first row is from 85 to 115. Lines of 12 and 6 are 18 high, so they begin at 91.
+        assert.deepEqual(y({ label: "a", description: "b" }), [91, 103])
+        assert.deepEqual(y({ label: "a" }), [94])
+    })
+    it("take functions for a value and a state, and keep a mistake to its slot", () => {
+        const row = {
+            behind: [{ when: (one) => one.label === "b", fill: "#123456" }],
+            slots: [{ text: () => { throw new Error("oh") }, size: 10 }, { lines: [[{ text: (one) => `<${one.label}>`, size: 10 }]] }],
+        }
+        const { elements, failed } = draw({}, { ...only("rows"), row })
+        assert.deepEqual(texts(elements).map((one) => one.text), ["<a>", "<b>", "<c>"])
+        assert.equal(fills(elements).length, 1)
+        assert.deepEqual([...new Set(failed)], ["row: oh"])
     })
     it("move the scrollbar from the top to the bottom", () => {
         const bar = (scroll) => drawn(draw({ scroll }, only("scrollbar")).elements)[0].frame

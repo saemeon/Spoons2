@@ -31,7 +31,7 @@ const backdrop = hs.canvas.create(area).levelValue(1).clickActivating(false)
 backdrop.replaceElements([
     { type: "rectangle", action: "fill", fillColor: "#8FA3B8" },
     {
-        type: "text", text: `RichChooser test: please leave the keyboard and the mouse for 30 seconds, starting in ${NOTICE}`,
+        type: "text", text: `RichChooser test: please leave the keyboard and the mouse for 35 seconds, starting in ${NOTICE}`,
         textSize: 18, textColor: "#FFFFFF", textAlignment: "center", frame: { x: 0, y: 20, w: area.w, h: 40 },
     },
 ])
@@ -176,6 +176,10 @@ const plan = [
     [0.4, () => { picture("9-raycast-light") }],
     [0.5, () => { chooser.setText("files s") }],
     [0.3, () => picture("10-raycast-light-text")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("spotlight", { screen: () => screen, appearance: "dark" }).setText("s") }],
+    [0.4, () => picture("12-spotlight-dark")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("spotlight", { screen: () => screen, appearance: "light" }) }],
+    [0.4, () => picture("13-spotlight-light")],
     [0.5, () => { chooser.hide(); expect("the app in front stayed there", front(), frontBefore) }],
 ]
 
