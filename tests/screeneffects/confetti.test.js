@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const confetti = require("../../Effects.spoon2/lib/effects/confetti.js")
+const confetti = require("../../ScreenEffects.spoon2/lib/effects/confetti.js")
 const { SIZE, always, near, after, inSight } = require("./help.js")
 
 describe("confetti", () => {

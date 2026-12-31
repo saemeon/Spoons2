@@ -2,9 +2,9 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const snow = require("../../Effects.spoon2/lib/effects/snow.js")
-const rain = require("../../Effects.spoon2/lib/effects/rain.js")
-const emoji = require("../../Effects.spoon2/lib/effects/emoji.js")
+const snow = require("../../ScreenEffects.spoon2/lib/effects/snow.js")
+const rain = require("../../ScreenEffects.spoon2/lib/effects/rain.js")
+const emoji = require("../../ScreenEffects.spoon2/lib/effects/emoji.js")
 const { SIZE, always, near, after, inSight } = require("./help.js")
 
 describe("snow, rain and emoji", () => {

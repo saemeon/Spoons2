@@ -2,9 +2,9 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const fireworks = require("../../Effects.spoon2/lib/effects/fireworks.js")
-const { directions } = require("../../Effects.spoon2/lib/sparks.js")
-const { duration } = require("../../Effects.spoon2/lib/timeline.js")
+const fireworks = require("../../ScreenEffects.spoon2/lib/effects/fireworks.js")
+const { directions } = require("../../ScreenEffects.spoon2/lib/sparks.js")
+const { duration } = require("../../ScreenEffects.spoon2/lib/timeline.js")
 const { SIZE, always, near, after, inSight } = require("./help.js")
 
 const rockets = (parts) => parts.filter(({ element }) => element.strokeColor?.hex === "#ffe2a8")

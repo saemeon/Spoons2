@@ -8,13 +8,13 @@
  * that lightning never flashes fast.
  *
  * @example
- * hs.spoons.use("Effects", {
+ * hs.spoons.use("ScreenEffects", {
  *     config: { emoji: "🎉🥳" },
  *     hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"] },
  * })
  *
  * // or, from your own code:
- * hs.spoons.use("Effects", { fn: (spoon) => spoon.play("emoji", { text: "🍕" }) })
+ * hs.spoons.use("ScreenEffects", { fn: (spoon) => spoon.play("emoji", { text: "🍕" }) })
  */
 
 const { effects: known } = require("./lib/effects.js")
@@ -68,7 +68,7 @@ const effects = module.exports = {
  */
 function play(name, options = {}) {
     if (!Object.hasOwn(known, name)) {
-        throw new Error(`Effects: there is no effect "${name}", only ${Object.keys(known).join(", ")}`)
+        throw new Error(`ScreenEffects: there is no effect "${name}", only ${Object.keys(known).join(", ")}`)
     }
     if (ALONE.includes(name) && [...playing].some((run) => run.name === name)) return effects
     const screen = options.screen ?? hs.screen.main()

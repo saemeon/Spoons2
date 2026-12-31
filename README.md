@@ -31,31 +31,8 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [Effects](#effects) | 0.2.0 | Confetti, fireworks, weather, falling emoji, birds, horses or a beaver over the screen. |
 | [RichChooser](#richchooser) | 0.1.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
-
-### Effects
-
-Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
-falling emoji, a flock of birds, galloping horses or a beaver. An effect takes no clicks and no
-keys, so you can go on working under it. It removes itself when it is over: the animals after
-they have crossed the screen, and the others after 3 to 10 seconds.
-
-Several effects can play at once, except thunder: while it plays, a second one is ignored, so
-that lightning never flashes fast.
-
-```js
-hs.spoons.use("Effects", {
-    source: "saemeon/Spoons2",
-    config: { emoji: "🎉🥳" },
-    hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"] },
-})
-
-// or, from your own code:
-hs.spoons.use("Effects", { source: "saemeon/Spoons2", fn: (spoon) => spoon.play("emoji", { text: "🍕" }) })
-```
-
-[Documentation](https://saemeon.github.io/Spoons2/Effects.html) · [Source](Effects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+| [ScreenEffects](#screeneffects) | 0.2.0 | Confetti, fireworks, weather, falling emoji, birds, horses or a beaver over the screen. |
 
 ### RichChooser
 
@@ -86,5 +63,28 @@ hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.d
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/RichChooser.html) · [Source](RichChooser.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+### ScreenEffects
+
+Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
+falling emoji, a flock of birds, galloping horses or a beaver. An effect takes no clicks and no
+keys, so you can go on working under it. It removes itself when it is over: the animals after
+they have crossed the screen, and the others after 3 to 10 seconds.
+
+Several effects can play at once, except thunder: while it plays, a second one is ignored, so
+that lightning never flashes fast.
+
+```js
+hs.spoons.use("ScreenEffects", {
+    source: "saemeon/Spoons2",
+    config: { emoji: "🎉🥳" },
+    hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"] },
+})
+
+// or, from your own code:
+hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2", fn: (spoon) => spoon.play("emoji", { text: "🍕" }) })
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/ScreenEffects.html) · [Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 <!-- END SPOONS -->

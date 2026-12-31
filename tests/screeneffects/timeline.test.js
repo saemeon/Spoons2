@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { changes, duration, act } = require("../../Effects.spoon2/lib/timeline.js")
+const { changes, duration, act } = require("../../ScreenEffects.spoon2/lib/timeline.js")
 
 const part = (...steps) => ({ element: {}, steps })
 

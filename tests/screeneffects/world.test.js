@@ -2,13 +2,13 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const views = require("../../Effects.spoon2/lib/world/views.js")
-const { smooth, bones } = require("../../Effects.spoon2/lib/world/outline.js")
-const animals = require("../../Effects.spoon2/lib/world/animal.js")
-const { flock, neighbours } = require("../../Effects.spoon2/lib/world/flock.js")
-const { walk } = require("../../Effects.spoon2/lib/world/walk.js")
-const { act, placed, move, sizeOn, LIMIT } = require("../../Effects.spoon2/lib/world/world.js")
-const { effects } = require("../../Effects.spoon2/lib/effects.js")
+const views = require("../../ScreenEffects.spoon2/lib/world/views.js")
+const { smooth, bones } = require("../../ScreenEffects.spoon2/lib/world/outline.js")
+const animals = require("../../ScreenEffects.spoon2/lib/world/animal.js")
+const { flock, neighbours } = require("../../ScreenEffects.spoon2/lib/world/flock.js")
+const { walk } = require("../../ScreenEffects.spoon2/lib/world/walk.js")
+const { act, placed, move, sizeOn, LIMIT } = require("../../ScreenEffects.spoon2/lib/world/world.js")
+const { effects } = require("../../ScreenEffects.spoon2/lib/effects.js")
 const { always, near } = require("./help.js")
 
 // A box that walks and stops.
@@ -176,7 +176,7 @@ describe("the creatures", () => {
     const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
 
     for (const name of ["bird", "horse", "beaver"]) {
-        const creature = require(`../../Effects.spoon2/lib/creatures/${name}.js`)
+        const creature = require(`../../ScreenEffects.spoon2/lib/creatures/${name}.js`)
 
         it(`${name}: has every limb in every view, always with as many points`, () => {
             const shapes = Object.values(creature.behaviours).flatMap((behaviour) => PHASES.map((phase) => {
@@ -192,7 +192,7 @@ describe("the creatures", () => {
     }
 
     it("beaver: shows its face each time it slaps its tail", () => {
-        const { behaviours } = require("../../Effects.spoon2/lib/creatures/beaver.js")
+        const { behaviours } = require("../../ScreenEffects.spoon2/lib/creatures/beaver.js")
         const apart = ({ eye, otherEye }) => Math.abs(eye[0][0] - otherEye[0][0])
         for (const phase of PHASES) {
             assert.equal(apart(views.at(behaviours.slap.views, phase)), 14)

@@ -1,16 +1,16 @@
 // Draws the views of the creatures, to look at them without Hammerspoon:
-// node tests/effects/sheet.js > sheet.svg
+// node tests/screeneffects/sheet.js > sheet.svg
 
 "use strict"
 
-const views = require("../../Effects.spoon2/lib/world/views.js")
-const { smooth } = require("../../Effects.spoon2/lib/world/outline.js")
+const views = require("../../ScreenEffects.spoon2/lib/world/views.js")
+const { smooth } = require("../../ScreenEffects.spoon2/lib/world/outline.js")
 
 const COUNT = 8
 const path = (points) => points.map(({ x, y, c1x, c1y, c2x, c2y }, index) => index ? `C${c1x} ${c1y} ${c2x} ${c2y} ${x} ${y}` : `M${x} ${y}`).join("") + "Z"
 
 const rows = ["bird", "horse", "beaver"].flatMap((name) => {
-    const { limbs, colors, behaviours } = require(`../../Effects.spoon2/lib/creatures/${name}.js`)
+    const { limbs, colors, behaviours } = require(`../../ScreenEffects.spoon2/lib/creatures/${name}.js`)
     return Object.values(behaviours).map((behaviour) => Array.from({ length: COUNT }, (_, index) => {
         const view = views.at(behaviour.views, index / COUNT)
         return limbs.map(({ name: limb, shade = 1, color }) => `<path d="${path(smooth(view[limb]))}" fill="${color ?? colors[0]}"/><path d="${path(smooth(view[limb]))}" fill="#000" fill-opacity="${color ? 0 : 1 - shade}"/>`).join("")

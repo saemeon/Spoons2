@@ -33,3 +33,6 @@ Hammerspoon keeps loaded files by their path: to try a change, load a copy from 
 
 ## [2026-12-31] decision | Animals decide at each tick, nothing is worked out before
 Birds that react to each other need the state of the others, and the mouse can come in the same way later. The owner's wishes: views as a function or a list of drawings, a flock with some intelligence, behaviours that change. The flock is Reynolds' boids: distance, direction, company, and a place to go.
+
+## [2026-12-31] decision | Effects is called ScreenEffects
+Owner's choice: "Effects" could also mean sounds or windows. Entries above use the old name.

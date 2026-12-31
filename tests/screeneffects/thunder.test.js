@@ -2,8 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const thunder = require("../../Effects.spoon2/lib/effects/thunder.js")
-const { duration } = require("../../Effects.spoon2/lib/timeline.js")
+const thunder = require("../../ScreenEffects.spoon2/lib/effects/thunder.js")
+const { duration } = require("../../ScreenEffects.spoon2/lib/timeline.js")
 const { SIZE, always, near, after, inSight } = require("./help.js")
 
 describe("thunder", () => {

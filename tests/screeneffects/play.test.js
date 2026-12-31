@@ -2,8 +2,8 @@
 
 const { describe, it, beforeEach, afterEach } = require("node:test")
 const assert = require("node:assert/strict")
-const effects = require("../../Effects.spoon2/init.js")
-const { effects: known } = require("../../Effects.spoon2/lib/effects.js")
+const effects = require("../../ScreenEffects.spoon2/init.js")
+const { effects: known } = require("../../ScreenEffects.spoon2/lib/effects.js")
 const { fakeHs } = require("./fake-hs.js")
 const { near } = require("./help.js")
 
