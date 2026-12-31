@@ -2,6 +2,6 @@
     "name": "RichChooser",
     "author": "Simon Niederberger",
     "version": "0.22.0",
-    "description": "A list with a search field for launchers: icons, sections, completions, a menu of actions, and looks of your own.",
+    "description": "A list with a search field for launchers: icons, sections, completions, a menu of actions, layouts and themes.",
     "minimumHSVersion": "2.0.1"
 }

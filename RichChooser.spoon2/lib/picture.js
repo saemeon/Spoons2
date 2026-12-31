@@ -11,6 +11,7 @@ const { text: textOf } = require("./drawing/elements.js")
 const { withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
 const { resolve } = require("./looks.js")
+const themeFiles = require("./host/themes.js")
 const { createPage, systemAppearance } = require("./host/page.js")
 const { imageOf, enlarge } = require("./drawing/host/icons.js")
 
@@ -21,7 +22,7 @@ const { imageOf, enlarge } = require("./drawing/host/icons.js")
 function draw({ text = "", ...options }) {
     check(options)
     if (typeof text !== "string") throw new Error('RichChooser: the option "text" must be: string')
-    const look = resolve(options.look ?? "standard", options.appearance ?? systemAppearance(), options.layers)
+    const look = resolve(options, options.appearance ?? systemAppearance(), themeFiles)
     const { guard, report } = createGuard("RichChooser")
     const call = (name, ...values) => guard(name, () => options[name]?.(...values))
 

@@ -20,7 +20,7 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 ## RichChooser
 - Which part does what, and where to look when something is wrong: `devdocs/design.md`.
 - Only `lib/host/`, `lib/drawing/host/` and `lib/chooser.js` touch `hs`. A file in `lib/host/` requires no other file.
-- Everything that is drawn is a layer. A look is data: a new look needs no code.
+- Everything that is drawn is a layer. A look is a layout (sizes and parts, no colours) and a theme (colours, no sizes). Both are data: a new one needs no code.
 - It filters and ranks nothing: the rows come from whoever uses it.
 
 ## KeyPanel

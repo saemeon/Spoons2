@@ -671,5 +671,12 @@ Asked by the owner. Wrong: `wrap` still said that an input method loses the arro
 Owner: "Use TextCapture". `hugoh/TextCapture.spoon2` (MIT, 2026-12-30) lets a person draw an area and copies its text, so ScreenText 0.1.0 is taken out again. It is whole in commit cd265fd, never tried in Hammerspoon. It also gave the text back to a caller, read the whole screen and picture files, and read QR codes and barcodes: a reason to look at it again if one of these is needed.
 The removal was merged only after 0.1.0 had been published. The owner was asked again, since a launcher could use the parts that TextCapture does not have, and chose TextCapture again.
 
-## [2026-12-31] done | RichChooser 0.22.0: the look `graphite`
-Asked by the owner: the layout of `standard` in a neutral grey, which `standard` had until it became orange and gold (0.19.0). It is the base as it stands, so it has no setting of its own.
+## [2026-12-31] decision | RichChooser 0.22.0: a layout and a theme in place of a look
+Owner: "I think we shouldn't have like look theme. Maybe they should be kind of the same thing, or it should be theme and layout. [...] Currently, this is really confusing." A look had sizes and colours, and a theme for VS Code took the place of its colours only. Now `layout` has the sizes and the parts, and `theme` all colours; neither can have what belongs to the other.
+- Layouts: `standard`, `large`, `compact`, `plain`, and `spacious`, which was `vivid`. Themes of our own: Amber (from `standard`), Violet (from `vivid`) and Graphite, the grey that everything begins with. `themes()` lists them before those of VS Code.
+- The default is `standard` with Amber, for every layout. The blue of `compact` and the lighter grey of `large` are gone: Dark Modern of VS Code and Graphite are near to them.
+- A hard cut: `look`, `looks` and `lookFromTheme()` are gone, and the option `look` throws and names the new ones. `demo()` and `picture()` take one object of options. CommandLayer changes at the same time.
+- Inside, "look" stays the word for both together, for one appearance: that is what layers get.
+- A theme for VS Code is read once, by its name, as CommandLayer makes a chooser for each level.
+- Seen as pictures from Hammerspoon: five layouts in Amber, Violet, Graphite and Dark Modern / Light Modern. In light Violet a matched letter on the highlight could not be seen, since `vivid` never marked one. Now a test asks for a contrast of 4 on the highlight in each theme of our own. Not tried: typing in the running app since the change.
+- Not done: the same words in KeyPanel. The owner said yes to that as a later step.

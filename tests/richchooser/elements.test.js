@@ -16,7 +16,7 @@ const HOME = { x: 0, y: 0 }
 /** The elements of one row that has a badge, in a look with some settings. */
 function rowWith(badge, more = {}, w = 680) {
     const LABEL = { text: "label", size: "labelSize" }
-    const look = resolve({ layers: ["rows"], width: w, row: { behind: [], slots: [{ lines: [[LABEL, { badge: "badge", gap: 6 }]] }] }, ...more }, "dark")
+    const look = resolve({ layout: { layers: ["rows"], width: w, row: { behind: [], slots: [{ lines: [[LABEL, { badge: "badge", gap: 6 }]] }] }, ...more }, theme: "Graphite" }, "dark")
     const state = { text: "", rows: [{ label: "ab", badge }], selected: 0, scroll: 0, hovered: -1, footer: null, title: "", hint: "", chips: [] }
     return compose({ geometry: measure(state, look), state, look, width, image: () => null }, (_, run) => run()).elements
 }
@@ -46,7 +46,7 @@ describe("a badge in a row", () => {
         // The label is 20 wide, then the gap of 6; the badge is 30 and twice 7.
         assert.deepEqual([box.frame.x - name.frame.x, box.frame.w, box.frame.h], [26, 44, 16])
         assert.equal(box.frame.y + 8, name.frame.y + name.frame.h / 2)
-        assert.deepEqual([box.action, box.strokeColor, text.textColor], ["stroke", resolve({}, "dark").colors.dim, resolve({}, "dark").colors.accent])
+        assert.deepEqual([box.action, box.strokeColor, text.textColor], ["stroke", "#97979D", "#4DAAFC"])
     })
     it("is left out when it is empty or does not fit", () => {
         const texts = (elements) => elements.filter((one) => one.type === "text").map((one) => one.text)
@@ -54,8 +54,8 @@ describe("a badge in a row", () => {
         assert.deepEqual(texts(rowWith("a badge that is too long", {}, 200)), ["ab"])
     })
     it("needs settings that make sense", () => {
-        assert.throws(() => resolve({ badge: { padding: -1 } }, "dark"), /"badge.padding"/)
-        assert.throws(() => resolve({ badge: { fill: 3 } }, "dark"), /"badge.fill".*or null/)
-        assert.throws(() => resolve({ keycap: { color: null } }, "dark"), /"keycap.color"/)
+        assert.throws(() => resolve({ layout: { badge: { padding: -1 } } }, "dark"), /"badge.padding"/)
+        assert.throws(() => resolve({ layout: { badge: { fill: 3 } } }, "dark"), /"badge.fill".*or null/)
+        assert.throws(() => resolve({ layout: { keycap: { color: null } } }, "dark"), /"keycap.color"/)
     })
 })

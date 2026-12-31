@@ -19,7 +19,7 @@ const FIELDS = {
 }
 
 /** @type {(name: string) => (message: string) => never} */
-const failIn = (name) => (message) => { throw new Error(`RichChooser: "${name}" of a look: ${message}`) }
+const failIn = (name) => (message) => { throw new Error(`RichChooser: "${name}" of a layout: ${message}`) }
 
 /** A size has to be a number, or the name of one in the look. */
 function checkSize(size, look, where, fail) {

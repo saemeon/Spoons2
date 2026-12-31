@@ -27,12 +27,12 @@ describe("the documentation", () => {
         assert.ok(options.length > 20)
         assert.deepEqual(missing([...options, ...Object.keys(spoon.create({}))]), [])
     })
-    it("names every look, layer, colour and setting", () => {
-        const looks = Object.keys(spoon.looks)
-        const all = looks.flatMap((name) => [resolve(name, "light"), resolve(name, "dark")])
+    it("names every layout, theme, layer, colour and setting", () => {
+        const [layouts, themes] = [Object.keys(spoon.layouts), Object.keys(spoon.ownThemes)]
+        const all = [...layouts.map((layout) => resolve({ layout }, "dark")), ...themes.map((theme) => resolve({ theme }, "light"))]
         const inner = ["keycap", "badge", "button", "footer", "menu"]
         const settings = Object.keys(all[0]).concat(inner.flatMap((name) => Object.keys(all[0][name])))
-        assert.deepEqual(missing([...new Set([...looks, ...Object.keys(spoon.layers), ...settings, ...all.flatMap(({ colors }) => Object.keys(colors))])]), [])
+        assert.deepEqual(missing([...new Set([...layouts, ...themes, ...Object.keys(spoon.layers), ...settings, ...all.flatMap(({ colors }) => Object.keys(colors))])]), [])
     })
     it("has examples that work: the short one, the launcher and the demo", () => {
         const example = comments[0].slice(comments[0].indexOf("@example") + "@example".length)
@@ -68,6 +68,6 @@ describe("the documentation", () => {
         const chooser = new Function("spoon", `${code}\nreturn chooser`)(spoon)
         chooser.show()
         const bars = world.canvas.elements.filter((one) => one.frame?.w === 3)
-        assert.deepEqual(bars.map((one) => one.fillColor), [resolve("standard", "dark").colors.accent])
+        assert.deepEqual(bars.map((one) => one.fillColor), [resolve({}, "dark").colors.accent])
     })
 })

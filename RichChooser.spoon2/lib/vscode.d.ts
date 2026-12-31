@@ -1,5 +1,5 @@
 declare const _exports: {
-    lookFromTheme: typeof lookFromTheme;
+    readTheme: typeof readTheme;
     themeNames: typeof themeNames;
     contrast: typeof contrast;
 };
@@ -12,16 +12,12 @@ declare function themeNames(files: any): {
     type: any;
 }[];
 /**
- * Makes a look from a theme.
- * @param {string | { dark: string, light: string }} theme The name of a theme or the path of its file; or two, for dark and light
- * @param {string | Record<string, any>} look What has the sizes and the parts
+ * Reads a theme, once. It has one set of colours, for dark and for light.
+ * @param {string} name The name of a theme, or the path of its file
  * @param {{ extensions: () => string[], read: (path: string) => string | null }} files
- * @returns {Record<string, any>}
+ * @returns {Record<string, any> | null} A theme as in themes.js, or null when there is none of that name
  */
-declare function lookFromTheme(theme: string | {
-    dark: string;
-    light: string;
-}, look: string | Record<string, any>, files: {
+declare function readTheme(name: string, files: {
     extensions: () => string[];
     read: (path: string) => string | null;
-}): Record<string, any>;
+}): Record<string, any> | null;

@@ -12,15 +12,17 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
                |-- drawing/                        the shared core, a copy: objects, elements, reports, icons
                `-- host/                           one file for each piece of Hammerspoon
          |->  lib/picture.js  the same model and layers, drawn as a picture
-         `->  lib/theme.js    makes a look from a theme for VS Code
+         `->  lib/looks.js    puts a layout (layouts.js) and a theme (themes.js, vscode.js) together: the look
 ```
 
 ## What each part may know
 | Part | Does | Must not |
 | --- | --- | --- |
 | `lib/picture.js`, with `lib/host/page.js` for the canvas | draw a panel as a picture without opening it | know a rule of its own: it uses the model and the layers of the chooser |
-| `lib/theme.js`, with `lib/host/themes.js` for the files | make a look from a theme for VS Code: find it, read it, choose colours that can be read | draw, or bring a theme along |
-| `lib/options.js`, `rows.js`, `looks.js`, `rowcheck.js`, `shortcut.js` | check options and rows, fill in a look, check what it says about rows, read the keys of a button | touch `hs` |
+| `lib/layouts.js` | sizes, and what the panel is made of | have a colour |
+| `lib/themes.js` | the colours of our own themes | have a size |
+| `lib/vscode.js`, with `lib/host/themes.js` for the files | make a theme from one for VS Code: find it, read it, choose colours that can be read | draw, or bring a theme along |
+| `lib/options.js`, `rows.js`, `looks.js`, `rowcheck.js`, `shortcut.js` | check options and rows, put a layout and a theme together to a look, check what the layout says about rows, read the keys of a button | touch `hs` |
 | `lib/model.js` | all rules about the highlight, scrolling and hovering | touch `hs`, draw |
 | `lib/menu.js` | the menu of actions, and the button that opens it | touch `hs`, draw |
 | `lib/geometry.js` | rectangles from a state and a look, and what is at a point | touch `hs`, draw |
@@ -41,12 +43,14 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | A symbol has the wrong colour or cannot be seen | `layers/marks.js` (which colour), `drawing/host/icons.js` (`tint`) |
 | The list jumps, or the highlighted row is out of sight | `model.js`, `geometry.js` (`reveal`) |
 | A rectangle has the wrong place or size | `geometry.js` (`measure`), then the look |
-| A colour, a size or an order is wrong | `looks.js` |
-| The highlighted row has the wrong text colours | `selectedText`, `selectedDim` and `selectedMatch` of the look; `onHighlight()` in `layers/rows.js` |
-| A look made from a theme has a wrong colour | `colorsFrom()` in `theme.js` |
-| A row has the wrong parts | `row` of the look in `looks.js` |
-| A key cap or a badge is drawn wrongly | `drawing/elements.js` (what it is made of), `drawing/objects.js` (how that is drawn), `looks.js` (`keycap`, `badge`) |
-| All rows of all looks are drawn wrongly, or a slot of the header, the footer or the field | `layers/slots.js` (where a slot goes), `layers/marks.js` (what is in it) |
+| A size or an order is wrong | `layouts.js` |
+| A colour is wrong | `themes.js` |
+| A layout gets the wrong theme, or a mistake in one is not named | `looks.js` |
+| The highlighted row has the wrong text colours | `selectedText`, `selectedDim` and `selectedMatch` of the theme; `onHighlight()` in `layers/rows.js` |
+| A theme for VS Code has a wrong colour | `colorsFrom()` in `vscode.js` |
+| A row has the wrong parts | `row` in `layouts.js` |
+| A key cap or a badge is drawn wrongly | `drawing/elements.js` (what it is made of), `drawing/objects.js` (how that is drawn), `layouts.js` (`keycap`, `badge`) |
+| All rows of all layouts are drawn wrongly, or a slot of the header, the footer or the field | `layers/slots.js` (where a slot goes), `layers/marks.js` (what is in it) |
 | A click on a button beside the field does nothing | `layers/field.js` (`OVERHANG`): the native field may lie over it |
 | One thing is drawn wrongly | its layer: `panel.js`, `field.js`, `list.js` or `footer.js` in `layers/` |
 | One thing is missing | the console: a layer or callback that failed is named there once |

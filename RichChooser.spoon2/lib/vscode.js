@@ -1,9 +1,7 @@
-// Makes a look from a theme for VS Code: finds it by its name, reads its file with those it includes, and
+// Makes a theme from one for VS Code: finds it by its name, reads its file with those it includes, and
 // takes the colours of the lists. Pure: it is given the functions that read files.
 
 "use strict"
-
-const { resolve } = require("./looks.js")
 
 // --- Colours. Those of a theme are #RGB, #RGBA, #RRGGBB or #RRGGBBAA.
 
@@ -28,8 +26,12 @@ const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(lig
 
 // Below this a text can hardly be read. Many themes have less than the 4.5 of WCAG on purpose.
 const READABLE = 3
-// The look whose colours are nearest to the defaults of VS Code.
-const DEFAULTS = "compact"
+// Near to the defaults of VS Code, for what a theme leaves open.
+/** @type {Record<string, Record<string, string>>} */
+const DEFAULTS = {
+    dark: { background: "#222226", text: "#CCCCCC", match: "#4DAAFC", selection: "#04395E", shadow: "#00000066" },
+    light: { background: "#F8F8F8", text: "#1D1D1F", match: "#0066BF", selection: "#D6EBFF", shadow: "#00000066" },
+}
 
 /** The first of the colours that can be read on the ground, or else the one that is read best. */
 function readable(colors, ground) {
@@ -92,16 +94,14 @@ function find(theme, files) {
     if (/\.jsonc?$/i.test(theme)) return { path: theme, type: undefined }
     const all = listThemes(files)
     // The last one: extensions of the person come after those of VS Code, and newer versions after older ones.
-    const found = all.findLast(({ names }) => names.some((name) => name.toLowerCase() === theme.toLowerCase()))
-    if (found) return found
-    throw new Error(`RichChooser: there is no theme "${theme}". Give the path of its file, or one of: ${themeNames(files).map(({ name }) => name).join(", ") || "none, since VS Code was not found"}`)
+    return all.findLast(({ names }) => names.some((name) => name.toLowerCase() === theme.toLowerCase()))
 }
 
-// --- The look
+// --- The colours
 
-/** The colours of a look, for the panel and for its menu. What the theme leaves open is mixed, or a default. */
+/** The colours for the panel and for its menu. What the theme leaves open is mixed, or a default. */
 function colorsFrom(theme, type) {
-    const rest = resolve(DEFAULTS, type).colors
+    const rest = DEFAULTS[type]
     const pick = (...names) => names.map((name) => theme[name]).find(Boolean)
     const background = over(pick("quickInput.background", "editorWidget.background", "editor.background") ?? rest.background, type === "light" ? "#FFFFFF" : "#000000")
     const text = over(pick("quickInput.foreground", "foreground", "editor.foreground") ?? rest.text, background)
@@ -118,7 +118,7 @@ function colorsFrom(theme, type) {
             selectedMatch: readable([pick("quickInputList.focusHighlightForeground", "list.focusHighlightForeground"), highlight, selectedText], seen),
         }
     }
-    const selection = pick("quickInputList.focusBackground", "list.activeSelectionBackground", "list.focusBackground") ?? long(rest.selection)
+    const selection = pick("quickInputList.focusBackground", "list.activeSelectionBackground", "list.focusBackground") ?? rest.selection
     const colors = {
         ...forGround(background, selection), text, dim, border,
         field: over(pick("input.background") ?? background, background),
@@ -131,33 +131,31 @@ function colorsFrom(theme, type) {
         scrollbar: pick("scrollbarSlider.background") ?? `${text}40`,
         shadow: rest.shadow,
     }
-    return { colors, menu: forGround(over(pick("menu.background") ?? background, background), selection), border: pick("menu.border") ?? border }
+    const menu = { ...forGround(over(pick("menu.background") ?? background, background), selection), border: pick("menu.border") ?? border }
+    return { colors, menu: { colors: menu } }
 }
+
+/** @type {WeakMap<object, Map<string, Record<string, any>>>} Each theme by its name, as it takes time to read the files */
+const known = new WeakMap()
 
 /**
- * Makes a look from a theme.
- * @param {string | { dark: string, light: string }} theme The name of a theme or the path of its file; or two, for dark and light
- * @param {string | Record<string, any>} look What has the sizes and the parts
+ * Reads a theme, once. It has one set of colours, for dark and for light.
+ * @param {string} name The name of a theme, or the path of its file
  * @param {{ extensions: () => string[], read: (path: string) => string | null }} files
- * @returns {Record<string, any>}
+ * @returns {Record<string, any> | null} A theme as in themes.js, or null when there is none of that name
  */
-function lookFromTheme(theme, look, files) {
-    /** @param {string} name */
-    const made = (name) => {
-        const { path, type } = find(name, files)
-        const { colors, type: said } = readColors(path, files.read)
-        const ground = colors["editor.background"]
-        const kind = type ?? (said === "light" || said === "dark" ? said : ground && light(ground) > 0.4 ? "light" : "dark")
-        const { colors: own, menu, border } = colorsFrom(colors, kind)
-        return { colors: own, menu: { ...menu, border } }
-    }
-    if (typeof theme === "string") {
-        const { colors, menu } = made(theme)
-        return { extends: look, colors, menu: { colors: menu } }
-    }
-    if (typeof theme?.dark !== "string" || typeof theme.light !== "string") throw new Error("RichChooser: a theme is a name or a path, or { dark, light } with one for each")
-    const [dark, bright] = [made(theme.dark), made(theme.light)]
-    return { extends: look, colors: { dark: dark.colors, light: bright.colors }, menu: { colors: { dark: dark.menu, light: bright.menu } } }
+function readTheme(name, files) {
+    const themes = known.get(files) ?? new Map()
+    known.set(files, themes)
+    if (themes.has(name)) return themes.get(name)
+    const found = find(name, files)
+    if (!found) return null
+    const { colors, type: said } = readColors(found.path, files.read)
+    const ground = colors["editor.background"]
+    const type = found.type ?? (said === "light" || said === "dark" ? said : ground && light(ground) > 0.4 ? "light" : "dark")
+    const theme = colorsFrom(colors, type)
+    themes.set(name, theme)
+    return theme
 }
 
-module.exports = { lookFromTheme, themeNames, contrast }
+module.exports = { readTheme, themeNames, contrast }

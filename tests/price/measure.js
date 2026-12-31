@@ -34,7 +34,7 @@ notice.replaceElements([
 ]).show()
 
 function prepare(variant) {
-    const look = resolve(variant.look, "dark")
+    const look = resolve(variant, "dark")
     const state = stateOf(variant)
     const stacked = geometry.stack(state.rows, look)
     const menu = variant.menu ? createMenu(look, ["Open", "Copy", "Move", "Delete"].map((label) => ({ label })), state.rows[0]) : null
