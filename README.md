@@ -31,7 +31,42 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
+| [KeyPanel](#keypanel) | 0.1.0 | A short list as tiles, each with a key that picks it. Its look is data. |
 | [RichChooser](#richchooser) | 0.2.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
+
+### KeyPanel
+
+A short, fixed list as tiles, each with a key that picks it. A look is data: sizes, colours,
+where things are in a tile, and the names of the layers that are drawn. The look `tiles` is a
+panel in the middle of the screen; `guide` shows small tiles along the lower edge, for the keys
+that can follow another key.
+
+It is a building block for a config or another Spoon. The app in front stays in front. While the
+panel is open it takes the letters, the digits, the arrows, return, backspace and escape. A click
+beside the panel closes it, which needs the Accessibility permission. For a list to search, use
+RichChooser.
+
+```js
+hs.spoons.use("KeyPanel", {
+    source: "saemeon/Spoons2",
+    fn: (spoon) => {
+        const panel = spoon.create({
+            title: "Open",
+            rows: [
+                { label: "Safari", key: "s", icon: { app: "com.apple.Safari" } },
+                { label: "Notes", key: "n", icon: { app: "com.apple.Notes" } },
+            ],
+            onPick: (row) => hs.application.launchOrFocus(row.icon.app),
+        })
+        hs.hotkey.bind(["cmd", "alt"], "o", () => panel.show())
+    },
+})
+
+// or, to see what it can do:
+hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("guide") })
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/KeyPanel.html) · [Source](KeyPanel.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### RichChooser
 

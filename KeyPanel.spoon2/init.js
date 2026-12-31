@@ -1,0 +1,109 @@
+/**
+ * A short, fixed list as tiles, each with a key that picks it. A look is data: sizes, colours,
+ * where things are in a tile, and the names of the layers that are drawn. The look `tiles` is a
+ * panel in the middle of the screen; `guide` shows small tiles along the lower edge, for the keys
+ * that can follow another key.
+ *
+ * It is a building block for a config or another Spoon. The app in front stays in front. While the
+ * panel is open it takes the letters, the digits, the arrows, return, backspace and escape. A click
+ * beside the panel closes it, which needs the Accessibility permission. For a list to search, use
+ * RichChooser.
+ *
+ * @example
+ * hs.spoons.use("KeyPanel", {
+ *     fn: (spoon) => {
+ *         const panel = spoon.create({
+ *             title: "Open",
+ *             rows: [
+ *                 { label: "Safari", key: "s", icon: { app: "com.apple.Safari" } },
+ *                 { label: "Notes", key: "n", icon: { app: "com.apple.Notes" } },
+ *             ],
+ *             onPick: (row) => hs.application.launchOrFocus(row.icon.app),
+ *         })
+ *         hs.hotkey.bind(["cmd", "alt"], "o", () => panel.show())
+ *     },
+ * })
+ *
+ * // or, to see what it can do:
+ * hs.spoons.use("KeyPanel", { fn: (spoon) => spoon.demo("guide") })
+ */
+
+const panelModule = require("./lib/panel.js")
+const { layers, onTiles } = require("./lib/layers/index.js")
+const { looks } = require("./lib/looks.js")
+
+module.exports = {
+    /**
+     * The looks, by name. Add your own; it can name another one in `extends`.
+     * @type {Record<string, any>}
+     */
+    looks,
+
+    /**
+     * The built-in layers, by name. A layer is a function that takes a context and returns the
+     * elements of an `hs.canvas`.
+     * @type {Record<string, Function>}
+     */
+    layers,
+
+    create, onTiles: tileLayer, demo, shutdown,
+}
+
+/**
+ * Makes a key panel. It is not shown yet.
+ *
+ * **A row** is `{ label, key, icon, description, enabled, stay, leads, repeat, id }`, or only a
+ * text. `label` is needed; fields of your own are handed back to you. `key` is a letter or a digit;
+ * without one, the row gets a free letter of its label. `icon` is an `HSImage`, `{ app: bundleID }`,
+ * `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`. A pick closes the panel, but not
+ * with `stay`, or with `leads` for a row that leads to others. `repeat` picks the row again while
+ * its key is held. `id` tells rows with the same label apart when `update()` keeps the highlighted
+ * one.
+ *
+ * **What it shows:**
+ * - `title`, `lines`, a list of texts above the tiles, and `rows`
+ * - `look`: the name of a look, or an object
+ * - `appearance`: `"light"` or `"dark"`, in place of that of macOS
+ * - `layers`: more layers, drawn on top
+ * - `delay`: the seconds until it is drawn. Its keys work at once
+ * - `screen()`: the `HSScreen` to open on
+ *
+ * **What it calls:** `onPick(row)`, `onBack()` for backspace, which closes the panel without it,
+ * and `onDismiss(reason)`, with `"escape"` or `"away"`.
+ *
+ * An unknown option throws. A callback or layer that throws later is named in the console, and the
+ * rest goes on.
+ * @param {Record<string, any>} options What it shows and what it calls
+ * @returns {ReturnType<typeof panelModule.create>} The panel: `show()`, `hide()`, `update({ title, lines, rows })`, `select(index)`, `selected` and `isVisible`
+ */
+function create(options) {
+    return panelModule.create(options)
+}
+
+/**
+ * Makes a layer that draws on some tiles, for the option `layers` or a look.
+ * @param {(row: any, index: number) => boolean} where Which rows
+ * @param {(tile: any, context: any) => any[]} draw Returns the canvas elements for one tile. `tile` has `row`, `index`, `key`, `frame`, `parts` and `selected`
+ * @returns {Function} The layer
+ */
+function tileLayer(where, draw) {
+    return onTiles(where, draw)
+}
+
+/**
+ * Opens a panel with made-up rows.
+ * @param {string | Record<string, any>} [look] A look or its name
+ * @param {Record<string, any>} [options] Options put over those of the demo
+ * @returns {ReturnType<typeof panelModule.create>} The panel
+ */
+function demo(look = "tiles", options = {}) {
+    const panel = create({ ...require("./lib/demo.js").optionsFor(() => panel), look, ...options })
+    return panel.show()
+}
+
+/**
+ * Closes the panel that is open. Called by Hammerspoon 2 when your config is reloaded or it quits.
+ */
+function shutdown() {
+    panelModule.closeAll()
+}
