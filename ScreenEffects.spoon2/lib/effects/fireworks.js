@@ -27,22 +27,21 @@ const END = 9.2
 // The seconds after a burst at which its sparks take a new direction. They are the same for all, so
 // that few changes are needed, and close at first, when the sparks are fast.
 const TURNS = [0.06, 0.14, 0.25, 0.4, 0.6, 0.85, 1.15, 1.5, 1.9, 2.4]
-const BENDS = 9       // of a tail
 
 /**
  * How the sparks of a kind look and fly. The tail is as long as the way of the last `trail` seconds,
- * and has no width for sparks that are only dots, as a shape reads better in them. `sink` is how
+ * drawn with so many `bends`, and has no width for sparks that are only dots, as a shape reads better in them. `sink` is how
  * fast a spark falls in the end, in heights of the screen a second. `wild` is how much sparks
  * differ, from 0 to 1. Without a `tint` they have the colours of the burst.
- * @type {Record<string, { tail: number, trail: number, head: number, sink: number, life: [number, number], wild: number, tint?: string, glitters?: boolean }>}
+ * @type {Record<string, { tail: number, trail: number, bends: number, head: number, sink: number, life: [number, number], wild: number, tint?: string, glitters?: boolean }>}
  */
 const STYLES = {
-    ball: { tail: 1.8, trail: 0.22, head: 5.5, sink: 0.13, life: [0.8, 1.9], wild: 1, glitters: true },
-    dots: { tail: 0, trail: 0, head: 8, sink: 0.05, life: [1.3, 1.9], wild: 0.12, glitters: true },
-    willow: { tail: 2, trail: 0.6, head: 3.5, sink: 0.17, life: [1.6, 2.4], wild: 0.8, tint: "#ffcf70" },
-    palm: { tail: 4.5, trail: 0.5, head: 8, sink: 0.2, life: [1.3, 2.1], wild: 0.9, tint: "#ffb454", glitters: true },
-    split: { tail: 2.5, trail: 0.2, head: 7, sink: 0.13, life: [FLIGHT, FLIGHT], wild: 0.9 },
-    small: { tail: 1.5, trail: 0.18, head: 4.5, sink: 0.1, life: [0.5, 1.4], wild: 1 },
+    ball: { tail: 1.8, trail: 0.22, bends: 3, head: 5.5, sink: 0.13, life: [0.8, 1.9], wild: 1, glitters: true },
+    dots: { tail: 0, trail: 0, bends: 0, head: 8, sink: 0.05, life: [1.3, 1.9], wild: 0.12, glitters: true },
+    willow: { tail: 2, trail: 0.6, bends: 8, head: 3.5, sink: 0.17, life: [1.6, 2.4], wild: 0.8, tint: "#ffcf70" },
+    palm: { tail: 4.5, trail: 0.5, bends: 8, head: 8, sink: 0.2, life: [1.3, 2.1], wild: 0.9, tint: "#ffb454", glitters: true },
+    split: { tail: 2.5, trail: 0.2, bends: 3, head: 7, sink: 0.13, life: [FLIGHT, FLIGHT], wild: 0.9 },
+    small: { tail: 1.5, trail: 0.18, bends: 2, head: 4.5, sink: 0.1, life: [0.5, 1.4], wild: 1 },
 }
 
 /**
@@ -192,7 +191,7 @@ function flash({ at, place, hex }, h) {
  * @param {() => number} random
  * @returns {Part[]}
  */
-function spark({ at }, { tail, trail, head, life }, way, tint, random) {
+function spark({ at }, { tail, trail, bends, head, life }, way, tint, random) {
     const end = between(random, life[0], life[1])
     // Until the first turn at which it is out
     const turns = TURNS.slice(0, TURNS.findIndex((seconds) => seconds >= end) + 1)
@@ -208,7 +207,7 @@ function spark({ at }, { tail, trail, head, life }, way, tint, random) {
         fillColor: color(seconds < 0.2 ? "#ffffff" : tint, light(seconds)),
     })
     const line = (seconds) => ({
-        coordinates: many(BENDS + 1, (index) => way(Math.max(0, seconds - trail * index / BENDS))),
+        coordinates: many(bends + 1, (index) => way(Math.max(0, seconds - trail * index / bends))),
         strokeColor: color(tint, 0.8 * light(seconds)),
     })
     const parts = [{ element: { type: "oval", action: "fill", ...ball(0), fillColor: color("#ffffff", 0) }, steps: steps(ball) }]
