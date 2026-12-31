@@ -31,9 +31,6 @@ declare function plugin(cl: any, create: (options: object) => any): {
             description: string;
         };
     };
-    configurationDefaults: {
-        "plex.enabled": boolean;
-    };
     context: {
         [x: string]: () => boolean;
     };

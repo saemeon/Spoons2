@@ -103,7 +103,7 @@ const arr = ({ name, displayName, finds, things, symbol, port, website }) => (cl
         name, displayName,
         description: `Searches ${displayName} for a ${finds} and says whether it is there already, and shows what is downloading, what comes next and what is missing. You add a ${finds} in ${displayName} itself. It needs the address of your ${displayName} and its API key.`,
         links: { [displayName]: website },
-        configuration, configurationDefaults: { [`${name}.enabled`]: false },
+        configuration,
         commands: [
             {
                 id: `${name}.search`, title: "Search for ${query}", category: displayName, icon: { symbol }, when: `${name}Address`,

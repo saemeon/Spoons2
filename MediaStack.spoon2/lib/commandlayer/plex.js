@@ -51,7 +51,7 @@ function plugin(cl, create) {
         name: "plex", displayName: "Plex",
         description: "Finds a series or film on your Plex server and opens it in the browser, a series at its next episode. It also shows what is playing. It needs the address of your server and a token.",
         links: { Plex: "https://www.plex.tv", token: "https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/" },
-        configuration, configurationDefaults: { "plex.enabled": false }, context,
+        configuration, context,
         commands: [
             {
                 id: "plex.watch", title: "Watch ${query}", category: "Plex", icon: { symbol: "play.rectangle" }, prefix: "watch ", when: "plexAddress",

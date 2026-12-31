@@ -346,3 +346,7 @@ No Spoon covers it; the nearest is TorrentToQbit (manos/Spoons, Hammerspoon 1), 
 ## [2026-12-31] done | MediaStack 0.1.0
 Tested against made-up servers, the requests with the real curl against a server on this Mac, and the four plugins in Command Layer's own kernel (its checkout at 49eedf5). Not tried: in Hammerspoon, the dialog for a key, and any real server.
 Changed from the plugins: `watch ` shows the typed title in its row (it read `Watch ${title}`), `radarr ` and `sonarr ` show results instead of only opening the search in the browser, and a key is asked for in a dialog instead of the terminal.
+
+## [2026-12-31] decision | The launcher plugins of MediaStack are on at first
+Who loads the Spoon wants its plugins, so they no longer switch themselves off. Commands need an address before they show, and nothing is asked of a server without one. `<name>.enabled` still switches one off. Raised by the Command Layer session, decided here; the owner has not been asked.
+Tried in a copy of Command Layer 0.117.0 (e1bf5f9) without its own four plugins, through its `withPlugin()`: all four load without a problem, with made-up servers.

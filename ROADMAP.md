@@ -214,7 +214,8 @@ done when: each service was tried on the owner's own server, with the owner's ye
 - [ ] Plex: a title, its next episode, what is playing
 - [ ] qBittorrent: the list, and one pause and one resume
 - [ ] Radarr and Sonarr: the search, the downloads, what comes, what is missing, the version
-- [ ] Command Layer takes a list in `commandLayer`
+- [x] Command Layer takes a list in `commandLayer` (its 0.117.0)
+- [ ] Command Layer drops its plugins plex, qbittorrent, radarr and sonarr
 
 #### MediaStack changes something
 done when: each of these asks first and works on a real server

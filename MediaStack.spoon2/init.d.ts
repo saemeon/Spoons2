@@ -97,8 +97,8 @@
 declare const _exports: {
     /**
      * The plugins for the launcher Command Layer: `plex`, `qbittorrent`, `radarr` and `sonarr`. Each is
-     * loaded for itself, and is off until you switch it on in the launcher. The launcher calls them by
-     * itself. Nothing else uses them.
+     * loaded for itself and has its own switch in the launcher. The commands of one show once it has an
+     * address. The launcher calls them by itself, from its version 0.117.0. Nothing else uses them.
      * @type {((cl: any) => any)[]}
      */
     commandLayer: ((cl: any) => any)[];

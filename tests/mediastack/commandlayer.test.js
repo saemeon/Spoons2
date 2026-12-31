@@ -49,10 +49,12 @@ const rows = (each) => each.entries().map((entry) => [each.label(entry), each.va
 const isShown = (one) => !one.when || one.when()
 
 describe("the plugins for Command Layer", () => {
-    it("are four, each off at first, and ask nothing until they are used", async () => {
+    it("are four, and ask nothing until they are used", async () => {
         await settle()
         assert.deepEqual(Object.keys(plugins), ["plex", "qbittorrent", "radarr", "sonarr"])
-        for (const [name, plugin] of Object.entries(plugins)) assert.equal(plugin.configurationDefaults[`${name}.enabled`], false)
+        for (const [name, plugin] of Object.entries(plugins)) assert.equal(plugin.context[`${name}Address`](), true)
+        settings = {}
+        for (const [name, plugin] of Object.entries(plugins)) assert.equal(plugin.context[`${name}Address`](), false)
         assert.equal(world.tasks.length, 0)
     })
     it("say what to do without an address or a key", async () => {

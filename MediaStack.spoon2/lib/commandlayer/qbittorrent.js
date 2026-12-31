@@ -62,7 +62,7 @@ function plugin(cl, create) {
         name: "qbittorrent", displayName: "qBittorrent",
         description: "Lists the torrents of qBittorrent with progress and speed. Pick one to pause or resume it. Needs its web interface (version 5), and an API key if that asks for a sign-in.",
         links: { qBittorrent: "https://www.qbittorrent.org" },
-        configuration, configurationDefaults: { "qbittorrent.enabled": false }, context,
+        configuration, context,
         commands: [
             { id: "qbittorrent.open", title: "Open the Web Interface", category: "qBittorrent", icon: { symbol: "globe" }, when: "qbittorrentAddress", run: () => open(address()) },
             {
