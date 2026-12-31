@@ -1,0 +1,7 @@
+{
+    "name": "AutoQuit",
+    "author": "Simon Niederberger",
+    "version": "0.1.0",
+    "description": "Quits the apps you name when you have not used them for some minutes.",
+    "minimumHSVersion": "2.0.1"
+}

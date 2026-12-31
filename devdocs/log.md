@@ -512,3 +512,40 @@ Twelve paper dances on the MacBook's screen, with a 20 ms timer and the system's
 - Control: a plain `hs.chooser` with one row, opened five times with nothing playing and five times in a paper dance. Each opening held Hammerspoon up: 35 to 49 ms alone (mean 40), 42 to 58 ms in the dance (mean 50). Between the openings there was no delay over 30 ms alone, and none over 41 ms in the dance. So opening a text field is a cause of its own, and the dance adds about 10 ms. The longer delays, up to 255 ms, were not reproduced with the plain chooser.
 - Not the cause: garbage collection (6 to 9 ms when forced) and the time of the run (delays came from 3 to 22 s). Four `node` processes at 100 % ran in good and bad dances alike.
 The three runs of 0.10.0 fit: all six delays over 50 ms of the first two fall within about 0.2 s of a text field opening or being used, and in the third, with none over 50 ms, no field opened.
+
+## [2026-12-31] done | ScreenText 0.1.0
+Draws an area with macOS's `screencapture`, reads it with `hs.ocr`, and copies the text or gives it back.
+- Hammerspoon has no call for QR codes and barcodes. macOS's Vision does it from `osascript` in a few lines, in about 0.2 seconds for each area.
+- In an area a code wins over the text: near a barcode the text had the same number with a wrong letter behind it. The whole screen and files give the text only, since a code somewhere on them would hide all of it.
+- A complaint of `screencapture` counts only when there is no picture, and silence without a picture is Escape.
+- Not asked by the Spoon: the permission. It names the page in Hammerspoon's settings.
+- Found on the way: `hugoh/TextCapture.spoon2` of 2026-12-30 copies the text of an area too. The question is in ROADMAP.md.
+Tried with pictures made for it: the codes by the Spoon's own code, the text by the same Vision calls in Swift. Not tried: Hammerspoon and the real screen.
+
+## [2026-12-31] decision | A Spoon of our own for timers
+Looked at first; nothing was copied.
+- `hs_countdown-gt` for Hammerspoon 2 (dmgerman/hammer2spoons, MIT): one countdown at a time, in whole minutes, without a name, lost at a reload, and it needs two more Spoons. Good: it keeps the end time, and reads a time of day where a time that has passed means tomorrow. Both are here too.
+- Cherry and CountDown for Hammerspoon 1 (MIT): one countdown each. Cherry counts seconds down, so sleep makes it late.
+- Raycast's Timers (MIT): several with names, a list, the menu bar, "stop the one that ends next". That is the model for the list and for the actions `pause` and `stop`. Left out: stopwatches, presets, a sound that repeats.
+- Raycast's Pomodoro: the lengths, and the long break after some rounds. Left out: statistics, pictures, quotes, Do Not Disturb.
+- A Pomodoro module in the dotfiles of sugarshin: a break begins by itself and the next work waits. Taken over as an idea.
+
+## [2026-12-31] done | Timers 0.1.0
+Timers with names, several at once, Pomodoro rounds, the menu bar, actions for hotkeys, and a plugin for Command Layer with the prefix `timer `. 33 tests with a made-up clock; each failed on at least one of 63 deliberate faults, and each fault made a test fail. The plugin ran in the kernel of Command Layer 0.120.0 against its fake host. Not seen on the screen or heard.
+
+## [2026-12-31] done | KeyboardLock 0.1.0
+No Spoon for Hammerspoon 2 did this: awesome-hs2, the topic `hammerspoon2-spoon` and a search of the code found two private modules, both without a timer. Why it always unlocks is in `devdocs/keyboardlock.md`.
+- It does not lock while Secure Input is on, and unlocks when it comes on: the keys would go on to the app.
+- It unlocks at sleep and when the screen is locked, since nobody sees the message then.
+- A second call does not make the lock longer, so the limit of 120 seconds holds.
+- 34 tests; 45 broken versions of the code each failed at least one of them. Nothing was tried in Hammerspoon.
+
+## [2026-12-31] done | AutoQuit 0.1.0 quits named apps that were not used for a while
+One file, `AutoQuit.spoon2/init.js`: four events of `hs.application` keep the time at which each named app left the front, and one timer waits for the first whose minutes are over.
+- Looked at before: [AutoCloseApps](https://github.com/hugoh/AutoCloseApps.spoon2) 1.0.0 quits only apps without a window (or music players that are silent), needs Accessibility for that, looks every 10 minutes, counts the time in which the Mac sleeps, asks again at each look, and has no pause and no actions.
+- "Is asked once" holds over a pause, but not over a reload of the config: the minutes start again then, and the app is asked once more.
+- An app that keeps the Mac awake counts as used at the time it is looked at. So it is not quit in the minute in which the music stops, and nothing is polled.
+- After a pause all minutes start again. Else every app would go at the moment the pause ends.
+- A name that is wrong throws at `start()`; one that is only not installed is named in the console.
+- No `commandLayer`: `bindings` and `showMessage` are enough. `apps` is not a simple property, so it stays in `init.js`.
+Not tried in Hammerspoon.

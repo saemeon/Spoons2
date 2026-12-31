@@ -1,0 +1,7 @@
+{
+    "name": "Timers",
+    "author": "Simon Niederberger",
+    "version": "0.1.0",
+    "description": "Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar.",
+    "minimumHSVersion": "2.0.1"
+}

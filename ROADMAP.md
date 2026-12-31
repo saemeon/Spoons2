@@ -7,6 +7,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of CanvasElements](#first-version-of-canvaselements) (owner)
 - [ ] [First version of VoiceInput](#first-version-of-voiceinput) (owner)
 - [ ] [First version of ScreenEffects](#first-version-of-screeneffects) (owner)
+
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
 - [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
@@ -15,6 +16,11 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
 - [ ] [First version of MediaStack](#first-version-of-mediastack) (owner)
 - [ ] [MediaStack changes something](#mediastack-changes-something)
+- [ ] [First version of ScreenText](#first-version-of-screentext) (owner)
+- [ ] [First version of Timers](#first-version-of-timers) (owner)
+- [ ] [First version of KeyboardLock](#first-version-of-keyboardlock) (owner)
+- [ ] [First version of AutoQuit](#first-version-of-autoquit) (owner)
+
 ## Review
 ## Ideas
 - A detail pane.
@@ -232,3 +238,55 @@ done when: each of these asks first and works on a real server
 - [ ] search now for a missing film, episode or season
 - [ ] remove a download from the queue, with or without blocking the release
 - [ ] add a magnet link to qBittorrent
+
+### ScreenText
+
+#### First version of ScreenText
+done when: the owner has copied text from the screen and says what to change (owner)
+- [x] read an area, the screen or a file; copy an area; QR codes and barcodes
+- [ ] in the app: draw an area, a window with Space, Escape, the hotkey pressed twice
+- [ ] in the app: the message without the permission, and a reload while an area is drawn leaves no picture
+- [ ] in the app: `readScreen()`, also on a second screen to the left of the first or above it
+- Q: Does ScreenText stay beside `hugoh/TextCapture.spoon2`?
+  - why: that Spoon, published on 2026-12-30, also copies the text of an area; it does not give the text back, and reads no whole screen, no file and no codes
+  - options: keep ScreenText | use TextCapture and drop ScreenText | propose the missing parts there
+  - proposed: keep ScreenText
+
+### Timers
+
+#### First version of Timers
+done when: the owner has used it for a day and says what to change (owner)
+- [x] timers, Pomodoro, menu bar, actions, the list in Command Layer, tests with a made-up clock
+- [ ] the notification and the sound at the end, also during a Focus
+- [ ] the menu bar item: its icon, its width while it counts, its menu, and its place after a reload
+- [ ] the dialog of Start Timer… opens in front and takes the keyboard
+- [ ] a timer that runs while the Mac sleeps, and one over a reload
+- [ ] the prefix `timer ` in Command Layer
+- Q: Does `1:30` mean a minute and a half?
+  - why: the time left is shown in the same way, but some people mean an hour and a half
+  - options: 1 min 30 s | 1 h 30 min
+  - proposed: 1 min 30 s, as it is now
+- Q: Does the work after a break wait until you resume it?
+  - why: otherwise it runs, and sounds, while nobody is there
+  - options: it waits | it begins by itself | a setting
+  - proposed: it waits, as it is now
+
+### KeyboardLock
+
+#### First version of KeyboardLock
+done when: the owner has cleaned a keyboard with it and says what to change (owner)
+- [x] the lock, its message, each way to unlock, and tests with a made-up clock and event tap
+- [ ] try in the app, in this order: a click on the message, 5 seconds, a reload, the shortcut held down, a password field, sleep
+- [ ] which keys get through: media, brightness, Mission Control, Spotlight, dictation, Caps Lock, the globe key
+- [ ] how the message looks on the screen
+
+### AutoQuit
+
+#### First version of AutoQuit
+done when: the owner has used it for a day and says what to change (owner)
+- [x] named apps with their minutes, the safety rules, a pause, a message, and actions for a launcher
+- [ ] an app that is not used is quit, with `apps: { "com.apple.Dictionary": 1 }`
+- [ ] an app with unsaved work shows its question once, stays open, and is not asked again until it was used
+- [ ] the minutes stand still while the Mac sleeps
+- [ ] a player that keeps the Mac awake is left alone
+- [ ] `toggle`, `pauseHour` and `showMessage` in Command Layer
