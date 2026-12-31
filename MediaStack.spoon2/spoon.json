@@ -1,7 +1,7 @@
 {
     "name": "MediaStack",
     "author": "Simon Niederberger",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next.",
     "minimumHSVersion": "2.0.1"
 }

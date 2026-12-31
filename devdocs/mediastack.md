@@ -11,6 +11,7 @@ One client for Plex, qBittorrent, Radarr and Sonarr, and four plugins for the la
 | `lib/arr.js` | What Radarr and Sonarr share; `lib/radarr.js` and `lib/sonarr.js` say how a film and an episode are read |
 | `lib/host/http.js` | A request with curl |
 | `lib/host/secrets.js` | The Keychain, and the dialog for a key |
+| `lib/host/remembered.js` | The last answers of a question, in `hs.userdefaults`. Never a key |
 | `lib/commandlayer/` | The plugins; only this folder knows the launcher |
 
 ## Add a service

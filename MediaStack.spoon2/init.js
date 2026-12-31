@@ -4,8 +4,8 @@
  * [Sonarr](https://sonarr.tv) know, wait for and miss.
  *
  * It is a building block for a config or another Spoon. It shows nothing but the question for a key,
- * takes no keys of the keyboard and asks a server only when you call it. The one thing it changes on
- * a server is a torrent that you pause or resume. For the launcher
+ * takes no keys of the keyboard and asks a server only when you call it. It changes something on
+ * a server only with `pause`, `resume` and `add`. For the launcher
  * [Command Layer](https://github.com/saemeon/CommandLayer.spoon2) it brings four plugins.
  *
  * Give the address of the services you have; the others are off. Then call `askKey()` once for each
@@ -57,7 +57,9 @@
  *
  * | Method | What it gives |
  * | --- | --- |
- * | `search(text)` | Titles with that name, `[{ title, year, imdbId, inLibrary, page }]`, for Radarr also `hasFile`. For a new title, `page` is where you can add it |
+ * | `search(text)` | Titles with that name, `[{ id, title, year, imdbId, inLibrary, page }]`, for Radarr also `hasFile`. For a new title, `page` is where you can add it |
+ * | `choices()` | What `add` can take: `{ qualities: [{ id, name }], folders: [{ path, free }], episodes }`. `free` is in bytes, `episodes` is empty for Radarr |
+ * | `add(title, options)` | Adds a title of `search`, and gives `{ title, page }`. The options are `quality` (an `id`), `folder` (a `path`), `searchNow`, which begins a download, and for Sonarr `episodes`: `all`, `future`, `firstSeason` or `lastSeason` |
  * | `queue()` | What is downloading, `[{ id, title, detail, progress, secondsLeft, state, problem, page }]`. A whole season is one entry. `problem` says why it is stuck, or `""` |
  * | `upcoming(days)` | What comes out from today on, for 60 days in Radarr and 14 in Sonarr: `[{ id, title, detail, date, release, state, page }]` |
  * | `missing(limit)` | What is out and wanted but not there, in the same form, the newest first |

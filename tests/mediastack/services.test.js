@@ -130,8 +130,8 @@ describe("qbittorrent", () => {
 describe("radarr", () => {
     it("says which films are there", async () => {
         assert.deepEqual(await media.radarr.search("long pier"), [
-            { title: "The Long Pier", year: 2010, imdbId: "tt0000111", inLibrary: true, hasFile: true, page: `${ADDRESS.radarr}/movie/111` },
-            { title: "The Longer Pier", year: null, imdbId: "", inLibrary: false, hasFile: false, page: `${ADDRESS.radarr}/add/new?term=tmdb%3A222` },
+            { id: 111, title: "The Long Pier", year: 2010, imdbId: "tt0000111", inLibrary: true, hasFile: true, page: `${ADDRESS.radarr}/movie/111` },
+            { id: 222, title: "The Longer Pier", year: null, imdbId: "", inLibrary: false, hasFile: false, page: `${ADDRESS.radarr}/add/new?term=tmdb%3A222` },
         ])
         assert.equal(world.paths()[0], "/api/v3/movie/lookup?term=long%20pier")
     })
@@ -154,6 +154,45 @@ describe("radarr", () => {
     })
     it("gives its version and problems", async () => {
         assert.deepEqual(await media.radarr.status(), { version: "7.0.0", problems: [{ level: "warning", message: "An indexer is down" }] })
+    })
+})
+
+describe("adding a title", () => {
+    const choice = { quality: 4, folder: "/media/a" }
+    it("knows what can be chosen, without a folder that is gone", async () => {
+        const folders = [{ path: "/media/a", free: 2.5e12 }, { path: "/media/b", free: null }]
+        const qualities = [{ id: 1, name: "Any" }, { id: 4, name: "HD" }]
+        assert.deepEqual(await media.radarr.choices(), { qualities, folders, episodes: [] })
+        assert.deepEqual((await media.sonarr.choices()).episodes, ["all", "future", "firstSeason", "lastSeason"])
+    })
+    it("adds a film, and searches only when asked to", async () => {
+        const [, film] = await media.radarr.search("pier")
+        assert.deepEqual(await media.radarr.add(film, choice), { title: "The Longer Pier", page: `${ADDRESS.radarr}/movie/222` })
+        await media.radarr.add(film, { ...choice, searchNow: true })
+        const body = { title: "The Longer Pier", qualityProfileId: 4, rootFolderPath: "/media/a", monitored: true, tmdbId: 222, minimumAvailability: "released", addOptions: { searchForMovie: false } }
+        assert.deepEqual(world.calls.slice(1).map(({ path, json }) => [path, json]), [["/api/v3/movie", body], ["/api/v3/movie", { ...body, addOptions: { searchForMovie: true } }]])
+    })
+    it("adds a series with the episodes that are wanted", async () => {
+        const [, boats] = await media.sonarr.search("boats")
+        assert.equal((await media.sonarr.add(boats, { ...choice, episodes: "future" })).page, `${ADDRESS.sonarr}/series/paper-boats`)
+        assert.deepEqual(world.calls[1].json, { title: "Paper Boats", qualityProfileId: 4, rootFolderPath: "/media/a", monitored: true, tvdbId: 666, seasonFolder: true, addOptions: { monitor: "future", searchForMissingEpisodes: false } })
+    })
+    it("sends nothing when something is missing or unknown", async () => {
+        const title = { id: 5, title: "x" }
+        await assert.rejects(media.radarr.add({ id: 0, title: "x" }, choice), /a title of the search is needed/)
+        await assert.rejects(media.radarr.add(title, { quality: 4 }), /a quality and a folder are needed/)
+        await assert.rejects(media.sonarr.add(title, { ...choice, episodes: "some" }), /no choice "some"/)
+        assert.equal(world.calls.length, 0)
+    })
+    it("gives the server's reason, more time, and a warning after silence", async () => {
+        const server = world.servers[ADDRESS.radarr]
+        Object.assign(server, { status: 400, body: JSON.stringify([{ propertyName: "TmdbId", errorMessage: "This movie has already been added" }]) })
+        await assert.rejects(media.radarr.add({ id: 5, title: "x" }, choice), fails("failed", "Radarr: This movie has already been added"))
+        server.body = "<html>"
+        await assert.rejects(media.radarr.add({ id: 5, title: "x" }, choice), fails("failed", "Radarr answered with the error 400"))
+        server.isDown = true
+        await assert.rejects(media.radarr.add({ id: 5, title: "x" }, choice), fails("silent", `No answer from Radarr at ${ADDRESS.radarr}. Look in Radarr whether “x” is there before you add it again`))
+        assert.match(world.tasks.at(-1).input, /max-time = "30"/)
     })
 })
 

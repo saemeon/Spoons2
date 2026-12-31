@@ -388,3 +388,13 @@ On the MacBook's screen, longest delay: zoo 45 ms, elephants 39 ms, penguins 48 
 
 ## [2026-12-31] finding | Effects stutter while something else in Hammerspoon is busy
 Some runs had delays of 100 to 500 ms for a few seconds, also at the end of the confetti, when hardly anything is left to draw. Without an effect there was none in 75 seconds. In the one run that was compared with the system's log, they began in the second in which a text field became active in Hammerspoon, as when a launcher opens. The RichChooser session then said that its test on screen had run at the same time as the effects. So that test is the likely cause; the times of the two were not compared. Compare the log (`log show`, process `Hammerspoon 2`) before blaming an effect.
+
+## [2026-12-31] done | MediaStack 0.2.0 adds titles to Radarr and Sonarr
+Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and `add(title, options)`, and in the launcher a pick of a new title asks for quality, folder and "search now" in one form. The last answers come first the next time, since the launcher's form cannot preselect.
+- Added to the agreed question: which episodes of a series (all, future, first or newest season). Without it "search now" fetches every season.
+- "Search now" is off until it was chosen once.
+- An added title is monitored. A film counts as available from its release on, not in cinemas. A series has season folders and the type "standard"; anime and daily series are changed in Sonarr.
+- Read in the source of both: they fetch the details of a title themselves, so its number, name, quality and folder are enough, and they answer 400 with a list of errors when they turn one down. That its text is in `errorMessage` was not seen in the source; without it the message has the error number only.
+- An added title can take long, so it has 30 seconds. After silence the message says to look before adding again.
+Tried in a copy of Command Layer 0.119.0, with its form and without. Not tried: Hammerspoon and a real server.
+||||||| 3290558
