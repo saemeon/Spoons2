@@ -49,7 +49,7 @@ function isSeen({ type, fillColor, strokeColor, fillGradientColors, frame, coord
 }
 
 describe("each trick", () => {
-    const options = { glass: {}, "glass of paper": { style: "paper" }, "spider corner": {}, "spider screen": { type: "screen" }, insects: {}, termites: {}, mower: {}, toasters: {}, balloons: {}, hearts: {}, spotlight: {}, lasers: {}, blizzard: {}, "blizzard on windows": { windows: () => WINDOWS }, beer: {}, cat: {}, rooftops: {}, "rooftops on windows": { windows: () => WINDOWS } }
+    const options = { glass: {}, "glass of paper": { style: "paper" }, "spider corner": {}, "spider screen": { type: "screen" }, insects: {}, termites: {}, mower: {}, toasters: {}, balloons: {}, hearts: {}, fruit: {}, spotlight: {}, lasers: {}, blizzard: {}, "blizzard on windows": { windows: () => WINDOWS }, beer: {}, cat: {}, rooftops: {}, "rooftops on windows": { windows: () => WINDOWS } }
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: shows nothing at first, something later, and leaves nothing`, () => {
             for (let seed = 1; seed <= 4; seed++) {
@@ -205,6 +205,56 @@ describe("toasters and balloons", () => {
         const calm = cast("balloons")
         run(calm, undefined, () => ({ x: calm.actors[0].position.x + 90, y: calm.actors[0].position.y }))
         assert.equal(calm.actors[0].left, Infinity)
+    })
+})
+
+describe("fruit", () => {
+    /** Throws the fruit of a seed, and moves the mouse to and fro on the way of the first one, always as high, with a speed. */
+    const swipe = (seed, speed) => {
+        const one = cast("fruit", seed)
+        const first = one.actors[0]
+        // Where it is on its way up at 700: it has to rise by 510, and is slower by 900 each second.
+        const { x: aside, y: up } = first.velocity
+        const middle = first.position.x + aside * (-up - Math.sqrt(up * up - 2 * 900 * 510)) / 900
+        const seen = []
+        run(one, () => { if (first.halves && !seen.length) seen.push({ halves: first.halves.map((half) => ({ ...half })) }) },
+            (now) => ({ x: middle + ((Math.round(now / TICK) % 2) - 0.5) * speed * TICK, y: 700 }))
+        return { first, seen: seen[0] }
+    }
+    it("is cut by a quick move, into halves that fly apart on both sides of the blade", () => {
+        for (const seed of [1, 2, 3]) {
+            const { first, seen } = swipe(seed, 3000)
+            assert.ok(seen, `seed ${seed} was not cut`)
+            const [below, above] = seen.halves
+            // The mouse goes level, so they part up and down: 170 each way.
+            near(Math.abs(below.dy - above.dy), 340)
+            near(below.dx, above.dx)
+            assert.ok(first.isGone())
+        }
+    })
+    it("is not cut by a slow move, nor by a mouse that rests or has just come", () => {
+        // At least 28 in a tick of 1 / 15, which is 420 a second
+        for (const [speed, isCut] of [[0, false], [410, false], [430, true]]) assert.equal(Boolean(swipe(1, speed).seen), isCut, `${speed}`)
+    })
+    it("is not cut by a quick move that misses it", () => {
+        // No middle gets higher than 220, and the largest is 64 * 1.35 = 86 around it.
+        const one = cast("fruit", 2)
+        run(one, undefined, (now) => ({ x: Math.round(now / TICK) % 2 * 1500, y: 100 }))
+        assert.ok(one.actors.slice(0, -1).every(({ halves }) => halves === null))
+    })
+    it("goes up into the screen, and comes down again on it", () => {
+        for (const seed of [1, 2, 3, 4]) {
+            const one = cast("fruit", seed)
+            const all = one.actors.slice(0, -1)
+            assert.ok(all.length >= 9 && all.length <= 36)
+            const highest = all.map(() => Infinity)
+            run(one, () => all.forEach((each, index) => {
+                highest[index] = Math.min(highest[index], each.position.y)
+                assert.ok(each.isGone() || each.position.x > 0 && each.position.x < SCREEN.w)
+            }))
+            // Its middle rises by 0.55 to 0.9 of 1100, from 110 under the edge.
+            for (const y of highest) assert.ok(y >= 1210 - 990 - 1 && y <= 1210 - 605 + 3, `${y}`)
+        }
     })
 })
 

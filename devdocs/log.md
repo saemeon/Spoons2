@@ -693,3 +693,8 @@ Asked by the owner. The examples and the statements were run against the stand-i
 
 ## [2026-12-31] finding | Timers and KeyboardLock work in the app
 Owner: "timers and keyboardlock works". Which parts were tried was not said, so the single tries stay open in ROADMAP.md.
+
+## [2026-12-31] done | Fruit to slice in ScreenEffects, 0.20.0
+The owner saw the fourteen tricks of 0.19.0 on screen: they look good, and the balloons called for a Fruit Ninja. `fruit` throws fruit up, and a quick move of the mouse through one cuts it along that move. It needs no click, so clicks still go to what is below. The mouse is read 15 times a second, so the way between two places counts, not the places.
+
+Checked: 645 tests of ScreenEffects; 5 of 6 faults put in on purpose were found, and the last only changes how the drops shrink. Three runs on the MacBook's screen: longest delays 72, 37 and 50 ms. Only the first had any over 50 ms: three in a row, near the end.

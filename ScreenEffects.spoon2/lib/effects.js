@@ -48,6 +48,7 @@ const effects = {
     rocket: require("./effects/rocket.js"),
     balloons: require("./effects/balloons.js"),
     hearts: fixed(require("./effects/hearts.js")),
+    fruit: require("./effects/fruit.js"),
     blizzard: fixed(require("./effects/blizzard.js")),
     cat: require("./effects/cat.js"),
     rooftops: require("./effects/rooftops.js"),

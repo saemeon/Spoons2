@@ -182,7 +182,9 @@ done when: the owner has seen each one and says what to change (owner)
 - [x] glass that breaks, a spider with its web, insects, termites that eat holes, a mower, toasters, balloons, hearts, a spotlight, lasers, snow that piles up, beer that fills the screen, a cat that runs after the mouse, animals on the windows
 - [x] effects at times of the day (`clock`) and from a link (`links`), both off at first
 - [x] the documentation has a table of all effects with their options, and the README a picture
-- [ ] each of them seen and right (owner)
+- [x] each of them seen and right (owner)
+- [x] fruit that a quick move of the mouse cuts
+- [ ] the fruit: seen and right (owner)
 
 #### A disco that dances to the beat
 done when: the owner has seen dancers and lights in the beat of a song and says what to change (owner)

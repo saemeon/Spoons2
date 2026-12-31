@@ -11,11 +11,11 @@
  * - **Music:** a disco, a concert and dancers, who can move to the beat of the song that is playing
  * - **People:** passers-by, runners, a protest with your slogans, and someone who mows the lawn
  * - **Nonsense:** a stone that breaks the screen, termites that eat it, beer that fills it, flying toasters, a
- *   rocket, lasers, and a spotlight that follows the mouse
+ *   rocket, lasers, a spotlight that follows the mouse, and fruit that you slice with it
  *
  * An effect plays on a hotkey, from a launcher or from your code. Several can play at once, a scene
  * plays some of them at their times, and `start()` plays them at times of the day or when a link is opened.
- * The documentation has a table of all 36 effects with their options.
+ * The documentation has a table of all 37 effects with their options.
  *
  * ### The effects and their options
  *
@@ -27,6 +27,7 @@
  * | `fireworks` | ten rockets burst over a dark sky | |
  * | `balloons` | balloons rise, and one that the mouse touches bursts | |
  * | `hearts` | hearts rise and beat | |
+ * | `fruit` | fruit flies up from below, and a quick move of the mouse through one cuts it in two | |
  * | `emoji` | emoji fall | `text`: which ones |
  * | `gift` | someone gives a present to someone else | `text`: which emoji, `type`: `"hand"`, or `"found"` for one that lies there, `style` |
  * | `banner` | people carry a text, behind a band | `text`, `type`: `"signs"`, `"cloth"`, `"bunting"` or `"plane"`, `colors`: `"party"`, `"pastel"`, `"gold"` or `"forest"`, `band`: `false` for no music, `style` |
@@ -65,7 +66,7 @@
  * ### What the mouse does
  *
  * Effects take no clicks, but some see where the mouse is: a cat runs after it, a light follows it, birds,
- * ladybirds and a spider run away from it, and balloons burst on it.
+ * ladybirds and a spider run away from it, balloons burst on it, and a quick move cuts fruit.
  *
  * ### Animals and snow on your windows
  *
@@ -321,6 +322,11 @@ const effects = module.exports = {
         hearts: {
             pressed: () => play("hearts"), message: "Hearts",
             icon: { symbol: "heart" }, keywords: ["love", "valentine"],
+        },
+        /** Throws fruit up, which a quick move of the mouse cuts. */
+        fruit: {
+            pressed: () => play("fruit"), message: "Slice the Fruit",
+            icon: { symbol: "scissors" }, keywords: ["ninja", "game", "cut", "mouse"],
         },
         /** Lets much snow fall, which lies on the windows and melts. */
         blizzard: {
