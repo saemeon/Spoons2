@@ -237,7 +237,7 @@ describe("playing an effect", () => {
     })
     it("gives each action a title of its own, for a launcher", () => {
         const titles = Object.values(effects.bindings).map(({ message }) => message)
-        assert.equal(new Set(titles).size, 20)
+        assert.equal(new Set(titles).size, 21)
         assert.ok(titles.every((title) => /^[A-Z]/.test(title)), titles.join())
         assert.equal(effects.bindings.emoji.message, "Emoji Rain")
     })
@@ -270,7 +270,7 @@ describe("playing an effect", () => {
         effects.bpm = 120
     })
     it("has a hotkey action for each effect", () => {
-        const names = Object.keys(effects.bindings).filter((name) => name !== "tap")
+        const names = Object.keys(effects.bindings).filter((name) => name !== "tap" && name !== "listen")
         assert.deepEqual(names, Object.keys(known))
         for (const name of names) effects.bindings[name].pressed()
         assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "rectangle", "segments", "segments", "image", "segments", "segments", "oval", "segments"])

@@ -549,3 +549,14 @@ One file, `AutoQuit.spoon2/init.js`: four events of `hs.application` keep the ti
 - A name that is wrong throws at `start()`; one that is only not installed is named in the console.
 - No `commandLayer`: `bindings` and `showMessage` are enough. `apps` is not a simple property, so it stays in `init.js`.
 Not tried in Hammerspoon.
+
+## [2026-12-31] done | The disco finds the beat of the music by itself, 0.13.0
+Owner: "maybe we could ask spotify, or youtube. or i use FineTune as audio engin".
+- Asking does not work. Spotify refuses the tempo to new apps (its forum, not tried); nothing was found for YouTube; the links of FineTune 1.9.0 set volume and mute only (read in the app).
+- So `listen()` hears nine seconds of what the Mac plays. A small Swift program (`lib/listener/`) prints how hard something is hit, a hundred times a second, and `lib/tempo.js` finds the beat in these numbers. No sound is kept.
+- It hears through ScreenCaptureKit, which uses the permission that ScreenText needs too. A process tap, as FineTune has one, needs a text in Hammerspoon's own Info.plist that 2.0.1 does not have.
+- Measured on Apple's loops, whose tempo is known: 320 mixes of a drum loop with two others, each heard for 8 seconds. 311 got their tempo or its double, 9 got four thirds of it. Of those 311, 248 had the beat within 40 ms, half of them within 4 ms; the others are mostly between two beats. More weight for the bass did not help on mixes that were not used to choose it.
+- Not known: how late a loudspeaker over Bluetooth or the network plays, which moves the dance by as much.
+
+## [2026-12-31] finding | CommandLayer already plays its effects with ScreenEffects
+Its log says so (the entry "KeyPanel and ScreenEffects are loaded, not shipped"): the person loads the Spoon, and the launcher lists its actions. The section in our roadmap was out of date and is gone.

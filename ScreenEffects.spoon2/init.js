@@ -26,7 +26,9 @@
 const { effects: known } = require("./lib/effects.js")
 const { scene } = require("./lib/scene.js")
 const player = require("./lib/player.js")
-const { tapping } = require("./lib/beat.js")
+const { tapping, beatOf } = require("./lib/beat.js")
+const { beatIn } = require("./lib/tempo.js")
+const ear = require("./lib/host/ear.js")
 
 // The effects that must not overlap with themselves.
 const ALONE = ["thunder"]
@@ -35,6 +37,13 @@ const ALONE = ["thunder"]
 const playing = new Set()
 
 const tapped = tapping()
+
+// How long the music is heard, and how long before a beat the disco has to be started to be drawn on it.
+const LISTEN = 9
+const DRAWING = 0.03
+
+/** The run of `listen()` that is going on, with its timer once the beat is known. @type {{ timer?: HSTimer } | null} */
+let listening = null
 
 const effects = module.exports = {
     /**
@@ -63,7 +72,7 @@ const effects = module.exports = {
 
     /**
      * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-     * `tap()` sets it.
+     * `tap()` and `listen()` set it.
      * @type {number}
      */
     bpm: 120,
@@ -135,6 +144,11 @@ const effects = module.exports = {
             pressed: () => tap(), message: "Tap the Beat",
             icon: { symbol: "metronome" }, keywords: ["disco", "tempo", "bpm", "music"],
         },
+        /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+        listen: {
+            pressed: () => listen(), message: "Dance to the Music",
+            icon: { symbol: "ear" }, keywords: ["disco", "tempo", "bpm", "beat", "listen", "spotify"],
+        },
         /** Lets people run in, dance in a row and run on. */
         dancers: {
             pressed: () => play("dancers"), message: "Dancers",
@@ -172,7 +186,7 @@ const effects = module.exports = {
         },
     },
 
-    play, tap, stop, shutdown,
+    play, tap, listen, stop, shutdown,
 }
 
 /**
@@ -233,16 +247,52 @@ function tap() {
     return play("disco")
 }
 
+/**
+ * Listens for nine seconds to what the Mac plays, from any app, then sets `bpm` and starts a disco on
+ * the beat. It says so on the screen when it hears no clear beat. No sound is kept.
+ *
+ * It needs the permission Screen & System Audio Recording for Hammerspoon 2, and the Xcode command line
+ * tools, with which it builds a small program the first time. A slow or fast song may be counted twice
+ * as fast or half as fast. `stop()` ends it.
+ * @returns {typeof effects} The Spoon, so calls can be chained
+ */
+function listen() {
+    if (listening) return effects
+    const run = listening = /** @type {{ timer?: HSTimer }} */ ({})
+    const say = (message) => { hs.ui.alert(message).show() }
+    const end = (message) => {
+        if (listening !== run) return
+        listening = null
+        if (message) say(message)
+    }
+    say("Listening to the music…")
+    ear.hear(LISTEN).then(({ at, hits }) => {
+        if (listening !== run) return
+        const found = beatIn(hits, ear.STEP)
+        if (!found) return end("No clear beat was heard")
+        effects.bpm = found.bpm
+        const beat = beatOf(found.bpm)
+        const since = hs.timer.secondsSinceEpoch() + DRAWING - at - found.first
+        run.timer = hs.timer.doAfter(Math.ceil(since / beat) * beat - since, () => {
+            end()
+            play("disco")
+        })
+    }).catch((error) => end(error.message))
+    return effects
+}
+
 function isPlaying(name) {
     return [...playing].some(({ names }) => names.includes(name))
 }
 
 /**
- * Ends every effect that is playing, at once. Does nothing if there is none.
+ * Ends every effect that is playing, and `listen()`, at once. Does nothing if there is none.
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 function stop() {
     for (const run of [...playing]) run.stop()
+    listening?.timer?.stop()
+    listening = null
     return effects
 }
 

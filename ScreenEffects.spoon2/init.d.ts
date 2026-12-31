@@ -45,7 +45,7 @@ declare const _exports: {
     gift: string;
     /**
      * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-     * `tap()` sets it.
+     * `tap()` and `listen()` set it.
      * @type {number}
      */
     bpm: number;
@@ -75,7 +75,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -197,6 +197,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => /*elided*/ any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => /*elided*/ any;
@@ -263,6 +272,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -297,7 +307,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -419,6 +429,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -485,6 +504,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -519,7 +539,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -641,6 +661,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -707,6 +736,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -741,7 +771,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -863,6 +893,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -929,6 +968,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -963,7 +1003,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -1085,6 +1125,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -1151,6 +1200,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -1185,7 +1235,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -1307,6 +1357,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -1373,6 +1432,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -1407,7 +1467,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -1529,6 +1589,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -1595,6 +1664,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -1629,7 +1699,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -1751,6 +1821,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -1817,6 +1896,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -1851,7 +1931,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -1973,6 +2053,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -2039,6 +2128,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -2073,7 +2163,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -2195,6 +2285,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -2261,6 +2360,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -2295,7 +2395,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -2417,6 +2517,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -2483,6 +2592,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -2517,7 +2627,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -2639,6 +2749,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -2705,6 +2824,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -2739,7 +2859,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -2861,6 +2981,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -2927,6 +3056,239 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
+                stop: typeof stop;
+                shutdown: typeof shutdown;
+            };
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
+        /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+        listen: {
+            pressed: () => {
+                /**
+                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+                 * @type {string}
+                 */
+                emoji: string;
+                /**
+                 * What stands on `banner` when `play()` gets no text.
+                 * @type {string}
+                 */
+                banner: string;
+                /**
+                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
+                 * @type {string}
+                 */
+                protest: string;
+                /**
+                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
+                 * @type {string}
+                 */
+                gift: string;
+                /**
+                 * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
+                 * `tap()` and `listen()` set it.
+                 * @type {number}
+                 */
+                bpm: number;
+                bindings: {
+                    /** Throws confetti up from the lower corners. */
+                    confetti: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets ten rockets climb and burst over a dark sky. */
+                    fireworks: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets snow fall. */
+                    snow: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets rain fall. */
+                    rain: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Plays a storm with three strikes of lightning. */
+                    thunder: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets the emoji of the setting `emoji` fall. */
+                    emoji: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a flock of birds fly over the screen. */
+                    birds: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some horses gallop along the lower edge. */
+                    horses: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a beaver walk along the lower edge. */
+                    beaver: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets some people walk along the lower edge, and wave. */
+                    people: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people run along the lower edge. */
+                    runners: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a DJ, a crowd and a star in a white suit dance under a disco ball. */
+                    disco: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** One beat of the song that you hear: press it eight times, and the disco starts in time with it. */
+                    tap: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people run in, dance in a row and run on. */
+                    dancers: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
+                    protest: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a dog run after a cat. */
+                    chase: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets someone give a present to someone else. */
+                    gift: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets elephants, penguins, rabbits and fish cross the screen. */
+                    zoo: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets a rocket take off out of its smoke. */
+                    rocket: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    banner: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
+                };
+                play: typeof play;
+                tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -2961,7 +3323,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -3083,6 +3445,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -3149,6 +3520,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -3183,7 +3555,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -3305,6 +3677,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -3371,6 +3752,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -3405,7 +3787,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -3527,6 +3909,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -3593,6 +3984,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -3627,7 +4019,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -3749,6 +4141,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -3815,6 +4216,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -3849,7 +4251,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -3971,6 +4373,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -4037,6 +4448,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -4071,7 +4483,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -4193,6 +4605,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -4259,6 +4680,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -4293,7 +4715,7 @@ declare const _exports: {
                 gift: string;
                 /**
                  * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` sets it.
+                 * `tap()` and `listen()` set it.
                  * @type {number}
                  */
                 bpm: number;
@@ -4415,6 +4837,15 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
+                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+                    listen: {
+                        pressed: () => any;
+                        message: string;
+                        icon: {
+                            symbol: string;
+                        };
+                        keywords: string[];
+                    };
                     /** Lets people run in, dance in a row and run on. */
                     dancers: {
                         pressed: () => any;
@@ -4481,6 +4912,7 @@ declare const _exports: {
                 };
                 play: typeof play;
                 tap: typeof tap;
+                listen: typeof listen;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
             };
@@ -4493,6 +4925,7 @@ declare const _exports: {
     };
     play: typeof play;
     tap: typeof tap;
+    listen: typeof listen;
     stop: typeof stop;
     shutdown: typeof shutdown;
 };
@@ -4520,7 +4953,7 @@ declare const effects: {
     gift: string;
     /**
      * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-     * `tap()` sets it.
+     * `tap()` and `listen()` set it.
      * @type {number}
      */
     bpm: number;
@@ -4642,6 +5075,15 @@ declare const effects: {
             };
             keywords: string[];
         };
+        /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
+        listen: {
+            pressed: () => /*elided*/ any;
+            message: string;
+            icon: {
+                symbol: string;
+            };
+            keywords: string[];
+        };
         /** Lets people run in, dance in a row and run on. */
         dancers: {
             pressed: () => /*elided*/ any;
@@ -4708,6 +5150,7 @@ declare const effects: {
     };
     play: typeof play;
     tap: typeof tap;
+    listen: typeof listen;
     stop: typeof stop;
     shutdown: typeof shutdown;
 };
@@ -4758,7 +5201,17 @@ declare function play(what: string | {
  */
 declare function tap(): typeof effects;
 /**
- * Ends every effect that is playing, at once. Does nothing if there is none.
+ * Listens for nine seconds to what the Mac plays, from any app, then sets `bpm` and starts a disco on
+ * the beat. It says so on the screen when it hears no clear beat. No sound is kept.
+ *
+ * It needs the permission Screen & System Audio Recording for Hammerspoon 2, and the Xcode command line
+ * tools, with which it builds a small program the first time. A slow or fast song may be counted twice
+ * as fast or half as fast. `stop()` ends it.
+ * @returns {typeof effects} The Spoon, so calls can be chained
+ */
+declare function listen(): typeof effects;
+/**
+ * Ends every effect that is playing, and `listen()`, at once. Does nothing if there is none.
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 declare function stop(): typeof effects;
