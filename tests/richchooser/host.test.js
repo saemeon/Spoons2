@@ -86,6 +86,60 @@ describe("the surface", () => {
         surface.width("abc", { textSize: 10 })
         assert.equal(world.measured, 5003)
     })
+    const font = { textSize: 10, textColor: "#FFFFFF" }
+    const text = (value, frame, more) => ({ type: "text", text: value, ...font, frame, ...more })
+    it("draws a text as a picture, and makes it once", () => {
+        const surface = createSurface({ x: 0, y: 0, w: 99, h: 99 }, () => {}, true)
+        const { canvas } = world
+        const box = { type: "rectangle", frame: { x: 0, y: 0, w: 9, h: 9 } }
+        surface.draw([box, text("once", { x: 3, y: 4, w: 80, h: 12 })])
+        assert.equal(canvas.elements[0], box)
+        assert.deepEqual([canvas.elements[1].type, canvas.elements[1].frame], ["image", { x: 3, y: 4, w: 40, h: 12 }])
+        assert.deepEqual(canvas.elements[1].image, { of: [text("once", { x: 0, y: 0, w: 40, h: 12 }, { textAlignment: "left" })], size: { w: 40, h: 12 } })
+        // Elsewhere, and in another chooser: the same picture. In another colour it is another one.
+        const second = createSurface({ x: 0, y: 0, w: 99, h: 99 }, () => {}, true)
+        second.draw([text("once", { x: 50, y: 4, w: 60, h: 12 })])
+        assert.equal(world.pictures, 1)
+        second.draw([text("once", { x: 50, y: 4, w: 60, h: 12 }, { textColor: "#000000" })])
+        assert.equal(world.pictures, 2)
+        surface.destroy()
+        second.destroy()
+        assert.deepEqual(world.taken, [0, 0, 0])
+    })
+    it("puts a picture where the text would be, on a whole pixel", () => {
+        const surface = createSurface({ x: 0, y: 0, w: 99, h: 99 }, () => {}, true)
+        const { canvas } = world
+        const at = (value, frame, more) => { surface.draw([text(value, frame, more)]); return canvas.elements[0].frame }
+        assert.deepEqual(at("mid", { x: 10, y: 0, w: 50, h: 12 }, { textAlignment: "center" }), { x: 20, y: 0, w: 30, h: 12 })
+        assert.deepEqual(at("end", { x: 10, y: 0, w: 50, h: 12 }, { textAlignment: "right" }), { x: 30, y: 0, w: 30, h: 12 })
+        assert.deepEqual(at("odd", { x: 10.3, y: 1.2, w: 50, h: 11.5 }), { x: 10.5, y: 1, w: 30, h: 12 })
+        // Cut: the picture is made for the exact room, on a page of whole points.
+        assert.deepEqual(at("much too long", { x: 0, y: 0, w: 45.5, h: 12 }), { x: 0, y: 0, w: 46, h: 12 })
+        assert.equal(canvas.elements[0].image.of[0].frame.w, 45.5)
+        surface.destroy()
+    })
+    it("draws texts as texts on a screen with other pixels, and when no picture can be made", () => {
+        const plain = [text("as a text", { x: 0, y: 0, w: 95, h: 12 })]
+        createSurface({ x: 0, y: 0, w: 99, h: 99 }, () => {}).draw(plain)
+        assert.deepEqual(world.canvas.elements, plain)
+        world.blind = true
+        const surface = createSurface({ x: 0, y: 0, w: 99, h: 99 }, () => {}, true)
+        const { canvas } = world
+        surface.draw(plain)
+        assert.deepEqual(canvas.elements, plain)
+    })
+    it("waits when it is told to, and then draws only the newest", () => {
+        const surface = createSurface({ x: 0, y: 0, w: 9, h: 9 }, () => {})
+        surface.draw([1], true)
+        surface.draw([2], true)
+        surface.draw([3])
+        assert.deepEqual([world.draws, world.timers.size], [0, 1])
+        world.pass()
+        assert.deepEqual([world.draws, world.canvas.elements], [1, [3]])
+        surface.draw([4], true)
+        surface.destroy()
+        assert.equal(world.timers.size, 0)
+    })
 })
 
 describe("the keys", () => {

@@ -103,23 +103,23 @@ module.exports = {
      * ```
      *
      * **What it costs.** The panel is drawn anew at each key, each step of the highlight or the wheel, and when the
-     * mouse gets to another row. Hammerspoon makes a new picture of each text every time, so the number of texts on
-     * the screen decides. One draw takes about 7 ms of processor time, 0.4 ms for each text and 0.1 ms for all else,
-     * measured on an Apple M-series Mac that was busy with other things: take it as a comparison. With ten rows:
+     * mouse gets to another row. On a Retina screen each text is made into a picture once and remembered, so what
+     * counts is how many texts are new. Processor time of one draw, measured on an Apple M5 Pro that was busy with
+     * other things, so take it as a comparison:
      *
-     * - a panel with labels, as in `plain`: 12 ms
-     * - free, within what one can measure: icons, a shadow, a gradient, a divider, a scroll bar, and a layer that has
-     *   nothing to draw
-     * - a title, a placeholder or a heading: less than 0.5 ms each
-     * - a footer with a text and two buttons: 2 ms
-     * - in each row: a description or a text at the right 5 ms, a badge 5 ms, two key caps 7 ms
-     * - `matched: true` with three letters found in each row: 17 ms, since each part of a label is a text of its own
-     * - everything in use: `large` 22 ms, `standard` 29 ms, `compact` 44 ms with its 19 rows. `alfred` should take 27, by
-     *   the number of its texts
+     * - `plain`, or a look of your own with only labels: 2 to 3 ms
+     * - everything in use: `standard`, `large` and `compact` 4 to 5 ms
+     * - ten rows whose labels were never shown before, as when a letter brings other rows: 12 ms
+     * - free, within what one can measure: icons, a shadow, a gradient, a divider, a scroll bar, a title, a
+     *   description, and a layer that has nothing to draw
+     * - matched letters in each row: 1 ms; each part of a label is a text of its own
      *
-     * So the cheapest is `plain`, and more goes on top of it: `{ extends: "plain", row: { slots: [...] } }`. A smaller
-     * `listHeight` shows fewer rows and saves with every part of them. Opening takes 15 to 18 ms, of which
-     * Hammerspoon's own chooser needs 2. A closed chooser costs nothing. `npm run price` in the repository measures all this.
+     * On a screen without Retina the texts are drawn anew each time, about 0.4 ms for each: 12 ms for `plain`, and
+     * 22 to 44 ms with everything in use. There it pays to begin with `plain` and to add only what you need:
+     * `{ extends: "plain", row: { slots: [...] } }`.
+     *
+     * Opening takes 6 to 11 ms, of which Hammerspoon's own chooser needs 2. A closed chooser costs nothing but the
+     * memory for up to 500 pictures of texts, about 15 MB. `npm run price` in the repository measures the draws.
      *
      * Sizes and colours in a row are values, or names of those in the look. **`menu`** in a look has what is
      * different in the menu of actions.

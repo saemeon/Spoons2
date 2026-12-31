@@ -22,7 +22,7 @@ const STATE = { title: "Rich Chooser", logo: { symbol: "sparkles" }, placeholder
 
 /**
  * Each has a name, a look and the state. The others are compared with "small".
- * @type {{ name: string, look: any, rows?: any[], state?: any, menu?: boolean}[]}
+ * @type {{ name: string, look: any, rows?: any[], state?: any, menu?: boolean, fresh?: boolean }[]}
  */
 const variants = [
     { name: "small", look: SMALL },
@@ -48,6 +48,9 @@ const variants = [
     { name: "look large, all used", look: "large", rows: rowsWith(full), state: STATE },
     { name: "look compact, all used", look: "compact", rows: rowsWith(full), state: STATE },
     { name: "look standard, all used", look: "standard", rows: rowsWith(full), state: STATE },
+    // As when each letter brings other rows: no label was ever drawn before.
+    { name: "small, all labels new", look: SMALL, fresh: true },
+    { name: "standard, all labels new", look: "standard", rows: rowsWith((index) => ({ ...full(index), positions: [0, 4, 11] })), state: STATE, fresh: true },
 ]
 
 /** What the layers need, as chooser.js gives it. */

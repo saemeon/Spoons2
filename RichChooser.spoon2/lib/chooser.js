@@ -47,6 +47,8 @@ function create(options) {
     // Counts the questions for rows, so that an answer to an older one is dropped.
     let asked = 0
     let telling = false
+    // Set while a typed letter is dealt with: the search field shows it before the panel is drawn.
+    let typing = false
     // The rows in the list. They outlive the closing, which comes before the pick.
     /** @type {any[]} */
     let rows = []
@@ -57,9 +59,12 @@ function create(options) {
 
     const field = createField({
         onText(text) {
-            open?.model.setText(text)
-            closeMenu()
-            ask()
+            typing = true
+            try {
+                open?.model.setText(text)
+                closeMenu()
+                ask()
+            } finally { typing = false }
         },
         onHighlight(index) {
             if (menu) {
@@ -179,7 +184,7 @@ function create(options) {
         const drawn = compose({ geometry: open.places, state: model.state, look, ...tools }, guard)
         open.buttons = drawn.buttons
         const onTop = menu ? compose({ geometry: menu.placeIn(open.places), state: menu.model.state, look: menu.look, ...tools }, guard).elements : []
-        surface.draw([...drawn.elements, ...onTop])
+        surface.draw([...drawn.elements, ...onTop], typing)
     }
 
     // --- Mouse
@@ -291,12 +296,12 @@ function create(options) {
 
     function start(text) {
         menu = null
-        const screen = (call("screen") ?? hs.screen.main())?.frame
+        const { frame: screen, mode } = call("screen") ?? hs.screen.main() ?? {}
         if (!screen) throw new Error("RichChooser: there is no screen")
         const look = geometry.fit(lookFor(options.appearance ?? systemAppearance()), screen)
         const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results", fieldButtons: options.fieldButtons ?? [] })
         const frame = geometry.placeOn(look, screen)
-        open = { look, model, surface: createSurface(frame, onMouse), buttons: [], pressed: null }
+        open = { look, model, surface: createSurface(frame, onMouse, mode?.scale === 2), buttons: [], pressed: null }
         open.keys = takeKeys({ onPage: movePage, onTab: takeHint, onEscape: closeMenu, onWrap: wrapTo })
         open.shortcuts = takeShortcuts((run) => { if (open) run() })
         open.wheel = watchWheel(onWheel, options.scrollSpeed ?? undefined)

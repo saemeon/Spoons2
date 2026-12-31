@@ -169,6 +169,31 @@ describe("a chooser", () => {
         spoon.shutdown()
         assert.deepEqual([chooser.isVisible, world.taken], [false, [0, 0, 0]])
     })
+    it("lets the field show a letter first: the rows are there at once, the panel is drawn after it", () => {
+        const picked = []
+        const chooser = create({ rows: (text) => [`${text}1`, `${text}2`], onPick: (row) => picked.push(row.label) }).show()
+        const { draws } = world
+        world.hurried = true
+        world.native.type("a")
+        world.native.type("ab")
+        assert.deepEqual([world.draws, chooser.selected.label], [draws, "ab1"])
+        world.pass()
+        assert.equal(world.draws, draws + 1)
+        assert.ok(world.texts.includes("ab2"))
+        // Return right after a letter picks the row for that letter, and nothing is drawn after the closing.
+        world.native.type("abc")
+        world.native.press("return")
+        assert.deepEqual([picked, world.timers.size, world.taken], [["abc1"], 0, [0, 0, 0]])
+    })
+    it("draws its texts as pictures on a screen with two pixels for a point", () => {
+        world.remove()
+        world = install({ scale: 2 })
+        const chooser = create({ rows: many(3) }).show()
+        const [panel] = [...world.canvases]
+        assert.ok(world.pictures > 0 && !panel.elements.some((one) => one.type === "text"))
+        chooser.hide()
+        assert.deepEqual(world.taken, [0, 0, 0])
+    })
     it("runs the demo in every look", () => {
         for (const look of Object.keys(spoon.looks)) spoon.demo(look).setText("se").hide()
         assert.deepEqual(world.errors, [])

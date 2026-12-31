@@ -24,6 +24,8 @@ Not posted. All were checked against the source of 2.0.1 (093a2f57). A search of
 
 > `CanvasElementDrawing.drawText` makes a new `NSImage` for each text element, and a change of one element redraws all of them. In a list of ten rows with about 40 texts, one redraw took about 28 ms of processor time here, of which about 0.4 ms went to each text; image elements were nearly free. (Measured with 2.0.1 on a busy Mac, so as an order of size.)
 >
+> As a workaround I draw each text once on a hidden canvas, take `imageFromCanvas()` and show that: the same panel then takes 5 ms.
+>
 > Could the picture of a text be kept while its string, attributes, size and scale stay the same?
 
 "I would be happy to open a pull request" is a promise in the owner's name: leave it out if it is not meant.

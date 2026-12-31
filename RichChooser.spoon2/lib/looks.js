@@ -105,7 +105,12 @@ const looks = {
             behind: [HOVER, SELECTION],
             slots: [
                 { ...ICON, gap: 12 },
-                { lines: [onSelection({ ...LABEL, matched: false }, "text", "selectedText"), onSelection(DESCRIPTION, "dim", "selectedDim")] },
+                { lines: [[
+                    // Without a colour of its own a label is dim when its row is not enabled.
+                    { ...LABEL, matched: false, when: (_row, place) => !place.selected },
+                    { ...LABEL, matched: false, color: "selectedText", when: (row, place) => place.selected && row.enabled !== false },
+                    { ...LABEL, matched: false, color: "selectedDim", when: (row, place) => place.selected && row.enabled === false },
+                ], onSelection(DESCRIPTION, "dim", "selectedDim")] },
                 { first: [KEYS, ...onSelection(ACCESSORY, "dim", "selectedDim")], gap: 10 },
             ],
         },

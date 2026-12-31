@@ -65,7 +65,7 @@ function fakeChooser(world) {
             this.onSelect?.(item ?? null)
         },
         // What a person does
-        type(text) { query = text; marked = false; load(); this.onQueryChange?.(text) },
+        type(text) { query = text; marked = false; load(); this.onQueryChange?.(text); if (!world.hurried) world.pass() },
         letter(one) { this.type(marked ? one : query + one) },
         press(key) {
             if (key === "right") marked = false
@@ -81,7 +81,10 @@ function fakeChooser(world) {
 
 function fakeCanvas(frame, world) {
     const canvas = {
-        elements: [], shown: false,
+        elements: [], shown: false, size: null,
+        setSize(size) { canvas.size = size; return canvas },
+        // A picture tells what is on it.
+        imageFromCanvas() { world.pictures++; return world.blind ? null : { of: canvas.elements, size: canvas.size } },
         minimumTextSize: (font, text) => { world.measured++; return { w: text.length * 10, h: font.textSize } },
         mouseCallback(run) { world.mouse = (message, x, y) => run(canvas, message, "_canvas", x, y); return canvas },
         replaceElements(elements) { canvas.elements = elements; world.draws++; return canvas },
@@ -98,13 +101,19 @@ function fakeCanvas(frame, world) {
  * Puts the stand-in in place.
  * @returns What the tests look at and act with
  */
-function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } } = {}) {
+function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 }, scale = 1 } = {}) {
     const world = {
         natives: [], canvases: new Set(), keys: {}, taps: new Set(), draws: 0, measured: 0, bound: 0, errors: [], mouse: null, focused: null, modifiers: ["cmd", "capslock"],
         get native() { return world.natives.at(-1) },
         get canvas() { return [...world.canvases].at(-1) },
         get texts() { return (world.canvas?.elements ?? []).filter((one) => one.type === "text").map((one) => one.text) },
-        posted: [],
+        posted: [], timers: new Set(), pictures: 0,
+        /** Whether no picture can be made of a canvas. */
+        blind: false,
+        /** Whether the next letter comes before the timers. */
+        hurried: false,
+        /** Lets the time pass that the timers wait for. */
+        pass() { for (const timer of [...world.timers]) { world.timers.delete(timer); timer.run() } },
         /** Lets the keys arrive that were posted. They go to the field that has the keyboard. */
         tick() { for (const key of world.posted.splice(0)) world.focused?.press(key) },
         /** What is still taken: nothing, once every chooser is closed. */
@@ -121,8 +130,9 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 } }
     globalThis.hs = {
         chooser: { create: () => { const native = fakeChooser(world); world.natives.push(native); return native } },
         canvas: { create: (frame) => fakeCanvas(frame, world), windowLevels: { floating: 3 } },
+        timer: { doAfter: (_, run) => { const timer = { run, stop() { world.timers.delete(timer) } }; world.timers.add(timer); return timer } },
         hostinfo: { interfaceStyle: () => "dark" },
-        screen: { main: () => ({ frame: screen }) },
+        screen: { main: () => ({ frame: screen, mode: { scale } }) },
         appinfo: { bundleIdentifier: "hammerspoon" },
         application: { matchingBundleID: (id) => id },
         // macOS refuses a hotkey that is taken already.

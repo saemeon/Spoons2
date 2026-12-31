@@ -408,3 +408,16 @@ Processor time on all threads, without the window server. How long the main thre
 - The placeholder begins 2 points later, since the caret stood on its first letter.
 - The caret itself is that of macOS: its colour, its height and its blinking come from Hammerspoon's text field and cannot be set.
 Not seen on the screen.
+
+## [2026-12-31] done | RichChooser 0.15.0: texts are remembered as pictures, and a typed letter comes before the panel
+The owner found typing slow. The search field is Hammerspoon's own, so a visible one would not be faster: it shares its thread with our drawing.
+- `lib/host/surface.js` makes each text into a picture once, on a canvas that is never shown, and draws the picture. Only on a screen with two pixels for a point, since `imageFromCanvas` makes such pictures; elsewhere texts stay texts. 500 are kept.
+- While a letter is dealt with, the panel is drawn 8 ms later. Rows, highlight and keys are right at once, so Return after a fast letter picks the right row; what comes within the 8 ms takes the place of the waiting panel.
+- `npm run price`, ms of processor time per draw, before (load 26 to 33) and now (load 7 to 20): small 11.7 and 2.8, `standard` 28.8 and 4.6, `compact` 44.3 and 4.8, `large` 21.9 and 4.4, three matched letters in each row 29 and 4.0. With all labels new at each draw 12.
+- Opening, median of 9: small 14.6 and 5.9, `large` 17.1 and 8.1, `standard` 18 and 10.9; `hs.chooser` itself 2.2 and 1.5. The load differed, so a part of this is the Mac.
+- Texts against pictures of the same panel: no pixel differs by more than 30 of 255, and they are sharp on the screen.
+Not measured: the time from a key to its letter on the screen.
+Screen test: the parts typing, list, buttons, menu, opening, speed and looks passed ("return reports the modifiers" in the second run). The part looks lost the picture of `large` to a chooser that was closed; settings, objects and slots were not finished.
+
+## [2026-12-31] finding | Two sessions on one screen
+A screen run of RichChooser and one of ScreenEffects ran at the same time: a fish is in a picture, and the chooser was closed. Another run got letters that the owner typed elsewhere. `pgrep` before the start does not help against a run that starts later.

@@ -19,10 +19,12 @@ const ROUND = 0.75
 const ROUNDS = 2
 const EVERY = 0.02
 
-const screen = (hs.screen.all().find((one) => one.name.startsWith("Built-in")) ?? hs.screen.main()).frame
+const { frame: screen, mode } = hs.screen.all().find((one) => one.name.startsWith("Built-in")) ?? hs.screen.main()
 const now = () => hs.timer.absoluteTime() / 1e6
 const middle = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)]
 const run = (_, work) => work()
+// Counts the labels that were never there before.
+let labels = 0
 
 const total = Math.ceil(NOTICE + (variants.length + 1) * ROUNDS * (ROUND + 0.1))
 const notice = hs.canvas.create({ x: screen.x + screen.w / 2 - 400, y: screen.y + 60, w: 800, h: 40 }).clickActivating(false)
@@ -39,13 +41,14 @@ function prepare(variant) {
     return {
         name: variant.name, first: 0, count: 0, build: [], give: [], draws: 0, spans: [],
         open() {
-            const surface = createSurface(geometry.placeOn(look, screen), () => {})
+            const surface = createSurface(geometry.placeOn(look, screen), () => {}, mode.scale === 2)
             surface.show()
             return surface
         },
         /** One draw as chooser.js does it, with the highlight on the next row, as after an arrow key. */
         draw(surface, index) {
             state.selected = index % 8
+            if (variant.fresh) state.rows = state.rows.map((row, place) => ({ ...row, label: `Row number ${place} ${++labels}` }))
             const tools = { width: surface.width, image: imageOf }
             const start = now()
             const places = geometry.measure(state, look, stacked)

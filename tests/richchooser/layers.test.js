@@ -274,6 +274,11 @@ describe("the look alfred", () => {
         const { text, dim, selectedText, selectedDim } = look.colors
         assert.deepEqual(all, [["c", selectedDim], ["a", selectedText], ["d", selectedDim], ["c", dim], ["b", text], ["d", dim]])
     })
+    it("dims the label of a row that is not enabled, also on the highlight", () => {
+        const look = resolve("alfred", "light")
+        const rows = ["a", "b"].map((label) => ({ label, enabled: false }))
+        assert.deepEqual(texts(draw({ rows, title: "" }, look).elements).map((one) => one.textColor), [look.colors.selectedDim, look.colors.dim])
+    })
 })
 
 describe("all looks", () => {
