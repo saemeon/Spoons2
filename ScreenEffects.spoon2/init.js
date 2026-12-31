@@ -143,18 +143,19 @@ const effects = module.exports = {
  *
  * The options are `text`, what falls in `"emoji"`, stands on the `"banner"` or is
  * demanded in the `"protest"` (with `|` between the slogans), or is the `"gift"`, in place of the
- * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, or how the gift gets to
+ * settings, `type`, how the banner comes: `"signs"`, `"cloth"`, `"bunting"` or `"plane"`, or how the gift gets to
  * the other one: `"hand"` or `"found"`, `style`, how people look: `"drawn"`, or `"paper"` for ones that
- * are cut out of paper, `band`, whether
+ * are cut out of paper, `colors`, those of the banner: `"party"`, `"pastel"`, `"gold"` or `"forest"`,
+ * `band`, whether
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
  * `screen` only.
- * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"`, `"gift"` or `"banner"`, or a list
- * @param {{ text?: string, type?: string, band?: boolean, style?: string, screen?: HSScreen }} [options] What is shown, and where
+ * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"protest"`, `"chase"`, `"gift"` or `"banner"`, or a list
+ * @param {{ text?: string, type?: string, band?: boolean, style?: string, colors?: string, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 function play(what, options = {}) {
-    const wanted = typeof what === "string" ? [{ name: what, text: options.text, type: options.type, band: options.band, style: options.style }] : what
+    const wanted = typeof what === "string" ? [{ name: what, text: options.text, type: options.type, band: options.band, style: options.style, colors: options.colors }] : what
     for (const { name } of wanted) {
         if (!Object.hasOwn(known, name)) {
             throw new Error(`ScreenEffects: there is no effect "${name}", only ${Object.keys(known).join(", ")}`)
@@ -167,8 +168,8 @@ function play(what, options = {}) {
 
     const { x, y, w, h } = screen.fullFrame
     const allowed = wanted.filter(({ name }, index) => !ALONE.includes(name) || !(isPlaying(name) || wanted.slice(0, index).some((each) => each.name === name)))
-    const act = scene(allowed.map(({ name, at, when, text, type, band, style }) => {
-        const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type, band, style })
+    const act = scene(allowed.map(({ name, at, when, text, type, band, style, colors }) => {
+        const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type, band, style, colors })
         return { ...cast, at, when }
     }), { w, h })
     if (!act.elements.length) return effects

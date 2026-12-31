@@ -5,8 +5,9 @@
 
 /**
  * `random` gives 0 to 1. `text` is what falls or is carried, `type` one of several sorts,
- * `band` whether there is music in front, and `style` how the people look.
- * @typedef {{ text: string, type?: string, band?: boolean, style?: string }} Options
+ * `band` whether there is music in front, `style` how the people look, and
+ * `colors` which set of colours the banner has.
+ * @typedef {{ text: string, type?: string, band?: boolean, style?: string, colors?: string }} Options
  * @typedef {(size: { w: number, h: number }, random: () => number, options: Options) => import("./scene.js").Cast} Effect
  */
 

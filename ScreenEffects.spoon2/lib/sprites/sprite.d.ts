@@ -26,7 +26,8 @@ export type Look = {
  * A limb is an outline with a colour, drawn in the order of the list. The colour is that of the
  * sprite, or its own `color`, or one of a list of them, made darker by `shade` (0 is black). Its
  * corners are round, unless it is `sharp`. A limb with a `text` shows that around its one point,
- * in a box of `width`; it is never mirrored, unless it is an `emoji`.
+ * in a box of `width`; it is never mirrored, unless it is an `emoji`. The point can have a third
+ * number, how many degrees the text is turned, to the right in the look.
  * @typedef {{ name: string, shade?: number, color?: string | string[], sharp?: boolean, text?: string, textSize?: number, width?: number, emoji?: boolean }} Limb
  *
  * `duration` is how many seconds one round takes. An animation that `keepsPhase` begins where the

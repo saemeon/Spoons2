@@ -244,3 +244,9 @@ CommandLayer lists the actions of a Spoon and dropped its own effects for ours (
 ## [2026-12-31] decision | An action may have an icon and keywords
 Owner: the rule `spoon/valid-hotkeys` allows `icon` and `keywords` for each Spoon here, beside what Hammerspoon knows. Any other field is still an error. `Spoons2Template` does not have this, so an update of the tools from there must keep it (`BINDING_EXTRAS` in `tools/lib/extract.js`). ScreenEffects 0.6.2 has both for its 14 actions.
 ||||||| 6fec278
+
+## [2026-12-31] done | ScreenEffects 0.7.0: nicer banners
+- Cloth: a border and a fringe, and two tails behind a plane. Signs: round corners, a rim, turned up to 5 degrees each its own way. New type `bunting`: a string of flags with a letter on each.
+- `colors`: `party`, `pastel`, `gold` or `forest`, from `lib/kinds/palettes.js`. A test asks for a contrast of 3 between a text and what it stands on.
+- The engine did not change. The sprite can now turn a text: its point may have a third number, the degrees.
+Checked: 380 tests of ScreenEffects pass with Yuka in place of our engine too, and the tests find 137 faults put in on purpose. Longest delays on the MacBook's screen, one run each: signs 48 ms, cloth 29 ms, bunting 33 ms, bunting with 58 letters 31 ms, none over 50 ms.

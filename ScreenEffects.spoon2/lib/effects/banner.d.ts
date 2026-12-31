@@ -7,15 +7,16 @@ export type Place = {
 /**
  * @param {{ w: number, h: number }} size
  * @param {() => number} random
- * @param {{ text: string, type?: string, band?: boolean, style?: string }} options
+ * @param {{ text: string, type?: string, band?: boolean, style?: string, colors?: string }} options
  * @returns {import("../scene.js").Cast}
  */
 declare function banner(size: {
     w: number;
     h: number;
-}, random: () => number, { text, type, band, style }: {
+}, random: () => number, { text, type, band, style, colors }: {
     text: string;
     type?: string;
     band?: boolean;
     style?: string;
+    colors?: string;
 }): import("../scene.js").Cast;
