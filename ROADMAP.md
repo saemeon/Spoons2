@@ -16,6 +16,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of MediaStack](#first-version-of-mediastack) (owner)
 - [ ] [MediaStack changes something](#mediastack-changes-something)
 - [ ] [First version of ScreenText](#first-version-of-screentext) (owner)
+- [ ] [First version of Timers](#first-version-of-timers) (owner)
 ## Review
 ## Ideas
 - A detail pane.
@@ -245,3 +246,21 @@ done when: the owner has copied text from the screen and says what to change (ow
   - why: that Spoon, published on 2026-12-30, also copies the text of an area; it does not give the text back, and reads no whole screen, no file and no codes
   - options: keep ScreenText | use TextCapture and drop ScreenText | propose the missing parts there
   - proposed: keep ScreenText
+### Timers
+
+#### First version of Timers
+done when: the owner has used it for a day and says what to change (owner)
+- [x] timers, Pomodoro, menu bar, actions, the list in Command Layer, tests with a made-up clock
+- [ ] the notification and the sound at the end, also during a Focus
+- [ ] the menu bar item: its icon, its width while it counts, its menu, and its place after a reload
+- [ ] the dialog of Start Timer… opens in front and takes the keyboard
+- [ ] a timer that runs while the Mac sleeps, and one over a reload
+- [ ] the prefix `timer ` in Command Layer
+- Q: Does `1:30` mean a minute and a half?
+  - why: the time left is shown in the same way, but some people mean an hour and a half
+  - options: 1 min 30 s | 1 h 30 min
+  - proposed: 1 min 30 s, as it is now
+- Q: Does the work after a break wait until you resume it?
+  - why: otherwise it runs, and sounds, while nobody is there
+  - options: it waits | it begins by itself | a setting
+  - proposed: it waits, as it is now

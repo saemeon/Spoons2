@@ -39,6 +39,8 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 
 ## ScreenText
 - Which part does what: `devdocs/screentext.md`. Only `lib/host/` and `init.js` touch `hs`. A picture of the screen is deleted in every case.
+## Timers
+- Which part does what: `devdocs/timers.md`. Only `lib/host/` touches `hs`, only `lib/commandlayer.js` knows the launcher.
 
 ## Facts
 - The tests prove the pure logic and the wiring against a fake `hs`. How it looks has to be seen on screen.

@@ -502,3 +502,13 @@ Draws an area with macOS's `screencapture`, reads it with `hs.ocr`, and copies t
 - Not asked by the Spoon: the permission. It names the page in Hammerspoon's settings.
 - Found on the way: `hugoh/TextCapture.spoon2` of 2026-12-30 copies the text of an area too. The question is in ROADMAP.md.
 Tried with pictures made for it: the codes by the Spoon's own code, the text by the same Vision calls in Swift. Not tried: Hammerspoon and the real screen.
+## [2026-12-31] decision | A Spoon of our own for timers
+Looked at first; nothing was copied.
+- `hs_countdown-gt` for Hammerspoon 2 (dmgerman/hammer2spoons, MIT): one countdown at a time, in whole minutes, without a name, lost at a reload, and it needs two more Spoons. Good: it keeps the end time, and reads a time of day where a time that has passed means tomorrow. Both are here too.
+- Cherry and CountDown for Hammerspoon 1 (MIT): one countdown each. Cherry counts seconds down, so sleep makes it late.
+- Raycast's Timers (MIT): several with names, a list, the menu bar, "stop the one that ends next". That is the model for the list and for the actions `pause` and `stop`. Left out: stopwatches, presets, a sound that repeats.
+- Raycast's Pomodoro: the lengths, and the long break after some rounds. Left out: statistics, pictures, quotes, Do Not Disturb.
+- A Pomodoro module in the dotfiles of sugarshin: a break begins by itself and the next work waits. Taken over as an idea.
+
+## [2026-12-31] done | Timers 0.1.0
+Timers with names, several at once, Pomodoro rounds, the menu bar, actions for hotkeys, and a plugin for Command Layer with the prefix `timer `. 33 tests with a made-up clock; each failed on at least one of 63 deliberate faults, and each fault made a test fail. The plugin ran in the kernel of Command Layer 0.120.0 against its fake host. Not seen on the screen or heard.

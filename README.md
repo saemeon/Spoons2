@@ -5,6 +5,7 @@
 The launcher has a repository of its own: [CommandLayer.spoon2](https://github.com/saemeon/CommandLayer.spoon2).
 
 They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, text to read from the screen, and the servers of a media stack to ask. They are young, so a new version may rename an option.
+They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, the servers of a media stack to ask, and timers. They are young, so a new version may rename an option.
 
 | `standard` | `large` | `compact` |
 | --- | --- | --- |
@@ -37,6 +38,7 @@ You need [Node.js](https://nodejs.org) 22 or later. Run `npm install` once, then
 | `npm run docs` | Builds the documentation into `_site/` |
 
 How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md), [ScreenText](devdocs/screentext.md).
+How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md), [Timers](devdocs/timers.md).
 
 The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). [MIT licence](LICENSE).
 
@@ -55,6 +57,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [ScreenEffects](#screeneffects) | 0.11.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [ScreenEffects](#screeneffects) | 0.10.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [ScreenText](#screentext) | 0.1.0 | Copies the text in an area of the screen that you draw, or gives it to your own code. |
+| [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 | [WiiM](#wiim) | 0.3.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
 
@@ -260,6 +263,37 @@ hs.spoons.use("ScreenText", {
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/ScreenText.html) · [Source](ScreenText.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+### Timers
+
+Countdown timers in the menu bar, several at once, each with a name. At the end macOS shows a
+notification and a sound plays. Pomodoro rounds, work and breaks in turn, are one more timer.
+
+It keeps the time at which a timer ends. So a timer is right after the Mac was asleep, and it
+goes on after a reload of your config. Use it with hotkeys, from the menu bar, or from your own
+code. The notification needs the permission Notifications, which you give in Hammerspoon's
+settings; the sound plays without it.
+
+```js
+hs.spoons.use("Timers", {
+    source: "saemeon/Spoons2",
+    config: { sound: "Glass" },
+    hotkeys: {
+        start: [["cmd", "alt"], "t"],
+        pomodoro: [["cmd", "alt"], "p"],
+    },
+    start: true,
+})
+
+// or, with a key for a timer you often need, and something of your own at the end:
+hs.spoons.use("Timers", {
+    source: "saemeon/Spoons2",
+    config: { onEnd: (timer) => { if (timer.name === "tea") hs.speech.speak("The tea is ready") } },
+    fn: (spoon) => { hs.hotkey.bind(["cmd", "alt"], "e", () => spoon.startTimer("4 min tea")) },
+    start: true,
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/Timers.html) · [Source](Timers.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### VoiceInput
 
