@@ -5,8 +5,7 @@
 // Usage: npm run test:screen [-- <part> ... <folder for the pictures>]
 // The parts are typing, list, buttons, menu, opening, speed, looks, completion, settings, objects, slots, scroll and readme. Without one,
 // all are run but scroll, in which a person scrolls for 24 seconds and compares three speeds, and readme,
-// which takes the pictures of the README: cut out 750 x 590 points from 185, 113, or
-// 862 x 678 from 195, 75 for the one with a menu, and make them 1000 wide.
+// which takes the pictures of the README: cut out 750 x 590 points from 185, 113 and make them 1000 wide.
 // It stops at the first check that fails.
 
 "use strict"
