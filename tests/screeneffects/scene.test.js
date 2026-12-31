@@ -115,7 +115,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, "birds of paper": { style: "paper" }, "birds parrots": { style: "parrot" }, "birds gulls": { style: "gull" }, horses: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: {}, "dancers of paper": { style: "paper" }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, "birds of paper": { style: "paper" }, "birds parrots": { style: "parrot" }, "birds gulls": { style: "gull" }, "birds swans": { style: "swan" }, "birds geese": { style: "goose" }, horses: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: {}, "dancers of paper": { style: "paper" }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -124,10 +124,12 @@ describe("the effects with actors", () => {
                 const act = scene([cast], SCREEN)
                 /** Whether a limb can be seen. A cloth is as long as its outline, and some things are hidden. */
                 const outlines = act.elements.map(({ coordinates }) => coordinates)
-                const isSeen = ({ transformation: { m11, tX } }, index) => {
+                const isSeen = ({ transformation: { m11, m22, tX, tY } }, index) => {
                     if (Math.abs(m11) < 0.01) return false
-                    const xs = (outlines[index] ?? [{ x: 0 }]).map(({ x }) => tX + m11 * x)
-                    return Math.max(...xs) > 0 && Math.min(...xs) < SCREEN.w
+                    const points = outlines[index] ?? [{ x: 0, y: 0 }]
+                    const [xs, ys] = [points.map(({ x }) => tX + m11 * x), points.map(({ y }) => tY + m22 * y)]
+                    // Birds can leave over the upper edge too.
+                    return Math.max(...xs) > 0 && Math.min(...xs) < SCREEN.w && Math.max(...ys) > 0
                 }
                 assert.ok(!act.elements.some(isSeen), "starts in sight")
                 const steps = run(act)
@@ -193,9 +195,29 @@ describe("the effects with actors", () => {
     })
     it("birds: come in the number that suits their look", () => {
         const counts = (style) => Array.from({ length: 30 }, (_, seed) => effects.birds(SCREEN, seeded(seed + 1), { style }).actors.length)
-        for (const [style, low, high] of /** @type {const} */ ([[undefined, 25, 39], ["paper", 18, 25], ["parrot", 12, 17], ["gull", 12, 17]])) {
+        for (const [style, low, high] of /** @type {const} */ ([[undefined, 25, 39], ["paper", 18, 25], ["parrot", 12, 17], ["gull", 12, 17], ["swan", 3, 5], ["goose", 7, 11]])) {
             const all = counts(style)
             assert.ok(Math.min(...all) >= low && Math.max(...all) <= high && new Set(all).size > 2, `${style}: ${all}`)
+        }
+    })
+    it("birds: swans fly one behind the other, and geese in a V, all the way", () => {
+        /** How far each is behind and below the first one, when the first is in the middle. */
+        const places = (style, seed) => {
+            const { actors } = effects.birds(SCREEN, seeded(seed), { style })
+            const [first] = actors
+            const { facing } = first.sprite
+            for (let tick = 0; tick < 300 && (first.position.x - 900) * facing < 0; tick++) for (const actor of actors) actor.update(TICK)
+            assert.ok(Math.abs(first.position.x - 900) < 30, `${first.position.x}`)
+            return actors.map(({ position }) => [(first.position.x - position.x) * facing, position.y - first.position.y])
+        }
+        // The one after the first, and then to both sides in turn. Each is up to 16 out of its place.
+        const expected = { swan: [[0, 0], [270, 16], [540, 32]], goose: [[0, 0], [105, -48], [105, 48], [210, -96], [210, 96], [315, -144], [315, 144]] }
+        for (const [style, all] of Object.entries(expected)) for (let seed = 1; seed <= 6; seed++) {
+            const seen = places(style, seed)
+            for (const [index, [behind, below]] of all.entries()) {
+                const [x, y] = seen[index]
+                assert.ok(Math.abs(x - behind) < 17 && Math.abs(y - below) < 17, `${style} ${seed} ${index}: ${x} ${y}`)
+            }
         }
     })
     it("birds: keep together, but not in one place", () => {

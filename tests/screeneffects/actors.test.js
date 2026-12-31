@@ -222,7 +222,7 @@ describe("a flock", () => {
 describe("the kinds of actors", () => {
     const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
     const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
-    const kinds = { bird: birdOf(), "bird of paper": birdOf("paper"), parrot: birdOf("parrot"), gull: birdOf("gull"), horse: load("horse"), beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rocket: load("rocket").rocket, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
+    const kinds = { bird: birdOf(), "bird of paper": birdOf("paper"), parrot: birdOf("parrot"), gull: birdOf("gull"), swan: birdOf("swan"), goose: birdOf("goose"), horse: load("horse"), beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rocket: load("rocket").rocket, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
 
     for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A", LOOK), clothPole, trumpet, trombone, drum, placard: placard("Yes", 200), megaphone, flag, shield: shield(false), "raised shield": shield(true) })) {
         for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
@@ -254,11 +254,12 @@ describe("the kinds of actors", () => {
         const small = birdOf()
         for (const [style, { beat }] of Object.entries(LOOKS)) {
             const { states, animations } = birdOf(style)
-            assert.deepEqual(states, small.states, style)
+            const same = ({ flap, glide, startled }) => [flap, glide, startled].map((state) => ({ ...state, speed: null }))
+            assert.deepEqual(same(states), same(small.states), style)
             near(animations.flap.duration, [0.32 * beat, 0.46 * beat])
             near(animations.flutter.duration, [0.2 * beat, 0.26 * beat])
         }
-        assert.throws(() => birdOf("duck"), /there are no birds "duck", only drawn, paper, parrot, gull/)
+        assert.throws(() => birdOf("duck"), /there are no birds "duck", only drawn, paper, parrot, gull, swan, goose/)
     })
     it("bird: lifts its wings and brings them down in each look, and only they move", () => {
         for (const style of Object.keys(LOOKS)) {

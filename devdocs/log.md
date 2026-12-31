@@ -403,6 +403,7 @@ Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and 
 - An added title can take long, so it has 30 seconds. After silence the message says to look before adding again.
 Tried in a copy of Command Layer 0.119.0, with its form and without. Not tried: Hammerspoon and a real server.
 
-## [2026-12-31] done | Birds with four looks, 0.11.0
-Owner: "maybe humans should kind of have a core and then an optic, so their behavior would be shared. maybe also possible for birds". `lib/kinds/bird.js` has how birds fly once, and a table of looks: `drawn` as before, `paper` (folded cranes), `parrot` and `gull`. A look is data: limbs, colours, size, how fast the wings beat, how many are in a flock, and the points for a lift of the wings. The option is `style`, as for people; an unknown one throws an error.
-On the MacBook's screen, one run, longest delay: paper 36 ms, parrots 35 ms, gulls 30 ms.
+## [2026-12-31] done | Birds with six looks, 0.11.0
+Owner: "maybe humans should kind of have a core and then an optic, so their behavior would be shared. maybe also possible for birds". `lib/kinds/bird.js` has how birds fly once, and a table of looks: `drawn` as before, `paper` (folded cranes), `parrot`, `gull`, `swan` and `goose`. A look is data: limbs, colours, size, how fast the wings beat, how many are in a flock, and the points for a lift of the wings. The option is `style`, as for people; an unknown one throws an error.
+On the MacBook's screen, one run, longest delay: paper 36 ms, parrots 35 ms, gulls 30 ms. Swans and geese: not measured yet.
+Owner: "i would like to also have goose or schwan as flying birds. i.e. as i have as wallpaper". The wallpaper shows three swans, one behind the other. So a look can have a `place` for each bird: they then cross in formation, all at the same speed, in place of the swarm. Swans fly in a line and geese in a V.

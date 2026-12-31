@@ -10,13 +10,12 @@ export type Look = {
     colors: string[];
     beat: number;
     count: [number, number];
+    place?: (index: number) => [number, number];
     pose: (lift: number, tipLift: number) => import("../sprites/animation.js").Frame;
 };
 /**
  * A bird of some look.
- * @param {string} [style] `"drawn"`, `"paper"`, `"parrot"` or `"gull"`
- * @returns {import("../actors/actor.js").Kind & { count: [number, number] }}
+ * @param {string} [style] `"drawn"`, `"paper"`, `"parrot"`, `"gull"`, `"swan"` or `"goose"`
+ * @returns {import("../actors/actor.js").Kind & Pick<Look, "count" | "place">}
  */
-declare function birdOf(style?: string): import("../actors/actor.js").Kind & {
-    count: [number, number];
-};
+declare function birdOf(style?: string): import("../actors/actor.js").Kind & Pick<Look, "count" | "place">;
