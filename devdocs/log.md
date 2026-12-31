@@ -503,3 +503,12 @@ Owner: "make the dancers a general class also, so that we also extend dance move
 - `tap()` takes eight taps, sets `bpm` to a whole number, and starts the disco on the eighth.
 On the MacBook's screen, one run, longest delay: disco 29 ms, disco of paper people 41 ms. Not tried: tapping along to music.
 Owner, asked how the tempo should be found for now: "ok tab for bpm is nice".
+
+## [2026-12-31] finding | Paper dancers stutter when Hammerspoon does something else
+Twelve paper dances on the MacBook's screen, with a 20 ms timer and the system's log. No cause was found in ScreenEffects, and nothing was changed.
+- Eight dances with no sign of a text field in the log: no delay over 50 ms, longest 33 to 44 ms. Four dances in which a text field became active in Hammerspoon, as when a launcher opens: 15 delays over 50 ms, longest 255 ms.
+- Eight of the 15 fall into the seconds of that activity; five of them within 0.1 s of the field opening. The other seven, all in one dance and 4 to 15 seconds after a field had opened, are not explained.
+- The tick is not what is slow: in the delays it took 14 ms at most, as in the good dances, or no tick ran at all. Paper dancers reach 30 to 44 ms without any disturbance (drawn ones under 30, one run), so little is needed to pass 50.
+- Control: a plain `hs.chooser` with one row, opened five times with nothing playing and five times in a paper dance. Each opening held Hammerspoon up: 35 to 49 ms alone (mean 40), 42 to 58 ms in the dance (mean 50). Between the openings there was no delay over 30 ms alone, and none over 41 ms in the dance. So opening a text field is a cause of its own, and the dance adds about 10 ms. The longer delays, up to 255 ms, were not reproduced with the plain chooser.
+- Not the cause: garbage collection (6 to 9 ms when forced) and the time of the run (delays came from 3 to 22 s). Four `node` processes at 100 % ran in good and bad dances alike.
+The three runs of 0.10.0 fit: all six delays over 50 ms of the first two fall within about 0.2 s of a text field opening or being used, and in the third, with none over 50 ms, no field opened.
