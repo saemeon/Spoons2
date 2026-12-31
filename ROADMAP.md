@@ -9,7 +9,6 @@ Small, reusable Spoons for Hammerspoon 2.
 
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
-- [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
 - [ ] [Publish the collection](#publish-the-collection) (owner)
 - [ ] [WiiM on a real speaker](#wiim-on-a-real-speaker) (owner)
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
@@ -20,6 +19,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of AutoQuit](#first-version-of-autoquit) (owner)
 
 ## Review
+- [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
 ## Ideas
 - **Spoons that could come next.** The owner picks. Plugins of the launcher are planned in the [roadmap of Command Layer](https://github.com/saemeon/CommandLayer.spoon2/blob/main/ROADMAP.md).
   - Medium: a colour picker, which copies the colour under the pointer in the form you use.
@@ -40,7 +40,7 @@ done when: the first push is out, both Spoons install from GitHub, and awesome-h
 - [x] the public repository, its topic `hammerspoon2-spoon`, and GitHub Pages for the documentation
 - [x] the first push; the checks on GitHub pass and the documentation is online
 - [ ] install both with `hs.spoons.use()` and `source: "saemeon/Spoons2"`
-- [ ] a picture of KeyPanel in the README, taken in the app
+- [x] pictures of KeyPanel in the README, drawn in the app with `tests/screen/keypanel-pictures.js`
 - Q: Shall the entry be proposed to awesome-hs2 as a pull request?
   - why: its own search finds the repository by the topic, twice a month
   - options: wait to be found | a pull request with RichChooser and KeyPanel under `building-blocks`
@@ -116,7 +116,7 @@ done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/key
 - [x] its icons `fileType`, `font` with `glyph`, and `fallback`, which `drawing/host/icons.js` does not know; the Spoon takes an `HSImage` too, but tints only its own symbols
 - [x] `escape: false` in KeyPanel 0.3.0, since CommandLayer has that key as a hotkey while it is open
 - [x] CommandLayer copies 0.3.0 and uses the option (its commit 04bb2c1)
-- [ ] the width of the border as a value of the look; CommandLayer replaces the layer `panel` for it
+- [x] the width of the border as a value of the look; CommandLayer no longer replaces the layer `panel` (its commit c68ebe3)
 
 ### VoiceInput
 
@@ -179,6 +179,13 @@ done when: the owner has seen the first animals and says which come next (owner)
 - [x] a giraffe, a lion, a kangaroo and a crocodile
 - [ ] the new animals, and the finish of the two races with the winner and the cup: seen and right (owner)
 
+#### Tricks with the screen
+done when: the owner has seen each one and says what to change (owner)
+- [x] glass that breaks, a spider with its web, insects, termites that eat holes, a mower, toasters, balloons, hearts, a spotlight, lasers, snow that piles up, beer that fills the screen, a cat that runs after the mouse, animals on the windows
+- [x] effects at times of the day (`clock`) and from a link (`links`), both off at first
+- [x] the documentation has a table of all effects with their options, and the README a picture
+- [ ] each of them seen and right (owner)
+
 #### A disco that dances to the beat
 done when: the owner has seen dancers and lights in the beat of a song and says what to change (owner)
 - [x] dance moves as a general set of movements, like walking: any person can do any of them, and a dance is a list of moves
@@ -240,6 +247,7 @@ done when: each of these asks first and works on a real server
 #### First version of Timers
 done when: the owner has used it for a day and says what to change (owner)
 - [x] timers, Pomodoro, menu bar, actions, the list in Command Layer, tests with a made-up clock
+- [x] the owner tried it in the app: it works (2026-12-31)
 - [ ] the notification and the sound at the end, also during a Focus
 - [ ] the menu bar item: its icon, its width while it counts, its menu, and its place after a reload
 - [ ] the dialog of Start Timer… opens in front and takes the keyboard
@@ -259,6 +267,7 @@ done when: the owner has used it for a day and says what to change (owner)
 #### First version of KeyboardLock
 done when: the owner has cleaned a keyboard with it and says what to change (owner)
 - [x] the lock, its message, each way to unlock, and tests with a made-up clock and event tap
+- [x] the owner tried it in the app: it works (2026-12-31)
 - [ ] try in the app, in this order: a click on the message, 5 seconds, a reload, the shortcut held down, a password field, sleep
 - [ ] which keys get through: media, brightness, Mission Control, Spotlight, dictation, Caps Lock, the globe key
 - [ ] how the message looks on the screen

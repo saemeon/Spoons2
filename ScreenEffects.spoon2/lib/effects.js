@@ -7,7 +7,8 @@
  * `random` gives 0 to 1. `text` is what falls or is carried, `type` one of several sorts,
  * `band` whether there is music in front, `style` how the people look, and
  * `colors` which set of colours the banner has. `bpm` is the tempo of a dance, in beats per minute.
- * @typedef {{ text: string, type?: string, band?: boolean, style?: string, colors?: string, bpm: number }} Options
+ * `windows` gives the frames of the windows on the screen, from the front to the back.
+ * @typedef {{ text: string, type?: string, band?: boolean, style?: string, colors?: string, bpm: number, windows?: () => import("./ledges.js").Frame[] }} Options
  * @typedef {(size: { w: number, h: number }, random: () => number, options: Options) => import("./scene.js").Cast} Effect
  */
 
@@ -45,6 +46,20 @@ const effects = {
     gift: require("./effects/gift.js"),
     zoo: require("./effects/zoo.js"),
     rocket: require("./effects/rocket.js"),
+    balloons: require("./effects/balloons.js"),
+    hearts: fixed(require("./effects/hearts.js")),
+    blizzard: fixed(require("./effects/blizzard.js")),
+    cat: require("./effects/cat.js"),
+    rooftops: require("./effects/rooftops.js"),
+    insects: require("./effects/insects.js"),
+    spider: require("./effects/spider.js"),
+    glass: require("./effects/glass.js"),
+    termites: require("./effects/termites.js"),
+    beer: fixed(require("./effects/beer.js")),
+    mower: require("./effects/mower.js"),
+    toasters: require("./effects/toasters.js"),
+    lasers: fixed(require("./effects/lasers.js")),
+    spotlight: require("./effects/spotlight.js"),
     banner: require("./effects/banner.js"),
 }
 

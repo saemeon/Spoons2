@@ -1,17 +1,87 @@
 /**
- * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
- * falling emoji, a flock of birds, galloping horses, a horse race, a greyhound race, a beaver, people who walk by, a disco, a concert, a present, or a banner with your text that
- * people carry or a plane pulls. An effect takes no clicks and no
- * keys, so you can go on working under it. It removes itself when it is over: the animals after
- * they have crossed the screen, and the others after 3 to 10 seconds.
+ * Plays short effects over the whole screen, for fun or to celebrate something. You go on working under
+ * them: an effect takes no clicks and no keys, and it goes away by itself.
  *
- * Several effects can play at once, and a scene plays some of them, each at its time. Only thunder
- * is never played twice at once: a second one is left out, so that lightning never flashes fast.
+ * - **To celebrate:** confetti, fireworks, balloons, hearts, falling emoji, a present, and a banner with your
+ *   text that people carry or a plane pulls
+ * - **Weather:** snow, rain, a thunderstorm, and a blizzard whose snow lies on your windows
+ * - **Animals:** a zoo of eight sorts, a flock of birds, horses, a beaver, a dog that chases a cat, insects, a
+ *   spider that spins a web, animals that walk on your windows, and a cat that runs after the mouse
+ * - **Races:** horses or greyhounds, with a winner and a cup
+ * - **Music:** a disco, a concert and dancers, who can move to the beat of the song that is playing
+ * - **People:** passers-by, runners, a protest with your slogans, and someone who mows the lawn
+ * - **Nonsense:** a stone that breaks the screen, termites that eat it, beer that fills it, flying toasters, a
+ *   rocket, lasers, and a spotlight that follows the mouse
+ *
+ * An effect plays on a hotkey, from a launcher or from your code. Several can play at once, a scene
+ * plays some of them at their times, and `start()` plays them at times of the day or when a link is opened.
+ * The documentation has a table of all 36 effects with their options.
+ *
+ * ### The effects and their options
+ *
+ * All options are given to `play()`. Each effect has an action of the same name for a hotkey.
+ *
+ * | Name | What happens | Options |
+ * | --- | --- | --- |
+ * | `confetti` | paper flies up from the lower corners | |
+ * | `fireworks` | ten rockets burst over a dark sky | |
+ * | `balloons` | balloons rise, and one that the mouse touches bursts | |
+ * | `hearts` | hearts rise and beat | |
+ * | `emoji` | emoji fall | `text`: which ones |
+ * | `gift` | someone gives a present to someone else | `text`: which emoji, `type`: `"hand"`, or `"found"` for one that lies there, `style` |
+ * | `banner` | people carry a text, behind a band | `text`, `type`: `"signs"`, `"cloth"`, `"bunting"` or `"plane"`, `colors`: `"party"`, `"pastel"`, `"gold"` or `"forest"`, `band`: `false` for no music, `style` |
+ * | `snow`, `rain`, `thunder` | weather | |
+ * | `blizzard` | snow lies on the windows, covers the lower part of the screen, and melts | |
+ * | `zoo` | animals cross the screen | `type`: only `"giraffe"`, `"elephant"`, `"lion"`, `"kangaroo"`, `"fish"`, `"penguin"`, `"crocodile"` or `"rabbit"` |
+ * | `birds` | a flock that flies away from the mouse; geese and swans cross in formation | `style`: `"drawn"`, `"paper"`, `"parrot"`, `"gull"`, `"swan"` or `"goose"` |
+ * | `horses`, `beaver`, `chase` | horses gallop, a beaver slaps its tail, a dog runs after a cat | |
+ * | `cat` | a cat runs after the mouse, and sits down beside it | |
+ * | `rooftops` | animals walk along the upper edges of your windows, and drop from one to the next | |
+ * | `insects` | ants on their road, and ladybirds that run away from the mouse | |
+ * | `spider` | a spider spins a web, and runs away from the mouse | `type`: `"corner"`, or `"screen"` for a web over all of it |
+ * | `horserace`, `dograce` | six race for a cup | |
+ * | `disco`, `dancers` | they dance on the beat; the disco has a DJ, a crowd, and a star in a white suit | `bpm`, `style` |
+ * | `concert` | a band plays on a stage, before a crowd | `text`: the name of the band, `bpm`, `style` |
+ * | `people`, `runners` | they walk or run by | `style` |
+ * | `protest` | people shout and throw things, until the police come | `text`: slogans, with `\|` between them, `style` |
+ * | `mower` | grass grows, and someone mows it | `style` |
+ * | `glass` | someone throws a stone, and the screen breaks and heals again | `style` |
+ * | `termites` | they eat holes into the screen, which close again | |
+ * | `beer` | the screen fills up with beer, and someone drinks it | |
+ * | `toasters` | toasters and toast fly by | |
+ * | `rocket` | a rocket takes off | |
+ * | `lasers` | thin beams sweep over a dark screen | |
+ * | `spotlight` | all is dark but for a light around the mouse | |
+ *
+ * `style` is how people look: `"drawn"`, or `"paper"` for ones that are cut out of paper. `screen`, an
+ * `HSScreen`, is where any effect plays, in place of the screen with the keyboard focus.
+ *
+ * ### Dancing to your music
+ *
+ * `listen()` hears for nine seconds what the Mac plays, from any app, finds the beat, and starts the
+ * disco or the concert on it. No sound is kept. It needs the permission Screen & System Audio Recording for
+ * Hammerspoon 2. `tap()` takes the beat from a key instead, which needs no permission.
+ *
+ * ### What the mouse does
+ *
+ * Effects take no clicks, but some see where the mouse is: a cat runs after it, a light follows it, birds,
+ * ladybirds and a spider run away from it, and balloons burst on it.
+ *
+ * ### Animals and snow on your windows
+ *
+ * `rooftops` and `blizzard` look once where your windows are, when they start. If you move a window after
+ * that, the animals and the snow stay where they were.
+ *
+ * ### Flashing light
+ *
+ * Fast flashing can harm people with photosensitive epilepsy. So the lights of the disco, the concert, the
+ * lasers and the spotlight fade slowly, and only one thunderstorm plays at a time: a second one is left out.
+ * This was made with care, but nobody has tested it for safety.
  *
  * @example
  * hs.spoons.use("ScreenEffects", {
  *     config: { emoji: "🎉🥳" },
- *     hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"] },
+ *     hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"], listen: [["cmd", "alt", "ctrl"], "d"] },
  * })
  *
  * // or, from your own code:
@@ -21,6 +91,10 @@
  * hs.spoons.use("ScreenEffects", {
  *     fn: (spoon) => spoon.play([{ name: "banner", text: "Well done" }, { name: "confetti", when: "middle" }]),
  * })
+ *
+ * // or by themselves: beer at half past five, and an effect at the end of a long command, with
+ * // make; open -g "hammerspoon2://screeneffects?play=confetti"
+ * hs.spoons.use("ScreenEffects", { config: { clock: { "17:30": "beer" }, links: true }, start: true })
  */
 
 const { effects: known } = require("./lib/effects.js")
@@ -28,7 +102,9 @@ const { scene } = require("./lib/scene.js")
 const player = require("./lib/player.js")
 const { tapping, beatOf } = require("./lib/beat.js")
 const { beatIn } = require("./lib/tempo.js")
+const { moments } = require("./lib/moments.js")
 const ear = require("./lib/host/ear.js")
+const windows = require("./lib/host/windows.js")
 
 // The effects that must not overlap with themselves.
 const ALONE = ["thunder"]
@@ -44,6 +120,14 @@ const DRAWING = 0.03
 
 /** The run of `listen()` that is going on, with its timer once the beat is known. @type {{ timer?: HSTimer } | null} */
 let listening = null
+
+const DAY = 86400
+
+// The host of the links that play an effect
+const LINK = "screeneffects"
+
+/** The timers of the clock, and whether links are heard, between `start()` and `shutdown()`. */
+const waiting = { /** @type {HSTimer[]} */ timers: [], hasLink: false }
 
 const effects = module.exports = {
     /**
@@ -91,6 +175,21 @@ const effects = module.exports = {
      */
     soundDelay: 0,
 
+    /**
+     * What `start()` plays each day, by the time: the name of an effect, or a scene for `play()`, such as
+     * `{ "17:30": "beer", "12:00": [{ name: "zoo", type: "penguin" }] }`.
+     * @type {Record<string, string | Entry[]>}
+     */
+    clock: {},
+
+    /**
+     * Whether an effect plays when a link such as `hammerspoon2://screeneffects?play=confetti` is opened,
+     * once `start()` was called. The link can also have `text` and `type`. A web page could open such a
+     * link too, so it is off at first.
+     * @type {boolean}
+     */
+    links: false,
+
     // `icon`, an SF Symbol, and `keywords`, other words that find the action, are for a launcher.
     bindings: {
         /** Throws confetti up from the lower corners. */
@@ -121,7 +220,7 @@ const effects = module.exports = {
         /** Lets the emoji of the setting `emoji` fall. */
         emoji: {
             pressed: () => play("emoji"), message: "Emoji Rain",
-            icon: { symbol: "face.smiling" }, keywords: ["balloons", "hearts", "party"],
+            icon: { symbol: "face.smiling" }, keywords: ["party", "smiley"],
         },
         /** Lets a flock of birds fly over the screen. */
         birds: {
@@ -213,6 +312,76 @@ const effects = module.exports = {
             pressed: () => play("rocket"), message: "Rocket",
             icon: { symbol: "airplane.departure" }, keywords: ["launch", "space", "take off", "ship it"],
         },
+        /** Lets balloons rise. One that the mouse touches bursts. */
+        balloons: {
+            pressed: () => play("balloons"), message: "Balloons",
+            icon: { symbol: "balloon.2" }, keywords: ["party", "birthday", "celebrate"],
+        },
+        /** Lets hearts rise. */
+        hearts: {
+            pressed: () => play("hearts"), message: "Hearts",
+            icon: { symbol: "heart" }, keywords: ["love", "valentine"],
+        },
+        /** Lets much snow fall, which lies on the windows and melts. */
+        blizzard: {
+            pressed: () => play("blizzard"), message: "Blizzard",
+            icon: { symbol: "wind.snow" }, keywords: ["winter", "snow", "weather"],
+        },
+        /** Lets a cat run after the mouse. */
+        cat: {
+            pressed: () => play("cat"), message: "Cat Chases Mouse",
+            icon: { symbol: "cat.fill" }, keywords: ["animals", "pointer", "neko"],
+        },
+        /** Lets animals walk along the upper edges of the windows. */
+        rooftops: {
+            pressed: () => play("rooftops"), message: "Animals on Windows",
+            icon: { symbol: "macwindow" }, keywords: ["animals", "pets", "windows"],
+        },
+        /** Lets ants and ladybirds walk over the screen. */
+        insects: {
+            pressed: () => play("insects"), message: "Insects",
+            icon: { symbol: "ant" }, keywords: ["animals", "ladybird", "bugs"],
+        },
+        /** Lets a spider spin a web. */
+        spider: {
+            pressed: () => play("spider"), message: "Spider Web",
+            icon: { symbol: "circle.hexagongrid" }, keywords: ["animals", "halloween", "net"],
+        },
+        /** Lets someone break the screen with a stone. It heals. */
+        glass: {
+            pressed: () => play("glass"), message: "Broken Glass",
+            icon: { symbol: "burst" }, keywords: ["crack", "stone", "smash", "prank"],
+        },
+        /** Lets termites eat holes into the screen, which close again. */
+        termites: {
+            pressed: () => play("termites"), message: "Termites",
+            icon: { symbol: "ladybug" }, keywords: ["animals", "holes", "destroy", "prank"],
+        },
+        /** Fills the screen up with beer. */
+        beer: {
+            pressed: () => play("beer"), message: "Beer",
+            icon: { symbol: "mug" }, keywords: ["cheers", "weekend", "friday", "drink"],
+        },
+        /** Lets grass grow, and someone mow it. */
+        mower: {
+            pressed: () => play("mower"), message: "Lawn Mower",
+            icon: { symbol: "leaf" }, keywords: ["grass", "garden"],
+        },
+        /** Lets toasters and toast fly by. */
+        toasters: {
+            pressed: () => play("toasters"), message: "Flying Toasters",
+            icon: { symbol: "frying.pan" }, keywords: ["toast", "breakfast", "retro"],
+        },
+        /** Lets thin beams of light sweep over a dark screen. */
+        lasers: {
+            pressed: () => play("lasers"), message: "Lasers",
+            icon: { symbol: "rays" }, keywords: ["light", "party"],
+        },
+        /** Darkens the screen but for a light around the mouse. */
+        spotlight: {
+            pressed: () => play("spotlight"), message: "Spotlight",
+            icon: { symbol: "flashlight.on.fill" }, keywords: ["light", "pointer", "dark"],
+        },
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
         banner: {
             pressed: () => play("banner"), message: "Banner",
@@ -220,8 +389,13 @@ const effects = module.exports = {
         },
     },
 
-    play, tap, listen, stop, shutdown,
+    play, tap, listen, start, stop, shutdown,
 }
+
+/**
+ * One effect of a scene.
+ * @typedef {{ name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number }} Entry
+ */
 
 /**
  * Plays an effect once, or a scene: a list of effects, each with its `name`, its options and `at`,
@@ -229,38 +403,23 @@ const effects = module.exports = {
  * `"middle"` until that is in the middle of the screen, `"end"` until it is over. It throws an error
  * for a name it does not know.
  *
- * The options are `text`, what falls in `"emoji"`, stands on the `"banner"` or is
- * demanded in the `"protest"` (with `|` between the slogans), is the `"gift"`, or the name of the band at the `"concert"`, in place of the
- * settings, `type`, how the banner comes: `"signs"`, `"cloth"`, `"bunting"` or `"plane"`, or how the gift gets to
- * the other one: `"hand"` or `"found"`, or which animals of the zoo come: `"giraffe"`,
- * `"elephant"`, `"lion"`, `"kangaroo"`, `"fish"`, `"penguin"`, `"crocodile"` or `"rabbit"`
- * in place of some of each, `style`, how people look: `"drawn"`, or `"paper"` for ones that
- * are cut out of paper, or the birds: `"drawn"`, `"paper"`, `"parrot"`, `"gull"`, `"swan"` or
- * `"goose"`, `colors`, those of the banner: `"party"`, `"pastel"`, `"gold"` or `"forest"`,
- * `bpm`, the tempo of `"disco"`, `"concert"` and `"dancers"` in beats per minute, `band`, whether
- * musicians walk in front of the people with the banner (they do unless it is `false`), and
- * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
- * `screen` only.
- * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"horserace"`, `"dograce"`, `"beaver"`, `"people"`, `"runners"`, `"disco"`, `"concert"`, `"dancers"`, `"protest"`, `"chase"`, `"gift"`, `"zoo"`, `"rocket"` or `"banner"`, or a list
+ * What each effect takes is in the table "The effects and their options" above. An effect leaves out
+ * the options that it does not have. Without a `text` or `bpm`, the setting is used. A scene takes only
+ * `screen` here, as each entry has its own options.
+ * @param {string | Entry[]} what The name of an effect, such as `"confetti"`, or a list
  * @param {{ text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 function play(what, options = {}) {
     const wanted = typeof what === "string" ? [{ name: what, text: options.text, type: options.type, band: options.band, style: options.style, colors: options.colors, bpm: options.bpm }] : what
-    for (const { name } of wanted) {
-        if (!Object.hasOwn(known, name)) {
-            throw new Error(`ScreenEffects: there is no effect "${name}", only ${Object.keys(known).join(", ")}`)
-        }
-    }
-    const unknown = wanted.find(({ when }) => when !== undefined && when !== "middle" && when !== "end")
-    if (unknown) throw new Error(`ScreenEffects: "${unknown.when}" is not a time to wait for, only middle, end`)
+    check(wanted)
     const screen = options.screen ?? hs.screen.main()
     if (!screen) return effects
 
     const { x, y, w, h } = screen.fullFrame
     const allowed = wanted.filter(({ name }, index) => !ALONE.includes(name) || !(isPlaying(name) || wanted.slice(0, index).some((each) => each.name === name)))
     const act = scene(allowed.map(({ name, at, when, text, type, band, style, colors, bpm }) => {
-        const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type, band, style, colors, bpm: bpm ?? effects.bpm })
+        const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type, band, style, colors, bpm: bpm ?? effects.bpm, windows: () => windows.frames({ x, y }) })
         return { ...cast, at, when }
     }), { w, h })
     if (!act.elements.length) return effects
@@ -268,6 +427,17 @@ function play(what, options = {}) {
     const run = { names: allowed.map(({ name }) => name), stop: player.play(act, { x, y, w, h }, () => playing.delete(run)) }
     playing.add(run)
     return effects
+}
+
+/** @param {Entry[]} wanted */
+function check(wanted) {
+    for (const { name } of wanted) {
+        if (!Object.hasOwn(known, name)) {
+            throw new Error(`ScreenEffects: there is no effect "${name}", only ${Object.keys(known).join(", ")}`)
+        }
+    }
+    const unknown = wanted.find(({ when }) => when !== undefined && when !== "middle" && when !== "end")
+    if (unknown) throw new Error(`ScreenEffects: "${unknown.when}" is not a time to wait for, only middle, end`)
 }
 
 /**
@@ -283,8 +453,8 @@ function tap() {
 }
 
 /**
- * Listens for nine seconds to what the Mac plays, from any app, then sets `bpm` and starts a disco, or the effect that you name, on
- * the beat. It says so on the screen when it hears no clear beat. No sound is kept.
+ * Listens for nine seconds to what the Mac plays, from any app, then sets `bpm` and starts a disco, or the
+ * effect that you name, on the beat. It says so on the screen when it hears no clear beat. No sound is kept.
  *
  * It needs the permission Screen & System Audio Recording for Hammerspoon 2, and the Xcode command line
  * tools, with which it builds a small program the first time. A slow or fast song may be counted twice
@@ -294,7 +464,7 @@ function tap() {
  */
 function listen(name = "disco") {
     if (listening) return effects
-    if (!Object.hasOwn(known, name)) throw new Error(`ScreenEffects: there is no effect "${name}"`)
+    check([{ name }])
     const run = listening = /** @type {{ timer?: HSTimer }} */ ({})
     const say = (message) => { hs.ui.alert(message).show() }
     const end = (message) => {
@@ -323,6 +493,32 @@ function isPlaying(name) {
 }
 
 /**
+ * Lets effects play by themselves: those of the setting `clock` at their times, and with `links` those
+ * that a link asks for. Call it again after you have changed one of the two. It throws an error for a time or
+ * an effect that it does not know. `shutdown()` ends it, and `stop()` does not.
+ * @returns {typeof effects} The Spoon, so calls can be chained
+ */
+function start() {
+    const times = moments(effects.clock)
+    for (const { what } of times) check(typeof what === "string" ? [{ name: what }] : what)
+    rest()
+    waiting.timers = times.map(({ seconds, what }) => hs.timer.doAt(seconds, DAY, () => { play(what) }, true))
+    if (effects.links) {
+        waiting.hasLink = true
+        hs.urlevent.bind(LINK, (_, { play: name, text, type }) => { if (name) play(name, { text, type }) })
+    }
+    return effects
+}
+
+/** Ends what `start()` began. */
+function rest() {
+    for (const timer of waiting.timers) timer.stop()
+    waiting.timers = []
+    if (waiting.hasLink) hs.urlevent.bind(LINK, null)
+    waiting.hasLink = false
+}
+
+/**
  * Ends every effect that is playing, and `listen()`, at once. Does nothing if there is none.
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
@@ -338,4 +534,5 @@ function stop() {
  */
 function shutdown() {
     stop()
+    rest()
 }

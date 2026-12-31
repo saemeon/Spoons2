@@ -16,9 +16,19 @@ They are building blocks for your own config and for other Spoons: lists and key
 
 Four layouts of [RichChooser](#richchooser), each in another theme, with made-up rows. Each layout goes with each theme. There is a fifth layout, `plain`, and you can make your own of both.
 
+<img src="pictures/keypanel-tiles.png" width="596" alt="KeyPanel with the look tiles: a dark panel of six tiles, each with an icon, a name and its key">
+
+![KeyPanel with the look guide: a strip of small tiles for media, each with its key, and the volume above them](pictures/keypanel-guide.png)
+
+The two looks of KeyPanel, with made-up rows: a menu, and a guide to the keys that can come next. An arrow leads to more tiles, and a pin keeps the panel open.
+
 ![The elements of CanvasElements, in light and dark: texts, icons, key caps, bars, boxes, rows, columns and a sign built from layers](pictures/canvaselements.png)
 
 The elements of CanvasElements, in light and dark.
+
+![Twelve effects of ScreenEffects over two made-up windows: confetti, fireworks, people who carry a banner, a zoo, a disco, a concert, broken glass, a spider in its web, beer, snow on the windows, animals that walk on the windows, and parrots](pictures/screeneffects.png)
+
+Twelve of the 36 effects of ScreenEffects, over made-up windows.
 
 ## Use one
 
@@ -40,7 +50,7 @@ You need [Node.js](https://nodejs.org) 22 or later. Run `npm install` once, then
 | `npm run readme` | Updates the list of Spoons below |
 | `npm run docs` | Builds the documentation into `_site/` |
 
-How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md), [Timers](devdocs/timers.md), [KeyboardLock](devdocs/keyboardlock.md).
+How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [ScreenEffects](devdocs/screeneffects.md) and [its engine](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md), [Timers](devdocs/timers.md), [KeyboardLock](devdocs/keyboardlock.md).
 
 The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). [MIT licence](LICENSE).
 
@@ -55,10 +65,10 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [AutoQuit](#autoquit) | 0.1.0 | Quits the apps you name when you have not used them for some minutes. |
 | [CanvasElements](#canvaselements) | 0.2.1 | Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns. |
 | [KeyboardLock](#keyboardlock) | 0.1.0 | Blocks the keyboard for some seconds, so that you can clean it. |
-| [KeyPanel](#keypanel) | 0.4.2 | A panel of tiles, each picked with one key, to build menus and key guides with. |
+| [KeyPanel](#keypanel) | 0.4.3 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
 | [RichChooser](#richchooser) | 0.22.0 | A list with a search field for launchers: icons, sections, completions, a menu of actions, layouts and themes. |
-| [ScreenEffects](#screeneffects) | 0.18.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
+| [ScreenEffects](#screeneffects) | 0.19.0 | 36 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text. |
 | [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 | [WiiM](#wiim) | 0.3.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
@@ -147,15 +157,21 @@ hs.spoons.use("KeyboardLock", {
 
 ### KeyPanel
 
-A short, fixed list as tiles, each with a key that picks it. A look is data: sizes, colours,
-where things are in a tile, and the names of the layers that are drawn. The look `tiles` is a
-panel in the middle of the screen; `guide` shows small tiles along the lower edge, for the keys
-that can follow another key.
+A menu that you pick from with one key. A hotkey of yours opens a panel of tiles, each with an icon,
+a name and its key. Press the key, or click the tile, and your function gets the row.
 
-It is a building block for a config or another Spoon. The app in front stays in front. While the
-panel is open it takes the letters, the digits, the arrows, return, backspace and escape. A click
-beside the panel closes it, which needs the Accessibility permission. For a list to search, use
-RichChooser.
+- **Two looks:** `tiles` is a panel in the middle of the screen, for a menu. `guide` is a strip of
+  small tiles along the lower edge, to show which keys can come next. Both have a light and a dark
+  side, and you can change every size and colour or draw on the tiles.
+- **Keys by themselves:** a row without a key gets a free letter of its name. The arrows and Return
+  work too.
+- **Menus with levels, and keys that repeat:** a tile can lead to other tiles, stay open, or act
+  again while its key is held, as for the volume.
+- **Only when you need it:** with a `delay`, a person who knows the key never sees the panel.
+
+The app in front stays in front, and the letters you press do not reach it while the panel is open. A
+click beside the panel closes it, which needs the Accessibility permission; the rest works without.
+For a long list with a search field, use RichChooser.
 
 ```js
 hs.spoons.use("KeyPanel", {
@@ -173,8 +189,8 @@ hs.spoons.use("KeyPanel", {
     },
 })
 
-// or, to see what it can do:
-hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("guide") })
+// or, to see what it can do, with "tiles" or "guide":
+hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("tiles") })
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/KeyPanel.html) · [Source](KeyPanel.spoon2) · Needs Hammerspoon 2 2.0.1 or later
@@ -286,20 +302,29 @@ hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.d
 
 ### ScreenEffects
 
-Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
-falling emoji, a flock of birds, galloping horses, a horse race, a greyhound race, a beaver, people who walk by, a disco, a concert, a present, or a banner with your text that
-people carry or a plane pulls. An effect takes no clicks and no
-keys, so you can go on working under it. It removes itself when it is over: the animals after
-they have crossed the screen, and the others after 3 to 10 seconds.
+Plays short effects over the whole screen, for fun or to celebrate something. You go on working under
+them: an effect takes no clicks and no keys, and it goes away by itself.
 
-Several effects can play at once, and a scene plays some of them, each at its time. Only thunder
-is never played twice at once: a second one is left out, so that lightning never flashes fast.
+- **To celebrate:** confetti, fireworks, balloons, hearts, falling emoji, a present, and a banner with your
+  text that people carry or a plane pulls
+- **Weather:** snow, rain, a thunderstorm, and a blizzard whose snow lies on your windows
+- **Animals:** a zoo of eight sorts, a flock of birds, horses, a beaver, a dog that chases a cat, insects, a
+  spider that spins a web, animals that walk on your windows, and a cat that runs after the mouse
+- **Races:** horses or greyhounds, with a winner and a cup
+- **Music:** a disco, a concert and dancers, who can move to the beat of the song that is playing
+- **People:** passers-by, runners, a protest with your slogans, and someone who mows the lawn
+- **Nonsense:** a stone that breaks the screen, termites that eat it, beer that fills it, flying toasters, a
+  rocket, lasers, and a spotlight that follows the mouse
+
+An effect plays on a hotkey, from a launcher or from your code. Several can play at once, a scene
+plays some of them at their times, and `start()` plays them at times of the day or when a link is opened.
+The documentation has a table of all 36 effects with their options.
 
 ```js
 hs.spoons.use("ScreenEffects", {
     source: "saemeon/Spoons2",
     config: { emoji: "🎉🥳" },
-    hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"] },
+    hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"], listen: [["cmd", "alt", "ctrl"], "d"] },
 })
 
 // or, from your own code:
@@ -310,6 +335,10 @@ hs.spoons.use("ScreenEffects", {
     source: "saemeon/Spoons2",
     fn: (spoon) => spoon.play([{ name: "banner", text: "Well done" }, { name: "confetti", when: "middle" }]),
 })
+
+// or by themselves: beer at half past five, and an effect at the end of a long command, with
+// make; open -g "hammerspoon2://screeneffects?play=confetti"
+hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2", config: { clock: { "17:30": "beer" }, links: true }, start: true })
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/ScreenEffects.html) · [Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later

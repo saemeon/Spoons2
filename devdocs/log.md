@@ -639,6 +639,19 @@ A post comes up from the ground and sees whose nose is first over the line (`act
 ## [2026-12-31] done | Four more animals in the zoo, 0.18.0
 A giraffe that bends its neck, a lion that roars, a kangaroo with a young one in its pouch, and a crocodile that snaps. Each is a file with its drawing and one row in `effects/zoo.js`. New in a row: `later`, as the slow ones walked in one heap.
 
+## [2026-12-31] done | Fourteen tricks with the screen, and effects that start by themselves, 0.19.0
+Asked by the owner after a look at what other tools have (Desktop Destroyer, After Dark, Neko): `balloons`, `hearts`, `blizzard`, `cat`, `rooftops`, `insects`, `spider`, `glass`, `termites`, `beer`, `mower`, `toasters`, `lasers`, `spotlight`. Tools that you hold yourself stay out, as an effect takes no clicks. The engine did not change.
+- `actors/along.js`: someone who follows a way with a timetable. So a thread, a hole or cut grass can be drawn as a part at the time at which its maker is there. It came in place of path following, which Yuka has and our engine does not.
+- A look can point its head wherever it goes (`heads`), for animals seen from above.
+- `ledges.js` finds the upper edges of windows that can be seen. The windows are read once, when the effect starts, so an animal stays in the air when its window is moved.
+- `start()` plays what is in `clock` at its time each day, and with `links` what a link asks for. Links are off at first, as a web page could open one.
+- The toasters are our own drawing, not the ones of After Dark.
+
+The picture in the README is what the canvases really showed (`imageFromCanvas()`), over two windows drawn by a script.
+
+Checked: 640 tests of ScreenEffects, 637 of them that apply with Yuka in place of our engine too; 20 faults put in on purpose, 17 found, one more after a new check, and two that nobody would see. Longest delay on the MacBook's screen: 42 ms (insects), with the long effects played to their end, no window left. One run of the spider in the corner had three delays over 50 ms, up to 174; two more runs had none (31 and 28 ms), so the cause was elsewhere.
+- A measurement that stopped after 8 seconds had missed that the large web took 26 seconds to spin. It takes 14 now, and the one in the corner 8. The link and the clock were tried in the app.
+
 ## [2026-12-31] decision | RichChooser 0.20.1: 20 points of the menu of actions are over the edge
 The owner wanted it "a bit further to the right", cut at the golden ratio. Seen on the screen, 115 points of 300 outside were "too far", and the owner wanted it "slightly more to the right than before": 20 points, in place of 8. The canvas has as much room at the right as the menu needs, and the menu never leaves the screen at the right.
 
@@ -670,6 +683,16 @@ Asked by the owner. Wrong: `wrap` still said that an input method loses the arro
 ## [2026-12-31] decision | Text from the screen: TextCapture, no Spoon of our own
 Owner: "Use TextCapture". `hugoh/TextCapture.spoon2` (MIT, 2026-12-30) lets a person draw an area and copies its text, so ScreenText 0.1.0 is taken out again. It is whole in commit cd265fd, never tried in Hammerspoon. It also gave the text back to a caller, read the whole screen and picture files, and read QR codes and barcodes: a reason to look at it again if one of these is needed.
 The removal was merged only after 0.1.0 had been published. The owner was asked again, since a launcher could use the parts that TextCapture does not have, and chose TextCapture again.
+
+## [2026-12-31] done | KeyPanel 0.4.3: documentation checked against the code
+Asked by the owner. The examples and the statements were run against the stand-in. No behaviour changed.
+- Misleading: `repeat` was described without saying that it needs `stay` or `leads`; alone it does nothing.
+- Not said before: what the arrows, Return and a click on a tile do; that other keys go to the app in front; what `"away"` means; that `guide` shows no description; what the context of a layer has.
+- The text in the README says now what it is good for. The page has examples for levels, a guide that waits, and drawing on tiles. `tests/keypanel/docs.test.js` runs all of them as they are written.
+- The pictures of the README are drawn by `tests/screen/keypanel-pictures.js`, which the owner ran in the console of Hammerspoon: as RichChooser's `picture()`, on canvases that are never shown. It opens no panel and records no screen. After a change to the script or the Spoon, run it from another path, since Hammerspoon keeps loaded files by path.
+
+## [2026-12-31] finding | Timers and KeyboardLock work in the app
+Owner: "timers and keyboardlock works". Which parts were tried was not said, so the single tries stay open in ROADMAP.md.
 
 ## [2026-12-31] decision | RichChooser 0.22.0: a layout and a theme in place of a look
 Owner: "I think we shouldn't have like look theme. Maybe they should be kind of the same thing, or it should be theme and layout. [...] Currently, this is really confusing." A look had sizes and colours, and a theme for VS Code took the place of its colours only. Now `layout` has the sizes and the parts, and `theme` all colours; neither can have what belongs to the other.

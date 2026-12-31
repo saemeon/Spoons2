@@ -28,7 +28,7 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 
 ## VoiceInput and ScreenEffects
 - VoiceInput: which part does what is in `devdocs/voiceinput.md`.
-- ScreenEffects: `ScreenEffects.spoon2/lib/engine/README.md`. New actors, things and slogans are data; the engine stays as it is.
+- ScreenEffects: `devdocs/screeneffects.md`, also how to add an effect. New actors, things and slogans are data; the engine stays as it is.
 
 ## KeyboardLock
 - Which part does what, and why it always unlocks: `devdocs/keyboardlock.md`. Keep to it: the keys are taken last, and every way out is `unlock()`.
