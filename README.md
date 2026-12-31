@@ -68,7 +68,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [KeyPanel](#keypanel) | 0.4.3 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
 | [RichChooser](#richchooser) | 0.22.0 | A list with a search field for launchers: icons, sections, completions, a menu of actions, layouts and themes. |
-| [ScreenEffects](#screeneffects) | 0.20.0 | 37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text. |
+| [ScreenEffects](#screeneffects) | 0.20.1 | 37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text. |
 | [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 | [WiiM](#wiim) | 0.3.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
@@ -318,7 +318,11 @@ them: an effect takes no clicks and no keys, and it goes away by itself.
 
 An effect plays on a hotkey, from a launcher or from your code. Several can play at once, a scene
 plays some of them at their times, and `start()` plays them at times of the day or when a link is opened.
-The documentation has a table of all 37 effects with their options.
+`stop()` ends all at once. The documentation has a table of all 37 effects with their options.
+
+Two things need a permission for Hammerspoon 2, and all else works without: Accessibility to find your
+windows for the snow and the animals on them, and Screen & System Audio Recording to hear the beat of your
+music. The sound is not kept.
 
 ```js
 hs.spoons.use("ScreenEffects", {

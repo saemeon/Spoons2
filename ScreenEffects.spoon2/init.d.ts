@@ -15,7 +15,11 @@
  *
  * An effect plays on a hotkey, from a launcher or from your code. Several can play at once, a scene
  * plays some of them at their times, and `start()` plays them at times of the day or when a link is opened.
- * The documentation has a table of all 37 effects with their options.
+ * `stop()` ends all at once. The documentation has a table of all 37 effects with their options.
+ *
+ * Two things need a permission for Hammerspoon 2, and all else works without: Accessibility to find your
+ * windows for the snow and the animals on them, and Screen & System Audio Recording to hear the beat of your
+ * music. The sound is not kept.
  *
  * ### The effects and their options
  *
@@ -70,7 +74,8 @@
  *
  * ### Animals and snow on your windows
  *
- * `rooftops` and `blizzard` look once where your windows are, when they start. If you move a window after
+ * `rooftops` and `blizzard` need the permission Accessibility. Without it they play as if no window were open.
+ * They look once where your windows are, when they start. If you move a window after
  * that, the animals and the snow stay where they were.
  *
  * ### Flashing light
@@ -17807,7 +17812,7 @@ declare function start(): typeof effects;
  */
 declare function stop(): typeof effects;
 /**
- * Ends every effect. Called by Hammerspoon 2 when your config is reloaded or it quits.
+ * Ends every effect, the clock and the links. Called by Hammerspoon 2 when your config is reloaded or it quits.
  */
 declare function shutdown(): void;
 
