@@ -286,6 +286,11 @@ describe("the kinds of actors", () => {
         for (const [name, animation] of [["elephant", "walk"], ["elephant", "trumpet"], ["penguin", "waddle"], ["penguin", "slide"], ["rabbit", "sit"], ["giraffe", "walk"], ["giraffe", "look"], ["lion", "walk"], ["lion", "roar"], ["kangaroo", "stand"], ["crocodile", "crawl"], ["crocodile", "snap"]]) {
             for (const y of lowest(kinds[name], animation)) assert.ok(Math.abs(y) < 4.5, `${name} ${animation}: ${y}`)
         }
+        // A crocodile crawls so low that one foot is always down.
+        for (const phase of PHASES) {
+            const { farHind, farFront, nearHind, nearFront } = frameAt(kinds.crocodile.animations.crawl.frames, phase)
+            near(extent([...farHind, ...farFront, ...nearHind, ...nearFront])[1][1], 0)
+        }
         for (const [name, high] of /** @type {const} */ ([["rabbit", 15], ["kangaroo", 25]])) {
             const hop = lowest(kinds[name], "hop")
             assert.ok(Math.min(...hop) < -high && Math.max(...hop) > -3 && Math.max(...hop) < 4.5, `${name}: ${hop.join(" ")}`)
