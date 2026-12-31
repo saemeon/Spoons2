@@ -48,6 +48,8 @@
  * `{ blur, color, x, y }`. That of a layer lies behind this layer; that of the object lies behind all
  * of it, and counts for the object that is shown, not for one inside it.
  *
+ * A setting that is missing, unknown or of the wrong kind throws an error that names it.
+ *
  * What is shown does not change with the object. To show something else, call `remove()` and show the
  * new one.
  *

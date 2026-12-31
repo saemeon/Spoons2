@@ -309,3 +309,6 @@ They help our own Spoons with looks and mistakes and do not draw. A name that ot
 ## [2026-12-31] done | The documentation of CanvasElements, read as a newcomer
 Added: what `spoon` is in the examples, where places count from, which colours work, that a shown object does not change, and a complete example that moves an object. The tests run that one too, against a stand-in; it was not seen in the app.
 Corrected: `whole` fades an object as one only when it has a shadow. Without one, each layer fades by itself (`drawNestedCanvas` in `CanvasElementDrawing.swift`, and seen in the picture of the trial).
+
+## [2026-12-31] done | CanvasElements names mistakes
+Owner's yes. A setting that is missing, unknown or of the wrong kind throws an error that names it, also in a layer of a nested object. Before, a text without a size had no place and was simply not drawn. The checks are a table in `CanvasElements.spoon2/lib/check.js`, not in the core: RichChooser and KeyPanel check their looks themselves and draw often.

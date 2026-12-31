@@ -48,6 +48,8 @@
  * `{ blur, color, x, y }`. That of a layer lies behind this layer; that of the object lies behind all
  * of it, and counts for the object that is shown, not for one inside it.
  *
+ * A setting that is missing, unknown or of the wrong kind throws an error that names it.
+ *
  * What is shown does not change with the object. To show something else, call `remove()` and show the
  * new one.
  *
@@ -104,6 +106,7 @@
  * hs.spoons.use("CanvasElements", { fn: (spoon) => spoon.demo() })
  */
 
+const check = require("./lib/check.js")
 const core = require("./lib/drawing/index.js")
 const { gallery } = require("./lib/gallery.js")
 const { createStage } = require("./lib/stage.js")
@@ -137,6 +140,8 @@ module.exports = {
  * @returns {{ remove(): void }} What is shown. `remove()` takes it away
  */
 function show(thing, at) {
+    check.object(thing)
+    if (at) check.place("show", at)
     return stage.show(thing, at)
 }
 
@@ -186,6 +191,8 @@ function shutdown() {
  * @returns {Thing} The object
  */
 function framed(size, style) {
+    check.size("framed", size)
+    check.style("framed", style)
     return core.framed(size, style)
 }
 
@@ -197,6 +204,9 @@ function framed(size, style) {
  * @returns {Thing} The object
  */
 function line(text, size, style) {
+    check.text("line", text)
+    check.size("line", size)
+    check.style("line", style)
     return core.line(text, size, style)
 }
 
@@ -208,6 +218,8 @@ function line(text, size, style) {
  * @returns {Thing} The object
  */
 function icon(image, size, alpha = 1) {
+    check.size("icon", size)
+    check.alpha(alpha)
     return core.icon(image, size, alpha)
 }
 
@@ -220,7 +232,9 @@ function icon(image, size, alpha = 1) {
  * @returns {Thing} The object
  */
 function keycap(text, style, width = stage.width) {
-    return core.keycap(text, style, width)
+    check.text("keycap", text)
+    check.style("keycap", style)
+    return core.keycap(String(text), style, width)
 }
 
 /**
@@ -239,6 +253,8 @@ function imageOf(source) {
  * @returns {any[]} Elements for an `hs.canvas`
  */
 function flat(thing, at) {
+    check.object(thing)
+    check.place("flat", at)
     return core.flat(thing, at)
 }
 

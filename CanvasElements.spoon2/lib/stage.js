@@ -35,7 +35,7 @@ function createStage() {
          * @param {{ x: number, y: number }} [at]
          */
         show(thing, at) {
-            if (!(thing?.w > 0 && thing.h > 0 && Array.isArray(thing.layers))) throw new Error("CanvasElements: an object needs w and h above 0, and a list of layers")
+            if (!(thing.w > 0 && thing.h > 0)) throw new Error("CanvasElements: an object that is shown needs w and h above 0")
             const { x, y } = at ?? middle(thing)
             const room = roomFor(thing)
             const { shadow, w, h } = thing

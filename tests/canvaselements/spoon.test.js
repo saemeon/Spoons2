@@ -75,7 +75,7 @@ describe("show", () => {
         assert.deepEqual([world.order, world.alive.size], [[outer, element.canvas], 0])
     })
     it("says what is wrong, and leaves nothing behind", () => {
-        assert.throws(() => spoon.show(/** @type {any} */ ({ layers: [] })), /needs w and h/)
+        assert.throws(() => spoon.show({ w: 0, h: 5, layers: [] }), /needs w and h above 0/)
         assert.throws(() => spoon.show({ w: 1, h: 1, layers: [{ circle: 1 }] }, { x: 0, y: 0 }), /needs one of/)
         assert.equal(world.alive.size, 0)
     })
@@ -110,6 +110,48 @@ describe("the Spoon", () => {
         assert.deepEqual([world.alive.size, world.timers[0].stopped], [0, true])
         spoon.show(square)
         assert.equal(visible().length, 1)
+    })
+})
+
+describe("a mistake", () => {
+    const any = (value) => /** @type {any} */ (value)
+    const text = { text: "a", frame: { x: 0, y: 0, w: 9, h: 9 }, size: 9, color: "#111111" }
+    const of = (...layers) => () => spoon.flat(any({ w: 9, h: 9, layers }), { x: 0, y: 0 })
+    const said = {
+        "a setting that is missing": [() => spoon.line("a", { w: 9, h: 9 }, any({ color: "#111111" })), 'line needs "size", a number above 0'],
+        "no settings at all": [() => spoon.line("a", { w: 9, h: 9 }, any(undefined)), "line needs an object with size, color"],
+        "a name that is wrong": [() => spoon.framed({ w: 9, h: 9 }, { colour: "#111111" }), 'framed has no setting "colour". There are: fill, border, borderWidth, shadow, radius'],
+        "a colour by its name": [() => spoon.framed({ w: 9, h: 9 }, { fill: "red" }), '"fill" of framed must be a colour such as "#FF9500" or "#FF950080", or a list of two or more'],
+        "a size that is missing": [() => spoon.icon(null, any(undefined)), "icon needs a size { w, h }"],
+        "a strength in percent": [() => spoon.icon(null, { w: 9, h: 9 }, 40), "the strength of icon must be a number from 0 to 1"],
+        "a key cap without a height": [() => spoon.keycap("K", any({ size: 9, color: "#111111" })), 'keycap needs "height", a number above 0'],
+        "no text": [() => spoon.keycap(any(undefined), { size: 9, height: 9, color: "#111111" }), "keycap needs a text"],
+        "no layers": [() => spoon.show(any({ w: 9, h: 9 })), "an object needs a list of layers"],
+        "a place that is no place": [() => spoon.show(square, any({ x: 9 })), "show needs a place { x, y }"],
+        "a layer of no kind": [of(text, { circle: 1 }), "layer 2 needs one of: box, outline, text, image, object"],
+        "a layer inside another object": [of({ object: { w: 9, h: 9, layers: [text, { ...text, size: undefined }] }, x: 0, y: 0 }), 'layer 2 (text) in the object of layer 1 needs "size", a number above 0'],
+        "an object without a place": [of({ object: square }), 'layer 1 (object) needs "x", a number'],
+        "a shadow without a colour": [of({ box: { x: 0, y: 0, w: 9, h: 9 }, shadow: { blur: 9, x: 0, y: 0 } }), '"shadow" of layer 1 (box) must be a shadow { blur, color, x, y }'],
+        "a point that is none": [of({ outline: [[1, 2], [3]] }), '"outline" of layer 1 (outline) must be a list of points such as [10, 20]'],
+    }
+    for (const [name, [run, message]] of Object.entries(said)) {
+        it(`is named: ${name}`, () => {
+            assert.throws(run, { message: `CanvasElements: ${message}` })
+            assert.equal(visible().length, 0)
+        })
+    }
+    it("is not found where there is none", () => {
+        assert.doesNotThrow(() => {
+            spoon.framed({ x: 1, y: 2, w: 9, h: 9 }, { fill: ["#123", "11223344"], border: null, radius: undefined })
+            spoon.framed({ w: 9, h: 9 }, { fill: { white: 1, alpha: 0.5 } })
+            spoon.line("", { w: 9, h: 9 }, { size: 9, color: "#111111" })
+            assert.equal(spoon.keycap(any(7), { size: 10, height: 5, color: "#111111" }).layers[1].text, "7")
+            spoon.flat({ w: 0, h: 0, layers: [] }, spoon.matrix({ x: 1, y: 1 }))
+            spoon.show({ w: 9, h: 9, layers: [{ outline: [[0, 0], { x: 9, y: 9, c1x: 1, c1y: 2, c2x: 3, c2y: 4 }], fill: "#111111" }, { image: null, frame: { x: 0, y: 0, w: 9, h: 9 } }] })
+        })
+    })
+    it("is not in the gallery either", () => {
+        for (const appearance of /** @type {const} */ (["light", "dark"])) assert.doesNotThrow(() => spoon.flat(gallery(appearance, { width: () => 20, image: null }), { x: 0, y: 0 }))
     })
 })
 
