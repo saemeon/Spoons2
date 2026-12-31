@@ -9,6 +9,9 @@ const { beatIn } = require("../../ScreenEffects.spoon2/lib/tempo.js")
 const { fakeHs, FakeImage } = require("./fake-hs.js")
 const { seeded } = require("./box.js")
 
+/** The beat in hits whose middle sounds are the same as all of them. */
+const heard = (hits) => beatIn(hits, hits, 0.01)
+
 /** Nine seconds with a hit on each beat and a softer one between two of them. */
 function song(bpm, first, { between = 0.4, noise = 0.05 } = {}) {
     const random = seeded(3)
@@ -25,7 +28,7 @@ function song(bpm, first, { between = 0.4, noise = 0.05 } = {}) {
 describe("the beat in what is heard", () => {
     it("is found with its tempo and its place", () => {
         for (const [bpm, first] of [[92, 0.3], [100, 0.11], [118.5, 0.4], [128, 0.2], [140, 0.05]]) {
-            const found = beatIn(song(bpm, first), 0.01)
+            const found = heard(song(bpm, first))
             assert.ok(found && Math.abs(found.bpm - bpm) <= 0.2, `${bpm}: ${found?.bpm}`)
             assert.ok(Math.abs(found.first - first) < 0.02, `${bpm}: ${found.first}`)
         }
@@ -34,17 +37,23 @@ describe("the beat in what is heard", () => {
         for (let start = 0; start < 5; start++) {
             // Each second hit is stronger, as in the song in which this went wrong.
             const hits = Array.from({ length: 900 }, (_, index) => [1, 0.4][(index + start) % 10] * (((index + start) % 20 < 10) ? 1 : 0.55) || 0.1)
-            assert.equal(beatIn(hits, 0.01)?.bpm, 150, `${start}`)
+            assert.equal(heard(hits)?.bpm, 150, `${start}`)
         }
+    })
+    it("is where the middle sounds are, when a high sound between two beats is louder", () => {
+        // A cymbal at 0.55 and a snare at 0.25, at 100 a minute
+        const [cymbal, snare] = [song(100, 0.55, { between: 0.6 }), song(100, 0.25, { between: 0 })]
+        assert.ok(Math.abs(heard(cymbal).first - 0.55) < 0.02)
+        assert.ok(Math.abs(beatIn(cymbal, snare, 0.01).first - 0.25) < 0.02)
     })
     it("is counted twice as fast or half as fast when a song is very slow or very fast", () => {
         // Nothing marks the middle between two beats of the slow one, so both 60 and its double fit.
-        const [slow, fast] = [song(60, 0.2, { between: 0.5 }), song(200, 0.2, { between: 0 })].map((hits) => beatIn(hits, 0.01))
+        const [slow, fast] = [song(60, 0.2, { between: 0.5 }), song(200, 0.2, { between: 0 })].map((hits) => heard(hits))
         assert.deepEqual([slow?.bpm, fast?.bpm], [120, 100])
     })
     it("is null for noise, silence and too little sound", () => {
-        for (let seed = 1; seed <= 10; seed++) assert.equal(beatIn(Array.from({ length: 900 }, seeded(seed)), 0.01), null, `${seed}`)
-        for (const nothing of [[], Array(900).fill(0), song(120, 0).slice(0, 700)]) assert.equal(beatIn(nothing, 0.01), null)
+        for (let seed = 1; seed <= 10; seed++) assert.equal(heard(Array.from({ length: 900 }, seeded(seed))), null, `${seed}`)
+        for (const nothing of [[], Array(900).fill(0), song(120, 0).slice(0, 700)]) assert.equal(heard(nothing), null)
     })
 })
 
@@ -67,6 +76,7 @@ describe("dancing to the music", () => {
     afterEach(() => {
         effects.stop()
         effects.bpm = 120
+        effects.soundDelay = 0
         delete globalThis.hs
         delete globalThis.HSImage
     })
@@ -75,7 +85,7 @@ describe("dancing to the music", () => {
     it("starts the disco on a beat, a little early as it has to be drawn", async () => {
         // The clock is at 1000. The sound began at 990.95 and has its first beat 0.2 later, at 991.15.
         // At 100 a minute a beat comes each 0.6 seconds: at 999.55, and at 1000.15.
-        answer = async () => ({ stdout: JSON.stringify({ at: 990.95, hits: song(100, 0.2) }) })
+        answer = async () => ({ stdout: JSON.stringify({ at: 990.95, hits: song(100, 0.2), middles: song(100, 0.2) }) })
         effects.listen()
         assert.deepEqual(alerts, ["Listening to the music…"])
         effects.listen()
@@ -84,6 +94,17 @@ describe("dancing to the music", () => {
         assert.deepEqual(runs[0], { path: "/home/Library/Caches/ScreenEffects/listener-0123456789ab", args: ["9"], options: { timeout: 19 } })
         assert.ok(Math.abs(effects.bpm - 100) <= 0.1)
         world.advance(0.09)
+        assert.equal(world.open().length, 0)
+        world.advance(0.05)
+        assert.equal(world.open().length, 1)
+    })
+    it("waits longer for a loudspeaker that plays late", async () => {
+        // The beats of the test before, 0.25 later: at 999.8 and at 1000.4
+        answer = async () => ({ stdout: JSON.stringify({ at: 990.95, hits: song(100, 0.2), middles: song(100, 0.2) }) })
+        effects.soundDelay = 0.25
+        effects.listen()
+        await settled()
+        world.advance(0.34)
         assert.equal(world.open().length, 0)
         world.advance(0.05)
         assert.equal(world.open().length, 1)
@@ -101,7 +122,7 @@ describe("dancing to the music", () => {
         const failing = [
             [() => { isAllowed = false }, /may not hear what the Mac plays.*Screen & System Audio Recording/],
             [() => { isAllowed = true; answer = async () => { throw Object.assign(new Error("exit 1"), { stderr: "In a file\nx.swift:1: error: no such module\n" }) } }, /could not listen. x.swift:1: error: no such module/],
-            [() => { answer = async () => ({ stdout: JSON.stringify({ at: 990, hits: [] }) }) }, /^No clear beat was heard$/],
+            [() => { answer = async () => ({ stdout: JSON.stringify({ at: 990, hits: [], middles: [] }) }) }, /^No clear beat was heard$/],
         ]
         for (const [prepare, message] of failing) {
             prepare()
@@ -112,7 +133,7 @@ describe("dancing to the music", () => {
         assert.deepEqual([alerts.length, effects.bpm, world.open().length], [6, 120, 0])
     })
     it("starts nothing after it was stopped, while it listens or while it waits for the beat", async () => {
-        answer = async () => ({ stdout: JSON.stringify({ at: 990.95, hits: song(100, 0.2) }) })
+        answer = async () => ({ stdout: JSON.stringify({ at: 990.95, hits: song(100, 0.2), middles: song(100, 0.2) }) })
         effects.listen().stop()
         await settled()
         assert.deepEqual([effects.bpm, world.waiting()], [120, 0])
@@ -137,8 +158,9 @@ describe("dancing to the music", () => {
         fs.writeFileSync(`${folder}/clicks.wav`, sound)
         const sources = ["hits", "listen"].map((name) => `${__dirname}/../../ScreenEffects.spoon2/lib/listener/${name}.swift`)
         execFileSync("/usr/bin/swiftc", ["-parse-as-library", "-O", "-swift-version", "5", ...sources, "-o", `${folder}/listener`])
-        const { at, hits } = JSON.parse(execFileSync(`${folder}/listener`, [`${folder}/clicks.wav`], { encoding: "utf8" }))
-        const found = beatIn(hits, 0.01)
+        const { at, hits, middles } = JSON.parse(execFileSync(`${folder}/listener`, [`${folder}/clicks.wav`], { encoding: "utf8" }))
+        assert.equal(middles.length, hits.length)
+        const found = beatIn(hits, middles, 0.01)
         assert.ok(found && Math.abs(found.bpm - 120) <= 0.1, `${found?.bpm}`)
         assert.ok(Math.abs(at + found.first - 0.3) < 0.02, `${at + found.first}`)
     })

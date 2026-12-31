@@ -23,13 +23,13 @@ const ENOUGH = 8
 
 /**
  * @param {number[]} hits How hard something is hit, at equal distances in time
+ * @param {number[]} middles The same for the middle sounds alone
  * @param {number} step The seconds from one to the next
  * @returns {{ bpm: number, first: number } | null} The beats per minute, and the seconds from the first number to the first beat; or null if there is no clear beat or less than 8 seconds
  */
-function beatIn(hits, step) {
+function beatIn(hits, middles, step) {
     if (hits.length * step < ENOUGH) return null
-    const mean = hits.reduce((sum, hit) => sum + hit, 0) / hits.length
-    const waves = smooth(hits.map((hit) => hit - mean))
+    const waves = wavesOf(hits)
     const power = waves.reduce((sum, wave) => sum + wave * wave, 0) / waves.length
 
     // How alike the sound is to itself this many numbers later
@@ -39,31 +39,43 @@ function beatIn(hits, step) {
         return sum / (waves.length - lag) / power
     })
 
-    let best = { score: 0, bpm: 0, clear: 0 }
+    let found = { score: 0, bpm: 0, clear: 0 }
     for (let count = 0; count <= Math.round((TO - FROM) / STEP); count++) {
         const bpm = Math.round((FROM + count * STEP) * 10) / 10
         const beat = 60 / bpm / step
         const clear = BEATS.reduce((sum, beats) => sum + between(alike, beats * beat), 0) / BEATS.length
         const score = clear * Math.exp(-((Math.log2(bpm / USUAL) / 0.9) ** 2) / 2)
-        if (score > best.score) best = { score, bpm, clear }
+        if (score > found.score) found = { score, bpm, clear }
     }
-    if (best.clear < CLEAR) return null
-    return { bpm: best.bpm, first: firstBeat(waves, 60 / best.bpm / step) * step }
+    if (found.clear < CLEAR) return null
+    return { bpm: found.bpm, first: firstBeat(waves, wavesOf(middles), 60 / found.bpm / step) * step }
 }
 
-/** Where the first beat is, so that as many hits as possible are on a beat. */
-function firstBeat(waves, beat) {
-    let best = { sum: -Infinity, first: 0 }
-    for (let first = 0; first < beat; first += 0.5) {
-        let sum = 0
-        for (let at = first; at <= waves.length - 1; at += beat) sum += between(waves, at)
-        if (sum > best.sum) best = { sum, first }
-    }
-    return best.first
+/**
+ * Where the first beat is. All hits together tell exactly where a beat can be, but often as well between
+ * two beats, on a high sound such as a cymbal. So the middle sounds choose among four places in a beat.
+ */
+function firstBeat(waves, middles, beat) {
+    const places = Array.from({ length: Math.ceil(2 * beat) }, (_, index) => index / 2)
+    const exact = best(places, (place) => along(waves, place, beat))
+    return best([0, 1, 2, 3].map((quarter) => (exact + quarter * beat / 4) % beat), (place) => along(middles, place, beat))
 }
 
-/** Makes a hit a little wider, as people do not play exactly on the beat. */
-const smooth = (waves) => waves.map((wave, index) => ((waves[index - 1] ?? wave) + 2 * wave + (waves[index + 1] ?? wave)) / 4)
+const best = (places, worth) => places.reduce((one, other) => worth(other) > worth(one) ? other : one)
+
+/** How high the waves are on average, at a place in each beat. */
+function along(waves, place, beat) {
+    let [sum, count] = [0, 0]
+    for (let at = place; at <= waves.length - 1; at += beat, count++) sum += between(waves, at)
+    return sum / count
+}
+
+/** Up and down around 0, and a little wider, as people do not play exactly on the beat. */
+function wavesOf(hits) {
+    const mean = hits.reduce((sum, hit) => sum + hit, 0) / hits.length
+    const waves = hits.map((hit) => hit - mean)
+    return waves.map((wave, index) => ((waves[index - 1] ?? wave) + 2 * wave + (waves[index + 1] ?? wave)) / 4)
+}
 
 /** The value between two numbers of a list. */
 function between(list, at) {

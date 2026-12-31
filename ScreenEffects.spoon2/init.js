@@ -77,6 +77,14 @@ const effects = module.exports = {
      */
     bpm: 120,
 
+    /**
+     * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+     * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+     * early, make it larger.
+     * @type {number}
+     */
+    soundDelay: 0,
+
     // `icon`, an SF Symbol, and `keywords`, other words that find the action, are for a launcher.
     bindings: {
         /** Throws confetti up from the lower corners. */
@@ -276,13 +284,13 @@ function listen() {
         if (message) say(message)
     }
     say("Listening to the music…")
-    ear.hear(LISTEN).then(({ at, hits }) => {
+    ear.hear(LISTEN).then(({ at, hits, middles }) => {
         if (listening !== run) return
-        const found = beatIn(hits, ear.STEP)
+        const found = beatIn(hits, middles, ear.STEP)
         if (!found) return end("No clear beat was heard")
         effects.bpm = found.bpm
         const beat = beatOf(found.bpm)
-        const since = hs.timer.secondsSinceEpoch() + DRAWING - at - found.first
+        const since = hs.timer.secondsSinceEpoch() + DRAWING - at - found.first - effects.soundDelay
         run.timer = hs.timer.doAfter(Math.ceil(since / beat) * beat - since, () => {
             end()
             play("disco")

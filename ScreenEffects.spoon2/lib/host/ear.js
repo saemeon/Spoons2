@@ -27,7 +27,7 @@ function program() {
 /**
  * Listens for some seconds. Rejects with what went wrong.
  * @param {number} seconds
- * @returns {Promise<{ at: number, hits: number[] }>} How hard something was hit, a hundred times a second, and the time of the first number in seconds since 1970
+ * @returns {Promise<{ at: number, hits: number[], middles: number[] }>} How hard something was hit, a hundred times a second, in all sounds and in the middle ones, and the time of the first number in seconds since 1970
  */
 async function hear(seconds) {
     if (!hs.permissions.checkScreenRecording()) throw new Error(NOT_ALLOWED)

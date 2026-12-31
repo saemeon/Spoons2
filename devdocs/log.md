@@ -622,3 +622,7 @@ Closed by the owner ("Yes, close it") at KeyPanel 0.4.1. The owner saw both look
 
 ## [2026-12-31] done | The README shows `standard` of RichChooser in its new colours
 Taken with `npm run test:screen -- readme`, which now takes a picture of its menu of actions too. The menu looks right: the same outline, and a calmer brown for its highlight.
+
+## [2026-12-31] done | The disco is on the beat more often, 0.15.0
+All hits together tell exactly where a beat can be, but often as well between two beats, on a cymbal. The listener now also gives the middle sounds alone (560 to 2800 Hz: snares, claps), and they choose among four places in a beat. Of the 320 mixes, 286 have the beat within 40 ms, 251 before. The bass, all sounds with equal weight, and the change from bass drum to snare were no better.
+`soundDelay` is for a loudspeaker that plays later than the Mac. The Mac does not tell how late that is, so the owner sets it by eye.

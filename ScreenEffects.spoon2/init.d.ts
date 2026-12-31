@@ -49,6 +49,13 @@ declare const _exports: {
      * @type {number}
      */
     bpm: number;
+    /**
+     * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+     * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+     * early, make it larger.
+     * @type {number}
+     */
+    soundDelay: number;
     bindings: {
         /** Throws confetti up from the lower corners. */
         confetti: {
@@ -79,6 +86,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -329,6 +343,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -579,6 +600,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -829,6 +857,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -1079,6 +1114,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -1329,6 +1371,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -1579,6 +1628,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -1829,6 +1885,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -2079,6 +2142,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -2329,6 +2399,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -2579,6 +2656,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -2829,6 +2913,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -3079,6 +3170,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -3329,6 +3427,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -3579,6 +3684,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -3829,6 +3941,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -4079,6 +4198,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -4329,6 +4455,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -4579,6 +4712,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -4829,6 +4969,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -5079,6 +5226,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -5329,6 +5483,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -5579,6 +5740,13 @@ declare const _exports: {
                  * @type {number}
                  */
                 bpm: number;
+                /**
+                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+                 * early, make it larger.
+                 * @type {number}
+                 */
+                soundDelay: number;
                 bindings: {
                     /** Throws confetti up from the lower corners. */
                     confetti: {
@@ -5835,6 +6003,13 @@ declare const effects: {
      * @type {number}
      */
     bpm: number;
+    /**
+     * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
+     * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
+     * early, make it larger.
+     * @type {number}
+     */
+    soundDelay: number;
     bindings: {
         /** Throws confetti up from the lower corners. */
         confetti: {
