@@ -12,6 +12,10 @@ They are building blocks for your own config and for other Spoons: lists and key
 
 The three looks of RichChooser, with made-up rows.
 
+![The elements of CanvasElements, in light and dark: boxes, lines of text, icons, key caps and a sign built from layers](pictures/canvaselements.png)
+
+The elements of CanvasElements, in light and dark.
+
 ## Use one
 
 `hs.spoons.use()` with `source: "saemeon/Spoons2"` downloads and installs a Spoon the first time it runs. The examples below show it. To get a newer version later, run `hs.spoons.update("RichChooser")` in the console. To work on a Spoon, name its folder in `path` instead of `source`.
