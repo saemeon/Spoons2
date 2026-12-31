@@ -417,7 +417,7 @@ The owner found typing slow. The search field is Hammerspoon's own, so a visible
 - Opening, median of 9: small 14.6 and 5.9, `large` 17.1 and 8.1, `standard` 18 and 10.9; `hs.chooser` itself 2.2 and 1.5. The load differed, so a part of this is the Mac.
 - Texts against pictures of the same panel: no pixel differs by more than 30 of 255, and they are sharp on the screen.
 Not measured: the time from a key to its letter on the screen.
-Screen test: the parts typing, list, buttons, menu, opening, speed and looks passed ("return reports the modifiers" in the second run). The part looks lost the picture of `large` to a chooser that was closed; settings, objects and slots were not finished.
+Screen test: the parts typing, list, buttons, menu, opening, speed and looks passed ("return reports the modifiers" in the second run). The part looks lost the picture of `large` to a chooser that was closed; settings, objects and slots passed in a run of their own (11 of 11).
 
 ## [2026-12-31] finding | Two sessions on one screen
 A screen run of RichChooser and one of ScreenEffects ran at the same time: a fish is in a picture, and the chooser was closed. Another run got letters that the owner typed elsewhere. `pgrep` before the start does not help against a run that starts later.
