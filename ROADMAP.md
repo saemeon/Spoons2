@@ -109,10 +109,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] 0.2.0: sharp symbols, keys that wait until they are let go, `pause()` and `resume()`
 - [ ] try in the app: a held key types nothing into the app in front, and a chooser gets its letters after `pause()`
 - [x] a letter without a tile does nothing
-- Q: Do levels and key sequences stay outside the Spoon?
-  - why: `onPick` calls `update()` with the next rows, and `onBack` goes up
-  - options: outside | inside
-  - proposed: outside, as it is now
+- [x] levels and key sequences stay outside the Spoon
 
 #### CommandLayer draws with KeyPanel
 done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/keypanel.js` is only an adapter

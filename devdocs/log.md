@@ -552,3 +552,6 @@ Not tried in Hammerspoon.
 
 ## [2026-12-31] decision | A letter without a tile does nothing in KeyPanel
 The owner's answer: "Nothing, as now". The panel takes all letters and digits while it is open, so such a letter reaches nobody. Turned down: closing the panel, and letting the letter reach the app in front.
+
+## [2026-12-31] decision | Levels and key sequences stay outside KeyPanel
+The owner's answer: "Stay outside". Whoever uses the panel shows the next tiles: `onPick` calls `update()`, and `onBack` goes up. Command Layer has levels of its own, so building them in would put the same logic in two places. To look at again when somebody wants to write menus with KeyPanel directly in a config.
