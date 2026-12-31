@@ -328,3 +328,9 @@ Corrected: `whole` fades an object as one only when it has a shadow. Without one
 
 ## [2026-12-31] done | CommandLayer uses VoiceInput and WiiM
 It listens through the Spoon VoiceInput and removed its own listener (its commit 0ed3d99), and takes the WiiM plugin that the Spoon brings (739d1ee).
+
+## [2026-12-31] finding | 30 signs do not stall as pictures
+ScreenEffects 0.8.0 draws with the shared core. Signs, placards, flags, the text of a cloth and emoji are objects of it (`lib/sprites/things.js`); `player.js` draws each once and moves the picture. A figure whose outline keeps its shape is only moved: 86 outlines at a tick, before 374, for 30 signs of paper people.
+On the MacBook's screen, 30 signs, longest delay and delays over 50 ms. Before: 80 ms, 28 (drawn, 8 s) and 94 ms, 108 (paper, 12 s). After: 35 and 32 ms, none (drawn); 37 and 33 ms, none (paper). One more run of the drawn ones, right after Hammerspoon had read its configuration anew, had one delay of 66 ms. The protest of paper people: 31 ms.
+An edge of a box lies half under its inside, so the rim of a sign is a box of its own.
+Lost: the letters are pictures at twice their size, which was not compared on a screen larger than the MacBook's.

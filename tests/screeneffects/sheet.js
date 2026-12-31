@@ -21,9 +21,19 @@ const humans = [["man"], ["woman"], ["child", sign("B", { ground: "#1c7ed6", ink
 // With "humans", only those
 const kinds = process.argv[2] === "humans" ? humans : [...animals, ...humans, plane(1, 1), cloth(1, "Hi!", 130, 1, paletteOf())]
 
-function drawn(frame, { name, shade = 1, color, text, textSize, sharp: corners }, own) {
+/** An object of the shared core as SVG, around a point. */
+function object({ w, h, layers }, scale, [x, y, degrees = 0]) {
+    const inner = layers.map(({ box, outline, text, frame: at, size, color, fill, radius = 0, border = "none", borderWidth = 0 }) => {
+        if (box) return `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="${radius}" fill="${fill}" stroke="${border}" stroke-width="${borderWidth}"/>`
+        if (outline) return `<polygon points="${outline.join(" ")}" fill="${fill}"/>`
+        return `<text x="${at.x + at.w / 2}" y="${at.y + at.h / 2 + size * 0.35}" font-size="${size}" font-family="Helvetica" font-weight="bold" text-anchor="middle" fill="${color}">${text}</text>`
+    }).join("")
+    return `<g transform="translate(${x} ${y}) rotate(${degrees}) scale(${scale}) translate(${-w / 2} ${-h / 2})">${inner}</g>`
+}
+
+function drawn(frame, { name, shade = 1, color, thing, scale = 1, sharp: corners }, own) {
     const fill = Array.isArray(color) ? color[0] : color ?? own
-    if (text !== undefined) return `<text x="${frame[name][0][0]}" y="${frame[name][0][1] + textSize * 0.35}" font-size="${textSize}" font-family="Helvetica" font-weight="bold" text-anchor="middle" fill="${fill}">${text}</text>`
+    if (thing) return object(thing, scale, frame[name][0])
     const path = corners ? line(sharp(frame[name])) : curve(smooth(frame[name]))
     return `<path d="${path}" fill="${fill}"/><path d="${path}" fill="#000" fill-opacity="${1 - shade}"/>`
 }

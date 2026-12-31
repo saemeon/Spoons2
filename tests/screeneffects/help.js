@@ -27,4 +27,7 @@ function inSight(elements) {
     })
 }
 
-module.exports = { SIZE, always, near, after, inSight }
+/** The text of an object of the shared core, or undefined. */
+const textOf = (thing) => thing?.layers.find(({ text }) => text !== undefined)?.text
+
+module.exports = { SIZE, always, near, after, inSight, textOf }

@@ -10,17 +10,18 @@
  * second when there were 2,500.
  * @typedef {{ seconds: number, curve: import("./timeline.js").Curve, attributes: Map<number, Record<string, any>> }} Move
  *
- * Beside what `hs.canvas` knows, an element can have a `file`, a picture in the folder `pictures`,
- * and a text can be drawn once `asPicture`: 70 texts that moved held Hammerspoon up 56 times in
- * five seconds, and 70 pictures never.
+ * Beside what `hs.canvas` knows, an element can have a `file`, a picture in the folder `pictures`, or
+ * a `thing`, an object of the shared core that is drawn once and then moved as a picture. 70 texts
+ * that moved held Hammerspoon up 56 times in five seconds, and 70 pictures never.
  * @typedef {{ elements: Record<string, any>[], next: (now: number, pointer?: { x: number, y: number }) => { changes: Move[], again: number | null } }} Act
  */
 
+const { flat, matrix } = require("./drawing/objects.js")
+const { createThings } = require("./drawing/host/things.js")
+
 const PICTURES = `${__dirname}/../pictures/`
-// The size at which a text is drawn as a picture. It is made smaller or larger from there.
-const TEXT_SIZE = 64
-// The sides of that picture, for each point of its size
-const ROOM = 1.6
+// So many times larger a thing is drawn than it is shown, so that it is sharp on each screen.
+const SHARP = 2
 
 /** What finds each picture, and makes it only once. */
 function album() {
@@ -32,11 +33,11 @@ function album() {
     }
     return {
         file: (name) => once(name, () => HSImage.fromPath(PICTURES + name)),
-        text: (text) => once(`text ${text}`, () => {
-            const frame = { x: 0, y: 0, w: TEXT_SIZE * ROOM, h: TEXT_SIZE * ROOM }
-            const canvas = hs.canvas.create(frame)
-            const image = canvas.appendElements([{ type: "text", text, textSize: TEXT_SIZE, textAlignment: "center", frame }]).imageFromCanvas()
-            canvas.destroy()
+        /** @param {import("./drawing/objects.js").Thing} thing */
+        thing: (thing) => once(JSON.stringify(thing), () => {
+            const things = createThings()
+            const image = things.add(flat(thing, matrix({ x: 0, y: 0, scale: SHARP })), { w: thing.w * SHARP, h: thing.h * SHARP }).imageFromCanvas()
+            things.destroy()
             return image
         }),
     }
@@ -48,12 +49,10 @@ function album() {
  * @param {ReturnType<typeof album>} pictures
  */
 function drawable(given, pictures) {
-    const { file, asPicture, ...values } = given
+    const { file, thing, ...values } = given
     if (file) return { ...values, image: pictures.file(file) }
-    if (!asPicture) return values
-    const { text, textSize, frame, ...rest } = values
-    const side = textSize * ROOM
-    return { ...rest, type: "image", image: pictures.text(text), imageScaling: "scaleProportionally", frame: { x: frame.x + (frame.w - side) / 2, y: frame.y, w: side, h: side } }
+    if (thing) return { ...values, type: "image", image: pictures.thing(thing), imageScaling: "scaleProportionally" }
+    return values
 }
 
 /**

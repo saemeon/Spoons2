@@ -52,9 +52,10 @@ declare const sign: (letter: string, { ground, ink, rim, tilt }: {
  * @param {string} text
  * @param {number} height Of its middle, in points of the world
  * @param {number} [beat] How far it goes up and down
+ * @param {string} [ground] The colour of the sign
  * @returns {Thing}
  */
-declare const placard: (text: string, height: number, beat?: number) => Thing;
+declare const placard: (text: string, height: number, beat?: number, ground?: string) => Thing;
 /**
  * Something small that is shown as an emoji, in the near hand.
  * @param {string} emoji

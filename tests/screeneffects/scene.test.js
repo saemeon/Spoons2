@@ -12,7 +12,7 @@ const { propOf } = require("../../ScreenEffects.spoon2/lib/kinds/props.js")
 const { Prop } = require("../../ScreenEffects.spoon2/lib/actors/prop.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
 const { effects } = require("../../ScreenEffects.spoon2/lib/effects.js")
-const { SIZE, always, near, inSight } = require("./help.js")
+const { SIZE, always, near, inSight, textOf } = require("./help.js")
 const { KIND, seeded } = require("./box.js")
 
 // As wide as the world, so that a point of the world is a point on the screen.
@@ -47,15 +47,15 @@ describe("a scene", () => {
         near(act.next(TICK / 2), { changes: [], again: TICK })
         const { changes: [change], again } = act.next(2 * TICK)
         near(again, 3 * TICK)
-        // 100 a second for two fifteenths of a second
-        near(change.attributes.get(0).transformation.tX, 200 / 15)
+        // 100 a second for two fifteenths of a second. The first limb also moves by itself.
+        near(change.attributes.get(1).transformation.tX, 200 / 15)
         assert.deepEqual([...change.attributes.keys()], [0, 1])
     })
     it("does not jump after a pause of the computer", () => {
         const act = scene([{ actors: [walker()] }], SCREEN)
         const { changes: [change], again } = act.next(10)
         // Three ticks, and then on from there
-        near(change.attributes.get(0).transformation.tX, 20)
+        near(change.attributes.get(1).transformation.tX, 20)
         assert.ok(again > 10 && again <= 10 + TICK)
     })
     it("starts each entry at its time, and each keeps its own elements", () => {
@@ -228,7 +228,7 @@ describe("a protest", () => {
     }
 
     it("has slogans on its signs, and none without a text", () => {
-        const texts = ({ people }) => new Set(people.flatMap(({ sprite }) => sprite.look.limbs.flatMap(({ name, text }) => name === "slogan" ? [text] : [])))
+        const texts = ({ people }) => new Set(people.flatMap(({ sprite }) => sprite.look.limbs.flatMap(({ name, thing }) => name === "board" ? [textOf(thing)] : [])))
         assert.deepEqual([...texts(watch(() => {}))].sort(), ["More cake", "Yes!"])
         assert.equal(texts(watch(() => {}, " | ")).size, 0)
         assert.throws(() => effects.protest(SCREEN, seeded(4), { text: `ok|${"x".repeat(25)}` }), /at most 24 letters/)
@@ -399,7 +399,7 @@ describe("a thing of its own", () => {
     })
     it("is one of the given emoji, and a wrong type or style is refused", () => {
         const present = effects.gift(SCREEN, always(0.9), { text: "🎁 🌹" }).actors[2]
-        assert.equal(present.sprite.look.limbs[0].text, "🌹")
+        assert.equal(textOf(present.sprite.look.limbs[0].thing), "🌹")
         assert.deepEqual(effects.gift(SCREEN, always(0), { text: " " }), {})
         assert.throws(() => effects.gift(SCREEN, always(0), { text: "🎁", type: "post" }), /no gift "post", only hand, found/)
         assert.throws(() => effects.people(SCREEN, always(0), { text: "", style: "clay" }), /no style "clay", only drawn, paper/)
@@ -410,7 +410,7 @@ describe("a banner", () => {
     const banner = (text, type, random = always(0), band = false, style = undefined) => effects.banner(SCREEN, random, { text, type, band, style })
     /** The texts from the left, with the place of each on the screen. */
     const texts = ({ actors }) => actors.flatMap(({ position, velocity, sprite }) => sprite.draw(position, velocity, 1).flatMap(({ transformation }, index) => {
-        const { text } = sprite.look.limbs[index]
+        const text = textOf(sprite.look.limbs[index].thing)
         return text === undefined ? [] : [{ text, x: transformation.tX }]
     })).sort((a, b) => a.x - b.x)
 
@@ -445,7 +445,7 @@ describe("a banner", () => {
     it("has signs that are turned a little, each its own way, with the letter", () => {
         const { actors } = banner("Birthday", "signs", seeded(3))
         const turns = actors.map(({ position, velocity, sprite }) => {
-            const index = sprite.look.limbs.findIndex(({ text }) => text !== undefined)
+            const index = sprite.look.limbs.findIndex(({ thing }) => thing)
             const { m11, m12 } = sprite.draw(position, velocity, 1)[index].transformation
             return Math.atan2(m12, m11) * 180 / Math.PI
         })

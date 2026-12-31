@@ -4,6 +4,7 @@
 "use strict"
 
 const { many } = require("../shapes.js")
+const { words } = require("../sprites/things.js")
 
 /** @typedef {import("../sprites/outline.js").Corner} Corner */
 
@@ -68,7 +69,7 @@ function cloth(speed, text, length, size, { grounds, ink, trim }, isFlying = fal
             ...isFlying ? [] : [{ name: "fringe", color: trim, sharp: true }],
             { name: "cloth", sharp: true },
             { name: "upperBorder", color: trim, sharp: true }, { name: "lowerBorder", color: trim, sharp: true },
-            { name: "text", text, textSize: TEXT, width: length, color: ink },
+            { name: "text", thing: words(text, { size: TEXT, w: length, color: ink }) },
         ],
         size,
         reach: Math.max(170, (length / 2 + TAIL.long) * size + 20),

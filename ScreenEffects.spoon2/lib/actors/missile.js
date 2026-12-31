@@ -5,6 +5,7 @@
 "use strict"
 
 const { Vector, MovingEntity } = require("../engine/index.js")
+const { glyph, glyphScale } = require("../sprites/things.js")
 const { Sprite, HIDDEN } = require("../sprites/sprite.js")
 const { between } = require("../shapes.js")
 
@@ -36,7 +37,7 @@ class Missile extends MovingEntity {
         /** @type {"waits" | "flies" | "falls" | "lies" | "shattered"} */
         this.state = "waits"
         this.sprite = new Sprite({
-            limbs: [{ name: "it", text: kind.emoji, textSize: 24, width: 40, emoji: true }],
+            limbs: [{ name: "it", thing: glyph(kind.emoji), scale: glyphScale(24), mirrors: true }],
             size: HIDDEN, colors: ["#000000"],
             animations: { still: { frames: [{ it: [[0, 0]] }], duration: 1 } },
         }, thrower.sprite.facing, random)

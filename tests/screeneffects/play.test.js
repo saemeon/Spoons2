@@ -85,8 +85,8 @@ describe("playing an effect", () => {
         effects.play("emoji", { text: "🍕🍦" })
         const { elements } = world.canvases[0]
         assert.equal(new Set(elements.map(({ image }) => image)).size, 2)
-        for (const { type, text, asPicture, frame } of elements) {
-            assert.deepEqual([type, text, asPicture], ["image", undefined, undefined])
+        for (const { type, thing, image, frame } of elements) {
+            assert.deepEqual([type, thing, image.w >= frame.w], ["image", undefined, true])
             near(frame.w, frame.h)
         }
         // Those on which they were drawn are gone.
@@ -149,7 +149,7 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 3)
     })
     it("shows the given text on the banner, or else the setting", () => {
-        const letters = () => world.canvases.at(-1).elements.flatMap(({ text }) => text ?? []).join("")
+        const letters = () => world.canvases.at(-1).elements.flatMap(({ image }) => image?.text ?? []).join("")
         effects.play("banner")
         assert.equal(letters(), "HappyBirthday")
         effects.play([{ name: "banner", text: "Well done", type: "cloth" }])
@@ -171,7 +171,7 @@ describe("playing an effect", () => {
         assert.equal(cheeks(), 5 + 3)
     })
     it("shows the banner in the given colours", () => {
-        const isGold = () => world.canvases.at(-1).elements.some(({ textColor }) => textColor === "#f2c14e")
+        const isGold = () => world.canvases.at(-1).elements.some(({ image }) => image?.textColor === "#f2c14e")
         effects.play("banner")
         assert.equal(isGold(), false)
         effects.play("banner", { colors: "gold" })
@@ -210,7 +210,7 @@ describe("playing an effect", () => {
         assert.equal(world.open().length, 1)
     })
     it("lets the given text fall, or else the setting", () => {
-        const signs = (index) => [...new Set(world.canvases[index].elements.map(({ image }) => image.of))]
+        const signs = (index) => [...new Set(world.canvases[index].elements.map(({ image }) => image.text))]
         effects.emoji = "🥳"
         effects.play("emoji").play("emoji", { text: "🍕🍦" })
         assert.deepEqual([signs(0), signs(1)], [["🥳"], ["🍕", "🍦"]])

@@ -3,7 +3,6 @@ declare const _exports: {
     sharp: typeof sharp;
     end: typeof end;
     bones: typeof bones;
-    board: typeof board;
     radians: typeof radians;
 };
 export = _exports;
@@ -49,13 +48,3 @@ declare function bones([x, y]: Corner, width: number, bones: number[][]): Corner
  * @returns {Corner}
  */
 declare function end(from: Corner, bones: [number, number, number][]): Corner;
-/**
- * A board with round corners around a point, turned to the right by some degrees.
- * @param {Corner} middle
- * @param {number} w
- * @param {number} h
- * @param {number} radius
- * @param {number} [degrees]
- * @returns {Corner[]}
- */
-declare function board([x, y]: Corner, w: number, h: number, radius: number, degrees?: number): Corner[];

@@ -48,7 +48,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] rows described as data (slots and marks), and a look `large` made only of data
 - [ ] one run of `npm run test:screen -- settings` that goes to its end
 - [x] a shared core for RichChooser and KeyPanel, see `devdocs/drawing.md`; key caps and badges are elements with settings
-- [ ] ScreenEffects draws with the shared core, one object at a time; first try signs that are drawn once as pictures, since 30 moving signs stall
+- [x] ScreenEffects draws with the shared core; signs, flags, texts and emoji are drawn once as pictures, and 30 signs do not stall
 - Q: Do the footer and the line of the search field become slots?
   - why: the owner wants to be able to rebuild looks they know, with round buttons, a logo beside the text and a floating footer; see "Step 2" in `devdocs/design-core.md`
   - options: both | only the footer | wait
@@ -172,6 +172,12 @@ done when: one call plays several effects, each at its time (owner)
 #### Actors from free sets of pictures
 done when: the owner has seen the cat and the dog and says whether more of that kind should come (owner)
 - [x] a sprite made of pictures, and a dog that chases a cat (Cat & Dog by pzUH, CC0)
+
+#### A zoo
+done when: the owner has seen the first animals and says which come next (owner)
+- [ ] our own animals, each only data, that move in clearly different ways: first an elephant, a rabbit, a penguin and a fish
+- [ ] own moving versions of typical emoji, such as a rocket that takes off and people who dance or run; all others stay pictures of the sign
+- [ ] what an actor does and how it looks stay apart, as with humans (`drawn`, `paper`), so that a new movement works for each look; the same for birds
 
 #### CommandLayer plays its effects with ScreenEffects
 done when: the owner says yes or no to this proposal (owner)
