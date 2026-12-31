@@ -55,7 +55,6 @@ const say = (text) => { hs.ui.alert(text).duration(2).show() }
 
 const options = {
     title: "Rich Chooser",
-    logo: { symbol: "sparkles" },
     placeholder: "Search for apps and commands…",
     rows: (text) => all.map((row) => ({ ...row, positions: match(typedIn(text), row.label) })).filter((row) => row.positions),
     hint: (text) => [PREFIX, ...all.map((row) => row.label)].find((name) => name.toLowerCase().startsWith(text.toLowerCase())),

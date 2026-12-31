@@ -52,16 +52,37 @@ function takeKeys({ onPage, onTab, onEscape, onWrap }) {
 }
 
 /**
+ * Takes one key of a button. hs.hotkey misses a function key that a program posts, so the event tap takes
+ * it, and hs.hotkey only without the Accessibility permission. The event tap repeats a held key.
+ * @param {string[]} mods
+ * @param {string} key
+ * @param {() => void} run
+ * @returns {{ release: () => void } | null} Null when somebody else has it
+ */
+function takeKey(mods, key, run) {
+    let held = false
+    const press = () => {
+        if (held) return
+        held = true
+        run()
+    }
+    const tapped = /^f\d+$/.test(key) ? hs.eventtap.bindHotkey(mods, key, press, () => { held = false }) : null
+    if (tapped) return { release: () => hs.eventtap.removeHotkey(tapped) }
+    const hotkey = hs.hotkey.bind(mods, key, run, null)
+    return hotkey && { release: () => hotkey.destroy() }
+}
+
+/**
  * Takes the keys of buttons and actions, which change with the highlighted row. A key that stays is not
  * given back in between.
  * @param {(id: any) => void} onPress
  */
 function takeShortcuts(onPress) {
-    /** @type {Map<string, { id: any, hotkey: HSHotkey | null }>} */
-    const taken = new Map()
+    /** @type {Map<string, { id: any, taken: { release: () => void } | null }>} */
+    const known = new Map()
     const giveBack = (name) => {
-        taken.get(name)?.hotkey?.destroy()
-        taken.delete(name)
+        known.get(name)?.taken?.release()
+        known.delete(name)
     }
     return {
         /**
@@ -70,16 +91,16 @@ function takeShortcuts(onPress) {
          */
         set(shortcuts) {
             const names = shortcuts.map(({ mods, key }) => [...mods, key].join("+"))
-            for (const name of [...taken.keys()]) if (!names.includes(name)) giveBack(name)
+            for (const name of [...known.keys()]) if (!names.includes(name)) giveBack(name)
             shortcuts.forEach(({ id, mods, key }, index) => {
                 const name = names[index]
-                const known = taken.get(name)
-                if (known) known.id = id
-                else taken.set(name, { id, hotkey: hs.hotkey.bind(mods, key, () => { if (taken.has(name)) onPress(taken.get(name)?.id) }, null) })
+                const before = known.get(name)
+                if (before) before.id = id
+                else known.set(name, { id, taken: takeKey(mods, key, () => { if (known.has(name)) onPress(known.get(name)?.id) }) })
             })
-            return [...names.keys()].filter((index) => !taken.get(names[index])?.hotkey)
+            return [...names.keys()].filter((index) => !known.get(names[index])?.taken)
         },
-        release() { for (const name of [...taken.keys()]) giveBack(name) },
+        release() { for (const name of [...known.keys()]) giveBack(name) },
     }
 }
 

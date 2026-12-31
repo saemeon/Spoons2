@@ -4,11 +4,33 @@
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
-const { framed, line } = require("../drawing/elements.js")
+const { framed, text } = require("../drawing/elements.js")
 const { box, inset, fill } = require("../drawing/shapes.js")
+const { arrange, drawFound, edges } = require("./slots.js")
+
+// The native field ends this far behind its text. A button must not be under it.
+const OVERHANG = 16
+// The room for the caret before the placeholder.
+const CARET = 2
+
+/** The slots beside the field with their places, and the room for its text. */
+function lineOf(context) {
+    const { geometry: { field }, state, look } = context
+    const { slots } = look.field
+    if (slots.length === 1) return { found: [], text: inset(field, look.fieldPadding) }
+    const place = { row: { title: state.title, logo: state.logo, buttons: state.fieldButtons }, frame: field }
+    const { found, left, right } = arrange(slots, place, context, edges(slots, field, look, look.fieldPadding - look.inset), "field")
+    const end = slots.at(-1).input ? right : right - OVERHANG
+    return { found, text: box(left, field.y, end - left, field.h) }
+}
 
 /** Where the text of the field is. */
-const textFrame = ({ geometry: { field }, look }) => inset(field, look.fieldPadding)
+const textFrame = (context) => context.fieldLine().text
+
+/** What is beside the text: a logo, buttons. */
+function fieldSlots(context) {
+    return drawFound(context.fieldLine().found, context, "field")
+}
 
 /** The frame around the field. */
 function fieldBox({ geometry: { field }, look }) {
@@ -18,8 +40,9 @@ function fieldBox({ geometry: { field }, look }) {
 
 function placeholder(context) {
     const { state, look } = context
-    const frame = textFrame(context)
-    return state.text || !state.placeholder ? [] : flat(line(state.placeholder, frame, { size: look.fieldSize, color: look.colors.dim }), frame)
+    // The caret stands at the beginning, and would cover the first letter.
+    const frame = inset(textFrame(context), CARET, 0)
+    return state.text || !state.placeholder ? [] : flat(text(state.placeholder, { w: frame.w, height: frame.h, size: look.fieldSize, color: look.colors.dim }), frame)
 }
 
 /** The rest of a completion, right behind the text. */
@@ -31,7 +54,7 @@ function hint(context) {
     const room = frame.w - typed
     // A text longer than the field is scrolled by it, and then nobody knows where it ends.
     if (room < look.fieldSize * 2) return []
-    return flat(line(state.hint, { w: room, h: frame.h }, { size: look.fieldSize, color: look.colors.hint }), { x: frame.x + typed, y: frame.y })
+    return flat(text(state.hint, { w: room, height: frame.h, size: look.fieldSize, color: look.colors.hint }), { x: frame.x + typed, y: frame.y })
 }
 
 /** A tint behind parts of the text. */
@@ -50,4 +73,4 @@ function chips(context) {
         })
 }
 
-module.exports = { fieldBox, placeholder, hint, chips }
+module.exports = { lineOf, layers: { fieldBox, fieldSlots, placeholder, hint, chips } }

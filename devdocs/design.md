@@ -38,13 +38,14 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | A colour, a size or an order is wrong | `looks.js` |
 | A row has the wrong parts | `row` of the look in `looks.js` |
 | A key cap or a badge is drawn wrongly | `drawing/elements.js` (what it is made of), `drawing/objects.js` (how that is drawn), `looks.js` (`keycap`, `badge`) |
-| All rows of all looks are drawn wrongly | `layers/rows.js` (where a slot goes), `layers/marks.js` (what is in it) |
+| All rows of all looks are drawn wrongly, or a slot of the header, the footer or the field | `layers/slots.js` (where a slot goes), `layers/marks.js` (what is in it) |
+| A click on a button beside the field does nothing | `layers/field.js` (`OVERHANG`): the native field may lie over it |
 | One thing is drawn wrongly | its layer: `panel.js`, `field.js`, `list.js` or `footer.js` in `layers/` |
 | One thing is missing | the console: a layer or callback that failed is named there once |
 | A click hits the wrong thing | `geometry.js` (`at`) |
 | The wheel is too fast, too slow or dead | `host/wheel.js`, or the Accessibility permission |
 | Page keys or Tab do nothing | `host/keys.js`, or the Accessibility permission for the page keys |
-| The keys of a button do nothing | `shortcut.js` (which keys we may take), `host/keys.js`, or the console: somebody else has them |
+| The keys of a button do nothing | `shortcut.js` (which keys we may take), `host/keys.js` (`takeKey`: function keys go through the event tap), or the console: somebody else has them |
 | The menu is at the wrong place | `geometry.js` (`placeMenu`) |
 | The menu stays, goes, or runs the wrong action | `chooser.js` (Menu) |
 | Old rows appear | `chooser.js` (`ask`) |
@@ -60,6 +61,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 ## Tests
 - `tests/richchooser/`: against `fake-hs.js`, which follows `HSChooser.swift` of Hammerspoon 2.0.1. When the app does something else than the stand-in, correct the stand-in first and see a test fail.
 - `tests/screen/`: `npm run test:screen`, in the running app.
+- `tests/price/`: `npm run price`, what each part of a panel costs, for about 45 seconds on the screen. It takes no keyboard. What is measured is in `variants.js`.
 - `tests/trial/`: `node tests/trial/run.js` draws a sign of ScreenEffects as an object and measures how it moves, for about 40 seconds. It takes no keyboard. Part of the trial in `design-core.md`.
 
 ## The menu of actions

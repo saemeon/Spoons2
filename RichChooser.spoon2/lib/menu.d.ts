@@ -23,6 +23,7 @@ declare function createMenu(look: any, actions: any[], row: any): {
             title: string;
             logo: any;
             placeholder: string;
+            fieldButtons: any[];
             empty: string;
             rows: any[];
             selected: number;
