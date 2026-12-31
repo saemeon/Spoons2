@@ -64,23 +64,28 @@ function readColors(path, read, seen = []) {
     return { colors: { ...below.colors, ...own }, type: theme.type ?? below.type }
 }
 
-/** The themes that the extensions bring: `{ names, path, type }`. A name can be in a file for translations. */
+/** The themes that one extension brings. A name can be in a file for translations. */
+function themesIn(folder, read) {
+    const text = read(`${folder}/package.json`)
+    if (!text?.includes('"themes"')) return []
+    let words
+    const translated = (label) => {
+        const key = /^%(.+)%$/.exec(label ?? "")?.[1]
+        if (!key) return label
+        words ??= parse(read(`${folder}/package.nls.json`) ?? "{}", folder)
+        return words[key]?.message ?? words[key]
+    }
+    return (parse(text, folder).contributes?.themes ?? []).map(({ id, label, uiTheme, path }) => ({
+        names: [id, translated(label)].filter((name) => typeof name === "string"),
+        path: join(folder, path),
+        type: ["vs", "hc-light"].includes(uiTheme) ? "light" : "dark",
+    }))
+}
+
+/** The themes that the extensions bring: `{ names, path, type }`. One with a broken file is left out, so that the others stay. */
 function listThemes({ extensions, read }) {
     return extensions().flatMap((folder) => {
-        const text = read(`${folder}/package.json`)
-        if (!text?.includes('"themes"')) return []
-        let words
-        const translated = (label) => {
-            const key = /^%(.+)%$/.exec(label ?? "")?.[1]
-            if (!key) return label
-            words ??= parse(read(`${folder}/package.nls.json`) ?? "{}", folder)
-            return words[key]?.message ?? words[key]
-        }
-        return (parse(text, folder).contributes?.themes ?? []).map(({ id, label, uiTheme, path }) => ({
-            names: [id, translated(label)].filter((name) => typeof name === "string"),
-            path: join(folder, path),
-            type: ["vs", "hc-light"].includes(uiTheme) ? "light" : "dark",
-        }))
+        try { return themesIn(folder, read) } catch { return [] }
     })
 }
 

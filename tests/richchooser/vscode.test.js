@@ -56,6 +56,12 @@ describe("a theme for VS Code", () => {
         const { background, text } = colorsOf({ extends: "Night", colors: { text: "#ABCDEF" } })
         assert.deepEqual([background, text], ["#202020", "#ABCDEF"])
     })
+    it("is found beside an extension whose files are broken", () => {
+        const broken = { "/bad/package.json": '{ "themes" oops', "/odd/package.json": '{ "contributes": { "themes": [{ "label": "No path" }] } }' }
+        const given = { extensions: () => ["/bad", "/odd", "/app/one"], read: (path) => broken[path] ?? files.read(path) }
+        assert.deepEqual(themeNames(given).map(({ name }) => name), ["Day", "Night Sky"])
+        assert.equal(colorsOf("Night", given).background, "#202020")
+    })
     it("is read once", () => {
         let count = 0
         const counting = { ...files, read: (path) => { count++; return files.read(path) } }

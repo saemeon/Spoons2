@@ -702,4 +702,5 @@ Owner: "I think we shouldn't have like look theme. Maybe they should be kind of 
 - Inside, "look" stays the word for both together, for one appearance: that is what layers get.
 - A theme for VS Code is read once, by its name, as CommandLayer makes a chooser for each level.
 - Seen as pictures from Hammerspoon: five layouts in Amber, Violet, Graphite and Dark Modern / Light Modern. In light Violet a matched letter on the highlight could not be seen, since `vivid` never marked one. Now a test asks for a contrast of 4 on the highlight in each theme of our own. Not tried: typing in the running app since the change.
+- An extension of VS Code with a broken file is left out. Before, it took all themes for VS Code with it, and `themes()` threw.
 - Not done: the same words in KeyPanel. The owner said yes to that as a later step.
