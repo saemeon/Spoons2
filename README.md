@@ -4,7 +4,7 @@
 
 The launcher has a repository of its own: [CommandLayer.spoon2](https://github.com/saemeon/CommandLayer.spoon2).
 
-They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, and WiiM speakers to steer. They are young, so a new version may rename an option.
+They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, the servers of a media stack to ask, text to read from the screen, timers, a lock to clean the keyboard, and apps that quit when you do not use them. They are young, so a new version may rename an option.
 
 | `standard` | `large` | `compact` |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ You need [Node.js](https://nodejs.org) 22 or later. Run `npm install` once, then
 | `npm run readme` | Updates the list of Spoons below |
 | `npm run docs` | Builds the documentation into `_site/` |
 
-How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md).
+How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md), [ScreenText](devdocs/screentext.md), [Timers](devdocs/timers.md), [KeyboardLock](devdocs/keyboardlock.md).
 
 The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). [MIT licence](LICENSE).
 
@@ -48,12 +48,45 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
+| [AutoQuit](#autoquit) | 0.1.0 | Quits the apps you name when you have not used them for some minutes. |
 | [CanvasElements](#canvaselements) | 0.2.0 | Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns. |
+| [KeyboardLock](#keyboardlock) | 0.1.0 | Blocks the keyboard for some seconds, so that you can clean it. |
 | [KeyPanel](#keypanel) | 0.4.1 | A panel of tiles, each picked with one key, to build menus and key guides with. |
+| [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
 | [RichChooser](#richchooser) | 0.17.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
-| [ScreenEffects](#screeneffects) | 0.7.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
+| [ScreenEffects](#screeneffects) | 0.12.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
+| [ScreenText](#screentext) | 0.1.0 | Copies the text in an area of the screen that you draw, or gives it to your own code. |
+| [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 | [WiiM](#wiim) | 0.3.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
+
+### AutoQuit
+
+Quits apps that you have not used for a while. You name the apps, each with its minutes; no other
+app is ever quit. An app is used while it is the app in front, and its minutes count from when it
+leaves the front. Time in which the Mac sleeps does not count.
+
+It asks an app to quit, as cmd+q does, and never forces it. So an app with unsaved work shows its
+own question and stays open until you answer. It is then not asked again until you have used it.
+It needs no permission.
+
+```js
+hs.spoons.use("AutoQuit", {
+    source: "saemeon/Spoons2",
+    config: { apps: { "com.apple.Preview": 30, "com.apple.Dictionary": 10 } },
+    start: true,
+})
+
+// or, with a key that pauses it and starts it again:
+hs.spoons.use("AutoQuit", {
+    source: "saemeon/Spoons2",
+    config: { apps: { "com.apple.Preview": 30 } },
+    hotkeys: { toggle: [["cmd", "alt", "ctrl"], "q"] },
+    start: true,
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/AutoQuit.html) · [Source](AutoQuit.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### CanvasElements
 
@@ -84,6 +117,30 @@ hs.spoons.use("CanvasElements", { source: "saemeon/Spoons2", fn: (spoon) => spoo
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/CanvasElements.html) · [Source](CanvasElements.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+### KeyboardLock
+
+Blocks the keyboard for some seconds, so that you can clean it. A message in the middle of the
+screen counts down. The keyboard comes back when the time is over, or when you click the message:
+the mouse and the trackpad go on working.
+
+It needs the Accessibility permission. Every keyboard is blocked, not only the built-in one.
+
+```js
+hs.spoons.use("KeyboardLock", {
+    source: "saemeon/Spoons2",
+    hotkeys: { lock: [["cmd", "alt", "ctrl"], "k"] },
+})
+
+// or, for another time:
+hs.spoons.use("KeyboardLock", {
+    source: "saemeon/Spoons2",
+    config: { seconds: 60 },
+    hotkeys: { lock: [["cmd", "alt", "ctrl"], "k"] },
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/KeyboardLock.html) · [Source](KeyboardLock.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### KeyPanel
 
@@ -119,6 +176,52 @@ hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo
 
 [Documentation](https://saemeon.github.io/Spoons2/KeyPanel.html) · [Source](KeyPanel.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
+### MediaStack
+
+Asks the servers of a home media stack: what [Plex](https://www.plex.tv) has and plays, what
+[qBittorrent](https://www.qbittorrent.org) downloads, and what [Radarr](https://radarr.video) and
+[Sonarr](https://sonarr.tv) know, wait for and miss.
+
+It is a building block for a config or another Spoon. It shows nothing but the question for a key,
+takes no keys of the keyboard and asks a server only when you call it. It changes something on
+a server only with `pause`, `resume` and `add`. For the launcher
+[Command Layer](https://github.com/saemeon/CommandLayer.spoon2) it brings four plugins.
+
+Give the address of the services you have; the others are off. Then call `askKey()` once for each
+service that wants a key, such as `media.plex.askKey()` in the console. macOS asks you for it in a
+dialog that hides what you type. The key is kept in the macOS Keychain for this address, never in
+your config. Every Spoon you load can read what Hammerspoon has there.
+
+```js
+hs.spoons.use("MediaStack", {
+    source: "saemeon/Spoons2",
+    fn: (spoon) => {
+        const media = spoon.create({
+            plex: "http://10.0.0.1:32400",
+            qbittorrent: "http://10.0.0.1:8080",
+        })
+        const say = (text) => hs.ui.alert(text).show()
+
+        // Opens the next episode of a series in the browser
+        const watch = async (name) => {
+            const [title] = await media.plex.find(name)
+            if (!title) return say(`Plex has nothing called ${name}`)
+            hs.urlevent.openURL(await media.plex.page(await media.plex.next(title)))
+        }
+        hs.hotkey.bind(["cmd", "alt"], "w", () => watch("House").catch((error) => say(error.message)))
+
+        // Says how far the downloads are
+        const downloads = async () => {
+            const torrents = await media.qbittorrent.torrents("downloading")
+            say(torrents.map(({ name, progress }) => `${Math.floor(progress * 100)} %  ${name}`).join("\n") || "No downloads")
+        }
+        hs.hotkey.bind(["cmd", "alt"], "d", () => downloads().catch((error) => say(error.message)))
+    },
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/MediaStack.html) · [Source](MediaStack.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
 ### RichChooser
 
 A list with a search field whose look you can shape as you like. A look is data: sizes,
@@ -152,7 +255,7 @@ hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.d
 ### ScreenEffects
 
 Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
-falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, a present, or a banner with your text that
+falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, a disco, a present, or a banner with your text that
 people carry or a plane pulls. An effect takes no clicks and no
 keys, so you can go on working under it. It removes itself when it is over: the animals after
 they have crossed the screen, and the others after 3 to 10 seconds.
@@ -178,6 +281,71 @@ hs.spoons.use("ScreenEffects", {
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/ScreenEffects.html) · [Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+### ScreenText
+
+Copies the text in an area of the screen that you draw, also from pictures, videos and apps that
+let you select nothing. A QR code or barcode in the area is read too.
+
+macOS draws the area: drag a box, or press Space for a whole window. Escape cancels. The text is
+read on this Mac, and the picture is deleted as soon as it was read.
+
+It works alone on a hotkey, and it can give the text to your own code. It needs the Screen
+Recording permission, which you give in Hammerspoon's settings, under Permissions.
+
+```js
+hs.spoons.use("ScreenText", {
+    source: "saemeon/Spoons2",
+    hotkeys: { copyArea: [["cmd", "alt"], "t"] },
+})
+
+// or, from your own code:
+hs.spoons.use("ScreenText", {
+    source: "saemeon/Spoons2",
+    config: { languages: ["de-DE", "en-US"], keepLineBreaks: false },
+    fn: (spoon) => {
+        const search = async () => {
+            const text = await spoon.readArea()
+            if (text) hs.urlevent.openURL(`https://duckduckgo.com/?q=${encodeURIComponent(text)}`)
+        }
+        hs.hotkey.bind(["cmd", "alt"], "s", () => search().catch((error) => hs.ui.alert(error.message).show()))
+    },
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/ScreenText.html) · [Source](ScreenText.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+### Timers
+
+Countdown timers in the menu bar, several at once, each with a name. At the end macOS shows a
+notification and a sound plays. Pomodoro rounds, work and breaks in turn, are one more timer.
+
+It keeps the time at which a timer ends. So a timer is right after the Mac was asleep, and it
+goes on after a reload of your config. Use it with hotkeys, from the menu bar, or from your own
+code. The notification needs the permission Notifications, which you give in Hammerspoon's
+settings; the sound plays without it.
+
+```js
+hs.spoons.use("Timers", {
+    source: "saemeon/Spoons2",
+    config: { sound: "Glass" },
+    hotkeys: {
+        start: [["cmd", "alt"], "t"],
+        pomodoro: [["cmd", "alt"], "p"],
+    },
+    start: true,
+})
+
+// or, with a key for a timer you often need, and something of your own at the end:
+hs.spoons.use("Timers", {
+    source: "saemeon/Spoons2",
+    config: { onEnd: (timer) => { if (timer.name === "tea") hs.speech.speak("The tea is ready") } },
+    fn: (spoon) => { hs.hotkey.bind(["cmd", "alt"], "e", () => spoon.startTimer("4 min tea")) },
+    start: true,
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/Timers.html) · [Source](Timers.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### VoiceInput
 

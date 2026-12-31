@@ -65,23 +65,14 @@ function end(from, bones) {
 }
 
 /**
- * A board with round corners around a point, turned to the right by some degrees.
+ * An oval, for `smooth`, such as an eye.
  * @param {Corner} middle
- * @param {number} w
- * @param {number} h
- * @param {number} radius
- * @param {number} [degrees]
+ * @param {number} across From its middle to its side
+ * @param {number} up From its middle to its top
  * @returns {Corner[]}
  */
-function board([x, y], w, h, radius, degrees = 0) {
-    const [cos, sin] = [Math.cos(radians(degrees)), Math.sin(radians(degrees))]
-    const corners = [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]]
-    return corners.flatMap(([across, down, from]) => [0, 30, 60, 90].map((more) => {
-        const angle = radians(from + more)
-        const right = across * (w / 2 - radius) + radius * Math.cos(angle)
-        const below = down * (h / 2 - radius) + radius * Math.sin(angle)
-        return [x + right * cos - below * sin, y + right * sin + below * cos]
-    }))
+function oval([x, y], across, up) {
+    return [[x - across, y], [x - 0.7 * across, y - 0.7 * up], [x, y - up], [x + 0.7 * across, y - 0.7 * up], [x + across, y], [x + 0.7 * across, y + 0.7 * up], [x, y + up], [x - 0.7 * across, y + 0.7 * up]]
 }
 
-module.exports = { smooth, sharp, end, bones, board, radians }
+module.exports = { smooth, sharp, end, bones, oval, radians }

@@ -1,4 +1,4 @@
-// A flock flies in from one side, turns a few times, and leaves.
+// A flock flies in from one side, turns a few times, and leaves. Geese and swans cross in formation.
 
 "use strict"
 
@@ -6,22 +6,33 @@ const { Vector } = require("../engine/index.js")
 const { many, between } = require("../shapes.js")
 const { worldOn } = require("../scene.js")
 const { Actor } = require("../actors/actor.js")
+const { crossing } = require("../actors/crossing.js")
 const { flock } = require("../actors/flock.js")
-const bird = require("../kinds/bird.js")
+const { birdOf } = require("../kinds/bird.js")
 
 /**
  * @param {{ w: number, h: number }} size
  * @param {() => number} random
+ * @param {{ style?: string }} options
  * @returns {import("../scene.js").Cast}
  */
-function birds(size, random) {
+function birds(size, random, { style }) {
+    const bird = birdOf(style)
     const { w, h } = worldOn(size)
     const facing = random() < 0.5 ? 1 : -1
     const height = h * between(random, 0.2, 0.6)
+    if (bird.place) {
+        const { place } = bird
+        return { actors: many(Math.floor(between(random, ...bird.count)), (index) => {
+            const [behind, below] = place(index)
+            const x = -200 - behind - between(random, 0, 14)
+            return crossing(bird, { x: facing > 0 ? x : w - x, y: height + below + between(random, -8, 8), facing }, random)
+        }) }
+    }
     const target = new Vector()
     // Far away until the scene knows where the mouse is
     const pointer = new Vector(-1e6, -1e6)
-    const actors = many(Math.floor(between(random, 25, 40)), () => {
+    const actors = many(Math.floor(between(random, ...bird.count)), () => {
         const [x, y] = [between(random, -400, -60), height + between(random, -130, 130)]
         return new Actor(bird, { x: facing > 0 ? x : w - x, y, facing, target }, random)
     })

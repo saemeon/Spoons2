@@ -4,6 +4,7 @@
 "use strict"
 
 const { Vector, MovingEntity } = require("../engine/index.js")
+const { glyph, glyphScale } = require("../sprites/things.js")
 const { Sprite } = require("../sprites/sprite.js")
 
 // How quickly it gets to a new hand. At 9, most of it is done after a quarter of a second.
@@ -21,7 +22,7 @@ class Prop extends MovingEntity {
         super()
         this.kind = kind
         this.sprite = new Sprite({
-            limbs: [{ name: "it", text: kind.emoji, textSize: kind.size, width: 1.6 * kind.size, emoji: true }],
+            limbs: [{ name: "it", thing: glyph(kind.emoji), scale: glyphScale(kind.size), mirrors: true }],
             size: 1, colors: ["#000000"],
             animations: { still: { frames: [{ it: [[0, 0]] }], duration: 1 } },
         }, holder.sprite.facing, random)

@@ -2,7 +2,7 @@
 
 What the Spoons draw with. Read this before you write a Spoon that draws, or change how one looks. The source is `drawing/` in this repository. Each Spoon that uses it has a copy in its `lib/drawing/`, since a Spoon is installed alone.
 
-RichChooser and KeyPanel use it, each with its own copy. The Spoon CanvasElements offers it to other people: `init.js` passes on what the entry has for drawing (not `chain`, `merge` and `createGuard`) and documents it, `lib/check.js` names a wrong setting, `lib/stage.js` has `show`, `lib/bar.js` the bar, which no Spoon here needs, and `lib/gallery.js` is what `demo()` shows. No Spoon here needs it. ScreenEffects follows later, one object at a time.
+RichChooser, KeyPanel and ScreenEffects use it, each with its own copy. The Spoon CanvasElements offers it to other people: `init.js` passes on what the entry has for drawing (not `chain`, `merge` and `createGuard`) and documents it, `lib/check.js` names a wrong setting, `lib/stage.js` has `show`, `lib/bar.js` the bar, which no Spoon here needs, and `lib/gallery.js` is what `demo()` shows. No Spoon here needs it.
 
 ## What it offers
 `index.js` is the entry. It has all that is meant to be used from outside; what is not in it is an inner helper and can change.
@@ -16,7 +16,7 @@ RichChooser and KeyPanel use it, each with its own copy. The Spoon CanvasElement
 | `createGuard` | keeping a mistake to the part it is in |
 | `imageOf`, `createThings` | what needs Hammerspoon: the image of an icon, and the canvases for `whole` |
 
-RichChooser and KeyPanel require the single files, so that their pure parts do not load those that touch `hs`. They also use the inner helpers of `shapes.js`. `elements.js` still has `line`, the older form of `text`, until RichChooser no longer uses it.
+The Spoons here require the single files, so that their pure parts do not load those that touch `hs`. They also use the inner helpers of `shapes.js`.
 
 ## What is in it
 | File | Has |
@@ -60,7 +60,7 @@ A list of layers from the back to the front, in its own coordinates, with its si
 - `flat(object, at)` gives canvas elements to put among others. `at` is a place, or a matrix that can be animated.
 - `whole(object, canvas, matrix)` gives one element that shows a canvas of its own. Use it for a thing that moves, or needs one shadow around all its layers. It fades as one only with a shadow; without one, each layer fades by itself. `createThings()` makes these canvases. Who made them calls `destroy()`, after the canvas that shows them is gone.
 
-`changes(before, after)` gives what differs, for an outline that waves. A nested canvas is drawn anew only when the canvas around it changes. `show` of CanvasElements uses `whole` for an object with a shadow; the numbers of the trial are in `design-core.md`.
+`changes(before, after)` gives what differs, for an outline that waves. ScreenEffects has a third way, in its `player.js`: it draws an object once and moves the picture, since 30 signs that move as `flat` or `whole` hold Hammerspoon up. A nested canvas is drawn anew only when the canvas around it changes. `show` of CanvasElements uses `whole` for an object with a shadow; the numbers of the trial are in `design-core.md`.
 
 ## Use an element
 A ready-made element takes its size and its look, and gives an object. The Spoon says where it goes:

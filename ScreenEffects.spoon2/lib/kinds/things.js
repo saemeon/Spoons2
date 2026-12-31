@@ -3,7 +3,8 @@
 
 "use strict"
 
-const { bones, board } = require("../sprites/outline.js")
+const { board, glyph, glyphScale } = require("../sprites/things.js")
+const { bones } = require("../sprites/outline.js")
 const { signs } = require("../shapes.js")
 const { arm } = require("./human/arms.js")
 
@@ -12,8 +13,8 @@ const { arm } = require("./human/arms.js")
 
 /**
  * What a thing needs to know of the one who uses it: the size, and where the shoulders and the
- * mouth are.
- * @typedef {{ size: number, far: Corner, near: Corner, mouth: Corner }} Pose
+ * mouth and an ear are.
+ * @typedef {{ size: number, far: Corner, near: Corner, mouth: Corner, ear: Corner }} Pose
  *
  * `limbs` are for someone of a size. `use` gives the arms that hold it, and the points of its limbs, at a phase of a double step. The
  * limbs lie between the head and the near arm.
@@ -51,15 +52,11 @@ function pole(pose, top) {
 const sign = (letter, { ground, ink, rim, tilt = 0 }) => ({
     limbs: (size) => [
         { name: "pole", color: "#8a6238", sharp: true },
-        { name: "rim", color: rim, sharp: true },
-        { name: "board", color: ground, sharp: true },
-        { name: "letter", text: letter, textSize: SIGN.letter / size, width: SIGN.w / size, color: ink },
+        { name: "board", scale: 1 / size, thing: board(letter, { w: SIGN.w, h: SIGN.h, radius: 14, ground, rim, width: 4, size: SIGN.letter, ink }) },
     ],
     use(phase, pose) {
         const y = -SIGN.height / pose.size
-        /** @type {(less: number) => Corner[]} */
-        const inner = (less) => board([ahead(pose), y], (SIGN.w - less) / pose.size, (SIGN.h - less) / pose.size, (14 - less / 2) / pose.size, tilt)
-        return { ...AROUND, frame: { pole: pole(pose, y), rim: inner(0), board: inner(8), letter: [[ahead(pose), y, tilt]] } }
+        return { ...AROUND, frame: { pole: pole(pose, y), board: [[ahead(pose), y, tilt]] } }
     },
 })
 
@@ -127,20 +124,20 @@ const drum = {
  * @param {string} text
  * @param {number} height Of its middle, in points of the world
  * @param {number} [beat] How far it goes up and down
+ * @param {string} [ground] The colour of the sign
  * @returns {Thing}
  */
-const placard = (text, height, beat = 0) => {
+const placard = (text, height, beat = 0, ground = "#fffaf0") => {
     // The width of a sign is a guess, on the wide side.
     const width = 24 + 17 * signs(text).length
     return {
         limbs: (size) => [
             { name: "pole", color: "#8a6238", sharp: true },
-            { name: "board", color: ["#fffaf0", "#fdf3c4", "#e8f1f8"], sharp: true },
-            { name: "slogan", text, textSize: 27 / size, width: width / size, color: "#222222" },
+            { name: "board", scale: 1 / size, thing: board(text, { w: width, h: 46, radius: 9, ground, size: 27, ink: "#222222" }) },
         ],
         use(phase, pose) {
             const y = -(height + beat * Math.sin(2 * turn(phase))) / pose.size
-            return { ...AROUND, frame: { pole: pole(pose, y), board: board([ahead(pose), y], width / pose.size, 46 / pose.size, 9 / pose.size), slogan: [[ahead(pose), y]] } }
+            return { ...AROUND, frame: { pole: pole(pose, y), board: [[ahead(pose), y]] } }
         },
     }
 }
@@ -153,7 +150,7 @@ const placard = (text, height, beat = 0) => {
  * @returns {Thing}
  */
 const held = (emoji, near, [x, y]) => ({
-    limbs: () => [{ name: "held", text: emoji, textSize: 26, width: 44, emoji: true }],
+    limbs: () => [{ name: "held", thing: glyph(emoji), scale: glyphScale(26), mirrors: true }],
     use(phase, pose) {
         const hand = arm(pose.near, near).hand
         return { far: [10, 30], near, frame: { held: [[hand[0] + x, hand[1] + y + Math.sin(2 * turn(phase))]] } }

@@ -23,12 +23,17 @@ function fakeHs() {
         chained("clickActivating", (flag) => { canvas.activates = flag })
         chained("ignoreMouseEvents", (flag) => { canvas.ignoresMouse = flag })
         chained("appendElements", (elements) => canvas.elements.push(...elements.map((element) => ({ ...element }))))
+        chained("replaceElements", (elements) => { canvas.elements = elements.map((element) => ({ ...element })) })
         chained("show", () => { canvas.shown = true })
         chained("setElementAttribute", (index, key, value) => {
             if (canvas.destroyed) throw new Error("a destroyed canvas was changed")
             canvas.elements[index][key] = value
         })
-        canvas.imageFromCanvas = () => ({ of: canvas.elements[0].text })
+        canvas.imageFromCanvas = () => {
+            if (canvas.destroyed) return null
+            const { text, textColor } = canvas.elements.find((element) => element.text) ?? {}
+            return { text, textColor, w: canvas.frame.w, h: canvas.frame.h }
+        }
         canvas.destroy = () => { canvas.destroyed += 1 }
         canvases.push(canvas)
         return canvas

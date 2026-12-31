@@ -12,7 +12,7 @@ const { propOf } = require("../../ScreenEffects.spoon2/lib/kinds/props.js")
 const { Prop } = require("../../ScreenEffects.spoon2/lib/actors/prop.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
 const { effects } = require("../../ScreenEffects.spoon2/lib/effects.js")
-const { SIZE, always, near, inSight } = require("./help.js")
+const { SIZE, always, near, inSight, textOf } = require("./help.js")
 const { KIND, seeded } = require("./box.js")
 
 // As wide as the world, so that a point of the world is a point on the screen.
@@ -47,15 +47,15 @@ describe("a scene", () => {
         near(act.next(TICK / 2), { changes: [], again: TICK })
         const { changes: [change], again } = act.next(2 * TICK)
         near(again, 3 * TICK)
-        // 100 a second for two fifteenths of a second
-        near(change.attributes.get(0).transformation.tX, 200 / 15)
+        // 100 a second for two fifteenths of a second. The first limb also moves by itself.
+        near(change.attributes.get(1).transformation.tX, 200 / 15)
         assert.deepEqual([...change.attributes.keys()], [0, 1])
     })
     it("does not jump after a pause of the computer", () => {
         const act = scene([{ actors: [walker()] }], SCREEN)
         const { changes: [change], again } = act.next(10)
         // Three ticks, and then on from there
-        near(change.attributes.get(0).transformation.tX, 20)
+        near(change.attributes.get(1).transformation.tX, 20)
         assert.ok(again > 10 && again <= 10 + TICK)
     })
     it("starts each entry at its time, and each keeps its own elements", () => {
@@ -115,7 +115,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, horses: {}, beaver: {}, people: {}, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, "birds of paper": { style: "paper" }, "birds parrots": { style: "parrot" }, "birds gulls": { style: "gull" }, "birds swans": { style: "swan" }, "birds geese": { style: "goose" }, horses: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: { bpm: 120 }, "dancers of paper": { style: "paper", bpm: 90 }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -124,10 +124,12 @@ describe("the effects with actors", () => {
                 const act = scene([cast], SCREEN)
                 /** Whether a limb can be seen. A cloth is as long as its outline, and some things are hidden. */
                 const outlines = act.elements.map(({ coordinates }) => coordinates)
-                const isSeen = ({ transformation: { m11, tX } }, index) => {
+                const isSeen = ({ transformation: { m11, m22, tX, tY } }, index) => {
                     if (Math.abs(m11) < 0.01) return false
-                    const xs = (outlines[index] ?? [{ x: 0 }]).map(({ x }) => tX + m11 * x)
-                    return Math.max(...xs) > 0 && Math.min(...xs) < SCREEN.w
+                    const points = outlines[index] ?? [{ x: 0, y: 0 }]
+                    const [xs, ys] = [points.map(({ x }) => tX + m11 * x), points.map(({ y }) => tY + m22 * y)]
+                    // Birds can leave over the upper edge too.
+                    return Math.max(...xs) > 0 && Math.min(...xs) < SCREEN.w && Math.max(...ys) > 0
                 }
                 assert.ok(!act.elements.some(isSeen), "starts in sight")
                 const steps = run(act)
@@ -148,6 +150,97 @@ describe("the effects with actors", () => {
         })
     }
 
+    it("zoo: has all sorts of animals, or many of one, and refuses one that it does not have", () => {
+        const count = (options) => effects.zoo(SCREEN, seeded(1), options).actors.length
+        // Two elephants, five fish, three penguins and two rabbits
+        assert.deepEqual([{}, { type: "elephant" }, { type: "fish" }, { type: "penguin" }, { type: "rabbit" }].map(count), [12, 4, 14, 7, 5])
+        assert.throws(() => effects.zoo(SCREEN, seeded(1), { type: "lion" }), /no animal "lion" in the zoo, only elephant, fish, penguin, rabbit/)
+    })
+    it("dancers and disco: all begin to dance together, on the beat, and stop together", () => {
+        // At 100 a minute a beat takes 0.6 seconds. The 4.6 seconds to come end on the eighth beat, at 4.8.
+        // The dance begins 0.1 earlier, at the first tick after that, and lasts 32 beats, or 19.2 seconds.
+        for (const name of ["dancers", "disco"]) for (const style of ["drawn", "paper"]) {
+            const { actors } = effects[name](SCREEN, seeded(1), { style, bpm: 100 })
+            const seen = []
+            for (let tick = 1; tick <= 420; tick++) {
+                for (const actor of actors) actor.update(TICK)
+                const doing = new Set(actors.map(({ sprite }) => sprite.playing))
+                assert.equal(doing.size, 1, `${name} at ${tick}: ${[...doing]}`)
+                const [now] = doing
+                if (now !== seen.at(-1)?.[0]) seen.push([now, tick])
+            }
+            assert.deepEqual(seen.map(([now]) => now), ["come", "dance", "leave"])
+            assert.equal(seen[1][1], 71)
+            assert.ok(Math.abs((seen[2][1] - seen[1][1]) * TICK - 19.2) < 0.07, `${seen[2][1]}`)
+        }
+    })
+    it("disco: has the DJ behind the star, and a dark crowd in front on both sides that goes back", () => {
+        const { actors, parts } = effects.disco(SCREEN, seeded(1), { bpm: 120 })
+        const [dj, ...others] = actors
+        const [row, crowd] = [others.slice(0, 5), others.slice(5)]
+        const names = ({ sprite }) => sprite.look.limbs.map(({ name }) => name)
+        assert.ok(names(dj).includes("record0") && names(row[2]).includes("glasses"))
+        assert.equal(row.filter((one) => names(one).includes("glasses")).length, 1)
+        assert.equal(crowd.length, 18)
+        const starts = crowd.map(({ position }) => position.x)
+        assert.ok(starts.every((x) => x < -170 || x > 1970), starts.join())
+        for (let tick = 0; tick < 100; tick++) for (const actor of actors) actor.update(TICK)
+        // They dance now: the star near the middle, and the crowd all over the width.
+        assert.ok(Math.abs(row[2].position.x - 900) < 70, `${row[2].position.x}`)
+        assert.ok(dj.position.y < row[2].position.y - 100 && crowd.every(({ position }) => position.y > row[2].position.y + 100))
+        const places = crowd.map(({ position }) => position.x).sort((a, b) => a - b)
+        assert.ok(places[0] < 200 && places.at(-1) > 1600 && places.every((x, index) => !index || x - places[index - 1] < 260), places.join())
+        for (const one of crowd) assert.ok(one.sprite.elements().every(({ fillColor }) => parseInt(fillColor.slice(1, 3), 16) < 40))
+        for (let tick = 0; tick < 420; tick++) for (const actor of actors) actor.update(TICK)
+        assert.ok(crowd.every((one, index) => one.position.x < 900 === starts[index] < 900 && one.isGone(SCREEN)))
+        assert.ok(parts.length > 100)
+    })
+    it("rocket: comes straight up, stands while it smokes, and flies away faster and faster", () => {
+        const { actors: [rocket], parts } = effects.rocket(SCREEN, seeded(1), {})
+        const { x } = rocket.position
+        const at = {}
+        for (let tick = 1; tick <= 150; tick++) {
+            rocket.update(TICK)
+            assert.ok(Math.abs(rocket.position.x - x) < 0.01, `${rocket.position.x} ${x}`)
+            at[tick] = 1090 - rocket.position.y
+        }
+        // It rises for 2.4 seconds from 300 below the ground, and stands until 5 seconds.
+        assert.ok(Math.abs(at[50]) < 40 && Math.abs(at[74] - at[50]) < 3, `${at[50]} ${at[74]}`)
+        const ways = [90, 105, 120].map((tick) => at[tick] - at[tick - 15])
+        assert.ok(ways[0] > 10 && ways[1] > 2 * ways[0] && ways[2] > 2 * ways[1], ways.join())
+        assert.ok(rocket.isGone(SCREEN), `${rocket.position.y}`)
+        const { now } = run(scene([effects.rocket(SCREEN, seeded(1), {})], SCREEN)).at(-1)
+        assert.ok(now < 15, `${now}`)
+        // The smoke begins when the fire does: 2.4 seconds to rise and 1 to wait.
+        assert.ok(Math.abs(Math.min(...parts.map(({ steps }) => steps[0].at)) - 3.4) < 1e-9)
+    })
+    it("birds: come in the number that suits their look", () => {
+        const counts = (style) => Array.from({ length: 30 }, (_, seed) => effects.birds(SCREEN, seeded(seed + 1), { style }).actors.length)
+        for (const [style, low, high] of /** @type {const} */ ([[undefined, 25, 39], ["paper", 18, 25], ["parrot", 12, 17], ["gull", 12, 17], ["swan", 3, 5], ["goose", 7, 11]])) {
+            const all = counts(style)
+            assert.ok(Math.min(...all) >= low && Math.max(...all) <= high && new Set(all).size > 2, `${style}: ${all}`)
+        }
+    })
+    it("birds: swans fly one behind the other, and geese in a V, all the way", () => {
+        /** How far each is behind and below the first one, when the first is in the middle. */
+        const places = (style, seed) => {
+            const { actors } = effects.birds(SCREEN, seeded(seed), { style })
+            const [first] = actors
+            const { facing } = first.sprite
+            for (let tick = 0; tick < 300 && (first.position.x - 900) * facing < 0; tick++) for (const actor of actors) actor.update(TICK)
+            assert.ok(Math.abs(first.position.x - 900) < 30, `${first.position.x}`)
+            return actors.map(({ position }) => [(first.position.x - position.x) * facing, position.y - first.position.y])
+        }
+        // The one after the first, and then to both sides in turn. Each is up to 16 out of its place.
+        const expected = { swan: [[0, 0], [270, 16], [540, 32]], goose: [[0, 0], [105, -48], [105, 48], [210, -96], [210, 96], [315, -144], [315, 144]] }
+        for (const [style, all] of Object.entries(expected)) for (let seed = 1; seed <= 6; seed++) {
+            const seen = places(style, seed)
+            for (const [index, [behind, below]] of all.entries()) {
+                const [x, y] = seen[index]
+                assert.ok(Math.abs(x - behind) < 17 && Math.abs(y - below) < 17, `${style} ${seed} ${index}: ${x} ${y}`)
+            }
+        }
+    })
     it("birds: keep together, but not in one place", () => {
         for (let seed = 1; seed <= 6; seed++) {
             const { actors, others } = effects.birds(SCREEN, seeded(seed), { text: "" })
@@ -228,7 +321,7 @@ describe("a protest", () => {
     }
 
     it("has slogans on its signs, and none without a text", () => {
-        const texts = ({ people }) => new Set(people.flatMap(({ sprite }) => sprite.look.limbs.flatMap(({ name, text }) => name === "slogan" ? [text] : [])))
+        const texts = ({ people }) => new Set(people.flatMap(({ sprite }) => sprite.look.limbs.flatMap(({ name, thing }) => name === "board" ? [textOf(thing)] : [])))
         assert.deepEqual([...texts(watch(() => {}))].sort(), ["More cake", "Yes!"])
         assert.equal(texts(watch(() => {}, " | ")).size, 0)
         assert.throws(() => effects.protest(SCREEN, seeded(4), { text: `ok|${"x".repeat(25)}` }), /at most 24 letters/)
@@ -399,7 +492,7 @@ describe("a thing of its own", () => {
     })
     it("is one of the given emoji, and a wrong type or style is refused", () => {
         const present = effects.gift(SCREEN, always(0.9), { text: "🎁 🌹" }).actors[2]
-        assert.equal(present.sprite.look.limbs[0].text, "🌹")
+        assert.equal(textOf(present.sprite.look.limbs[0].thing), "🌹")
         assert.deepEqual(effects.gift(SCREEN, always(0), { text: " " }), {})
         assert.throws(() => effects.gift(SCREEN, always(0), { text: "🎁", type: "post" }), /no gift "post", only hand, found/)
         assert.throws(() => effects.people(SCREEN, always(0), { text: "", style: "clay" }), /no style "clay", only drawn, paper/)
@@ -410,7 +503,7 @@ describe("a banner", () => {
     const banner = (text, type, random = always(0), band = false, style = undefined) => effects.banner(SCREEN, random, { text, type, band, style })
     /** The texts from the left, with the place of each on the screen. */
     const texts = ({ actors }) => actors.flatMap(({ position, velocity, sprite }) => sprite.draw(position, velocity, 1).flatMap(({ transformation }, index) => {
-        const { text } = sprite.look.limbs[index]
+        const text = textOf(sprite.look.limbs[index].thing)
         return text === undefined ? [] : [{ text, x: transformation.tX }]
     })).sort((a, b) => a.x - b.x)
 
@@ -445,7 +538,7 @@ describe("a banner", () => {
     it("has signs that are turned a little, each its own way, with the letter", () => {
         const { actors } = banner("Birthday", "signs", seeded(3))
         const turns = actors.map(({ position, velocity, sprite }) => {
-            const index = sprite.look.limbs.findIndex(({ text }) => text !== undefined)
+            const index = sprite.look.limbs.findIndex(({ thing }) => thing)
             const { m11, m12 } = sprite.draw(position, velocity, 1)[index].transformation
             return Math.atan2(m12, m11) * 180 / Math.PI
         })

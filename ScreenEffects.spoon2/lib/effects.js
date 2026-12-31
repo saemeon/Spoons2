@@ -6,8 +6,8 @@
 /**
  * `random` gives 0 to 1. `text` is what falls or is carried, `type` one of several sorts,
  * `band` whether there is music in front, `style` how the people look, and
- * `colors` which set of colours the banner has.
- * @typedef {{ text: string, type?: string, band?: boolean, style?: string, colors?: string }} Options
+ * `colors` which set of colours the banner has. `bpm` is the tempo of a dance, in beats per minute.
+ * @typedef {{ text: string, type?: string, band?: boolean, style?: string, colors?: string, bpm: number }} Options
  * @typedef {(size: { w: number, h: number }, random: () => number, options: Options) => import("./scene.js").Cast} Effect
  */
 
@@ -32,9 +32,14 @@ const effects = {
     horses: require("./effects/horses.js"),
     beaver: require("./effects/beaver.js"),
     people: require("./effects/people.js"),
+    runners: require("./effects/runners.js"),
+    disco: require("./effects/disco.js"),
+    dancers: require("./effects/dancers.js"),
     protest: require("./effects/protest.js"),
     chase: require("./effects/chase.js"),
     gift: require("./effects/gift.js"),
+    zoo: require("./effects/zoo.js"),
+    rocket: require("./effects/rocket.js"),
     banner: require("./effects/banner.js"),
 }
 

@@ -4,7 +4,7 @@
 
 "use strict"
 
-const { many, signs } = require("../shapes.js")
+const { many, choose, signs } = require("../shapes.js")
 const { worldOn } = require("../scene.js")
 const { crossing } = require("../actors/crossing.js")
 const { Missile, HITS } = require("../actors/missile.js")
@@ -71,7 +71,8 @@ function protest(size, random, { text, style }) {
     const withSlogan = (index) => {
         const height = index % 2 ? HIGH : LOW
         const slogan = slogans[index % slogans.length]
-        return acting(random, { body: anybody(), has: placard(slogan, height), does: shouting(placard(slogan, height, 7)) })
+        const ground = choose(random, ["#fffaf0", "#fdf3c4", "#e8f1f8"])
+        return acting(random, { body: anybody(), has: placard(slogan, height, 0, ground), does: shouting(placard(slogan, height, 7, ground)) })
     }
     const withFlag = () => acting(random, { body: anybody(), has: flag, does: shouting(flag) })
     const throwing = () => acting(random, { body: adult(), does: plan(arrives, {

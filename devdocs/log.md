@@ -352,7 +352,6 @@ Checked: 8000 random panels, in the three looks and in one with slots everywhere
 - 21 pictures were compared with those of 0.12, pixel by pixel. The title in the header was blurred, since its middle was worked out between two pixels. It begins on a whole point in 0.13.1, up to half a point beside the exact middle.
 - The scroll bar ends above the floating footer, as built in 0.12.2. Nothing else differs but the caret, and picture 20, which was taken too late before.
 The part `looks` was run again with 0.13.1: the title is as sharp as in 0.12, in light and dark.
-||||||| a2461c3
 
 ## [2026-12-31] done | WiiM 0.2.0: what a speaker cannot do is not sent to it
 - `setInput()`, `setEqualiser()` and `playPreset()` look at the speaker's own lists first, `restart()` at its model, and a command that was an `unknown command` is not sent again. `supports(command, value)` tells the caller. A speaker that does not tell gets the command. This costs one more question for these four commands (the model is asked for once), none for the volume.
@@ -380,6 +379,28 @@ Corrected: `whole` fades an object as one only when it has a shadow. Without one
 ## [2026-12-31] done | CommandLayer uses VoiceInput and WiiM
 It listens through the Spoon VoiceInput and removed its own listener (its commit 0ed3d99), and takes the WiiM plugin that the Spoon brings (739d1ee).
 
+## [2026-12-31] decision | MediaStack: one Spoon for Plex, qBittorrent, Radarr and Sonarr
+Owner: "I really think I want 'arr' spoon that holds like plex, qubit, torrent, radar, sonar, etc. Like the whole stack", and to the proposal: "yes. we can still iterate and change". Agreed:
+- The name `MediaStack`, since `arr` does not cover Plex and qBittorrent.
+- 0.1 reads only, but for pausing and resuming a torrent. What changes something comes next, each with a question first.
+- `commandLayer` is a list of four plugins, so that `plex.watch`, `plex.address` and the switch of each service stay. Command Layer has to accept a list for that.
+- Keys are in `hs.keychain`, one for each address, and typed into a macOS dialog that hides them. Turned down: `security` in the terminal, as Command Layer has it. It keeps today's Plex token, but any program of the person can ask `security` for it.
+
+## [2026-12-31] finding | What exists for a media stack
+No Spoon covers it; the nearest is TorrentToQbit (manos/Spoons, Hammerspoon 1), which sends torrent files. The Raycast extensions for the four are MIT and were read closely, after the owner's idea to "scan raycast extension and mirror them if designed well". Taken: the views (search with a mark for what is there, queue, coming up, missing, status, what is playing). No code was copied. Done differently:
+- Their Sonarr queue asks for no page size, and Sonarr then gives 10. It does not group a season either, which has one entry for each episode.
+- They load the whole library to mark what is there; the search gives an `id` above 0 for it.
+- `timeleft` is "02:03:04" below a day and "1.02:03:04" above. Radarr's missing films include some that are not out yet (`isAvailable`).
+- Left out: deleting a torrent with its files, sort and display options, tags, a second server.
+
+## [2026-12-31] done | MediaStack 0.1.0
+Tested against made-up servers, the requests with the real curl against a server on this Mac, and the four plugins in Command Layer's own kernel (its checkout at 49eedf5). Not tried: in Hammerspoon, the dialog for a key, and any real server.
+Changed from the plugins: `watch ` shows the typed title in its row (it read `Watch ${title}`), `radarr ` and `sonarr ` show results instead of only opening the search in the browser, and a key is asked for in a dialog instead of the terminal.
+
+## [2026-12-31] decision | The launcher plugins of MediaStack are on at first
+Who loads the Spoon wants its plugins, so they no longer switch themselves off. Commands need an address before they show, and nothing is asked of a server without one. `<name>.enabled` still switches one off. Raised by the Command Layer session, decided here; the owner has not been asked.
+Tried in a copy of Command Layer 0.117.0 (e1bf5f9) without its own four plugins, through its `withPlugin()`: all four load without a problem, with made-up servers.
+
 ## [2026-12-31] done | CanvasElements names mistakes
 Owner's yes. A setting that is missing, unknown or of the wrong kind throws an error that names it, also in a layer of a nested object. Before, a text without a size had no place and was simply not drawn. The checks are a table in `CanvasElements.spoon2/lib/check.js`, not in the core: RichChooser and KeyPanel check their looks themselves and draw often.
 
@@ -390,6 +411,52 @@ Asked by the owner. 13 drawing tools and about 45 Hammerspoon projects were look
 Owner: "Build both steps." `line` is now `text`, which is as wide as it needs; `row` and `column` make one object of several; `framed` goes around an object with `padding`; `bar` shows a share. `bar` is only in the Spoon, since no Spoon here needs it.
 `row` and `column` are in the core although only RichChooser needs them: it has one of its own. It is on a branch of its own, so `line` stays in `drawing/elements.js` until it moves over. KeyPanel uses `text` already (0.4.1).
 16,000 random panels of RichChooser and KeyPanel are drawn as before. The new gallery was seen in Hammerspoon with the owner's yes, light and dark; it took 14 ms to show. The recipes were run only against a stand-in.
+
+## [2026-12-31] finding | `line` of CanvasElements was published for some hours
+0.1.0 was pushed with `line` (5c01286), before 0.2.0 renamed it to `text`. The rename stays: the documentation says that names may change, and 0.2.0 follows on the same day.
+
+## [2026-12-31] finding | 30 signs do not stall as pictures
+ScreenEffects 0.8.0 draws with the shared core. Signs, placards, flags, the text of a cloth and emoji are objects of it (`lib/sprites/things.js`); `player.js` draws each once and moves the picture. A figure whose outline keeps its shape is only moved: 86 outlines at a tick, before 374, for 30 signs of paper people.
+On the MacBook's screen, 30 signs, longest delay and delays over 50 ms. Before: 80 ms, 28 (drawn, 8 s) and 94 ms, 108 (paper, 12 s). After: 35 and 32 ms, none (drawn); 37 and 33 ms, none (paper). One more run of the drawn ones, right after Hammerspoon had read its configuration anew, had one delay of 66 ms. The protest of paper people: 31 ms.
+An edge of a box lies half under its inside, so the rim of a sign is a box of its own.
+Open: the letters are pictures at twice their size, which was not compared on a screen larger than the MacBook's.
+
+## [2026-12-31] done | Richer confetti and fireworks
+Owner: "yes weather looks ok. confetti and firework could be a bit more complex". Confetti: paper, dots, triangles, stars and streamers, which sink to and fro and turn over in five swings; 4.25 s, before 2.9 s. The pieces move in six paces, as each time of its own costs a change, and with one pace all are seen from the edge at once. Fireworks: a star, a palm, and a kind whose sparks burst again; rockets lose embers. How the sparks of a kind look is a table (`STYLES`).
+On the MacBook's screen, two runs each, longest delay: confetti 29 and 30 ms, fireworks 30 and 33 ms.
+
+## [2026-12-31] done | Fireworks that are not too clean
+Owner: "the firework, I think there we need some randomness [...] that the things also be go in curves [...] it looks too perfect or too clean now." Each spark has its own direction, reach, bend and end. The air slows it down, it sinks, and its tail lies on the way it has come. The kinds come in another order each time, and the starts, places and sizes differ more. Heart, star and ring differ little, so that they can still be read (`wild` in `STYLES`).
+A canvas blends in straight lines, so a way is cut into up to ten pieces, at the same seconds for all sparks of a burst. With ten points in each tail, two runs on the MacBook's screen had no delay over 50 ms, and seven later ones had 4 to 9 (58 to 71 ms), mostly in the finale. So a short tail has only two or three `bends` now: four runs with 36 to 49 ms and none over 50 ms. That is near the limit.
+
+## [2026-12-31] done | Confetti that falls in one go
+Owner: "the confetti falling down look very strange. they somehow jump left-right-left". Each piece made five wide swings, and stood still at the end of each. Now it is thrown, slowed by the air and sinks, as the sparks of the fireworks do (`lib/flight.js`), with a sway of at most 0.9 % of the width. A place every 0.1 seconds, for all pieces at the same time.
+
+## [2026-12-31] done | A zoo, 0.9.0
+Elephants that trumpet, a rabbit that hops and sits up, penguins that drop on their belly and slide, and fish that swim through the air. `play("zoo")` brings some of each, `type` many of one. All four are only data in `lib/kinds/`; the actors and the engine are as before. An animation that is shown once, such as to lie down, lasts a little longer than its state, since a state ends at the first tick after its time.
+On the MacBook's screen, longest delay: zoo 45 ms, elephants 39 ms, penguins 48 ms, fish 35 ms, confetti 32 and 29 ms.
+
+## [2026-12-31] finding | Effects stutter while something else in Hammerspoon is busy
+Some runs had delays of 100 to 500 ms for a few seconds, also at the end of the confetti, when hardly anything is left to draw. Without an effect there was none in 75 seconds. In the one run that was compared with the system's log, they began in the second in which a text field became active in Hammerspoon, as when a launcher opens. The RichChooser session then said that its test on screen had run at the same time as the effects. So that test is the likely cause; the times of the two were not compared. Compare the log (`log show`, process `Hammerspoon 2`) before blaming an effect.
+
+## [2026-12-31] done | A rocket, runners and dancers, 0.10.0
+A gesture of a human can now place the legs too, lean, turn around and leave the ground (`lib/kinds/human/moves.js`). A move is written once and works for all bodies, drawn and of paper. The dance is a table of moves in `lib/effects/dancers.js`; all dancers have the same states with the same times, so they stay in step without a message. The rocket is an actor whose states get faster and faster, and its smoke is parts with steps. The engine and the actors are as before.
+On the MacBook's screen, longest delay: rocket 27 and 27 ms, runners 34 and 30 ms, dancers 48 ms. Paper dancers in three runs: 72 ms (one over 50), 149 ms (five over 50), 38 ms (none). They redraw 72 outlines at each tick from beginning to end, fewer than paper runners with 108, so the amount of drawing does not explain it. The cause is not known.
+Asked whether the zoo should move to the shared drawing core: no. The core draws things that keep their shape, and an animal changes its outline at each tick.
+
+## [2026-12-31] done | MediaStack 0.2.0 adds titles to Radarr and Sonarr
+Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and `add(title, options)`, and in the launcher a pick of a new title asks for quality, folder and "search now" in one form. The last answers come first the next time, since the launcher's form cannot preselect.
+- Added to the agreed question: which episodes of a series (all, future, first or newest season). Without it "search now" fetches every season.
+- "Search now" is off until it was chosen once.
+- An added title is monitored. A film counts as available from its release on, not in cinemas. A series has season folders and the type "standard"; anime and daily series are changed in Sonarr.
+- Read in the source of both: they fetch the details of a title themselves, so its number, name, quality and folder are enough, and they answer 400 with a list of errors when they turn one down. That its text is in `errorMessage` was not seen in the source; without it the message has the error number only.
+- An added title can take long, so it has 30 seconds. After silence the message says to look before adding again.
+Tried in a copy of Command Layer 0.119.0, with its form and without. Not tried: Hammerspoon and a real server.
+
+## [2026-12-31] done | Birds with six looks, 0.11.0
+Owner: "maybe humans should kind of have a core and then an optic, so their behavior would be shared. maybe also possible for birds". `lib/kinds/bird.js` has how birds fly once, and a table of looks: `drawn` as before, `paper` (folded cranes), `parrot`, `gull`, `swan` and `goose`. A look is data: limbs, colours, size, how fast the wings beat, how many are in a flock, and the points for a lift of the wings. The option is `style`, as for people; an unknown one throws an error.
+On the MacBook's screen, one run, longest delay: paper 36 ms, parrots 35 ms, gulls 30 ms, swans 32 ms, geese 29 ms.
+Owner: "i would like to also have goose or schwan as flying birds. i.e. as i have as wallpaper". The wallpaper shows three swans, one behind the other. So a look can have a `place` for each bird: they then cross in formation, all at the same speed, in place of the swarm. Swans fly in a line and geese in a V.
 
 ## [2026-12-31] done | RichChooser 0.13.2 draws with `text` and `row` of the shared core
 `label`, `beside` and our `SPARE` are gone, and `line` has no user left, so it can leave `drawing/elements.js`. The branch of the core (`claude/richchooser-0e8faa`) is merged into this one for that. 8000 random panels are drawn as by 0.13.1.
@@ -434,3 +501,64 @@ The owner saw the first letter jump when they typed what the placeholder says. T
 ## [2026-12-31] decision | The menu of actions opens beside the row
 The owner compared both places in `alfred` and chose the one level with the highlighted row, 16 points over the right edge. It is the default of all looks since 0.17.0; `menu: { place: "corner" }` in a look has the old place.
 The pictures of the README were taken again, with `npm run test:screen -- readme`. In the light one the symbols of the menu are white on white, since macOS was dark.
+
+## [2026-12-31] decision | The name CanvasElements stays
+Owner: "ok use CanvasElements". It says what is inside, in Hammerspoon's own word. Its weak spot: Hammerspoon calls the raw parts of a canvas elements too. Turned down: `CanvasKit`, the name of Google's drawing library for JavaScript; `CanvasBlocks`, less clear; `Elements`, too general.
+
+## [2026-12-31] done | `line` is out of the core
+RichChooser 0.15.0 uses `text` and `row`, so nothing used `line` any more. The versions of the Spoons stay: only an unused function is gone from their copies.
+
+## [2026-12-31] done | A disco on the beat, 0.12.0
+Owner: "make the dancers a general class also, so that we also extend dance moves", "sync it to the audio output [...] beats per minute", "a disco ball and disco lights", "maybe also a dj, a crowd, disco stu". The star is our own figure in that spirit, not a copy of the character.
+- A dance is a list of moves and a gesture itself (`lib/kinds/human/dance.js`), so anyone can dance. Before, each move was a state, and a state ends up to a tick late: that adds up. Now one state lasts the whole dance.
+- `lib/beat.js` has the tempo; `lib/actors/dancer.js` lets someone come, dance and leave, and all begin on the same beat. The dance begins 0.1 seconds early, since a tick is seen later than it is worked out.
+- The light never flashes: only colours and places change quickly, not how bright much of the screen is.
+- `tap()` takes eight taps, sets `bpm` to a whole number, and starts the disco on the eighth.
+On the MacBook's screen, one run, longest delay: disco 29 ms, disco of paper people 41 ms. Not tried: tapping along to music.
+Owner, asked how the tempo should be found for now: "ok tab for bpm is nice".
+
+## [2026-12-31] finding | Paper dancers stutter when Hammerspoon does something else
+Twelve paper dances on the MacBook's screen, with a 20 ms timer and the system's log. No cause was found in ScreenEffects, and nothing was changed.
+- Eight dances with no sign of a text field in the log: no delay over 50 ms, longest 33 to 44 ms. Four dances in which a text field became active in Hammerspoon, as when a launcher opens: 15 delays over 50 ms, longest 255 ms.
+- Eight of the 15 fall into the seconds of that activity; five of them within 0.1 s of the field opening. The other seven, all in one dance and 4 to 15 seconds after a field had opened, are not explained.
+- The tick is not what is slow: in the delays it took 14 ms at most, as in the good dances, or no tick ran at all. Paper dancers reach 30 to 44 ms without any disturbance (drawn ones under 30, one run), so little is needed to pass 50.
+- Control: a plain `hs.chooser` with one row, opened five times with nothing playing and five times in a paper dance. Each opening held Hammerspoon up: 35 to 49 ms alone (mean 40), 42 to 58 ms in the dance (mean 50). Between the openings there was no delay over 30 ms alone, and none over 41 ms in the dance. So opening a text field is a cause of its own, and the dance adds about 10 ms. The longer delays, up to 255 ms, were not reproduced with the plain chooser.
+- Not the cause: garbage collection (6 to 9 ms when forced) and the time of the run (delays came from 3 to 22 s). Four `node` processes at 100 % ran in good and bad dances alike.
+The three runs of 0.10.0 fit: all six delays over 50 ms of the first two fall within about 0.2 s of a text field opening or being used, and in the third, with none over 50 ms, no field opened.
+
+## [2026-12-31] done | ScreenText 0.1.0
+Draws an area with macOS's `screencapture`, reads it with `hs.ocr`, and copies the text or gives it back.
+- Hammerspoon has no call for QR codes and barcodes. macOS's Vision does it from `osascript` in a few lines, in about 0.2 seconds for each area.
+- In an area a code wins over the text: near a barcode the text had the same number with a wrong letter behind it. The whole screen and files give the text only, since a code somewhere on them would hide all of it.
+- A complaint of `screencapture` counts only when there is no picture, and silence without a picture is Escape.
+- Not asked by the Spoon: the permission. It names the page in Hammerspoon's settings.
+- Found on the way: `hugoh/TextCapture.spoon2` of 2026-12-30 copies the text of an area too. The question is in ROADMAP.md.
+Tried with pictures made for it: the codes by the Spoon's own code, the text by the same Vision calls in Swift. Not tried: Hammerspoon and the real screen.
+
+## [2026-12-31] decision | A Spoon of our own for timers
+Looked at first; nothing was copied.
+- `hs_countdown-gt` for Hammerspoon 2 (dmgerman/hammer2spoons, MIT): one countdown at a time, in whole minutes, without a name, lost at a reload, and it needs two more Spoons. Good: it keeps the end time, and reads a time of day where a time that has passed means tomorrow. Both are here too.
+- Cherry and CountDown for Hammerspoon 1 (MIT): one countdown each. Cherry counts seconds down, so sleep makes it late.
+- Raycast's Timers (MIT): several with names, a list, the menu bar, "stop the one that ends next". That is the model for the list and for the actions `pause` and `stop`. Left out: stopwatches, presets, a sound that repeats.
+- Raycast's Pomodoro: the lengths, and the long break after some rounds. Left out: statistics, pictures, quotes, Do Not Disturb.
+- A Pomodoro module in the dotfiles of sugarshin: a break begins by itself and the next work waits. Taken over as an idea.
+
+## [2026-12-31] done | Timers 0.1.0
+Timers with names, several at once, Pomodoro rounds, the menu bar, actions for hotkeys, and a plugin for Command Layer with the prefix `timer `. 33 tests with a made-up clock; each failed on at least one of 63 deliberate faults, and each fault made a test fail. The plugin ran in the kernel of Command Layer 0.120.0 against its fake host. Not seen on the screen or heard.
+
+## [2026-12-31] done | KeyboardLock 0.1.0
+No Spoon for Hammerspoon 2 did this: awesome-hs2, the topic `hammerspoon2-spoon` and a search of the code found two private modules, both without a timer. Why it always unlocks is in `devdocs/keyboardlock.md`.
+- It does not lock while Secure Input is on, and unlocks when it comes on: the keys would go on to the app.
+- It unlocks at sleep and when the screen is locked, since nobody sees the message then.
+- A second call does not make the lock longer, so the limit of 120 seconds holds.
+- 34 tests; 45 broken versions of the code each failed at least one of them. Nothing was tried in Hammerspoon.
+
+## [2026-12-31] done | AutoQuit 0.1.0 quits named apps that were not used for a while
+One file, `AutoQuit.spoon2/init.js`: four events of `hs.application` keep the time at which each named app left the front, and one timer waits for the first whose minutes are over.
+- Looked at before: [AutoCloseApps](https://github.com/hugoh/AutoCloseApps.spoon2) 1.0.0 quits only apps without a window (or music players that are silent), needs Accessibility for that, looks every 10 minutes, counts the time in which the Mac sleeps, asks again at each look, and has no pause and no actions.
+- "Is asked once" holds over a pause, but not over a reload of the config: the minutes start again then, and the app is asked once more.
+- An app that keeps the Mac awake counts as used at the time it is looked at. So it is not quit in the minute in which the music stops, and nothing is polled.
+- After a pause all minutes start again. Else every app would go at the moment the pause ends.
+- A name that is wrong throws at `start()`; one that is only not installed is named in the console.
+- No `commandLayer`: `bindings` and `showMessage` are enough. `apps` is not a simple property, so it stays in `init.js`.
+Not tried in Hammerspoon.

@@ -4,6 +4,8 @@
 "use strict"
 
 const { many } = require("../shapes.js")
+const { box } = require("../drawing/shapes.js")
+const { LETTERS } = require("../sprites/things.js")
 const { radians } = require("../sprites/outline.js")
 
 /** @typedef {import("../sprites/outline.js").Corner} Corner */
@@ -12,6 +14,19 @@ const FLAG = { w: 50, h: 62, letter: 32 }
 const SPACING = 54
 const SWING = 7         // degrees
 const PIECES = 24
+
+/**
+ * A flag, with a letter or without.
+ * @param {string} letter
+ * @param {string} ground
+ * @param {string} ink
+ * @returns {import("../drawing/objects.js").Thing}
+ */
+function flag(letter, ground, ink) {
+    const { w, h, letter: size } = FLAG
+    const text = { text: letter, frame: box(0, 0, w, 0.66 * h), size, color: ink, font: LETTERS }
+    return { w, h, layers: [{ outline: [[0, 0], [w, 0], [w / 2, h]], fill: ground }, ...letter ? [text] : []] }
+}
 
 /**
  * How long the string is for some signs. It has a flag without a letter at each end.
@@ -47,20 +62,14 @@ function bunting(speed, letters, facing, { grounds, ink, trim }) {
             const angle = SWING * Math.sin(2 * Math.PI * (phase + x / 400))
             const [cos, sin] = [Math.cos(radians(angle)), Math.sin(radians(angle))]
             const at = ([along, down]) => [x + along * cos - down * sin, depth(x) + along * sin + down * cos]
-            return [
-                [`flag${index}`, [at([-FLAG.w / 2, 0]), at([FLAG.w / 2, 0]), at([0, FLAG.h])]],
-                [`letter${index}`, [[...at([0, FLAG.h * 0.33]), angle]]],
-            ]
+            return [[`flag${index}`, [[...at([0, FLAG.h / 2]), angle]]]]
         })
         return { string: [...line.map(([x, y]) => [x, y - 1.5]), ...line.map(([x, y]) => [x, y + 1.5]).reverse()], ...Object.fromEntries(flags) }
     }
 
     return {
         limbs: [
-            ...all.flatMap((letter, index) => [
-                { name: `flag${index}`, color: letter ? grounds[index % grounds.length] : trim, sharp: true },
-                ...letter ? [{ name: `letter${index}`, text: letter, textSize: FLAG.letter, width: FLAG.w * 1.2, color: ink }] : [],
-            ]),
+            ...all.map((letter, index) => ({ name: `flag${index}`, thing: flag(letter, letter ? grounds[index % grounds.length] : trim, ink) })),
             { name: "string", color: "#6b5a48", sharp: true },
         ],
         size: 1,

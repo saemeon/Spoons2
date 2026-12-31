@@ -1,7 +1,6 @@
 declare const _exports: {
     framed: typeof framed;
     text: typeof text;
-    line: typeof line;
     icon: typeof icon;
     keycap: typeof keycap;
     FAINT: number;
@@ -68,11 +67,6 @@ declare function text(value: string, { size, w, height, align, font, ...style }:
     align?: "left" | "center" | "right";
     font?: object;
 }, width?: Width): Thing;
-/** `text` with its size apart. Only RichChooser uses it, until it takes `text`; it is not in the entry. */
-declare const line: (value: any, { w, h }: {
-    h: any;
-    w: any;
-}, style: any) => import("./objects.js").Thing;
 /**
  * An icon.
  * @param {any} image

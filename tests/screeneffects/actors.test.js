@@ -5,19 +5,23 @@ const assert = require("node:assert/strict")
 const { Vector, EntityManager } = require("../../ScreenEffects.spoon2/lib/engine/index.js")
 const { PictureSprite } = require("../../ScreenEffects.spoon2/lib/sprites/picture-sprite.js")
 const { frameAt } = require("../../ScreenEffects.spoon2/lib/sprites/animation.js")
-const { smooth, bones, board } = require("../../ScreenEffects.spoon2/lib/sprites/outline.js")
+const { smooth, bones } = require("../../ScreenEffects.spoon2/lib/sprites/outline.js")
 const { Sprite } = require("../../ScreenEffects.spoon2/lib/sprites/sprite.js")
 const { Actor } = require("../../ScreenEffects.spoon2/lib/actors/actor.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
 const { flock } = require("../../ScreenEffects.spoon2/lib/actors/flock.js")
 const { human, acting, BODIES } = require("../../ScreenEffects.spoon2/lib/kinds/human/human.js")
 const { stoop } = require("../../ScreenEffects.spoon2/lib/kinds/human/arms.js")
+const { birdOf, LOOKS } = require("../../ScreenEffects.spoon2/lib/kinds/bird.js")
+const { decks } = require("../../ScreenEffects.spoon2/lib/kinds/decks.js")
+const moves = require("../../ScreenEffects.spoon2/lib/kinds/human/moves.js")
 const { sign, clothPole, trumpet, trombone, drum, placard, megaphone, flag, shield, HOLD } = require("../../ScreenEffects.spoon2/lib/kinds/things.js")
 const { cloth } = require("../../ScreenEffects.spoon2/lib/kinds/cloth.js")
+const { words, board } = require("../../ScreenEffects.spoon2/lib/sprites/things.js")
 const { bunting } = require("../../ScreenEffects.spoon2/lib/kinds/bunting.js")
 const { paletteOf, PALETTES } = require("../../ScreenEffects.spoon2/lib/kinds/palettes.js")
 const { plane } = require("../../ScreenEffects.spoon2/lib/kinds/plane.js")
-const { always, near } = require("./help.js")
+const { always, near, textOf } = require("./help.js")
 const { BOX, KIND, seeded } = require("./box.js")
 
 const LOOK = { ground: "#ffffff", ink: "#000000", rim: "#ff0000", tilt: 0 }
@@ -76,9 +80,24 @@ describe("a sprite", () => {
         assert.deepEqual(one.draw(STILL, STILL, 1).map((values) => "coordinates" in values), [true, true])
         one.update(0.1, STILL)
         const [box, hat] = one.draw(STILL, STILL, 1)
-        // 0.05 of the way through the frames: a tenth of the way to the second
-        near(box.coordinates[0].x, 0.4)
-        assert.equal("coordinates" in hat, false)
+        // 0.05 of the way through the frames: a tenth of the way to the second, 4 to the right
+        near([box.transformation.tX, hat.transformation.tX], [0.4, 0])
+        assert.deepEqual(["coordinates" in box, "coordinates" in hat], [false, false])
+    })
+    it("only moves an outline that keeps its shape", () => {
+        const box = (x, y) => ({ box: [[x, y], [x + 10, y], [x, y + 10]] })
+        const look = (second) => ({ limbs: [{ name: "box" }], animations: { walk: { frames: [box(0, 0), second], duration: 1 } } })
+        const second = (frame) => {
+            const one = sprite(look(frame), -1)
+            one.draw(STILL, STILL, 2)
+            one.phase = 0.5
+            return one.draw({ x: 100, y: 50 }, STILL, 2)[0]
+        }
+        // 3 to the right in the look is 6 to the left on the screen, as it goes left and is twice as large.
+        near(second(box(3, 4)), { transformation: { m11: -2, m12: 0, m21: 0, m22: 2, tX: 194, tY: 108 } })
+        const wider = second({ box: [[0, 0], [12, 0], [0, 10]] })
+        near(wider.transformation.tX, 200)
+        assert.equal(wider.coordinates.length, 4)
     })
     it("is mirrored when it goes left, and points its nose up when it climbs", () => {
         const matrix = (facing, velocity, tilts = false) => sprite({ tilts }, facing).draw({ x: 10, y: 20 }, velocity, 2)[0].transformation
@@ -97,7 +116,7 @@ describe("a sprite", () => {
         assert.equal(one.facing, -1)
     })
     it("never mirrors a text, but puts it at its mirrored place", () => {
-        const look = { limbs: [{ name: "sign", text: "R", textSize: 40, width: 60 }], animations: { walk: { frames: [{ sign: [[15, -100]] }], duration: 1 } } }
+        const look = { limbs: [{ name: "sign", thing: words("R", { size: 40, w: 60, color: "#000000" }), scale: 0.5 }], animations: { walk: { frames: [{ sign: [[15, -100]] }], duration: 1 } } }
         const at = (facing) => sprite(look, facing).draw({ x: 500, y: 300 }, STILL, 2)[0]
         near(at(1), { transformation: { m11: 2, m12: 0, m21: 0, m22: 2, tX: 1030, tY: 400 } })
         near(at(-1), { transformation: { m11: 2, m12: 0, m21: 0, m22: 2, tX: 970, tY: 400 } })
@@ -105,8 +124,9 @@ describe("a sprite", () => {
         const turned = (facing) => sprite({ ...look, animations: { walk: { frames: [{ sign: [[15, -100, 90]] }], duration: 1 } } }, facing).draw({ x: 500, y: 300 }, STILL, 2)[0].transformation
         near([turned(1).m11, turned(1).m12, turned(1).m21, turned(1).m22], [0, 2, -2, 0])
         near([turned(-1).m11, turned(-1).m12, turned(-1).m21, turned(-1).m22], [0, -2, 2, 0])
-        const [{ text, frame }] = sprite(look).elements()
-        near([text, frame], ["R", { x: -30, y: -24, w: 60, h: 52 }])
+        const [{ thing, frame }] = sprite(look).elements()
+        // 60 wide and 52 high, half as large, around the point
+        near([textOf(thing), frame], ["R", { x: -15, y: -13, w: 30, h: 26 }])
     })
 })
 
@@ -203,7 +223,7 @@ describe("a flock", () => {
 describe("the kinds of actors", () => {
     const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
     const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
-    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
+    const kinds = { bird: birdOf(), "bird of paper": birdOf("paper"), parrot: birdOf("parrot"), gull: birdOf("gull"), swan: birdOf("swan"), goose: birdOf("goose"), horse: load("horse"), beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rocket: load("rocket").rocket, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
 
     for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A", LOOK), clothPole, trumpet, trombone, drum, placard: placard("Yes", 200), megaphone, flag, shield: shield(false), "raised shield": shield(true) })) {
         for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
@@ -229,16 +249,85 @@ describe("the kinds of actors", () => {
         })
     }
 
+    const extent = (points) => [0, 1].map((axis) => points.map((point) => point[axis])).map((all) => [Math.min(...all), Math.max(...all)])
+
+    it("bird: flies the same way in each look, and beats its wings as fast as the look says", () => {
+        const small = birdOf()
+        for (const [style, { beat }] of Object.entries(LOOKS)) {
+            const { states, animations } = birdOf(style)
+            const same = ({ flap, glide, startled }) => [flap, glide, startled].map((state) => ({ ...state, speed: null }))
+            assert.deepEqual(same(states), same(small.states), style)
+            near(animations.flap.duration, [0.32 * beat, 0.46 * beat])
+            near(animations.flutter.duration, [0.2 * beat, 0.26 * beat])
+        }
+        assert.throws(() => birdOf("duck"), /there are no birds "duck", only drawn, paper, parrot, gull, swan, goose/)
+    })
+    it("bird: lifts its wings and brings them down in each look, and only they move", () => {
+        for (const style of Object.keys(LOOKS)) {
+            const { limbs, animations } = birdOf(style)
+            const [up, down] = [0, 0.5].map((phase) => frameAt(animations.flap.frames, phase))
+            for (const { name } of limbs) {
+                // The highest and the lowest point: the wing is 64 degrees up, and 40 down.
+                const [[high], [, low]] = [extent(up[name])[1], extent(down[name])[1]]
+                if (/Wing|Feathers|band|Tip/.test(name)) assert.ok(high < -15 && low > 7, `${style} ${name}: ${high} ${low}`)
+                else assert.equal(up[name], down[name], `${style} ${name}`)
+            }
+        }
+    })
+    it("bird: bends its wings, whose tips lag behind", () => {
+        // Both times the wing is 12 degrees up. On the way down its tip is still at 47.60 degrees, and on
+        // the way up at -23.60: 3 + 13 sin 12 + 19 sin 47.60 up, and 3 + 2.70 - 7.61.
+        const tip = (phase) => frameAt(birdOf().animations.flap.frames, phase).nearWing[3][1]
+        assert.ok(Math.abs(tip(0.25) + 19.73) < 0.02 && Math.abs(tip(0.75) - 1.9) < 0.02, `${tip(0.25)} ${tip(0.75)}`)
+    })
+    it("animals: have their feet on the ground, but for a rabbit that hops", () => {
+        const lowest = ({ limbs, animations }, name) => PHASES.map((phase) => Math.max(...limbs.map((limb) => extent(frameAt(animations[name].frames, phase)[limb.name])[1][1])))
+        for (const [name, animation] of [["elephant", "walk"], ["elephant", "trumpet"], ["penguin", "waddle"], ["penguin", "slide"], ["rabbit", "sit"]]) {
+            for (const y of lowest(kinds[name], animation)) assert.ok(Math.abs(y) < 4.5, `${name} ${animation}: ${y}`)
+        }
+        const hop = lowest(kinds.rabbit, "hop")
+        assert.ok(Math.min(...hop) < -15 && Math.max(...hop) > -3 && Math.max(...hop) < 4.5, hop.join(" "))
+    })
+    it("penguin: looks ahead when it stands and when it slides", () => {
+        for (const [animation, height] of [["waddle", 61], ["slide", 25]]) {
+            // The second point of the beak is its tip, and the first and the third are at the head.
+            const { beak: [upper, tip, lower] } = frameAt(kinds.penguin.animations[animation].frames, 0)
+            assert.ok(tip[0] - upper[0] > 11 && tip[0] - lower[0] > 11, animation)
+            assert.ok(Math.abs(-tip[1] - height) < 8, `${animation}: ${tip[1]}`)
+        }
+    })
+    it("penguin: lies down and gets up without a jump, and does neither twice", () => {
+        const { animations, states } = kinds.penguin
+        const at = (name, phase) => frameAt(animations[name].frames, phase).body
+        near(at("drop", 0.8), at("slide", 0))
+        near(at("rise", 0), at("slide", 0))
+        near(at("rise", 0.8), at("waddle", 0))
+        // A state ends at the first tick after its time.
+        for (const name of ["drop", "rise"]) assert.ok(states[name].lasts + 1 / 15 < animations[name].duration)
+    })
+    it("elephant: lifts its trunk over its head to trumpet, and has it down before and after", () => {
+        const { trumpet, walk } = kinds.elephant.animations
+        const heights = (frame) => [extent(frame.trunk)[1], extent(frame.head)[1]]
+        const [trunk, head] = heights(frameAt(trumpet.frames, 0.5))
+        assert.ok(trunk[0] < head[0] + 15, `${trunk[0]} ${head[0]}`)
+        for (const frame of [frameAt(trumpet.frames, 0), frameAt(walk.frames, 0)]) assert.ok(extent(frame.trunk)[1][1] > -30)
+        assert.ok(kinds.elephant.states.trumpet.lasts + 1 / 15 < trumpet.duration)
+    })
+    it("fish: moves its tail much, and its nose hardly", () => {
+        const range = (limb, index) => extent(PHASES.map((phase) => frameAt(kinds.fish.animations.swim.frames, phase)[limb][index]))[1]
+        const [nose, tail] = [range("body", 5), range("tail", 4)].map(([low, high]) => high - low)
+        assert.ok(nose < 0.1 && tail > 8, `${nose} ${tail}`)
+    })
     it("human: has a sign at the same height and as large, letter and all, whoever holds it", () => {
         const signs = /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES)).map((body) => {
             const { size, limbs, animations } = human(always(0), { body, uses: sign("A", LOOK), speed: 1 })
-            const { rim, letter: [[x, y]] } = frameAt(animations.walk.frames, 0.2)
-            const extent = (axis) => Math.max(...rim.map((corner) => corner[axis])) - Math.min(...rim.map((corner) => corner[axis]))
+            const { board: [[x, y]] } = frameAt(animations.walk.frames, 0.2)
             assert.equal(x, HOLD + (BODIES[body].shoulders ?? 0))
-            const { textSize } = limbs.find(({ text }) => text === "A")
-            return [y, extent(0), extent(1), textSize].map((length) => length * size)
+            const { thing, scale } = limbs.find(({ name }) => name === "board")
+            assert.equal(textOf(thing), "A")
+            return [y, thing.w * scale, thing.h * scale, thing.layers.at(-1).size * scale].map((length) => length * size)
         })
-        assert.equal(signs.length, 5)
+        assert.equal(signs.length, 7)
         for (const sign of signs) near(sign, [-208, 84, 78, 59])
     })
     it("human: a child is smaller than the others, with a larger head for its size", () => {
@@ -260,6 +349,70 @@ describe("the kinds of actors", () => {
             }
             assert.ok(at(0).hand[0][1] * size < at(0.5).hand[0][1] * size - 15, `${body} ${at(0).hand}`)
             assert.ok(at(0.5).hand[0][1] * size > -45, `${body} ${at(0.5).hand}`)
+        }
+    })
+    /** The frame of a move at a phase, for a body. */
+    const moving = (body, move, phase) => {
+        const { animations } = acting(always(0), { body, does: { move: { gesture: moves[move], seconds: 1, speed: 0, lasts: 1, next: ["move"] } } })
+        return frameAt(animations.move.frames, phase)
+    }
+    it("human: a move works for each body, and has the lower foot on the ground but for a jump", () => {
+        // How high the lower foot is: a jump is 34 high in its middle, a run 7, and a kick 4.
+        const heights = { run: [[0, 7], [0.25, 0]], disco: [[0, 0], [0.25, 0], [0.5, 0]], kick: [[0, 0], [0.25, 4]], spin: [[0, 0], [0.5, 0]], jump: [[0, 0], [0.15, 0], [0.575, 34]], step: [[0, 0], [0.25, 0]], sway: [[0, 0], [0.4, 0]], pump: [[0, 0], [0.5, 0]], twist: [[0, 0], [0.25, 0]] }
+        assert.deepEqual(Object.keys(heights), Object.keys(moves))
+        for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) for (const [move, places] of Object.entries(heights)) for (const [phase, height] of places) {
+            const { farLeg, nearLeg } = moving(body, move, phase)
+            const lowest = Math.max(...[...farLeg, ...nearLeg].map(([, y]) => y))
+            // Paper people lean from side to side as well.
+            assert.ok(Math.abs(lowest + height) < (BODIES[body].wobble ? 1 : 1e-9), `${body} ${move} at ${phase}: ${lowest}`)
+        }
+    })
+    it("human: kicks ahead with one leg and then with the other", () => {
+        const ahead = (limb) => Math.max(...limb.map(([x]) => x))
+        const [near, far] = [0.25, 0.75].map((phase) => moving("man", "kick", phase))
+        // Legs of 20 and 19 that point ahead
+        assert.ok(ahead(near.nearLeg) > 35 && ahead(near.farLeg) < 15, `${ahead(near.nearLeg)} ${ahead(near.farLeg)}`)
+        assert.ok(ahead(far.farLeg) > 35 && ahead(far.nearLeg) < 15, `${ahead(far.nearLeg)} ${ahead(far.farLeg)}`)
+    })
+    it("human: turns around, and looks ahead again at the end", () => {
+        const eye = (phase) => moving("man", "spin", phase).eye.reduce((sum, [x]) => sum + x, 0) / 4
+        near([0, 0.25, 0.5, 1].map(eye), [7, 0, -7, 7])
+    })
+    it("human: bends the knees before it jumps, and leans ahead when it runs", () => {
+        const top = (phase) => Math.min(...moving("man", "jump", phase).head.map(([, y]) => y))
+        assert.ok(top(0.15) > top(0) + 5 && top(0.575) < top(0) - 20, [0, 0.15, 0.575].map(top).join())
+        // The eye is 7 ahead when one stands; 9 degrees over the 48 from the hip are 7.5 more.
+        const eye = moving("man", "run", 0.25).eye.reduce((sum, [x]) => sum + x, 0) / 4
+        assert.ok(Math.abs(eye - 14.5) < 1.2, `${eye}`)
+    })
+    it("human: dances from one move to the next without a jump", () => {
+        const { torso, head } = moving("man", "spin", 0)
+        for (const move of ["disco", "kick", "jump", "step", "sway", "pump", "twist"]) for (const phase of [0, 1]) {
+            const other = moving("man", move, phase)
+            for (const [limb, points] of Object.entries({ torso, head })) {
+                for (const [index, [x, y]] of points.entries()) assert.ok(Math.hypot(other[limb][index][0] - x, other[limb][index][1] - y) < 6, `${move} ${limb}`)
+            }
+        }
+    })
+    it("human: pumps a fist over the head, and steps with one knee up and then the other", () => {
+        const top = (limb) => Math.min(...limb.map(([, y]) => y))
+        assert.ok(top(moving("man", "pump", 0.5).nearArm) < -88 && top(moving("man", "pump", 0).nearArm) > -80)
+        const [near, far] = [0.25, 0.75].map((phase) => moving("man", "step", phase))
+        const foot = (limb) => Math.max(...limb.map(([, y]) => y))
+        // The upper leg of 20 is 70 degrees up, which is 13 higher. The foot points down again by 2 of it.
+        assert.ok(foot(near.nearLeg) < -10 && Math.abs(foot(near.farLeg)) < 1e-9, `${foot(near.nearLeg)}`)
+        assert.ok(foot(far.farLeg) < -10 && Math.abs(foot(far.nearLeg)) < 1e-9, `${foot(far.farLeg)}`)
+    })
+    it("human: a DJ wears headphones on the ear, and the loudspeakers go with each beat", () => {
+        for (const [body, ear] of /** @type {const} */ ([["man", [0, -89]], ["paper", [-3, -101]]])) {
+            const { animations } = acting(always(0), { body, has: decks, does: { play: { stands: true, seconds: 1, speed: 0, lasts: 1, next: ["play"] } } })
+            const at = (phase) => frameAt(animations.play.frames, phase)
+            const { cup } = at(0)
+            const down = 39 * (1 - BODIES[body].legs)
+            near([0, 1].map((axis) => cup.reduce((sum, point) => sum + point[axis], 0) / cup.length), [ear[0], ear[1] + down])
+            const wide = (phase) => { const [left, right] = extent(at(phase).low0)[0]; return right - left }
+            // 11 and 2.5 more to each side on the beat, which is at 0 and in the middle of the round
+            near([0, 0.25, 0.5, 0.75].map(wide), [27, 22, 27, 22])
         }
     })
     it("human: a paper one leans from side to side when it walks, but not when it holds something", () => {
@@ -284,33 +437,31 @@ describe("the kinds of actors", () => {
         one.play("wave")
         assert.equal(one.phase, 0.3)
     })
-    it("a board: is as wide and high as told, and turns around its middle", () => {
-        const extent = (points) => [0, 1].map((axis) => [Math.min(...points.map((corner) => corner[axis])), Math.max(...points.map((corner) => corner[axis]))])
-        near(extent(board([10, 20], 40, 30, 5)), [[-10, 30], [5, 35]])
-        near(extent(board([10, 20], 40, 30, 5, 90)), [[-5, 25], [0, 40]])
-        // The corners are cut off by the round.
-        assert.ok(board([0, 0], 40, 30, 5).every(([x, y]) => Math.hypot(x, y) < 24))
+    it("a board: lies within its picture, rim and all", () => {
+        const { w, h, layers: [rim, inner, { frame }] } = board("A", { w: 84, h: 78, radius: 14, ground: "#ffffff", rim: "#ff0000", width: 4, size: 59, ink: "#000000" })
+        assert.deepEqual([w, h], [84, 78])
+        assert.deepEqual(rim, { box: { x: 0, y: 0, w: 84, h: 78 }, radius: 14, fill: "#ff0000" })
+        assert.deepEqual(inner, { box: { x: 4, y: 4, w: 76, h: 70 }, radius: 10, fill: "#ffffff" })
+        assert.deepEqual(frame, { x: 0, y: 0, w: 84, h: 78 })
     })
-    it("human: has a sign whose board and rim are turned like its letter", () => {
+    it("human: has a sign that is turned as told", () => {
         const { animations } = human(always(0), { body: "man", uses: sign("A", { ...LOOK, tilt: 5 }), speed: 1 })
-        const { rim, board: inner, letter: [[, , degrees]] } = frameAt(animations.walk.frames, 0.2)
-        assert.equal(degrees, 5)
-        // The lower edge goes from the end of the first corner to the start of the second.
-        for (const outline of [rim, inner]) {
-            const [[x, y], [otherX, otherY]] = [outline[3], outline[4]]
-            near(Math.atan2(y - otherY, x - otherX) * 180 / Math.PI, 5)
-        }
+        assert.equal(frameAt(animations.walk.frames, 0.2).board[0][2], 5)
     })
     it("bunting: hangs down in the middle, with each letter on its flag", () => {
         const { animations, limbs } = bunting(1, ["H", " ", "i"], 1, paletteOf())
-        assert.deepEqual(limbs.flatMap(({ text }) => text ?? []), ["H", "i"])
+        assert.deepEqual(limbs.map(({ thing }) => textOf(thing)), [undefined, "H", undefined, "i", undefined, undefined])
         for (const phase of PHASES) {
             const frame = frameAt(animations.swing.frames, phase)
-            const down = [0, 1, 2, 3, 4].map((index) => frame[`flag${index}`].slice(0, 2).reduce((sum, [, y]) => sum + y / 2, 0))
+            const places = [0, 1, 2, 3, 4].map((index) => {
+                // Up from the middle of a flag of 62 to its upper edge, which is on the string.
+                const [[x, y, degrees]] = frame[`flag${index}`]
+                const angle = degrees * Math.PI / 180
+                return [x + 31 * Math.sin(angle), y - 31 * Math.cos(angle)]
+            })
+            near(places.map(([x]) => x), [-108, -54, 0, 54, 108])
+            const down = places.map(([, y]) => y)
             assert.ok(down[0] < down[1] && down[1] < down[2] && down[2] > down[3] && down[3] > down[4], down.join())
-            const [[x, y]] = frame.letter1
-            const [left, right, tip] = frame.flag1
-            assert.ok(x > left[0] && x < right[0] && y > left[1] && y < tip[1])
         }
     })
     it("cloth: has a fringe between people, and two tails behind a plane", () => {

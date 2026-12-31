@@ -26,3 +26,15 @@
 - `hs.task` can call `onTermination` from inside `start()`, when the program cannot be started.
 - curl's `--max-time` counts for each address of a call, not for the call. Its exit code is that of the last address.
 - `service.resolve()` of `hs.bonjour` can report "resolved" more than once. "stopped" or "error" is the end.
+- `hs.http` and `fetch` have no time limit. macOS blocks plain http in an app without an exception (error -1022), and Hammerspoon 2.0.1 has none: private addresses and names without a dot or with `.local` pass, Tailscale's addresses (100.64 to 100.127), its names and all others with a dot do not. Seen in a small test app, not in Hammerspoon.
+- What `hs.task` prints with letters beyond ASCII goes through `base64` first (`MediaStack.spoon2/lib/host/http.js`).
+- `hs.ui.textPrompt` cannot hide what is typed. `osascript` with `display dialog … with hidden answer` can, and needs no permission.
+- `hs.screen.snapshot()` has one pixel for a point, also on a sharp screen (read in the source). `screencapture -R` takes all pixels.
+- `screencapture -i` with Control held copies the picture and writes no file, which looks like Escape (its manual). Two at a time are refused.
+- `hs.ocr` looks for no other language unless it is told to: Japanese came back empty until `automaticallyDetectsLanguage`. An unknown language code is ignored without a word (seen with the same Vision calls in Swift).
+- An event tap gets no keys while Secure Input is on, and the app in front does: blocking them is not possible then. `isSecureInputEnabled()` tells.
+- An `HSEventTapEvent` does not say whether a `keyDown` is a repeat; `systemKey` does, for media keys.
+- A tap on `systemDefined` also gets events that are no keys, with `systemKey` null. Let them pass.
+- `hs.timer.absoluteTime()` stands still while the Mac sleeps; `secondsSinceEpoch()` does not (read in the source of 2.0.1).
+- `hs.power.currentAssertions()` names the process that holds an assertion. For much sound that is macOS's `coreaudiod`, not the app that plays, and Hammerspoon does not hand over for whom it holds it.
+- The `pid` of an application can be -1 when macOS has lost it (read in the source of 2.0.1), so compare `bundleID` too before you act on `fromPID()`.

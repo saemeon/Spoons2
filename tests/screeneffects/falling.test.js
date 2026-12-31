@@ -5,7 +5,7 @@ const assert = require("node:assert/strict")
 const snow = require("../../ScreenEffects.spoon2/lib/effects/snow.js")
 const rain = require("../../ScreenEffects.spoon2/lib/effects/rain.js")
 const emoji = require("../../ScreenEffects.spoon2/lib/effects/emoji.js")
-const { SIZE, always, near, after, inSight } = require("./help.js")
+const { SIZE, always, near, after, inSight, textOf } = require("./help.js")
 
 describe("snow, rain and emoji", () => {
     it("start and end out of sight", () => {
@@ -34,7 +34,7 @@ describe("snow, rain and emoji", () => {
         near(first.steps[0].to.coordinates, [{ x: -314.4, y: 2620 }, { x: -317.4, y: 2645 }])
     })
     it("takes the signs of a text whole, in turns, without the spaces", () => {
-        const signs = emoji(SIZE, always(0.5), { text: "👩‍🚀 ❤️" }).map(({ element }) => element.text)
+        const signs = emoji(SIZE, always(0.5), { text: "👩‍🚀 ❤️" }).map(({ element }) => textOf(element.thing))
         assert.deepEqual(signs.slice(0, 3), ["👩‍🚀", "❤️", "👩‍🚀"])
         assert.deepEqual(emoji(SIZE, always(0.5), { text: " " }), [])
     })

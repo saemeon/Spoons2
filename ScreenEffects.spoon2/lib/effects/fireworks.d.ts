@@ -7,6 +7,7 @@ export type Burst = {
     other: string;
     reach: number;
 };
+export type Way = (seconds: number) => Point;
 export type Part = import("../timeline.js").Part;
 export type Point = import("../shapes.js").Point;
 /**

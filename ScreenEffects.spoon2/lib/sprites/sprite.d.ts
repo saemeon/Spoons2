@@ -5,10 +5,9 @@ export type Limb = {
     shade?: number;
     color?: string | string[];
     sharp?: boolean;
-    text?: string;
-    textSize?: number;
-    width?: number;
-    emoji?: boolean;
+    thing?: import("../drawing/objects.js").Thing;
+    scale?: number;
+    mirrors?: boolean;
 };
 export type Animation = {
     frames: import("./animation.js").Frames;
@@ -25,10 +24,11 @@ export type Look = {
 /**
  * A limb is an outline with a colour, drawn in the order of the list. The colour is that of the
  * sprite, or its own `color`, or one of a list of them, made darker by `shade` (0 is black). Its
- * corners are round, unless it is `sharp`. A limb with a `text` shows that around its one point,
- * in a box of `width`; it is never mirrored, unless it is an `emoji`. The point can have a third
- * number, how many degrees the text is turned, to the right in the look.
- * @typedef {{ name: string, shade?: number, color?: string | string[], sharp?: boolean, text?: string, textSize?: number, width?: number, emoji?: boolean }} Limb
+ * corners are round, unless it is `sharp`. A limb with a `thing` shows that object of the shared core
+ * as a picture, with its middle at the one point of the limb, `scale` times as large. It is never
+ * mirrored, so that it can be read, unless it `mirrors`. The point can have a third number, how many
+ * degrees the thing is turned, to the right in the look.
+ * @typedef {{ name: string, shade?: number, color?: string | string[], sharp?: boolean, thing?: import("../drawing/objects.js").Thing, scale?: number, mirrors?: boolean }} Limb
  *
  * `duration` is how many seconds one round takes. An animation that `keepsPhase` begins where the
  * last one was, and not at its first frame, so that a walk goes on.
@@ -70,33 +70,10 @@ declare class Sprite {
         x: number;
     }): void;
     /** The elements as they are at first, without what `draw` gives. */
-    elements(): ({
-        type: string;
-        action: string;
-        closed: boolean;
-        fillColor: string;
-    } | {
-        action?: undefined;
-        closed?: undefined;
-        fillColor?: undefined;
-        asPicture?: boolean | undefined;
-        type: string;
-        text: string;
-        textSize: number | undefined;
-        textWeight: string;
-        textDesign: string;
-        textColor: string;
-        textAlignment: string;
-        frame: {
-            x: number;
-            y: number;
-            w: number | undefined;
-            h: number;
-        };
-    })[];
+    elements(): any[];
     /**
-     * The attributes that put each limb in its place. An outline that is the same as the last time
-     * is left out.
+     * The attributes that put each limb in its place. An outline of the same shape as the last time
+     * is left out and only moved, as a body does in a walk: a new outline costs much more.
      * @param {{ x: number, y: number }} position
      * @param {{ x: number, y: number }} velocity
      * @param {number} scale Points on the screen for one point of the world
@@ -124,8 +101,8 @@ declare class Sprite {
         tX: number;
         tY: number;
     };
-    /** The matrix of a text at its point of the sprite. With `facing` 1, it can be read. */
-    _textMatrix(point: any, position: any, scale: any, facing: any): {
+    /** The matrix of a thing at its point of the sprite. With `facing` 1, it can be read. */
+    _thingMatrix(point: any, position: any, scale: any, facing: any): {
         m11: number;
         m12: number;
         m21: number;

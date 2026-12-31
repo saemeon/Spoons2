@@ -7,18 +7,30 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of CanvasElements](#first-version-of-canvaselements) (owner)
 - [ ] [First version of VoiceInput](#first-version-of-voiceinput) (owner)
 - [ ] [First version of ScreenEffects](#first-version-of-screeneffects) (owner)
+
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
 - [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
 - [ ] [Publish the collection](#publish-the-collection) (owner)
 - [ ] [WiiM on a real speaker](#wiim-on-a-real-speaker) (owner)
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
+- [ ] [First version of MediaStack](#first-version-of-mediastack) (owner)
+- [ ] [MediaStack changes something](#mediastack-changes-something)
+- [ ] [First version of ScreenText](#first-version-of-screentext) (owner)
+- [ ] [First version of Timers](#first-version-of-timers) (owner)
+- [ ] [First version of KeyboardLock](#first-version-of-keyboardlock) (owner)
+- [ ] [First version of AutoQuit](#first-version-of-autoquit) (owner)
+
 ## Review
 ## Ideas
+- **Spoons that could come next.** The owner picks. Plugins of the launcher are planned in the [roadmap of Command Layer](https://github.com/saemeon/CommandLayer.spoon2/blob/main/ROADMAP.md).
+  - Medium: a colour picker, which copies the colour under the pointer in the form you use.
+  - Decided against: a hyper key. Keep Awake as a Spoon of its own: not now.
 - A detail pane.
 - A grid of tiles.
 - Voice as a second source of the text, with the unfinished part in grey.
 - Glass behind the panel: `hs.canvas` has none.
+- MediaStack: Prowlarr, Bazarr and Overseerr. A notice when a film or episode is ready; slower downloads while someone watches Plex; a warning when a service reports a problem.
 - KeyPanel, from hs_menu-gt: `rows` as a function that is asked at each opening; a second action for a held key; capital letters, `space` and signs as keys.
 
 ## Topics
@@ -49,7 +61,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] one run of `npm run test:screen -- settings` that goes to its end
 - [x] look at the menu of a short panel (picture 18 of the part `looks`)
 - [x] a shared core for RichChooser and KeyPanel, see `devdocs/drawing.md`; key caps and badges are elements with settings
-- [ ] ScreenEffects draws with the shared core, one object at a time; first try signs that are drawn once as pictures, since 30 moving signs stall
+- [x] ScreenEffects draws with the shared core; signs, flags, texts and emoji are drawn once as pictures, and 30 signs do not stall
 - [x] the footer and the line of the search field as slots, round buttons with icons, and a footer that floats; see "Step 2" in `devdocs/design-core.md`
 - [x] a menu of actions for the highlighted row on ⌘K
 - [x] typing while the menu is open closes it and goes on in the search field
@@ -85,11 +97,8 @@ done when: the owner has seen the demo in the app and settled the name (owner)
 - [x] see `demo()` in the app, in light and dark
 - [x] 0.2.0: `text` that knows its width, `row`, `column`, a box around content, a bar, recipes; what comes later is in `devdocs/elements-scope.md`
 - [x] see `demo()` of 0.2.0 in the app, and make the picture of the README anew
-- [ ] RichChooser takes `text` and `row` from the core in place of its own `label` and `beside`; then `line` leaves the core
-- Q: Is `CanvasElements` the right name?
-  - why: it can be changed for free until the next push
-  - options: CanvasElements | another name
-  - proposed: CanvasElements
+- [x] RichChooser takes `text` and `row` from the core, and `line` is out of it
+- [x] the name: `CanvasElements`
 
 ### KeyPanel
 
@@ -129,7 +138,8 @@ done when: the owner has spoken to the demo and says what to change (owner)
 #### First version of ScreenEffects
 done when: the owner has seen each effect on screen and says what to change (owner)
 - [x] confetti, fireworks, snow, rain, thunder and emoji, taken from CommandLayer
-- [ ] each effect looks as in CommandLayer and runs smoothly
+- [x] snow, rain and thunder look right (owner)
+- [ ] confetti with five shapes that sway and turn over, fireworks with a star, a palm and sparks that burst again: seen and right (owner)
 - [x] two effects at once run smoothly, and clicks go through to what is below
 - [x] `stop()` in the middle of four effects leaves no window
 - [x] a reload of the config in the middle of an effect leaves nothing on the screen
@@ -168,6 +178,21 @@ done when: one call plays several effects, each at its time (owner)
 done when: the owner has seen the cat and the dog and says whether more of that kind should come (owner)
 - [x] a sprite made of pictures, and a dog that chases a cat (Cat & Dog by pzUH, CC0)
 
+#### A zoo
+done when: the owner has seen the first animals and says which come next (owner)
+- [x] our own animals, each only data, that move in clearly different ways: first an elephant, a rabbit, a penguin and a fish
+- [x] own moving versions of typical emoji: a rocket that takes off, people who run, and people who dance in a row; all others stay pictures of the sign
+- [x] what an actor does and how it looks stay apart, as with humans (`drawn`, `paper`), so that a new movement works for each look; the same for birds
+
+#### A disco that dances to the beat
+done when: the owner has seen dancers and lights in the beat of a song and says what to change (owner)
+- [x] dance moves as a general set of movements, like walking: any person can do any of them, and a dance is a list of moves
+- [x] more moves: step, sway, pump and twist
+- [x] `bpm`: a move takes a number of beats, so that all fits a song
+- [x] a disco: a ball with coloured lights, a DJ, a crowd, and a star in a white suit
+- [x] tap the beat on a key: `tap()`
+- [ ] the beat from what is playing. Known so far: `hs` 2.0.1 gives no sound of the output, and the script interface of Spotify gives the name and the position of a song, but no tempo. Its web service seems to give the tempo no longer to new apps (read on its forum, not tried). Ways that are left: ask another service for the tempo of a song, or a small helper that listens to the output
+
 #### CommandLayer plays its effects with ScreenEffects
 done when: the owner says yes or no to this proposal (owner)
 - [ ] CommandLayer ships a copy of `ScreenEffects.spoon2` and records its commit, as planned for RichChooser
@@ -196,3 +221,75 @@ done when: the speaker code exists once (proposal, not decided)
   - why: a key of a person's own may hold the speaker's number today, such as `-1` for Repeat All
   - options: words, and the old numbers are translated in the plugin | words only | numbers, translated to words in the plugin
   - proposed: words, and the old numbers are translated in the plugin
+
+### MediaStack
+
+#### First version of MediaStack
+done when: each service was tried on the owner's own server, with the owner's yes, and Command Layer has dropped its four plugins (owner)
+- [x] the core, the four plugins and their tests with made-up answers
+- [ ] the dialog for a key opens in front in Hammerspoon, hides the key and saves it
+- [ ] Plex: a title, its next episode, what is playing
+- [ ] qBittorrent: the list, and one pause and one resume
+- [ ] Radarr and Sonarr: the search, the downloads, what comes, what is missing, the version
+- [x] Command Layer takes a list in `commandLayer` (its 0.117.0)
+- [x] Command Layer drops its plugins plex, qbittorrent, radarr and sonarr (its 0.118.0)
+
+#### MediaStack changes something
+done when: each of these asks first and works on a real server
+- [x] add a title to Radarr and Sonarr, with made-up servers (0.2.0)
+- [ ] add one film and one series on the owner's servers, with the owner's yes
+- [ ] search now for a missing film, episode or season
+- [ ] remove a download from the queue, with or without blocking the release
+- [ ] add a magnet link to qBittorrent
+
+### ScreenText
+
+#### First version of ScreenText
+done when: the owner has copied text from the screen and says what to change (owner)
+- [x] read an area, the screen or a file; copy an area; QR codes and barcodes
+- [ ] in the app: draw an area, a window with Space, Escape, the hotkey pressed twice
+- [ ] in the app: the message without the permission, and a reload while an area is drawn leaves no picture
+- [ ] in the app: `readScreen()`, also on a second screen to the left of the first or above it
+- Q: Does ScreenText stay beside `hugoh/TextCapture.spoon2`?
+  - why: that Spoon, published on 2026-12-30, also copies the text of an area; it does not give the text back, and reads no whole screen, no file and no codes
+  - options: keep ScreenText | use TextCapture and drop ScreenText | propose the missing parts there
+  - proposed: keep ScreenText
+
+### Timers
+
+#### First version of Timers
+done when: the owner has used it for a day and says what to change (owner)
+- [x] timers, Pomodoro, menu bar, actions, the list in Command Layer, tests with a made-up clock
+- [ ] the notification and the sound at the end, also during a Focus
+- [ ] the menu bar item: its icon, its width while it counts, its menu, and its place after a reload
+- [ ] the dialog of Start Timer… opens in front and takes the keyboard
+- [ ] a timer that runs while the Mac sleeps, and one over a reload
+- [ ] the prefix `timer ` in Command Layer
+- Q: Does `1:30` mean a minute and a half?
+  - why: the time left is shown in the same way, but some people mean an hour and a half
+  - options: 1 min 30 s | 1 h 30 min
+  - proposed: 1 min 30 s, as it is now
+- Q: Does the work after a break wait until you resume it?
+  - why: otherwise it runs, and sounds, while nobody is there
+  - options: it waits | it begins by itself | a setting
+  - proposed: it waits, as it is now
+
+### KeyboardLock
+
+#### First version of KeyboardLock
+done when: the owner has cleaned a keyboard with it and says what to change (owner)
+- [x] the lock, its message, each way to unlock, and tests with a made-up clock and event tap
+- [ ] try in the app, in this order: a click on the message, 5 seconds, a reload, the shortcut held down, a password field, sleep
+- [ ] which keys get through: media, brightness, Mission Control, Spotlight, dictation, Caps Lock, the globe key
+- [ ] how the message looks on the screen
+
+### AutoQuit
+
+#### First version of AutoQuit
+done when: the owner has used it for a day and says what to change (owner)
+- [x] named apps with their minutes, the safety rules, a pause, a message, and actions for a launcher
+- [ ] an app that is not used is quit, with `apps: { "com.apple.Dictionary": 1 }`
+- [ ] an app with unsaved work shows its question once, stays open, and is not asked again until it was used
+- [ ] the minutes stand still while the Mac sleeps
+- [ ] a player that keeps the Mac awake is left alone
+- [ ] `toggle`, `pauseHour` and `showMessage` in Command Layer

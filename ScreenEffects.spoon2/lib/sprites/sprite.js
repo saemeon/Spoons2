@@ -4,16 +4,18 @@
 "use strict"
 
 const { frameAt } = require("./animation.js")
+const { flat } = require("../drawing/objects.js")
 const { smooth, sharp, radians } = require("./outline.js")
 const { pick, choose } = require("../shapes.js")
 
 /**
  * A limb is an outline with a colour, drawn in the order of the list. The colour is that of the
  * sprite, or its own `color`, or one of a list of them, made darker by `shade` (0 is black). Its
- * corners are round, unless it is `sharp`. A limb with a `text` shows that around its one point,
- * in a box of `width`; it is never mirrored, unless it is an `emoji`. The point can have a third
- * number, how many degrees the text is turned, to the right in the look.
- * @typedef {{ name: string, shade?: number, color?: string | string[], sharp?: boolean, text?: string, textSize?: number, width?: number, emoji?: boolean }} Limb
+ * corners are round, unless it is `sharp`. A limb with a `thing` shows that object of the shared core
+ * as a picture, with its middle at the one point of the limb, `scale` times as large. It is never
+ * mirrored, so that it can be read, unless it `mirrors`. The point can have a third number, how many
+ * degrees the thing is turned, to the right in the look.
+ * @typedef {{ name: string, shade?: number, color?: string | string[], sharp?: boolean, thing?: import("../drawing/objects.js").Thing, scale?: number, mirrors?: boolean }} Limb
  *
  * `duration` is how many seconds one round takes. An animation that `keepsPhase` begins where the
  * last one was, and not at its first frame, so that a walk goes on.
@@ -26,12 +28,31 @@ const { pick, choose } = require("../shapes.js")
 
 // The size of a sprite that is not to be seen. At 0, its matrix could not be blended back.
 const HIDDEN = 0.001
+// Lengths that differ by less are the same, as they are computed.
+const SAME = 1e-6
 
 /** A colour made darker: 1 leaves it, 0 is black. */
 function shaded(hex, share) {
     const channel = (from) => Math.round(parseInt(hex.slice(from, from + 2), 16) * share).toString(16).padStart(2, "0")
     return `#${channel(1)}${channel(3)}${channel(5)}`
 }
+
+/**
+ * How far an outline has moved, or null if its shape has changed.
+ * @param {import("./outline.js").Corner[] | undefined} before
+ * @param {import("./outline.js").Corner[]} now
+ * @returns {[number, number] | null}
+ */
+function shift(before, now) {
+    if (before === now) return [0, 0]
+    if (before?.length !== now.length) return null
+    const [x, y] = [now[0][0] - before[0][0], now[0][1] - before[0][1]]
+    const isSame = now.every((point, index) => Math.abs(point[0] - before[index][0] - x) < SAME && Math.abs(point[1] - before[index][1] - y) < SAME)
+    return isSame ? [x, y] : null
+}
+
+/** A matrix that moves by `x` and `y` first. */
+const moved = (matrix, [x, y]) => ({ ...matrix, tX: matrix.tX + matrix.m11 * x + matrix.m21 * y, tY: matrix.tY + matrix.m12 * x + matrix.m22 * y })
 
 class Sprite {
     /**
@@ -78,22 +99,16 @@ class Sprite {
 
     /** The elements as they are at first, without what `draw` gives. */
     elements() {
-        return this.look.limbs.map(({ shade = 1, color, text, textSize, width, emoji }) => {
+        return this.look.limbs.map(({ shade = 1, color, thing, scale = 1 }) => {
+            if (thing) return { thing, frame: { x: -thing.w * scale / 2, y: -thing.h * scale / 2, w: thing.w * scale, h: thing.h * scale } }
             const own = shaded(Array.isArray(color) ? choose(this.random, color) : color ?? this.color, shade)
-            if (text === undefined) return { type: "segments", action: "fill", closed: true, fillColor: own }
-            return {
-                // Texts that move hold Hammerspoon up, pictures do not.
-                ...emoji ? { asPicture: true } : {},
-                type: "text", text, textSize, textWeight: "bold", textDesign: "rounded", textColor: own, textAlignment: "center",
-                // A line is 1.2 times as high as its size.
-                frame: { x: -width / 2, y: -0.6 * textSize, w: width, h: 1.3 * textSize },
-            }
+            return flat({ w: 0, h: 0, layers: [{ outline: [], fill: own }] }, { x: 0, y: 0 })[0]
         })
     }
 
     /**
-     * The attributes that put each limb in its place. An outline that is the same as the last time
-     * is left out.
+     * The attributes that put each limb in its place. An outline of the same shape as the last time
+     * is left out and only moved, as a body does in a walk: a new outline costs much more.
      * @param {{ x: number, y: number }} position
      * @param {{ x: number, y: number }} velocity
      * @param {number} scale Points on the screen for one point of the world
@@ -104,8 +119,9 @@ class Sprite {
         const matrix = this._matrix(position, velocity, scale)
         return this.look.limbs.map((limb, index) => {
             const points = frame[limb.name]
-            if (limb.text !== undefined) return { transformation: this._textMatrix(points[0], position, scale, limb.emoji ? this.facing : 1) }
-            if (points === this._drawn[index]) return { transformation: matrix }
+            if (limb.thing) return { transformation: this._thingMatrix(points[0], position, scale, limb.mirrors ? this.facing : 1) }
+            const way = shift(this._drawn[index], points)
+            if (way) return { transformation: moved(matrix, way) }
             this._drawn[index] = points
             return { transformation: matrix, coordinates: limb.sharp ? sharp(points) : smooth(points) }
         })
@@ -129,8 +145,8 @@ class Sprite {
         return { m11: cos * this.facing, m12: sin * this.facing, m21: -sin, m22: cos, tX: position.x * scale, tY: position.y * scale }
     }
 
-    /** The matrix of a text at its point of the sprite. With `facing` 1, it can be read. */
-    _textMatrix(point, position, scale, facing) {
+    /** The matrix of a thing at its point of the sprite. With `facing` 1, it can be read. */
+    _thingMatrix(point, position, scale, facing) {
         const [x, y, degrees = 0] = point
         const size = this.size * scale
         const [cos, sin] = [Math.cos(radians(degrees)) * size, Math.sin(this.facing * radians(degrees)) * size]

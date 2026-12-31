@@ -1,0 +1,7 @@
+{
+    "name": "KeyboardLock",
+    "author": "Simon Niederberger",
+    "version": "0.1.0",
+    "description": "Blocks the keyboard for some seconds, so that you can clean it.",
+    "minimumHSVersion": "2.0.1"
+}
