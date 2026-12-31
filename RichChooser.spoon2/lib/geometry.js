@@ -3,15 +3,14 @@
 
 "use strict"
 
+const { hasContent } = require("./layers/slots.js")
+
 /** @typedef {{ x: number, y: number, w: number, h: number }} Frame */
 
 const inside = (frame, x, y) => x >= frame.x && x < frame.x + frame.w && y >= frame.y && y < frame.y + frame.h
 
 /** The room at the end of the list for a footer that floats over it. */
 const cover = ({ footer, footerHeight, inset }) => footer.floating && footerHeight ? footerHeight + inset : 0
-
-/** Whether the look has the logo in the footer or beside the field, and so not in the header. */
-const hasLogo = ({ field, footer }) => [...field.slots, ...footer.slots].some((slot) => [slot, ...slot.first ?? [], ...(slot.lines ?? []).flat()].some(({ image }) => image === "logo"))
 
 /** The height of the message in place of the rows, and the least that a list gets. */
 const least = (look) => look.rowHeight + 2 * look.listPadding + cover(look)
@@ -51,7 +50,7 @@ function measure(state, look, all = stack(state.rows, look)) {
     const w = look.width
     let y = top
     const take = (h) => { const frame = { x, y, w, h }; y += h; return frame }
-    const header = state.title || state.logo && !hasLogo(look) ? take(look.headerHeight) : null
+    const header = hasContent(look.header.slots, state) ? take(look.headerHeight) : null
     const field = take(look.fieldHeight)
     const message = !state.rows.length && state.empty ? take(least(look)) : null
     const list = take(listHeight(all, look))
@@ -176,4 +175,4 @@ function at(geometry, buttons, x, y) {
     return row ? { row: row.index } : {}
 }
 
-module.exports = { measure, reveal, stack, listHeight, clampScroll, canvasSize, placeOn, placeMenu, fit, pageSize, hasLogo, at, inside }
+module.exports = { measure, reveal, stack, listHeight, clampScroll, canvasSize, placeOn, placeMenu, fit, pageSize, at, inside }

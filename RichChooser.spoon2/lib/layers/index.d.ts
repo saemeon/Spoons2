@@ -27,17 +27,19 @@ export type Context = {
      */
     image: (icon: any) => any;
     /**
+     * What is beside the text of the field, and where the text is. `compose` puts it there
+     */
+    fieldLine?: () => {
+        found: any[];
+        text: any;
+    };
+    /**
      * Keeps a mistake to the part it is in. `compose` puts it there
      */
     guard?: (part: string, run: () => any, fallback?: any) => any;
 };
 /** Where the text of the search field goes, for the native field. */
-declare const placeText: (given: any, guard: any) => {
-    x: any;
-    y: any;
-    w: any;
-    h: any;
-};
+declare const placeText: (given: any, guard: any) => any;
 /**
  * Draws all layers of a look, one above the other. A layer that fails is left out.
  * @param {Context} given

@@ -1,5 +1,5 @@
 declare const _exports: {
-    textFrame: typeof textFrame;
+    lineOf: typeof lineOf;
     layers: {
         fieldBox: typeof fieldBox;
         fieldSlots: typeof fieldSlots;
@@ -9,12 +9,18 @@ declare const _exports: {
     };
 };
 export = _exports;
-/** Where the text of the field is. */
-declare const textFrame: (context: any) => {
-    x: any;
-    y: any;
-    w: any;
-    h: any;
+/** The slots beside the field with their places, and the room for its text. */
+declare function lineOf(context: any): {
+    found: {
+        piece: any;
+        frame: any;
+    }[];
+    text: {
+        x: any;
+        y: any;
+        w: any;
+        h: any;
+    };
 };
 /** What is beside the text: a logo, buttons. */
 declare function fieldSlots(context: any): any;

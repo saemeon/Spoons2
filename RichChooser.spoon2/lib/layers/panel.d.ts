@@ -1,7 +1,6 @@
 declare const _exports: {
     panel: typeof panel;
-    title: typeof title;
-    logo: typeof logo;
+    header: typeof header;
     divider: typeof divider;
     empty: typeof empty;
 };
@@ -10,22 +9,8 @@ declare function panel({ geometry, look }: {
     geometry: any;
     look: any;
 }): any[];
-declare function title({ geometry: { header }, state, look }: {
-    geometry: {
-        header: any;
-    };
-    look: any;
-    state: any;
-}): any[];
-/** The logo in the header, above the beginning of the field's text. */
-declare function logo({ geometry: { header }, state, look, image }: {
-    geometry: {
-        header: any;
-    };
-    image: any;
-    look: any;
-    state: any;
-}): any[];
+/** The logo and the title. The logo is above the beginning of the field's text. */
+declare function header(context: any): any[];
 /** The line between the field and the list. */
 declare function divider({ geometry: { field, list, message }, look }: {
     geometry: {

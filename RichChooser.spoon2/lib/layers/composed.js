@@ -19,6 +19,18 @@ function beside(things, gap) {
     return { w: Math.max(0, x - gap), h: Math.max(0, ...things.map(({ h }) => h)), layers }
 }
 
+// A text that is given exactly its width can lose its last letter, so its frame has a point to spare.
+const SPARE = 1
+
+/**
+ * A text that is as wide as it needs, with a point to spare: behind it, or before it when it ends at the right.
+ * @param {string} text
+ * @param {{ size: number, height: number, color: string, align?: "left" | "right", font?: object }} style
+ * @param {(text: string, font: object) => number} width
+ * @returns {Thing}
+ */
+const label = (text, { size, height, font, ...style }, width) => line(text, { w: width(text, { textSize: size, ...font }) + SPARE, h: height }, { size, font, ...style })
+
 /**
  * An icon, a text and key caps in a box. With only an icon it is at least as wide as high.
  * @param {string} value
@@ -32,8 +44,7 @@ function button(value, keys, { size, height, padding, gap, color, font, keycap, 
     /** @type {Thing[]} */
     const parts = []
     if (picture) parts.push(picture)
-    // A text that is given exactly its width can lose its last letter.
-    if (value) parts.push(line(value, { w: width(value, { textSize: size, ...font }) + 1, h: height }, { size, color, font }))
+    if (value) parts.push(label(value, { size, height, color, font }, width))
     if (keys.length) parts.push(beside(keys.map((key) => cap(key, keycap, width)), keycap.gap))
     const inner = beside(parts, gap)
     const w = Math.max(picture && parts.length === 1 ? height : 0, inner.w + 2 * padding)
@@ -46,4 +57,4 @@ function button(value, keys, { size, height, padding, gap, color, font, keycap, 
     return { w, h: height, layers: [{ box: box(0, 0, w, height), ...style }, ...layers] }
 }
 
-module.exports = { beside, button }
+module.exports = { beside, button, label, SPARE }

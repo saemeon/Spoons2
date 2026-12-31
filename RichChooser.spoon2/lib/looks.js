@@ -21,14 +21,14 @@ const DIVIDER = { when: "divides", line: "line" }
 // Colours of texts and lines. The others are areas, and can be a list for a gradient.
 const PLAIN = ["border", "shadow", "text", "dim", "hint", "accent", "match"]
 // Settings that are objects. One that is given changes only what it names.
-const OBJECTS = ["keycap", "badge", "button", "row", "footer", "field"]
+const OBJECTS = ["keycap", "badge", "button", "row", "header", "footer", "field"]
 const DESIGNS = ["default", "monospaced", "rounded", "serif"]
 
 const BASE = {
     // The part of the screen's height that is above the panel.
     top: 0.2,
     width: 680, margin: 48, radius: 12, borderWidth: 1, shadow: 26, shadowDrop: 9, inset: 8,
-    headerHeight: 28, logoSize: 16, fieldHeight: 54, fieldSize: 18, fieldPadding: 20, fieldRadius: 3,
+    headerHeight: 28, logoSize: 16, titleSize: 13, fieldHeight: 54, fieldSize: 18, fieldPadding: 20, fieldRadius: 3,
     listHeight: 400, listPadding: 6, rowHeight: 40, rowRadius: 8, rowPadding: 10,
     headingHeight: 28, sectionSize: 11,
     iconSize: 20, labelSize: 14, labelWeight: "medium", descriptionSize: 12.5, footerHeight: 40,
@@ -42,13 +42,15 @@ const BASE = {
         color: "text", fill: null, hover: "hover", border: null, borderWidth: 1,
     },
     layers: [
-        "panel", "title", "logo", "fieldSlots", "chips", "placeholder", "hint", "divider", "empty",
+        "panel", "header", "fieldSlots", "chips", "placeholder", "hint", "divider", "empty",
         "headings", "rows", "scrollbar", "footer",
     ],
     row: {
         behind: [HOVER, SELECTION],
         slots: [ICON, { lines: [[LABEL, { ...DESCRIPTION, gap: 8 }]] }, { first: [KEYS, ACCESSORY], gap: 10 }],
     },
+    // It is there when one of its marks has something to draw.
+    header: { slots: [{ image: "logo", size: "logoSize", gap: 8 }, { lines: [[{ text: "title", size: "titleSize" }]], align: "center" }] },
     // The line of the search field. Its text goes where `input` is.
     field: { slots: [{ input: true }] },
     // A box is only drawn when it floats. A width of 0 is that of the panel.
@@ -97,10 +99,10 @@ const looks = {
     compact: {
         width: 600, radius: 8, inset: 6, fieldHeight: 38, fieldSize: 13, fieldPadding: 14,
         listHeight: 440, listPadding: 4, rowHeight: 24, rowRadius: 3, rowPadding: 8,
-        headingHeight: 0, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,
+        headingHeight: 0, titleSize: 12, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,
         menu: { width: 260, radius: 6, rowHeight: 24, rowRadius: 3, listPadding: 4 },
         layers: [
-            "panel", "title", "logo", "fieldBox", "fieldSlots", "chips", "placeholder", "hint", "empty",
+            "panel", "header", "fieldBox", "fieldSlots", "chips", "placeholder", "hint", "empty",
             "rows", "scrollbar", "footer",
         ],
         row: {
@@ -152,6 +154,7 @@ function check(look) {
     if (!(look.rowHeight > 0)) throw new Error('RichChooser: "rowHeight" of a look must be more than 0')
     if (!Array.isArray(look.layers)) throw new Error('RichChooser: "layers" of a look must be a list')
     checkRow(look)
+    checkSlots(look.header.slots, look, "header")
     checkSlots(look.footer.slots, look, "footer")
     checkSlots(look.field.slots, look, "field")
 }

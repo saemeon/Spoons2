@@ -20,13 +20,14 @@ declare const _exports: {
     drawFound: typeof drawFound;
     drawSlots: typeof drawSlots;
     edges: typeof edges;
-    isMiddle: typeof isMiddle;
+    hasContent: typeof hasContent;
 };
 export = _exports;
 declare const applies: ({ when }: {
     when: any;
 }, place: any) => any;
-declare const isMiddle: (slot: any) => boolean;
+/** Whether one of the marks has a value in `row`. */
+declare const hasContent: (slots: any, row: any) => any;
 /** Where the slots of a line begin and end. A button has room inside its box, so it goes nearer to the edge. */
 declare function edges(slots: any, frame: any, look: any, padding: any): {
     left: any;
@@ -40,20 +41,20 @@ declare function edges(slots: any, frame: any, look: any, padding: any): {
  * @param {any} context
  * @param {{ left: number, right: number }} ends
  * @param {string} part Whose mistake it is when something fails
- * @returns {{ found: { mark: any, frame: any }[], left: number, right: number }} The marks with their frames, and the room for the middle
+ * @returns {{ found: { piece: any, frame: any }[], left: number, right: number }} The pieces with their frames, and the room for the middle
  */
 declare function arrange(slots: any[], place: any, context: any, { left, right }: {
     left: number;
     right: number;
 }, part: string): {
     found: {
-        mark: any;
+        piece: any;
         frame: any;
     }[];
     left: number;
     right: number;
 };
 /** Draws what `arrange` found. */
-declare const drawFound: (found: any, place: any, context: any, part: any) => any;
+declare const drawFound: (found: any, context: any, part: any) => any;
 /** Draws all slots, with the lines in the middle. */
 declare function drawSlots(slots: any, place: any, context: any, ends: any, part: any): any[];

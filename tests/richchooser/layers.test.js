@@ -22,12 +22,12 @@ const drawn = (elements) => elements.filter((one) => one.action !== "clip" && on
 describe("compose", () => {
     it("draws in the order of the look, with the list cut off at its edges", () => {
         const mine = onRows((row) => row.label === "b", ({ frame }) => [{ type: "circle", frame }])
-        const { elements } = draw({}, only("title", mine, "footer"))
+        const { elements } = draw({}, only("header", mine, "footer"))
         assert.deepEqual(elements.slice(0, 4).map(({ type, action }) => [type, action]), [["text", undefined], ["rectangle", "clip"], ["circle", undefined], ["resetClip", undefined]])
     })
     it("leaves out a layer that fails, names it, and draws the others", () => {
         const bad = onRows(() => true, () => { throw new Error("oh") })
-        const { elements, failed } = draw({}, only("title", "nope", bad, function mine() {}, "footer"))
+        const { elements, failed } = draw({}, only("header", "nope", bad, function mine() {}, "footer"))
         assert.equal(failed.length, 3)
         assert.match(failed[0], /^layer "nope": there is none of that name/)
         assert.equal(failed[1], "layer 3: oh")
@@ -54,7 +54,7 @@ describe("settings of the look", () => {
     it("give all texts but those of the field another design, and measure them with it", () => {
         const measured = []
         const state = { text: "x", rows: [{ label: "ab", positions: [0], accessory: "c", section: "s" }], selected: 0, scroll: 0, hovered: -1, footer: { text: "f", buttons: [{ id: 1, label: "g" }] }, title: "T", hint: "h", chips: [] }
-        const look = { ...only("title", "hint", "headings", "rows", "footer"), textDesign: "monospaced" }
+        const look = { ...only("header", "hint", "headings", "rows", "footer"), textDesign: "monospaced" }
         const width = (text, font) => { measured.push([text, font.textDesign]); return text.length * 10 }
         const { elements } = compose({ geometry: geometry.measure(state, look), state, look, width, image: () => null }, (_, run) => run())
         const designs = Object.fromEntries(texts(elements).map((one) => [one.text, one.textDesign]))
@@ -166,6 +166,49 @@ describe("the footer", () => {
     })
 })
 
+describe("the header", () => {
+    const header = (more, slots) => draw(more, { ...only("header"), ...slots ? { header: { slots } } : {} })
+    it("has the logo above the text of the field, and the title in the middle of the whole panel", () => {
+        const { elements } = header({ title: "Title", logo: "x" })
+        // The panel is from 10 to 210; the logo of 16 is in the middle of 20. The title of 50 is around 110.
+        assert.deepEqual(elements.map(({ type, frame }) => [type, frame.x, frame.y]), [["image", 30, 12], ["text", 85, 12]])
+    })
+    it("keeps a long title off the logo, and cuts it at the other end", () => {
+        const [, title] = header({ title: "a title that is too long", logo: "x" }).elements
+        assert.deepEqual([title.frame.x, title.frame.w], [54, 190 - 54])
+    })
+    it("can have its parts in another order", () => {
+        const { elements } = header({ title: "T", logo: "x" }, [{ lines: [[{ text: "title", size: 10 }]] }, { image: "logo", size: 10 }])
+        assert.deepEqual(elements.map(({ type, frame }) => [type, frame.x]), [["image", 180], ["text", 30]])
+    })
+    it("needs settings that make sense", () => {
+        assert.throws(() => resolve({ header: { slots: [{ lines: [], align: "middle" }] } }, "dark"), /"header" of a look: "align"/)
+        assert.throws(() => resolve({ header: { slots: [{ lines: [] }, { buttons: "x" }] } }, "dark"), /"header" of a look: a mark needs one of/)
+    })
+})
+
+describe("a mark", () => {
+    it("is made once for each draw, also beside the field", () => {
+        const measured = []
+        const look = { ...LOOK, field: { slots: [{ input: true }, { buttons: "buttons" }] }, layers: ["fieldSlots", "chips", "placeholder", "hint", "rows"] }
+        const state = { text: "x", rows: [{ label: "a", keys: ["K"] }], selected: 0, scroll: 0, hovered: -1, placeholder: "p", hint: "h", title: "", chips: [], fieldButtons: [{ id: 1, label: "Add" }] }
+        const width = (text) => { measured.push(text); return text.length * 10 }
+        compose({ geometry: geometry.measure(state, look), state, look, width, image: () => "image" }, (_, run) => run())
+        assert.deepEqual(["Add", "K", "a"].map((text) => measured.filter((one) => one === text).length), [1, 1, 1])
+    })
+    it("draws a short text at the left of the label too", () => {
+        const row = { behind: [], slots: [{ text: "nr", size: 12, gap: 6 }, { lines: [[{ text: "label", size: 14 }]] }] }
+        const { elements } = draw({ rows: [{ label: "a", nr: "7" }] }, { ...only("rows"), row })
+        // The row begins at 14 and has a padding of 10
+        assert.deepEqual(texts(elements).map((one) => [one.text, one.frame.x]), [["7", 24], ["a", 40]])
+    })
+    it("cuts a text at the right that is wider than its row, at the beginning of the row", () => {
+        const { elements } = draw({ rows: [{ label: "", accessory: "x".repeat(40) }] }, only("rows"))
+        const [text] = texts(elements)
+        assert.deepEqual([text.frame.x, text.frame.x + text.frame.w], [14, 196])
+    })
+})
+
 describe("slots of the footer and the field", () => {
     const round = { ...LOOK.button, height: 20, radius: 99, fill: "chip", iconSize: 12 }
 
@@ -183,7 +226,7 @@ describe("slots of the footer and the field", () => {
     it("move the text of the field, and all that is drawn behind it", () => {
         const look = { ...LOOK, button: round, field: { slots: [{ image: "logo", size: 16, gap: 8 }, { input: true }, { buttons: "buttons", gap: 6 }] } }
         const more = { logo: "x", placeholder: "p", chips: [{ from: 0, to: 1 }], fieldButtons: [{ id: "plus", icon: "a" }] }
-        const { elements, buttons } = draw(more, { ...look, layers: ["fieldSlots", "placeholder", "logo"] })
+        const { elements, buttons } = draw(more, { ...look, layers: ["fieldSlots", "placeholder"] })
         // 10 + 20 for the logo, then 16 and 8. The button is from 182 to 206; 6 and the 16 of the native field before it.
         assert.deepEqual(elements.at(-1)?.frame.x, 54)
         assert.equal(elements.at(-1)?.frame.w, 182 - 6 - 16 - 54)

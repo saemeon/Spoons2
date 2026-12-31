@@ -1,4 +1,4 @@
-// Checks how a look describes its rows, its footer and the line of its field, so that a mistake shows
+// Checks how a look describes its rows, its header, its footer and the line of its field, so that a mistake shows
 // when the chooser is made. Pure.
 
 "use strict"
@@ -13,7 +13,7 @@ const FIELDS = {
     badge: ["badge", "when", "gap"],
     buttons: ["buttons", "when", "gap"],
     behind: ["fill", "line", "radius", "when"],
-    lines: ["lines", "gap"],
+    lines: ["lines", "align", "gap"],
     first: ["first", "gap"],
     input: ["input"],
 }
@@ -43,18 +43,19 @@ function checkMark(mark, look, fail, kinds) {
  * Checks the slots of a part of the panel.
  * @param {any} slots
  * @param {any} look A look with all that it extends
- * @param {"row" | "footer" | "field"} name
+ * @param {"row" | "header" | "footer" | "field"} name
  */
 function checkSlots(slots, look, name) {
     const fail = failIn(name)
     const middle = name === "field" ? "input" : "lines"
     const inLines = MARKS.filter((kind) => kind !== "buttons")
-    const alone = name === "row" ? inLines : MARKS
+    const alone = name === "row" || name === "header" ? inLines : MARKS
     if (!Array.isArray(slots)) fail('"slots" must be a list')
     if (slots.filter((slot) => slot?.[middle]).length !== 1) fail(`exactly one slot must have "${middle}"`)
     for (const slot of slots) {
         if (slot?.[middle]) {
             checkFields(slot, middle, fail)
+            if (!["left", "center"].includes(slot.align ?? "left")) fail('"align" must be "left" or "center"')
             if (slot.lines) for (const mark of slot.lines.flat()) checkMark(mark, look, fail, inLines)
         } else if (slot?.first) {
             checkFields(slot, "first", fail)

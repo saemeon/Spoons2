@@ -79,8 +79,8 @@ describe("geometry", () => {
         assert.deepEqual([geometry.at(g, [], 50, 145), geometry.at(g, [], 50, 155)], [{ row: 1 }, {}])
         assert.equal(geometry.measure(state({ rows: [] }), look).message?.h, 69)
     })
-    it("has no header for a logo that is somewhere else", () => {
-        const look = { ...LOOK, field: { slots: [{ image: "logo", size: 10 }, { input: true }] } }
+    it("has a header when one of its marks has something to draw", () => {
+        const look = { ...LOOK, header: { slots: [{ lines: [[{ text: "title", size: 10 }]] }] } }
         assert.equal(geometry.measure(state({ title: "", logo: "x" }), LOOK).header?.h, 20)
         assert.equal(geometry.measure(state({ title: "", logo: "x" }), look).header, null)
         assert.equal(geometry.measure(state({ title: "T", logo: "x" }), look).header?.h, 20)

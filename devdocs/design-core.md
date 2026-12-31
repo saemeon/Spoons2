@@ -1,6 +1,6 @@
 # Proposal: a generic core for RichChooser
 
-Status, 2026-12-31: option B accepted (owner). Step 1, the rows, is built in 0.4.0. Step 2, header and footer, is open. The names in use are in the documentation of `looks` in `init.js`.
+Status, 2026-12-31: option B accepted (owner). Step 1, the rows, is built in 0.4.0. Step 2, the footer and the field line, is built in 0.12.0, and the header in 0.13.0. The names in use are in the documentation of `looks` in `init.js`.
 
 ## What mpltablekit does
 Its model is one sentence: select cells, then say what happens to them (`t.loc[...].shade().outline()`).
@@ -209,4 +209,6 @@ Asked by the owner after the slots were built: does the core work, and which hac
 | 2 | The header as slots (row 3) | small | low |
 | 3 | The shared part of `compose`, and which helpers are public (rows 4 and 5) | small | low, but it touches `drawing/` and KeyPanel |
 
-Proposed: 1 and 2. Step 3 belongs to whoever works on `drawing/`.
+Steps 1 and 2 are built in 0.13.0 (owner's yes). Rows 1 to 3 of the first table describe 0.12. Step 3 belongs to whoever works on `drawing/`.
+
+**A mark now** is made once into a piece `{ w, h, draw(frame) }`. It is not a plain object of `drawing/`, since a text is cut to the room it finds and a button carries its id. `label` in `composed.js` is the only place that knows the point to spare. The line of the field is worked out once for all layers.

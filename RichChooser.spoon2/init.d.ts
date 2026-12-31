@@ -41,7 +41,7 @@ declare const _exports: {
      * - the panel: `width`, `radius`, `borderWidth` and `inset` (the room beside the rows)
      * - its shadow: `shadow` (how far it is blurred), `shadowDrop` (how far down it falls; 0 makes a
      *   glow) and `margin` (the room around the panel; a large shadow needs more)
-     * - the header, which is there with a title or a logo: `headerHeight`, `logoSize`
+     * - the header: `headerHeight`, `logoSize`, `titleSize`
      * - the search field: `fieldHeight`, `fieldSize` (its text), `fieldPadding`, `fieldRadius`
      * - the list: `listHeight` (the most it gets), `listPadding`, `headingHeight` (0 for no
      *   headings) and `sectionSize`
@@ -73,11 +73,15 @@ declare const _exports: {
      * - a mark in a slot: `{ text, size, weight, design, color, matched }`, `{ image, size }`, `{ keys }` or
      *   `{ badge }`. `text`, `image`, `keys` and `badge` name a field of the row, or are a function of the row
      * - `{ first: [mark, ...] }`: the first mark that has something to draw
-     * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out
+     * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out.
+     *   With `align: "center"` they are in the middle of the whole width
      * - behind the row: `{ fill, radius }`, or `{ line }` for a line above it
      * - `gap` in a mark or slot: the room next to it
      * - `when` in a mark: `"selected"`, `"hovered"`, `"starts"` (a section), `"divides"` (a
      *   section, but not the first), or a function of the row
+     *
+     * **`header`** in a look has `slots` like those of a row. The marks take their values from `title` and `logo`, and the
+     * header is there when one of them has something to draw. For a look with the logo elsewhere, leave it out here.
      *
      * **`footer`** in a look has `slots` like those of a row, and more: `{ buttons }` for buttons. The marks take their
      * values from what the option `footer` gives, and from `title` and `logo`. With `floating: true` the footer is a
@@ -85,9 +89,10 @@ declare const _exports: {
      *
      * **`field`** in a look has `slots` too, for what is beside the text of the search field. Exactly one is
      * `{ input: true }`, where the text goes. The others can use `title`, `logo` and `buttons`, which are the
-     * `fieldButtons` of `create()`. Buttons can only be at the right. A logo that is here or in the footer is not in the header:
+     * `fieldButtons` of `create()`. Buttons can only be at the right. The logo beside the text, and only the title in the header:
      *
      * ```js
+     * header: { slots: [{ lines: [[{ text: "title", size: "titleSize" }]], align: "center" }] },
      * field: { slots: [{ image: "logo", size: 20, gap: 10 }, { input: true }, { buttons: "buttons" }] }
      * ```
      *
@@ -98,7 +103,7 @@ declare const _exports: {
     looks: Record<string, any>;
     /**
      * The built-in layers, by name. A layer is a function that takes a context and returns the
-     * elements of an `hs.canvas`. They are `panel`, `title`, `logo`, `fieldBox`, `fieldSlots`, `chips`, `placeholder`,
+     * elements of an `hs.canvas`. They are `panel`, `header`, `fieldBox`, `fieldSlots`, `chips`, `placeholder`,
      * `hint`, `divider`, `empty`, `headings`, `rows`, `scrollbar` and `footer`.
      * @type {Record<string, Function>}
      */

@@ -338,3 +338,11 @@ The owner scrolled a list on the trackpad at 10, 20 and 30 points a line and fou
 - Its picture showed two gaps between the icon and the keys of a button without a label. Fixed in 0.12.1, and `slots` passed then, 6 of 6.
 - The last picture showed the scroll bar beside a floating footer, over the round corner of the panel. It ends above the footer in 0.12.2. This is proven by a test, not seen on the screen again.
 - The menu of a short panel (picture 18) is right: it goes over the end of the panel and is not cut off.
+
+## [2026-12-31] done | RichChooser 0.13.0: a mark is made once, and the header is slots
+Steps 1 and 2 of the review of the core, asked for by the owner.
+- 23 key caps and 2 buttons are made for each draw of the standard look, before 46 and 4. That was not about speed: 0.11 to 0.13 ms in Node, before 0.14 ms.
+- New in a look: `header` with `slots`, `titleSize`, and `align: "center"` for the lines of a slot. A long title is cut before it reaches the logo.
+- Changed for looks of one's own: the layers `title` and `logo` are one layer now, `header`. `titleSize` sets the title, not `labelSize` less 1. A look with the logo elsewhere has to leave it out of `header`; `hasLogo` guessed that before.
+- Found on the way and fixed: a text in a slot at the left of the label was not drawn when it was narrower than two letters. No built-in look has one.
+Checked: 8000 random panels, in the three looks and in one with slots everywhere, are drawn as by 0.12.2, and as many with wide letters that are often cut. Four faults put in on purpose were found, one of them only with the wide letters. 797 tests pass. Not seen on the screen.

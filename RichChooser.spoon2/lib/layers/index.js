@@ -5,7 +5,7 @@
 
 const { onRows, layers: inList } = require("./list.js")
 const { rows } = require("./rows.js")
-const { layers: inField, textFrame } = require("./field.js")
+const { layers: inField, lineOf } = require("./field.js")
 const { oneLine } = require("../drawing/shapes.js")
 
 /**
@@ -15,6 +15,7 @@ const { oneLine } = require("../drawing/shapes.js")
  * @property {any} look Sizes and colours
  * @property {(text: string, font: object) => number} width Measures a text on one line
  * @property {(icon: any) => any} image Makes the image of an icon
+ * @property {() => { found: any[], text: any }} [fieldLine] What is beside the text of the field, and where the text is. `compose` puts it there
  * @property {(part: string, run: () => any, fallback?: any) => any} [guard] Keeps a mistake to the part it is in. `compose` puts it there
  */
 
@@ -39,11 +40,15 @@ function drawOne(entry, context) {
     return { elements, inList: draw.area === "list" }
 }
 
-/** What a layer gets: a text is measured as it is drawn. */
-const prepare = (given, guard) => ({ ...given, guard, width: (text, font) => given.width(oneLine(text), font) })
+/** What a layer gets: a text is measured as it is drawn, and the line of the field is worked out once for all layers. */
+function prepare(given, guard) {
+    let line
+    const context = { ...given, guard, width: (text, font) => given.width(oneLine(text), font), fieldLine: () => line ??= lineOf(context) }
+    return context
+}
 
 /** Where the text of the search field goes, for the native field. */
-const placeText = (given, guard) => textFrame(prepare(given, guard))
+const placeText = (given, guard) => prepare(given, guard).fieldLine().text
 
 /**
  * Draws all layers of a look, one above the other. A layer that fails is left out.

@@ -57,10 +57,8 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] scrolling on a trackpad: 10 points a line felt right to the owner; smooth slow scrolling needs the exact distance from Hammerspoon
 - [x] Return without rows leaves it open, unless `stayOpenWhenEmpty` is false
 - [ ] the dark rim around the typed text in light mode: it goes when Hammerspoon has a switch for the shadow; the request is drafted in `devdocs/hammerspoon-requests.md`
-- Q: Which steps of the review of the core are built?
-  - why: nothing is broken, but some code is there twice or works around something; see "Review" in `devdocs/design-core.md`
-  - options: 1 and 2 | 1 to 3 | none now
-  - proposed: 1 and 2, before anything else is built on the marks
+- [x] steps 1 and 2 of the review of the core: a mark is made once, and the header is made of slots; see "Review" in `devdocs/design-core.md`
+- [ ] step 3 of the review: what `layers/index.js` has in common with KeyPanel, and which helpers of `drawing/` are public
 
 #### CommandLayer draws with RichChooser
 done when: a presenter in CommandLayer draws its lists with RichChooser, and the setting switches back

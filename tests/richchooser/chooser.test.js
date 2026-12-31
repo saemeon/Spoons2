@@ -523,8 +523,8 @@ describe("a mistake", () => {
         create({ rows: many(1), layers: [function broken() { return [null] }, () => [{ button: "x" }]] }).show()
         assert.ok(world.texts.includes("row 0"))
         assert.deepEqual(world.errors, [
-            '[RichChooser] layer 14 "broken": an element is not an object',
-            "[RichChooser] layer 15: a button has no frame",
+            '[RichChooser] layer 13 "broken": an element is not an object',
+            "[RichChooser] layer 14: a button has no frame",
         ])
     })
     it("in the look throws before anything is taken", () => {

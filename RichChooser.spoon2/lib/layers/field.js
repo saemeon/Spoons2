@@ -15,20 +15,19 @@ const OVERHANG = 16
 function lineOf(context) {
     const { geometry: { field }, state, look } = context
     const { slots } = look.field
-    if (slots.length === 1) return { found: [], place: null, text: inset(field, look.fieldPadding) }
+    if (slots.length === 1) return { found: [], text: inset(field, look.fieldPadding) }
     const place = { row: { title: state.title, logo: state.logo, buttons: state.fieldButtons }, frame: field }
     const { found, left, right } = arrange(slots, place, context, edges(slots, field, look, look.fieldPadding - look.inset), "field")
     const end = slots.at(-1).input ? right : right - OVERHANG
-    return { found, place, text: box(left, field.y, end - left, field.h) }
+    return { found, text: box(left, field.y, end - left, field.h) }
 }
 
 /** Where the text of the field is. */
-const textFrame = (context) => lineOf(context).text
+const textFrame = (context) => context.fieldLine().text
 
 /** What is beside the text: a logo, buttons. */
 function fieldSlots(context) {
-    const { found, place } = lineOf(context)
-    return drawFound(found, place, context, "field")
+    return drawFound(context.fieldLine().found, context, "field")
 }
 
 /** The frame around the field. */
@@ -71,4 +70,4 @@ function chips(context) {
         })
 }
 
-module.exports = { textFrame, layers: { fieldBox, fieldSlots, placeholder, hint, chips } }
+module.exports = { lineOf, layers: { fieldBox, fieldSlots, placeholder, hint, chips } }
