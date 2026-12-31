@@ -1,0 +1,38 @@
+# Roadmap
+Small, reusable Spoons for Hammerspoon 2.
+
+## In progress
+- [ ] [First version of RichChooser](#first-version-of-richchooser) (owner)
+## Todo
+- [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
+## Review
+## Ideas
+- Looks for Alfred and Spotlight: rows with two lines, a detail pane.
+- A grid of tiles.
+- Voice as a second source of the text, with the unfinished part in grey.
+- Glass behind the panel: `hs.canvas` has none.
+
+## Topics
+
+### RichChooser
+
+#### First version of RichChooser
+done when: the owner has used the demo in both looks and says what to change (owner)
+- [x] field, list, sections, separators, matched letters, keys, footer, completion, mouse, wheel
+- [x] looks `raycast` and `vscode`, light and dark
+- [ ] an input method (Japanese, Chinese) and VoiceOver
+- [ ] a text longer than the field, and a text given to `show()`: the field selects it
+- Q: Is a dark rim around the typed text acceptable in light mode?
+  - why: macOS draws the shadow of a clear window around its letters, and Hammerspoon has no switch for it
+  - options: accept it for now | ask Hammerspoon for a switch | draw the text ourselves, which hides what an input method composes
+  - proposed: ask Hammerspoon for a switch
+
+#### CommandLayer draws with RichChooser
+done when: a presenter in CommandLayer draws its lists with RichChooser, and the setting switches back
+- [ ] a script that copies a version into CommandLayer and records the commit
+
+#### Requests to Hammerspoon
+done when: each is proposed or dropped (owner)
+- [ ] a chooser without its shadow, its line below the field and its magnifying glass, or better: a text field in `hs.canvas`
+- [ ] scroll events in `hs.canvas`
+- [ ] several styles in one text of `hs.canvas`
