@@ -549,3 +549,6 @@ One file, `AutoQuit.spoon2/init.js`: four events of `hs.application` keep the ti
 - A name that is wrong throws at `start()`; one that is only not installed is named in the console.
 - No `commandLayer`: `bindings` and `showMessage` are enough. `apps` is not a simple property, so it stays in `init.js`.
 Not tried in Hammerspoon.
+
+## [2026-12-31] decision | A letter without a tile does nothing in KeyPanel
+The owner's answer: "Nothing, as now". The panel takes all letters and digits while it is open, so such a letter reaches nobody. Turned down: closing the panel, and letting the letter reach the app in front.

@@ -108,10 +108,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] the owner tried the demo of 0.2.0 in the app: it looks right (2026-12-31)
 - [x] 0.2.0: sharp symbols, keys that wait until they are let go, `pause()` and `resume()`
 - [ ] try in the app: a held key types nothing into the app in front, and a chooser gets its letters after `pause()`
-- Q: What does a letter without a tile do?
-  - why: the panel takes all letters and digits, so such a letter reaches nobody
-  - options: nothing | close the panel | reach the app in front
-  - proposed: nothing, as it is now
+- [x] a letter without a tile does nothing
 - Q: Do levels and key sequences stay outside the Spoon?
   - why: `onPick` calls `update()` with the next rows, and `onBack` goes up
   - options: outside | inside
