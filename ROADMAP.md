@@ -23,7 +23,7 @@ Small, reusable Spoons for Hammerspoon 2.
 #### Publish the collection
 done when: the first push is out, both Spoons install from GitHub, and awesome-hs2 lists them or the owner drops that (owner)
 - [x] the public repository, its topic `hammerspoon2-spoon`, and GitHub Pages for the documentation
-- [ ] the first push (owner)
+- [x] the first push; the checks on GitHub pass and the documentation is online
 - [ ] install both with `hs.spoons.use()` and `source: "saemeon/Spoons2"`
 - [ ] a picture of KeyPanel in the README, taken in the app
 - Q: Shall the entry be proposed to awesome-hs2 as a pull request?
