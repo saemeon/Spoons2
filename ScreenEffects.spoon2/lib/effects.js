@@ -1,38 +1,35 @@
-// The effects, by name. Each one makes an act (see player.js) for a screen of a size, or null if
-// there is nothing to show. None of them touches `hs`.
+// The effects, by name. Each one makes a cast (see scene.js) for a screen of a size. None of them
+// touches `hs`.
 
 "use strict"
 
-const timeline = require("./timeline.js")
-
 /**
- * `random` gives 0 to 1.
- * @typedef {(size: { w: number, h: number }, random: () => number, text: string) => import("./player.js").Act | null} Effect
+ * `random` gives 0 to 1. `text` is what falls or is carried, and `type` one of several sorts.
+ * @typedef {{ text: string, type?: string }} Options
+ * @typedef {(size: { w: number, h: number }, random: () => number, options: Options) => import("./scene.js").Cast} Effect
  */
 
 /**
- * An effect that knows from the start what happens when.
- * @param {(size: { w: number, h: number }, random: () => number, text: string) => import("./timeline.js").Part[]} make
+ * An effect whose parts are known from the start.
+ * @param {(size: { w: number, h: number }, random: () => number, options: Options) => import("./timeline.js").Part[]} make
  * @returns {Effect}
  */
-function timed(make) {
-    return (size, random, text) => {
-        const parts = make(size, random, text)
-        return parts.length ? timeline.act(parts) : null
-    }
+function fixed(make) {
+    return (size, random, options) => ({ parts: make(size, random, options) })
 }
 
 /** @type {Record<string, Effect>} */
 const effects = {
-    confetti: timed(require("./effects/confetti.js")),
-    fireworks: timed(require("./effects/fireworks.js")),
-    snow: timed(require("./effects/snow.js")),
-    rain: timed(require("./effects/rain.js")),
-    thunder: timed(require("./effects/thunder.js")),
-    emoji: timed(require("./effects/emoji.js")),
+    confetti: fixed(require("./effects/confetti.js")),
+    fireworks: fixed(require("./effects/fireworks.js")),
+    snow: fixed(require("./effects/snow.js")),
+    rain: fixed(require("./effects/rain.js")),
+    thunder: fixed(require("./effects/thunder.js")),
+    emoji: fixed(require("./effects/emoji.js")),
     birds: require("./effects/birds.js"),
     horses: require("./effects/horses.js"),
     beaver: require("./effects/beaver.js"),
+    banner: require("./effects/banner.js"),
 }
 
 module.exports = { effects }

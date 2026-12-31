@@ -2,25 +2,16 @@
 
 "use strict"
 
-const { between, box } = require("../shapes.js")
+const { between, box, signs } = require("../shapes.js")
 const { falling } = require("../falling.js")
-
-/**
- * The signs of a text without the spaces. An emoji of several characters is one sign.
- * @param {string} text
- */
-function signs(text) {
-    const pieces = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)
-    return [...pieces].map(({ segment }) => segment).filter((sign) => sign.trim())
-}
 
 /**
  * @param {{ w: number, h: number }} size
  * @param {() => number} random
- * @param {string} text
+ * @param {{ text: string }} options
  */
-function emoji(size, random, text) {
-    const found = signs(text)
+function emoji(size, random, { text }) {
+    const found = signs(text).filter((sign) => sign.trim())
     if (!found.length) return []
     return falling(size, random, {
         count: 70, seconds: 4.5, screens: 1.6, drift: 0.06,

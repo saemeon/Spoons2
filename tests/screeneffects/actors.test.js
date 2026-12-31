@@ -1,0 +1,188 @@
+"use strict"
+
+const { describe, it } = require("node:test")
+const assert = require("node:assert/strict")
+const { Vector } = require("../../ScreenEffects.spoon2/lib/engine/index.js")
+const { frameAt } = require("../../ScreenEffects.spoon2/lib/sprites/animation.js")
+const { smooth, bones } = require("../../ScreenEffects.spoon2/lib/sprites/outline.js")
+const { Sprite } = require("../../ScreenEffects.spoon2/lib/sprites/sprite.js")
+const { Actor } = require("../../ScreenEffects.spoon2/lib/actors/actor.js")
+const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
+const { flock } = require("../../ScreenEffects.spoon2/lib/actors/flock.js")
+const { person } = require("../../ScreenEffects.spoon2/lib/kinds/person.js")
+const { cloth } = require("../../ScreenEffects.spoon2/lib/kinds/cloth.js")
+const { plane } = require("../../ScreenEffects.spoon2/lib/kinds/plane.js")
+const { always, near } = require("./help.js")
+const { BOX, KIND, seeded } = require("./box.js")
+
+const STILL = { x: 0, y: 0 }
+
+describe("an animation", () => {
+    const { frames } = KIND.animations.walk
+
+    it("blends between the frames of a list, and from the last one back to the first", () => {
+        const left = (phase) => frameAt(frames, phase).box[0][0]
+        // The second frame, 4 to the right, is at 0.5.
+        near([0, 0.25, 0.5, 0.75].map(left), [0, 2, 4, 2])
+    })
+    it("keeps a limb that lies still as it is", () => {
+        assert.equal(frameAt(frames, 0.3).hat, BOX)
+    })
+    it("asks a function for the frame at a phase", () => {
+        assert.deepEqual(frameAt((phase) => ({ box: [[phase, 1]] }), 0.3), { box: [[0.3, 1]] })
+    })
+})
+
+describe("outlines", () => {
+    it("goes through all points and back to the first", () => {
+        const curve = smooth(BOX)
+        assert.deepEqual(curve.map(({ x, y }) => [x, y]), [...BOX, BOX[0]])
+        // At (10, 0), it runs along the line from (0, 0) to (10, -10), a sixth of it to each side.
+        near([curve[1].c2x, curve[1].c2y, curve[2].c1x, curve[2].c1y], [10 - 10 / 6, 10 / 6, 10 + 10 / 6, -10 / 6])
+    })
+    it("hangs a leg down at 0 degrees and swings it forward at 90", () => {
+        near(bones([0, 0], 2, [[10, 0, 4]]), [[1, 0], [2, 10], [-2, 10], [-1, 0]])
+        near(bones([0, 0], 2, [[10, 90, 4]]), [[0, -1], [10, -2], [10, 2], [0, 1]])
+    })
+})
+
+describe("a sprite", () => {
+    const sprite = (more = {}, facing = 1, random = always(0)) => {
+        const one = new Sprite({ ...KIND, ...more }, facing, random)
+        one.play("walk")
+        return one
+    }
+
+    it("draws each limb in the colour of the actor, its own, or one of its own", () => {
+        const limbs = [{ name: "box" }, { name: "box", shade: 0.5 }, { name: "hat", color: "#ff0000" }, { name: "hat", color: ["#111111", "#222222"] }]
+        assert.deepEqual(sprite({ limbs }, 1, always(0.9)).elements().map(({ fillColor }) => fillColor), ["#406080", "#203040", "#ff0000", "#222222"])
+    })
+    it("goes on with an animation that plays already, and starts another one from its first frame", () => {
+        const one = sprite()
+        one.update(0.5, STILL)
+        one.play("walk")
+        near(one.phase, 0.25)
+        one.play("stop")
+        assert.equal(one.phase, 0)
+    })
+    it("leaves out an outline that is the same as the last time", () => {
+        const one = sprite()
+        assert.deepEqual(one.draw(STILL, STILL, 1).map((values) => "coordinates" in values), [true, true])
+        one.update(0.1, STILL)
+        const [box, hat] = one.draw(STILL, STILL, 1)
+        // 0.05 of the way through the frames: a tenth of the way to the second
+        near(box.coordinates[0].x, 0.4)
+        assert.equal("coordinates" in hat, false)
+    })
+    it("is mirrored when it goes left, and points its nose up when it climbs", () => {
+        const matrix = (facing, velocity, tilts = false) => sprite({ tilts }, facing).draw({ x: 10, y: 20 }, velocity, 2)[0].transformation
+        near(matrix(1, STILL), { m11: 2, m12: 0, m21: 0, m22: 2, tX: 20, tY: 40 })
+        near(matrix(-1, STILL), { m11: -2, m12: 0, m21: 0, m22: 2, tX: 20, tY: 40 })
+        // The nose is on the x axis, so m12 is how far down it goes: up is less than 0.
+        assert.ok(matrix(1, { x: 100, y: -100 }, true).m12 < -1)
+        assert.ok(matrix(-1, { x: -100, y: -100 }, true).m12 < -1)
+        near(matrix(1, { x: 100, y: -100 }).m12, 0)
+    })
+    it("turns to where the actor goes", () => {
+        const one = sprite()
+        one.update(0.1, { x: -30, y: 0 })
+        assert.equal(one.facing, 1)
+        one.update(0.1, { x: -50, y: 0 })
+        assert.equal(one.facing, -1)
+    })
+    it("never mirrors a text, but puts it at its mirrored place", () => {
+        const look = { limbs: [{ name: "sign", text: "R", textSize: 40, width: 60 }], animations: { walk: { frames: [{ sign: [[15, -100]] }], duration: 1 } } }
+        const at = (facing) => sprite(look, facing).draw({ x: 500, y: 300 }, STILL, 2)[0]
+        near(at(1), { transformation: { m11: 2, m12: 0, m21: 0, m22: 2, tX: 1030, tY: 400 } })
+        near(at(-1), { transformation: { m11: 2, m12: 0, m21: 0, m22: 2, tX: 970, tY: 400 } })
+        const [{ text, frame }] = sprite(look).elements()
+        near([text, frame], ["R", { x: -30, y: -24, w: 60, h: 52 }])
+    })
+})
+
+describe("an actor", () => {
+    const actor = (more = {}) => new Actor(KIND, { x: 0, y: 0, facing: 1, target: new Vector(1000, 0), ...more }, always(0))
+
+    it("does one thing after the other", () => {
+        const one = actor()
+        const doing = [2.9, 0.2, 0.8, 0.2].map((delta) => {
+            one.update(delta)
+            return [one.sprite.playing, one.speed]
+        })
+        assert.deepEqual(doing, [["walk", 100], ["stop", 0], ["stop", 0], ["walk", 100]])
+    })
+    it("slows down for a new speed, and does not jump to it", () => {
+        const one = actor()
+        one.mind.changeTo("stop")
+        one.update(0.1)
+        // 6 a second for a tenth: 60% of the way from 100 to 0
+        near([one.maxSpeed, one.position.x], [40, 4])
+    })
+    it("goes straight on when it crosses the screen", () => {
+        const one = crossing(KIND, { x: 50, y: 7, facing: -1 }, always(0))
+        for (let count = 0; count < 10; count++) one.update(0.1)
+        near([one.position.x, one.position.y], [-50, 7])
+    })
+    it("is gone when it is out of sight, unless its target is on the way back", () => {
+        const size = { w: 1000, h: 500 }
+        const isGone = (x, target, more = {}) => new Actor({ ...KIND, ...more }, { x, y: 100, facing: 1, target: new Vector(target, 100) }, always(0)).isGone(size)
+        assert.deepEqual([isGone(1100, 9000), isGone(1171, 9000), isGone(1171, 500), isGone(-171, 9000)], [false, true, false, false])
+        assert.deepEqual([isGone(1300, 9000, { reach: 400 }), isGone(1401, 9000, { reach: 400 })], [false, true])
+    })
+})
+
+describe("a flock", () => {
+    const birds = (count, target) => Array.from({ length: count }, (_, index) => new Actor(KIND, { x: index % 5 * 60, y: Math.floor(index / 5) * 60, facing: 1, target }, seeded(index + 1)))
+
+    it("goes on to its next place when its middle is near, or after a time, and stays at the last", () => {
+        const target = new Vector()
+        const [one] = birds(1, target)
+        const route = flock([one], target, [new Vector(500, 0), new Vector(100, 0), new Vector(800, 0), new Vector(9000, 0)])
+        const targets = [0.1, 0.1, 3.8, 0.2, 0.1, 5].map((delta) => {
+            route.update(delta)
+            return target.x
+        })
+        // 500 is too far; it waits there until 4 seconds are over. 100 is near, so it goes on at once.
+        assert.deepEqual(targets, [500, 500, 500, 100, 800, 9000])
+    })
+    it("is not seen by the birds as one of them", () => {
+        const target = new Vector()
+        assert.ok(flock(birds(2, target), target, [new Vector()]).position.x < -1e6)
+    })
+})
+
+describe("the kinds of actors", () => {
+    const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
+    const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
+    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), "person with a sign": person(1, "A"), "person with a pole": person(1), cloth: cloth(1, "Hi", 100, 1), plane: plane(1, 1) }
+
+    for (const [name, { limbs, animations, states }] of Object.entries(kinds)) {
+        it(`${name}: has every limb in every frame, always with as many points`, () => {
+            const shapes = Object.values(animations).flatMap(({ frames }) => PHASES.map((phase) => {
+                const frame = frameAt(frames, phase)
+                assert.ok(Object.values(frame).flat(2).every(Number.isFinite))
+                return limbs.map((limb) => `${limb.name} ${frame[limb.name].length}`).join()
+            }))
+            assert.equal(new Set(shapes).size, 1)
+        })
+        it(`${name}: does only things that it knows`, () => {
+            for (const { animation, next } of Object.values(states)) {
+                assert.ok(animation in animations)
+                assert.ok(next.length && next.every((each) => each in states))
+            }
+        })
+    }
+
+    it("beaver: shows its face each time it slaps its tail", () => {
+        const { animations, states } = kinds.beaver
+        const apart = ({ eye, otherEye }) => Math.abs(eye[0][0] - otherEye[0][0])
+        for (const phase of PHASES) {
+            assert.equal(apart(frameAt(animations.slap.frames, phase)), 14)
+            assert.equal(apart(frameAt(animations.walk.frames, phase)), 0)
+        }
+        // It turns before it slaps, wherever it comes from.
+        const before = Object.entries(states).filter(([, { next }]) => next.includes("slap")).map(([name]) => name)
+        assert.deepEqual(before, ["turn"])
+        assert.equal(states.turn.animation, "face")
+    })
+})

@@ -25,6 +25,38 @@ function between(random, low, high) {
     return low + (high - low) * random()
 }
 
+/**
+ * A number, or `[low, high]` for a random one between them.
+ * @typedef {number | [number, number]} Range
+ */
+
+/**
+ * The number of a range.
+ * @param {() => number} random
+ * @param {Range} range
+ */
+function pick(random, range) {
+    return Array.isArray(range) ? between(random, range[0], range[1]) : range
+}
+
+/**
+ * One of a list.
+ * @template T
+ * @param {() => number} random
+ * @param {T[]} list
+ */
+function choose(random, list) {
+    return list[Math.min(list.length - 1, Math.floor(random() * list.length))]
+}
+
+/**
+ * The signs of a text. An emoji of several characters is one sign.
+ * @param {string} text
+ */
+function signs(text) {
+    return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map(({ segment }) => segment)
+}
+
 function color(hex, alpha) {
     return { hex, alpha }
 }
@@ -45,4 +77,4 @@ function drop(x, y, length) {
     return { coordinates: [{ x: x - y * SLANT, y }, { x: x - end * SLANT, y: end }] }
 }
 
-module.exports = { COLORS, many, between, color, box, around, drop }
+module.exports = { COLORS, many, between, pick, choose, signs, color, box, around, drop }

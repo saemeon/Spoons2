@@ -34,8 +34,8 @@ describe("snow, rain and emoji", () => {
         near(first.steps[0].to.coordinates, [{ x: -314.4, y: 2620 }, { x: -317.4, y: 2645 }])
     })
     it("takes the signs of a text whole, in turns, without the spaces", () => {
-        const signs = emoji(SIZE, always(0.5), "👩‍🚀 ❤️").map(({ element }) => element.text)
+        const signs = emoji(SIZE, always(0.5), { text: "👩‍🚀 ❤️" }).map(({ element }) => element.text)
         assert.deepEqual(signs.slice(0, 3), ["👩‍🚀", "❤️", "👩‍🚀"])
-        assert.deepEqual(emoji(SIZE, always(0.5), " "), [])
+        assert.deepEqual(emoji(SIZE, always(0.5), { text: " " }), [])
     })
 })

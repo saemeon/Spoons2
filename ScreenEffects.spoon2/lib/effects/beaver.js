@@ -2,20 +2,19 @@
 
 "use strict"
 
-const { act, sizeOn } = require("../world/world.js")
-const { create } = require("../world/animal.js")
-const { walk, OUT } = require("../world/walk.js")
-const creature = require("../creatures/beaver.js")
+const { worldOn } = require("../scene.js")
+const { crossing } = require("../actors/crossing.js")
+const kind = require("../kinds/beaver.js")
 
 /**
- * @param {{ w: number, h: number }} screen
+ * @param {{ w: number, h: number }} size
  * @param {() => number} random
+ * @returns {import("../scene.js").Cast}
  */
-function beaver(screen, random) {
-    const { w, h } = sizeOn(screen)
+function beaver(size, random) {
+    const { w, h } = worldOn(size)
     const facing = random() < 0.5 ? 1 : -1
-    const one = create(creature, { x: facing > 0 ? -OUT : w + OUT, y: h - 6, facing }, random)
-    return act([one], walk({ w, h }), screen.w / w, random)
+    return { actors: [crossing(kind, { x: facing > 0 ? -160 : w + 160, y: h - 6, facing }, random)] }
 }
 
 module.exports = beaver

@@ -50,31 +50,34 @@ done when: the owner has seen each effect on screen and says what to change (own
 - [ ] emoji without stalls: 70 texts that move hold Hammerspoon up; try pictures of the signs in place of texts
 - [ ] an effect on a second screen, with `screen`, fills that screen
 
-#### An engine for moving creatures
+#### An engine for moving actors
 done when: the owner has seen birds, horses and the beaver and says what to change (owner)
-- [x] one timer for each effect, a world that goes on in ticks, creatures as data, behaviours that follow each other
+- [x] our own engine in two dimensions with the names and structure of Yuka, behind one file, so that Yuka can take its place (`ScreenEffects.spoon2/lib/engine/README.md`)
+- [x] sprites, actors and scenes on top of it, a fixed time step
 - [x] a flock whose birds react to each other, horses, a beaver that shows its face when it slaps its tail
-- [x] try Yuka in Hammerspoon with a flock: does it load, how large, how fast against ours
-- [ ] names and structure of Yuka and Phaser: scene, entity, vehicle, steering behaviour, state machine, sprite, animation, timeline
-- [ ] a fixed time step
 - [ ] the mouse: birds fly away from the pointer
-
-- Q: Do we use Yuka, or write a small core after its model?
-  - why: it decides what every later creature is built on
-  - options: ship Yuka's file with the Spoon | our own core in two dimensions, with its names and structure | a simple and an advanced core side by side
-  - proposed: our own core in two dimensions, with its names and structure
+- [ ] the beaver startles the birds: the first use of messages between actors
 
 #### People with a banner
 done when: `play("banner", { text: "Happy Birthday" })` can be read on screen in each type (owner)
-- [ ] a person that walks, as a creature
-- [ ] a text on a limb: the walkers line up so that it reads from the left, also when they walk to the left
-- [ ] types: a letter for each walker, a cloth between two people, a banner that a plane or the birds pull
+- [x] a person that walks, and texts that read from the left, also when they walk to the left
+- [x] types: a letter for each walker, a cloth between two people, a cloth that a plane pulls
 
 #### Effects together
 done when: one call plays several effects, each at its time (owner)
-- [ ] a list in place of a name, with the time at which each one starts
+- [x] a list in place of a name, with the time at which each one starts; thunder still never overlaps with itself
 - [ ] a start that waits for something, such as confetti when the banner is in the middle
-- [ ] thunder still never overlaps with itself
+
+#### Actors from free sets of pictures
+A proposal, not decided. done when: the owner says yes to a set, or no (owner)
+- [ ] a sprite made of pictures: its frames switch and do not blend
+- [ ] measure how smoothly `hs.canvas` switches pictures
+- [ ] open one pack of each candidate and check its size, frames and licence (`devdocs/log.md`, 2026-12-31)
+
+- Q: Do we want actors from sets of pictures beside our own drawings?
+  - why: they bring many actors at once, but in another style, and most sets need credits
+  - options: only our own drawings | LPC, pixel art with people, horses, birds, cats and dogs | GameArt2D, smooth game characters
+  - proposed: only our own drawings for now, as pixel art does not fit them; try one GameArt2D pack if more actors are wanted
 
 #### CommandLayer plays its effects with ScreenEffects
 A proposal, not decided. done when: the owner says yes or no (owner)

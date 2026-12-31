@@ -2,6 +2,9 @@ declare const _exports: {
     COLORS: string[];
     many: typeof many;
     between: typeof between;
+    pick: typeof pick;
+    choose: typeof choose;
+    signs: typeof signs;
     color: typeof color;
     box: typeof box;
     around: typeof around;
@@ -22,6 +25,29 @@ export type Point = {
 declare function many<T>(count: number, make: (index: number) => T): T[];
 /** A random number from `low` to `high`. */
 declare function between(random: any, low: any, high: any): any;
+export type Range = number | [number, number];
+/**
+ * A number, or `[low, high]` for a random one between them.
+ * @typedef {number | [number, number]} Range
+ */
+/**
+ * The number of a range.
+ * @param {() => number} random
+ * @param {Range} range
+ */
+declare function pick(random: () => number, range: Range): any;
+/**
+ * One of a list.
+ * @template T
+ * @param {() => number} random
+ * @param {T[]} list
+ */
+declare function choose<T>(random: () => number, list: T[]): T;
+/**
+ * The signs of a text. An emoji of several characters is one sign.
+ * @param {string} text
+ */
+declare function signs(text: string): string[];
 declare function color(hex: any, alpha: any): {
     hex: any;
     alpha: any;

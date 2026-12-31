@@ -32,7 +32,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | Spoon | Version | What it does |
 | --- | --- | --- |
 | [RichChooser](#richchooser) | 0.1.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
-| [ScreenEffects](#screeneffects) | 0.2.0 | Confetti, fireworks, weather, falling emoji, birds, horses or a beaver over the screen. |
+| [ScreenEffects](#screeneffects) | 0.3.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 
 ### RichChooser
 
@@ -67,12 +67,13 @@ hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.d
 ### ScreenEffects
 
 Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
-falling emoji, a flock of birds, galloping horses or a beaver. An effect takes no clicks and no
+falling emoji, a flock of birds, galloping horses, a beaver, or a banner with your text that
+people carry or a plane pulls. An effect takes no clicks and no
 keys, so you can go on working under it. It removes itself when it is over: the animals after
 they have crossed the screen, and the others after 3 to 10 seconds.
 
-Several effects can play at once, except thunder: while it plays, a second one is ignored, so
-that lightning never flashes fast.
+Several effects can play at once, and a scene plays some of them, each at its time. Only thunder
+is never played twice at once: a second one is left out, so that lightning never flashes fast.
 
 ```js
 hs.spoons.use("ScreenEffects", {
@@ -82,7 +83,13 @@ hs.spoons.use("ScreenEffects", {
 })
 
 // or, from your own code:
-hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2", fn: (spoon) => spoon.play("emoji", { text: "🍕" }) })
+hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2", fn: (spoon) => spoon.play("banner", { text: "Happy Birthday", type: "plane" }) })
+
+// or a scene, with the seconds at which each effect starts:
+hs.spoons.use("ScreenEffects", {
+    source: "saemeon/Spoons2",
+    fn: (spoon) => spoon.play([{ name: "banner", text: "Well done" }, { name: "confetti", at: 8 }]),
+})
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/ScreenEffects.html) · [Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later

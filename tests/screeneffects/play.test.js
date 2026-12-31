@@ -48,11 +48,11 @@ describe("playing an effect", () => {
         for (const name of Object.keys(known)) {
             effects.play(name)
             assert.equal(world.open().length, 1, name)
-            world.advance(61)
+            world.advance(121)
             assert.equal(world.open().length, 0, name)
             assert.equal(world.waiting(), 0, name)
         }
-        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), [1, 1, 1, 1, 1, 1, 1, 1, 1])
+        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), [1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
     })
     it("plays two at once, and each ends at its own time", () => {
         effects.play("confetti").play("confetti").play("rain")
@@ -71,6 +71,31 @@ describe("playing an effect", () => {
         world.advance(6.4)
         effects.play("thunder")
         assert.equal(world.open().length, 1)
+    })
+    it("plays a scene on one canvas, each effect at its time", () => {
+        effects.play([{ name: "snow" }, { name: "confetti", at: 3 }])
+        assert.equal(world.canvases.length, 1)
+        world.advance(4)
+        near(world.animations, [{ at: 0, duration: 8, curve: "linear" }, { at: 3, duration: 0.7, curve: "easeOut" }, { at: 3.7, duration: 2.2, curve: "easeIn" }])
+    })
+    it("plays thunder once in a scene, and not in one while it plays", () => {
+        const skies = () => world.canvases.at(-1).elements.length
+        effects.play("thunder")
+        const one = skies()
+        effects.play([{ name: "thunder" }, { name: "snow" }])
+        const snow = skies()
+        effects.stop()
+        effects.play([{ name: "thunder" }, { name: "snow" }, { name: "thunder", at: 1 }])
+        assert.equal(skies(), one + snow)
+        effects.play("thunder")
+        assert.equal(world.canvases.length, 3)
+    })
+    it("shows the given text on the banner, or else the setting", () => {
+        const letters = () => world.canvases.at(-1).elements.flatMap(({ text }) => text ?? []).join("")
+        effects.play("banner")
+        assert.equal(letters(), "HappyBirthday")
+        effects.play([{ name: "banner", text: "Well done", type: "cloth" }])
+        assert.equal(letters(), "Well done")
     })
     it("ends everything at once with stop() and shutdown()", () => {
         for (const end of [effects.stop, effects.shutdown]) {
@@ -106,12 +131,14 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 0)
     })
     it("names the effects when it does not know one", () => {
-        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver/)
+        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver, banner/)
         assert.throws(() => effects.play("toString"), /no effect/)
+        assert.throws(() => effects.play([{ name: "snow" }, { name: "hail" }]), /no effect "hail"/)
+        assert.equal(world.canvases.length, 0)
     })
     it("has a hotkey action for each effect", () => {
         assert.deepEqual(Object.keys(effects.bindings), Object.keys(known))
         for (const action of Object.values(effects.bindings)) action()
-        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "text", "segments", "segments", "segments"])
+        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "text", "segments", "segments", "segments", "segments"])
     })
 })

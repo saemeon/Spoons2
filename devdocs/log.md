@@ -49,3 +49,20 @@ Owner: do not reinvent the wheel; take over names and structure. Read through a 
 Yuka 0.7.8 (`build/yuka.min.js`, 123 KB, 33 KB compressed) loads in Hammerspoon 2.0.1 in 8 ms (`build` file as it is). The same kind of flock with 35 birds on the MacBook's screen: 0.29 ms for a tick with Yuka, 0.27 ms with ours, longest delay 34 and 38 ms, none over 50 ms. Outside Hammerspoon, with 150 birds: 0.29 and 0.47 ms. The weights were set by eye once, so the looks do not compare.
 Our whole `lib/world/` has 376 lines (15 KB). The trial with Yuka needed 64 lines that connect it, most of them for its third dimension and its own list of entities. What it has and we do not: more steering behaviours (seek, flee, arrive, offset pursuit, wander, follow a path) and messages between entities.
 Owner: 1 MB (the whole package) would be too much, and no third dimension is needed, but we can learn from it.
+
+## [2026-12-31] decision | Our own engine in two dimensions, after Yuka's model; we may switch later
+Owner: rebuild the core in 2D, and structure it so that a switch to Yuka is almost a drop-in replacement. `lib/engine/` has Yuka's names, methods and formulas, and the rest of the Spoon uses only its `index.js`; a test checks that. `lib/engine/README.md` has the code for the switch.
+Tried in a copy with the real Yuka 0.7.8 in its place: all 108 tests of ScreenEffects that apply passed, and the flock was as tight (mean distance to the nearest bird 44, ours 45).
+A reason to switch would be a need for path finding, perception or goals. A new steering behaviour alone is about 20 lines. In Yuka's `dispatchDelayedMessages`, a due message can take another one out of the list in its place (read in the code); ours does not have that.
+
+## [2026-12-31] done | ScreenEffects 0.3.0: the banner and scenes
+`play("banner", { text, type })` with `signs`, `cloth` and `plane`, and `play([{ name, at }, …])` for several effects on one canvas. All actors of a scene are in one world. 48 faults put into the code on purpose were all found by the tests.
+Longest delay on the MacBook's screen: birds 55 ms (2 over 50 ms), 13 people with signs 52 ms (4 over 50 ms), plane, cloth and confetti in one scene 32 ms (none). One run each.
+
+## [2026-12-31] finding | Free sets of animated actors
+Found by a reading agent. Pages of OpenGameArt and Kenney refused it, so what is said about them comes from search results. No file was opened.
+- No JavaScript library was found that brings many actors with a clear licence.
+- The LPC family is the only one with people, horses, birds, cats and dogs in one style: pixel art, people of 64 × 64 with 8 frames for a walk (https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator). The licence differs by file, and most need credits.
+- GameArt2D (https://www.gameart2d.com/freebies.html): 14 free packs, CC0, smooth pictures; game characters, no horse and no bird.
+- Quaternius (https://quaternius.com): 12 animals and 52 people, CC0, but in 3D, so they would have to be rendered from the side first.
+- vscode-pets: the MIT licence does not cover its pictures; the dogs are CC BY-ND.
