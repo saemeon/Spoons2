@@ -102,3 +102,7 @@ Their verdict: it looks right. They did not say which look they tried, nor anyth
 
 ## [2026-12-31] done | KeyPanel 0.3.0 can leave escape alone
 The Command Layer session asked for it, with the owner's yes. CommandLayer has escape as a hotkey while it is open, so Hammerspoon logged an error each time a panel tried to take it. With `escape: false` the panel does not try; the default stays. That CommandLayer draws with KeyPanel since its 0.109.0 is that session's report, not checked here.
+
+## [2026-12-31] done | Ready to be published
+RichChooser 0.5.0 and KeyPanel 0.3.0 are merged into main; 0.5.1 and 0.3.1 only add documentation: every size, colour, part and layer of a look. The repository on GitHub is public, with Pages and the topic `hammerspoon2-spoon`, and empty until the owner pushes.
+Checked against the rules of awesome-hs2 (read 2026-12-31): the layout fits. Its nearest neighbours of KeyPanel are `hs_menu-gt` and `GridCraft`; it lists no other building block for a chooser.

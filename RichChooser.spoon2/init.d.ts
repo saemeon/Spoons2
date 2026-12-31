@@ -26,9 +26,33 @@
 declare const _exports: {
     /**
      * The looks, by name: `raycast`, `vscode` and `spotlight`. Add your own; it can name another
-     * one in `extends`.
+     * one in `extends`, and then gives only what differs:
      *
-     * `row` in a look says what a row is made of. `slots` go from left to right, and exactly one
+     * ```js
+     * spoon.looks.mine = {
+     *     extends: "raycast",
+     *     width: 560,
+     *     colors: { dark: { accent: "#FF9F0A" } },
+     * }
+     * ```
+     *
+     * **Sizes**, in points:
+     * - the panel: `width`, `radius`, `shadow` (its blur), `margin` (the room around the panel; a
+     *   larger shadow needs more) and `inset` (the room beside the rows)
+     * - the header, which is there with a title or a logo: `headerHeight`, `logoSize`
+     * - the search field: `fieldHeight`, `fieldSize` (its text), `fieldPadding`
+     * - the list: `listHeight` (the most it gets), `listPadding`, `headingHeight` (0 for no
+     *   headings) and `sectionSize`
+     * - a row: `rowHeight`, `rowRadius`, `rowPadding`, `iconSize`, `labelSize`, `labelWeight`,
+     *   `descriptionSize`
+     * - `footerHeight`, and `keycap`: `{ size, height, gap }`
+     *
+     * **`colors`** is one set, or `{ light, dark }`: `background`, `border`, `field`, `text`, `dim`,
+     * `hint`, `accent`, `match`, `line`, `selection`, `hover`, `keycap`, `chip`, `scrollbar`.
+     *
+     * **`layers`** is what is drawn, from the bottom to the top: names of `layers`, or functions.
+     *
+     * **`row`** in a look says what a row is made of. `slots` go from left to right, and exactly one
      * has `lines`, which take the room that the others leave. `behind` is drawn below them.
      *
      * - a mark in a slot: `{ text, size, weight, color, matched }`, `{ image, size }` or `{ keys }`.
@@ -40,14 +64,15 @@ declare const _exports: {
      * - `when` in a mark: `"selected"`, `"hovered"`, `"starts"` (a section), `"divides"` (a
      *   section, but not the first), or a function of the row
      *
-     * Sizes and colours are values, or names of those in the look. `menu` in a look has what is
+     * Sizes and colours in a row are values, or names of those in the look. **`menu`** in a look has what is
      * different in the menu of actions.
      * @type {Record<string, any>}
      */
     looks: Record<string, any>;
     /**
      * The built-in layers, by name. A layer is a function that takes a context and returns the
-     * elements of an `hs.canvas`.
+     * elements of an `hs.canvas`. They are `panel`, `title`, `logo`, `fieldBox`, `chips`, `placeholder`,
+     * `hint`, `divider`, `empty`, `headings`, `rows`, `scrollbar` and `footer`.
      * @type {Record<string, Function>}
      */
     layers: Record<string, Function>;

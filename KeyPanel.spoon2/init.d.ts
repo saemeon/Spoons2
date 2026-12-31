@@ -29,13 +29,42 @@
  */
 declare const _exports: {
     /**
-     * The looks, by name. Add your own; it can name another one in `extends`.
+     * The looks, by name: `tiles` and `guide`. Add your own; it can name another one in `extends`,
+     * and then gives only what differs:
+     *
+     * ```js
+     * spoon.looks.mine = {
+     *     extends: "tiles",
+     *     columns: 3,
+     *     colors: { dark: { key: "#FF9F0A" } },
+     * }
+     * ```
+     *
+     * **Sizes**, in points:
+     * - `place`: `"middle"` or `"bottom"` of the screen, and `edge`, the distance to the lower edge
+     * - the panel: `padding`, `gap` (between tiles), `radius`, `shadow` (its blur) and `margin` (the
+     *   room around the panel; a larger shadow needs more)
+     * - the texts above the tiles: `titleSize`, `lineHeight`
+     * - a tile: `tileWidth`, `tileHeight`, `tileRadius`, `keySize`, `keyRadius`, `labelSize`,
+     *   `descriptionSize`
+     * - tiles side by side: at most `columns`, or `manyColumns` from `manyTiles` tiles on, and room
+     *   for at least `leastColumns`
+     *
+     * **`parts`** says where the `icon`, `key`, `label`, `description` and `mark` are in a tile:
+     * `{ left, top, w, h }`, with `right` in place of `left`, or both and no `w`. A part that is null
+     * is left out.
+     *
+     * **`colors`** is one set, or `{ light, dark }`: `background`, `border`, `text`, `dim`, `symbol`,
+     * `tile`, `tileBorder`, `selection`, `selectionBorder`, `key`.
+     *
+     * **`layers`** is what is drawn, from the bottom to the top: names of `layers`, or functions.
      * @type {Record<string, any>}
      */
     looks: Record<string, any>;
     /**
      * The built-in layers, by name. A layer is a function that takes a context and returns the
-     * elements of an `hs.canvas`.
+     * elements of an `hs.canvas`. They are `panel`, `title`, `lines`, `tiles`, `selection`, `icons`,
+     * `keys`, `labels`, `descriptions` and `marks`.
      * @type {Record<string, Function>}
      */
     layers: Record<string, Function>;

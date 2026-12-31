@@ -7,6 +7,7 @@ Small, reusable Spoons for Hammerspoon 2.
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
 - [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
+- [ ] [Publish the collection](#publish-the-collection) (owner)
 ## Review
 ## Ideas
 - A look for Alfred, and a detail pane.
@@ -16,6 +17,19 @@ Small, reusable Spoons for Hammerspoon 2.
 - KeyPanel, from hs_menu-gt: `rows` as a function that is asked at each opening; a second action for a held key; capital letters, `space` and signs as keys.
 
 ## Topics
+
+### Collection
+
+#### Publish the collection
+done when: the first push is out, both Spoons install from GitHub, and awesome-hs2 lists them or the owner drops that (owner)
+- [x] the public repository, its topic `hammerspoon2-spoon`, and GitHub Pages for the documentation
+- [ ] the first push (owner)
+- [ ] install both with `hs.spoons.use()` and `source: "saemeon/Spoons2"`
+- [ ] a picture of KeyPanel in the README, taken in the app
+- Q: Shall the entry be proposed to awesome-hs2 as a pull request?
+  - why: its own search finds the repository by the topic, twice a month
+  - options: wait to be found | a pull request with RichChooser and KeyPanel under `building-blocks`
+  - proposed: wait to be found
 
 ### RichChooser
 
@@ -59,6 +73,7 @@ done when: each is proposed or dropped (owner)
 - [ ] scroll events in `hs.canvas`, and the exact distance in the scroll events of `hs.eventtap`
 - [ ] the documentation of `scrollWheel()`: negative scrolls down, not positive
 - [ ] to Spoons2Template: `tools/build.js` did not rebuild the declarations of a changed file; the fix and its test are here
+- [ ] to Spoons2Template: the documentation page put lists and code in a setting's description on one line; the fix and its test are here
 - [ ] a colour for symbol images in `hs.canvas`
 - [ ] several styles in one text of `hs.canvas`
 
@@ -84,5 +99,5 @@ done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/key
 - [x] colours of `quickOpen.style` as a look
 - [x] its icons `fileType`, `font` with `glyph`, and `fallback`, which `host/icons.js` does not know; the Spoon takes an `HSImage` too, but tints only its own symbols
 - [x] `escape: false` in KeyPanel 0.3.0, since CommandLayer has that key as a hotkey while it is open
-- [ ] CommandLayer copies 0.3.0 and uses the option
+- [x] CommandLayer copies 0.3.0 and uses the option (its commit 04bb2c1)
 - [ ] the width of the border as a value of the look; CommandLayer replaces the layer `panel` for it
