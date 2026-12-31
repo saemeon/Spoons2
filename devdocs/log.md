@@ -361,3 +361,6 @@ Asked by the owner. 13 drawing tools and about 45 Hammerspoon projects were look
 Owner: "Build both steps." `line` is now `text`, which is as wide as it needs; `row` and `column` make one object of several; `framed` goes around an object with `padding`; `bar` shows a share. `bar` is only in the Spoon, since no Spoon here needs it.
 `row` and `column` are in the core although only RichChooser needs them: it has one of its own. It is on a branch of its own, so `line` stays in `drawing/elements.js` until it moves over. KeyPanel uses `text` already (0.4.1).
 16,000 random panels of RichChooser and KeyPanel are drawn as before. The new gallery was seen in Hammerspoon with the owner's yes, light and dark; it took 14 ms to show. The recipes were run only against a stand-in.
+
+## [2026-12-31] finding | `line` of CanvasElements was published for some hours
+0.1.0 was pushed with `line` (5c01286), before 0.2.0 renamed it to `text`. The rename stays: the documentation says that names may change, and 0.2.0 follows on the same day.
