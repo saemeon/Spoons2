@@ -169,6 +169,31 @@ describe("a chooser", () => {
         spoon.shutdown()
         assert.deepEqual([chooser.isVisible, world.taken], [false, [0, 0, 0]])
     })
+    it("lets the field show a letter first: the rows are there at once, the panel is drawn after it", () => {
+        const picked = []
+        const chooser = create({ rows: (text) => [`${text}1`, `${text}2`], onPick: (row) => picked.push(row.label) }).show()
+        const { draws } = world
+        world.hurried = true
+        world.native.type("a")
+        world.native.type("ab")
+        assert.deepEqual([world.draws, chooser.selected.label], [draws, "ab1"])
+        world.pass()
+        assert.equal(world.draws, draws + 1)
+        assert.ok(world.texts.includes("ab2"))
+        // Return right after a letter picks the row for that letter, and nothing is drawn after the closing.
+        world.native.type("abc")
+        world.native.press("return")
+        assert.deepEqual([picked, world.timers.size, world.taken], [["abc1"], 0, [0, 0, 0]])
+    })
+    it("draws its texts as pictures on a screen with two pixels for a point", () => {
+        world.remove()
+        world = install({ scale: 2 })
+        const chooser = create({ rows: many(3) }).show()
+        const [panel] = [...world.canvases]
+        assert.ok(world.pictures > 0 && !panel.elements.some((one) => one.type === "text"))
+        chooser.hide()
+        assert.deepEqual(world.taken, [0, 0, 0])
+    })
     it("runs the demo in every look", () => {
         for (const look of Object.keys(spoon.looks)) spoon.demo(look).setText("se").hide()
         assert.deepEqual(world.errors, [])
@@ -272,6 +297,38 @@ describe("the footer's keys", () => {
         assert.deepEqual(Object.keys(world.keys).sort(), ["pagedown", "pageup", "tab"])
         world.native.press("return")
         assert.deepEqual(picked, ["row 0"])
+    })
+    it("can be a function key, which runs its button once while it is held", () => {
+        const ran = []
+        const chooser = create({ rows: many(1), footer: { buttons: [{ ...more, keys: ["F6"] }] }, onButton: (id) => ran.push(id) }).show()
+        const key = world.keys.f6
+        key.pressed()
+        key.pressed()
+        assert.deepEqual(ran, ["more"])
+        key.released()
+        key.pressed()
+        assert.deepEqual(ran, ["more", "more"])
+        chooser.hide()
+        assert.deepEqual([world.taken, world.keys, world.errors], [[0, 0, 0], {}, []])
+    })
+    it("run a button beside the search field too, whose text ends before it", () => {
+        const ran = []
+        const look = { extends: "large", field: { slots: [{ image: "logo", size: 20, gap: 10 }, { input: true }, { buttons: "buttons" }] } }
+        const place = (options) => {
+            const chooser = create({ rows: many(1), ...options }).show()
+            const { x, w } = world.native.place
+            return { chooser, x, end: x + w }
+        }
+        const plain = place({ look: "large" })
+        plain.chooser.hide()
+        const own = place({ look, logo: { symbol: "star" }, fieldButtons: [{ id: "add", icon: { symbol: "plus" }, keys: ["⌘", "J"] }], onButton: (id) => ran.push(id) })
+        world.keys["cmd+j"].pressed()
+        const area = world.canvas.elements.findLast((one) => one.roundedRectRadii === 6)
+        world.click(area.frame.x + 2, area.frame.y + 2)
+        assert.deepEqual(ran, ["add", "add"])
+        assert.equal(own.x - plain.x, 30)
+        assert.equal(own.end, 160 + area.frame.x - 48)
+        own.chooser.hide()
     })
     it("that are taken already are named once, and the button can still be clicked", () => {
         globalThis.hs.hotkey.bind(["cmd"], "k", () => {})
@@ -409,15 +466,15 @@ describe("options for the behaviour", () => {
         const dismissed = []
         const options = { onDismiss: () => dismissed.push(1), onPick: () => dismissed.push("pick") }
         for (const rows of [[], () => new Promise(() => {})]) {
-            const chooser = create({ ...options, rows, stayOpenWhenEmpty: true }).show()
+            const chooser = create({ ...options, rows }).show()
             world.native.press("return")
             assert.deepEqual([chooser.isVisible, chooser.selected, dismissed], [true, null, []])
             chooser.hide()
         }
-        const chooser = create({ ...options, rows: [], stayOpenWhenEmpty: true }).show()
+        const chooser = create({ ...options, rows: [] }).show()
         world.native.press("escape")
         assert.deepEqual([chooser.isVisible, dismissed], [false, [1]])
-        create({ ...options, rows: [] }).show()
+        create({ ...options, rows: [], stayOpenWhenEmpty: false }).show()
         world.native.press("return")
         assert.deepEqual(dismissed, [1, 1])
     })
@@ -564,7 +621,8 @@ describe("any order of what a person does", () => {
                 await steps[name]()
                 const where = `seed ${seed}, step ${step}, ${name}`
                 const label = chooser.selected?.label ?? null
-                assert.equal(world.native.items[world.native.selectedRow]?.text ?? null, label, where)
+                // Without rows the field has one that cannot be picked.
+                assert.equal(world.native.items[world.native.selectedRow]?.text || null, label, where)
                 if (label !== null) assert.ok(world.texts.includes(label), where)
                 for (const { frame } of world.canvas.elements) if (frame) assert.ok([frame.x, frame.y, frame.w, frame.h].every(Number.isFinite) && frame.w >= 0, where)
                 // Scrolling may take the highlighted row out of sight, so it comes after the look.

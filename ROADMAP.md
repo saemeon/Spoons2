@@ -49,30 +49,21 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] a text longer than the field, and the caret behind a text given to `show()`
 - [x] a logo in the header, and keys that run the footer's buttons
 - [x] rows described as data (slots and marks), and a look `large` made only of data
-- [ ] one run of `npm run test:screen -- settings` that goes to its end
+- [x] one run of `npm run test:screen -- settings` that goes to its end
+- [x] look at the menu of a short panel (picture 18 of the part `looks`)
 - [x] a shared core for RichChooser and KeyPanel, see `devdocs/drawing.md`; key caps and badges are elements with settings
 - [x] ScreenEffects draws with the shared core; signs, flags, texts and emoji are drawn once as pictures, and 30 signs do not stall
-- Q: Do the footer and the line of the search field become slots?
-  - why: the owner wants to be able to rebuild looks they know, with round buttons, a logo beside the text and a floating footer; see "Step 2" in `devdocs/design-core.md`
-  - options: both | only the footer | wait
-  - proposed: both, the footer first
+- [x] the footer and the line of the search field as slots, round buttons with icons, and a footer that floats; see "Step 2" in `devdocs/design-core.md`
 - [x] a menu of actions for the highlighted row on ⌘K
-- Q: What does typing do while the menu is open?
-  - why: it closes the menu and goes on in the search field now; in Raycast it filters the actions
-  - options: keep it | filter the actions, which needs the field for a second text
-  - proposed: keep it, as long as the menus are short
-- Q: Does scrolling feel right on a trackpad?
-  - why: an event gives whole lines, and we take a line for 10 points; slow movements can give no line at all
-  - options: keep 10 | another number | ask Hammerspoon for the exact distance
-  - proposed: try numbers with `scrollSpeed`, then name one for the default
-- Q: What does Return do when there are no rows, or none yet?
-  - why: the native field closes then, and `onDismiss` is called
-  - options: keep it | stay open, as VS Code and Raycast do; `stayOpenWhenEmpty` does that now, but not by default
-  - proposed: stay open by default
-- Q: Is a dark rim around the typed text acceptable in light mode?
-  - why: macOS draws the shadow of a clear window around its letters, and Hammerspoon has no switch for it
-  - options: accept it for now | ask Hammerspoon for a switch | draw the text ourselves, which hides what an input method composes
-  - proposed: ask Hammerspoon for a switch
+- [x] typing while the menu is open closes it and goes on in the search field
+- [x] scrolling on a trackpad: 10 points a line felt right to the owner; smooth slow scrolling needs the exact distance from Hammerspoon
+- [x] Return without rows leaves it open, unless `stayOpenWhenEmpty` is false
+- [ ] the dark rim around the typed text in light mode: it goes when Hammerspoon has a switch for the shadow; the request is drafted in `devdocs/hammerspoon-requests.md`
+- [x] steps 1 and 2 of the review of the core: a mark is made once, and the header is made of slots; see "Review" in `devdocs/design-core.md`
+- [x] `text` and `row` of `drawing/` in place of `label` and `beside`
+- [ ] feel whether typing is fast enough now, on the owner's own fingers; the time from key to letter was not measured
+- [ ] say how close the look `alfred` is to Alfred: it is from memory
+- [ ] step 3 of the review: what `layers/index.js` has in common with KeyPanel, and which helpers of `drawing/` are public
 
 #### CommandLayer draws with RichChooser
 done when: a presenter in CommandLayer draws its lists with RichChooser, and the setting switches back
@@ -80,6 +71,7 @@ done when: a presenter in CommandLayer draws its lists with RichChooser, and the
 
 #### Requests to Hammerspoon
 done when: each is proposed or dropped (owner)
+- [ ] drafted in `devdocs/hammerspoon-requests.md`, not posted: a switch for the shadow of `hs.chooser`, and the exact distance of a scroll event
 - [ ] a chooser without its shadow, its line below the field and its magnifying glass, or better: a text field in `hs.canvas`
 - [ ] scroll events in `hs.canvas`, and the exact distance in the scroll events of `hs.eventtap`
 - [ ] the documentation of `scrollWheel()`: negative scrolls down, not positive

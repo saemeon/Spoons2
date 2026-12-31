@@ -1,12 +1,12 @@
-// What can be drawn in a slot: a text, an image, key caps or a badge. A mark tells how wide it is and draws
-// itself between two edges. It does not know where in the row it is. Pure.
+// What can be drawn in a slot: a text, an image, key caps, a badge or buttons. A mark is made
+// into a piece once: the piece knows its size and draws itself in a frame. It does not know where in the row it is. Pure.
 
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
-const { FAINT, icon, keycap, line } = require("../drawing/elements.js")
+const { FAINT, SPARE, icon, keycap, row: rowOf, text: textOf } = require("../drawing/elements.js")
 const { lineHeight } = require("../drawing/shapes.js")
-const { beside } = require("./composed.js")
+const { button } = require("./composed.js")
 const { typeface, runs } = require("./texts.js")
 
 /** A size of the look by its name, or a number as it is. */
@@ -25,77 +25,119 @@ const styleOf = (style, look) => ({
     ...style, color: colorOf(style.color, look), fill: style.fill && colorOf(style.fill, look), border: style.border && colorOf(style.border, look),
 })
 
-/** Some key caps as one object. */
-const keycaps = (keys, { look, width }) => beside(keys.map((key) => keycap(String(key), styleOf(look.keycap, look), width)), look.keycap.gap)
+const CLEAR = "#00000000"
 
-const badge = (value, { look, width }) => keycap(value, styleOf(look.badge, look), width)
-
-/** An object at the right end of a frame, in the middle of its height. */
-const atRight = (thing, frame) => flat(thing, { x: frame.x + frame.w - thing.w, y: frame.y + (frame.h - thing.h) / 2 })
-
-/** The kinds of marks. `width` is 0 when there is nothing to draw. */
-const kinds = {
-    text: {
-        width: (mark, { row }, context) => partsOf(mark, row, context).reduce((sum, { w }) => sum + w, 0),
-        draw: drawText,
-    },
-    image: {
-        width: (mark, _place, { look }) => sizeOf(mark.size, look),
-        draw(mark, { row }, frame, { look, image }) {
-            const given = valueOf(mark.image, row)
-            const drawn = given ? image(given) : null
-            if (!drawn) return []
-            const size = sizeOf(mark.size, look)
-            return flat(icon(drawn, { w: size, h: size }, row.enabled === false ? FAINT : 1), { x: frame.x, y: frame.y + (frame.h - size) / 2 })
-        },
-    },
-    keys: {
-        width: (mark, { row }, context) => keycaps(valueOf(mark.keys, row) ?? [], context).w,
-        draw: (mark, { row }, frame, context) => atRight(keycaps(valueOf(mark.keys, row), context), frame),
-    },
-    badge: {
-        width(mark, { row }, context) {
-            const value = asText(valueOf(mark.badge, row))
-            return value ? badge(value, context).w : 0
-        },
-        // It begins where the frame does, and is left out when it does not fit.
-        draw(mark, { row }, frame, context) {
-            const thing = badge(asText(valueOf(mark.badge, row)), context)
-            return thing.w > frame.w ? [] : atRight(thing, { ...frame, w: thing.w })
-        },
-    },
+/** A box of the look with a height. Its corners are never rounder than half of that. */
+function boxOf(style, height, look) {
+    const { fill, border, borderWidth, radius } = styleOf(style, look)
+    return { fill: fill ?? CLEAR, radius: Math.min(radius, height / 2), ...border ? { border, borderWidth } : {} }
 }
 
-/** The parts of a text with their fonts and widths. Matched letters are parts of their own. */
-function partsOf(mark, row, { look, width }) {
-    const value = asText(valueOf(mark.text, row))
-    const weight = mark.weight && (look[mark.weight] ?? mark.weight)
-    return runs(value, mark.matched ? row.positions : []).map(({ text: part, matched }) => {
-        const font = { ...matched ? { textWeight: "bold" } : weight ? { textWeight: weight } : {}, ...typeface(look, mark.design) }
-        return { part, matched, font, w: width(part, { textSize: sizeOf(mark.size, look), ...font }) }
+// The most that a button gets by itself, however high its line is.
+const HIGHEST = 32
+
+/** The buttons of a mark, each as an object with its id. */
+function buttonsOf(mark, { row, frame }, { look, state, width, image }) {
+    const { button: style } = look
+    const height = style.height || Math.min(HIGHEST, frame.h - 8)
+    return (valueOf(mark.buttons, row) ?? []).map(({ id, label, keys, icon: given }) => {
+        const drawn = given ? image(given) : null
+        const fill = state.hoveredButton === id ? style.hover : style.fill
+        const all = {
+            ...boxOf({ ...style, fill }, height, look), size: sizeOf(style.size, look), height, padding: style.padding, gap: style.gap,
+            color: colorOf(style.color, look), font: typeface(look), keycap: styleOf(look.keycap, look),
+        }
+        const picture = drawn ? icon(drawn, { w: style.iconSize, h: style.iconSize }) : null
+        return { id, thing: button(asText(label), (keys ?? []).map(String), all, width, picture) }
     })
 }
 
-/** A text is cut where the frame ends. */
-function drawText(mark, { row }, frame, context) {
-    const { look } = context
-    const size = sizeOf(mark.size, look)
-    const color = colorOf(mark.color ?? (row.enabled === false ? "dim" : "text"), look)
-    if (mark.align === "right") return flat(line(asText(valueOf(mark.text, row)), frame, { size, color, align: "right", font: typeface(look, mark.design) }), frame)
-    const elements = []
-    let { x } = frame
-    for (const { part, matched, font, w } of partsOf(mark, row, context)) {
-        const room = Math.min(w + 1, frame.x + frame.w - x)
-        // A cut text needs room for a letter and the ellipsis.
-        if (room > w || room > size * 2) elements.push(...flat(line(part, { w: room, h: frame.h }, { size, color: matched ? look.colors.match : color, font }), { x, y: frame.y }))
-        x += w
-    }
-    return elements
+/** @typedef {{ w: number, h: number, draw: (frame: { x: number, y: number, w: number, h: number }) => any[] }} Piece */
+
+/** A piece of one object, which begins where the frame does, in the middle of its height. */
+const pieceOf = (thing) => ({ w: thing.w, h: thing.h, draw: (frame) => flat(thing, { x: frame.x, y: frame.y + (frame.h - thing.h) / 2 }) })
+
+/** What makes the piece of each kind of mark. A piece without a width has nothing to draw. */
+const kinds = {
+    text: textPiece,
+    image(mark, { row }, { look, image }) {
+        const size = sizeOf(mark.size, look)
+        return {
+            w: size, h: lineHeight(size),
+            draw(frame) {
+                const given = valueOf(mark.image, row)
+                const drawn = given ? image(given) : null
+                return drawn ? pieceOf(icon(drawn, { w: size, h: size }, row.enabled === false ? FAINT : 1)).draw(frame) : []
+            },
+        }
+    },
+    keys: (mark, { row }, { look, width }) => pieceOf(rowOf((valueOf(mark.keys, row) ?? []).map((key) => keycap(String(key), styleOf(look.keycap, look), width)), { gap: look.keycap.gap })),
+    badge(mark, { row }, { look, width }) {
+        const value = asText(valueOf(mark.badge, row))
+        if (!value) return { w: 0, h: 0, draw: () => [] }
+        const piece = pieceOf(keycap(value, styleOf(look.badge, look), width))
+        // It is left out when it does not fit.
+        return { ...piece, draw: (frame) => piece.w > frame.w ? [] : piece.draw(frame) }
+    },
+    buttons(mark, place, context) {
+        const all = buttonsOf(mark, place, context)
+        const { space } = context.look.button
+        return {
+            w: rowOf(all.map(({ thing }) => thing), { gap: space }).w, h: 0,
+            // From the right, so that the last one ends where the frame does.
+            draw(frame) {
+                let right = frame.x + frame.w
+                return [...all].reverse().flatMap(({ id, thing }) => {
+                    right -= thing.w
+                    const [area, ...rest] = flat(thing, { x: right, y: frame.y + (frame.h - thing.h) / 2 })
+                    right -= space
+                    return [{ ...area, button: id }, ...rest]
+                })
+            },
+        }
+    },
 }
 
-const kindOf = (mark) => kinds[Object.keys(kinds).find((name) => name in mark) ?? ""]
+/** A text. Matched letters are parts of their own. It is cut where its frame ends. */
+function textPiece(mark, { row }, { look, width }) {
+    const size = sizeOf(mark.size, look)
+    const height = lineHeight(size)
+    const color = colorOf(mark.color ?? (row.enabled === false ? "dim" : "text"), look)
+    const weight = mark.weight && (look[mark.weight] ?? mark.weight)
+    const parts = runs(asText(valueOf(mark.text, row)), mark.matched ? row.positions : []).map(({ text, matched }) => {
+        const style = {
+            size, height, align: mark.align, color: matched ? look.colors.match : color,
+            font: { ...matched ? { textWeight: "bold" } : weight ? { textWeight: weight } : {}, ...typeface(look, mark.design) },
+        }
+        const thing = textOf(text, style, width)
+        return { thing, w: thing.w - SPARE, cut: (w) => textOf(text, { ...style, w }) }
+    })
+    return {
+        w: parts.reduce((sum, { w }) => sum + w, 0), h: height,
+        draw(frame) {
+            const y = frame.y + (frame.h - height) / 2
+            const before = mark.align === "right" ? SPARE : 0
+            let { x } = frame
+            return parts.flatMap(({ thing, w, cut }) => {
+                const at = x
+                const room = frame.x + frame.w - x
+                x += w
+                // Sums of widths are not exact.
+                if (w <= room + 0.01) return flat(thing, { x: at - before, y })
+                // A cut text needs room for a letter and the ellipsis.
+                return room > size * 2 ? flat(cut(room), { x: at, y }) : []
+            })
+        },
+    }
+}
 
-/** The height of a line that holds a mark. */
-const heightOf = (mark, look) => mark.keys ? look.keycap.height : mark.badge ? look.badge.height : lineHeight(sizeOf(mark.size, look))
+/**
+ * What a mark makes of a row, or of the values for another part.
+ * @param {any} mark
+ * @param {any} place `row` is what the marks take their values from, `frame` where they go
+ * @param {any} context
+ * @returns {Piece}
+ */
+const make = (mark, place, context) => kinds[Object.keys(kinds).find((name) => name in mark) ?? ""](mark, place, context)
 
-module.exports = { kindOf, sizeOf, colorOf, heightOf, styleOf, kinds }
+module.exports = { make, valueOf, sizeOf, colorOf, boxOf }

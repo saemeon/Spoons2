@@ -12,7 +12,11 @@
 - `leftClick(x, y)` takes two numbers, not a point.
 - `screencapture` starts late: leave about 0.5 seconds before the next change.
 - A clear chooser still draws a faint line below its field, wider than our panel by the magnifying glass, and the shadow of its letters.
-- `hs.hotkey.bind` on `pagedown` or `up` without modifiers was registered but never called; `hs.eventtap.bindHotkey` works and needs Accessibility.
+- `hs.hotkey.bind` on `pagedown` or `up` without modifiers was registered but never called; `hs.eventtap.bindHotkey` works and needs Accessibility. A posted F6 is the same; a pressed one was not tried. `bindHotkey` calls again for each repeat of a held key.
+- `hs.canvas` draws a text blurred that begins between two pixels. macOS avoids that for a text it centres itself; whoever works out the middle has to round it.
+- `currentModifiers()` reads the keyboard at that moment, not the key that was pressed. A posted `keyStroke(["alt"], "return")` counts for about 5 ms, so in `test:screen` the check "return reports the modifiers" can fail by chance (once in the runs of 2026-12-31).
+- `imageFromCanvas` of a canvas that was never shown has two pixels for a point. RichChooser draws its texts as such pictures, on screens with that scale only.
+- `setFrame` is a method of a canvas; setting `frame` does nothing and says nothing.
 - `hs.canvas` reports no wheel. The wheel is watched with an event tap while the chooser is open.
 - `hs.canvas` draws a text at the top of its frame, so the frame is as high as the line (1.2 times the size).
 - The canvas has the largest size the panel can get; only what is drawn on it changes. So nothing is resized while typing.

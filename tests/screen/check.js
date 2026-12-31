@@ -186,6 +186,29 @@ parts.speed = [
         time("move by a row, 30", () => chooser.select(1))
         chooser.hide()
     }],
+    // What opening costs: the chooser of Hammerspoon alone, then ours with little and with much in it.
+    [0.3, () => {
+        const { variants, stateOf } = require(`${__dirname}/variants.js`)
+        const native = hs.chooser.create()
+        native.setChoices(stateOf({}).rows.map(({ label }) => ({ text: label })))
+        const ways = { "hs.chooser itself": { show: () => native.show(), hide: () => native.hide() } }
+        for (const name of ["small", "look large, all used", "look standard, all used"]) {
+            const one = variants.find((variant) => variant.name === name)
+            const { rows, title, logo, placeholder, footer } = stateOf(one)
+            const own = spoon.create({ look: one.look, appearance: "dark", screen: () => screen, rows, title, placeholder, ...logo ? { logo } : {}, ...footer ? { footer } : {} })
+            ways[name] = { show: () => own.show(), hide: () => own.hide() }
+        }
+        for (const [name, { show, hide }] of Object.entries(ways)) {
+            const spent = []
+            for (let n = 0; n < 9; n++) {
+                const before = now()
+                show()
+                spent.push(now() - before)
+                hide()
+            }
+            times[`open, median of 9: ${name}`] = Math.round(spent.sort((a, b) => a - b)[4] * 10) / 10
+        }
+    }],
 ]
 
 parts.looks = [
@@ -202,6 +225,12 @@ parts.looks = [
     [0.4, () => { picture("9-standard-light") }],
     [0.5, () => { chooser.setText("files s") }],
     [0.3, () => picture("10-standard-light-text")],
+    ...["dark", "light"].flatMap((appearance) => /** @type {[number, () => void][]} */ ([
+        [0.5, () => { chooser.hide(); chooser = spoon.demo("alfred", { screen: () => screen, appearance }).setText("s") }],
+        [0.4, () => picture(`25-alfred-${appearance}`)],
+    ])),
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("plain", { screen: () => screen, appearance: "dark" }) }],
+    [0.4, () => picture("26-plain-dark")],
     [0.5, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "dark" }).setText("s") }],
     [0.4, () => picture("12-large-dark")],
     [0.5, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "light" }) }],
@@ -217,10 +246,12 @@ parts.looks = [
     [0.5, () => { chooser.setText("notes") }],
     [0.3, () => key("k", ["cmd"])],
     [0.4, () => picture("18-short-panel-menu")],
+    // The next part may start at once.
+    [0.5, () => {}],
 ]
 
 parts.settings = [
-    [0, () => open({ wrap: true, stayOpenWhenEmpty: true, footer: { buttons: [{ id: "f", label: "F", keys: ["F6"] }] } })],
+    [0, () => open({ wrap: true, footer: { buttons: [{ id: "f", label: "F", keys: ["F6"] }] } })],
     [0.3, () => key("up")],
     [0.3, () => { expect("up wraps to the last row", selected(), "row 29"); key("down") }],
     [0.3, () => { expect("down wraps to the first row", selected(), "alpha"); key("q") }],
@@ -257,11 +288,63 @@ parts.objects = [
     [0.4, () => { chooser.hide() }],
 ]
 
+// A look with a logo and round buttons beside the text, and a footer that floats over the list.
+parts.slots = [
+    [0, () => open({
+        look: {
+            extends: "large", radius: 18, footerHeight: 44, keycap: { radius: 9, fill: null, border: "dim" },
+            layers: ["panel", "fieldSlots", "chips", "placeholder", "hint", "divider", "empty", "headings", "rows", "scrollbar", "footer"],
+            button: { height: 28, radius: 99, fill: "keycap" },
+            field: { slots: [{ image: "logo", size: 24, gap: 12 }, { input: true }, { buttons: "buttons", gap: 6 }] },
+            footer: { floating: true, radius: 99, slots: [{ lines: [[{ text: "text", size: "descriptionSize", color: "dim" }]] }, { buttons: "buttons" }] },
+        },
+        logo: { app: "com.apple.finder" }, placeholder: "Search",
+        fieldButtons: [{ id: "add", icon: { symbol: "plus" } }, { id: "settings", icon: { symbol: "gearshape" } }],
+        footer: { text: "30 rows", buttons: [{ id: "open", label: "Open", keys: ["↩"] }, { id: "more", icon: { symbol: "ellipsis" } }] },
+    })],
+    [0.5, () => picture("22-slots")],
+    // The last button ends at the inset of 8, and is 28 wide; the one before it is 6 further left.
+    [0.5, () => click(middle + LOOK.width / 2 - 8 - 14, F.y + LOOK.top + 30)],
+    [0.3, () => { expect("a click on a button beside the field runs it", [chooser.isVisible, events], [true, [["button", "settings"]]]); events = []; click(middle + LOOK.width / 2 - 8 - 28 - 6 - 14, F.y + LOOK.top + 30) }],
+    [0.3, () => { expect("and on the one nearest to the text", events, [["button", "add"]]); events = []; key("g") }],
+    [0.3, () => { expect("the field has the keyboard after that", chooser.text, "g"); picture("23-slots-typed") }],
+    [0.5, () => { key("delete") }],
+    [0.3, () => chooser.select(29)],
+    [0.3, () => { expect("goes to the last row", selected(), "row 29"); picture("24-slots-last-row") }],
+    [0.5, () => click(middle, F.y + LOOK.top + 61 + 420 - 8 - 22)],
+    [0.3, () => expect("a click on the floating footer picks no row under it", [chooser.isVisible, events], [true, []])],
+]
+
+// For the owner's own fingers: the same list at three speeds. It counts what the trackpad sends.
+const wheel = { events: 0, without: 0, lines: {} }
+/** @type {any} */
+let counter = null
+const SPEEDS = [10, 20, 30]
+parts.scroll = [
+    [0, () => {
+        counter = hs.eventtap.addWatcher([hs.eventtap.eventTypes.scrollWheel], ({ scrollingDeltaY: lines }) => {
+            wheel.events++
+            if (!lines) wheel.without++
+            wheel.lines[Math.abs(lines)] = (wheel.lines[Math.abs(lines)] ?? 0) + 1
+            return true
+        }, true)
+        counter?.start()
+    }],
+    ...SPEEDS.map((scrollSpeed, index) => /** @type {[number, () => void]} */ ([index ? 8 : 0, () => {
+        chooser?.hide()
+        const rows = Array.from({ length: 100 }, (_, place) => `row ${place + 1}`)
+        chooser = spoon.create({ appearance: "dark", screen: () => screen, rows, scrollSpeed, title: `Please scroll here, slowly and fast: ${index + 1} of 3, scrollSpeed ${scrollSpeed}` }).show()
+    }])),
+    [8, () => { if (counter) hs.eventtap.removeWatcher(counter); Object.assign(times, { "scroll events": wheel.events, "of these without a line": wheel.without, "events by lines": JSON.stringify(wheel.lines) }) }],
+]
+// It needs a person, so it is only run by its name.
+const BY_NAME = ["scroll"]
+
 /** @type {string[]} */
 const chosen = require(`${__dirname}/parts.json`)
 const plan = [
     /** @type {[number, () => void]} */ ([NOTICE, () => {}]),
-    ...(chosen.length ? chosen : Object.keys(parts)).flatMap((name) => parts[name]),
+    ...(chosen.length ? chosen : Object.keys(parts).filter((name) => !BY_NAME.includes(name))).flatMap((name) => parts[name]),
     /** @type {[number, () => void]} */ ([0.5, () => { chooser?.hide(); expect("the app in front stayed there", front(), frontBefore) }]),
 ]
 

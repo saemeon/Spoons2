@@ -31,7 +31,7 @@ export type Events = {
 declare function createField(events: Events, stay?: boolean): {
     /**
      * Puts the field over a frame drawn by us, with its text where ours would be.
-     * @param {{ x: number, y: number, w: number, h: number }} frame On the screen
+     * @param {{ x: number, y: number, w: number, h: number }} frame Of the text, on the screen
      * @param {any} look
      */
     place(frame: {

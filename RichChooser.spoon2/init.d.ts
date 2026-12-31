@@ -26,7 +26,8 @@
 declare const _exports: {
     /**
      * The looks, by name: `standard`, `compact` with small rows and a frame around the search
-     * field, and `large` with rows of two lines. Add your own; it can name another one in
+     * field, `large` with rows of two lines, `alfred` in the manner of that launcher, and `plain`, which has
+     * only labels and a highlight. Add your own; it can name another one in
      * `extends`, and then gives only what differs:
      *
      * ```js
@@ -41,7 +42,7 @@ declare const _exports: {
      * - the panel: `width`, `radius`, `borderWidth` and `inset` (the room beside the rows)
      * - its shadow: `shadow` (how far it is blurred), `shadowDrop` (how far down it falls; 0 makes a
      *   glow) and `margin` (the room around the panel; a large shadow needs more)
-     * - the header, which is there with a title or a logo: `headerHeight`, `logoSize`
+     * - the header: `headerHeight`, `logoSize`, `titleSize`
      * - the search field: `fieldHeight`, `fieldSize` (its text), `fieldPadding`, `fieldRadius`
      * - the list: `listHeight` (the most it gets), `listPadding`, `headingHeight` (0 for no
      *   headings) and `sectionSize`
@@ -51,6 +52,9 @@ declare const _exports: {
      * - a key cap and a badge: `keycap` and `badge`, each `{ size, height, padding, radius, color, fill, border, borderWidth }`,
      *   and `gap` between key caps. `border` and `fill` can be `null`: `keycap: { fill: null, border: "dim" }`
      *   has only an outline
+     * - a button: `button`, with `{ size, height, padding, gap, space, radius, iconSize, color, fill, hover, border, borderWidth }`.
+     *   `space` is the room between two buttons, and a `height` of 0 is what the line has room for. With only an
+     *   icon and `radius: 99` it is round
      *
      * **`top`** is the part of the screen above the panel, such as 0.2.
      *
@@ -70,11 +74,47 @@ declare const _exports: {
      * - a mark in a slot: `{ text, size, weight, design, color, matched }`, `{ image, size }`, `{ keys }` or
      *   `{ badge }`. `text`, `image`, `keys` and `badge` name a field of the row, or are a function of the row
      * - `{ first: [mark, ...] }`: the first mark that has something to draw
-     * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out
+     * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out.
+     *   With `align: "center"` they are in the middle of the whole width
      * - behind the row: `{ fill, radius }`, or `{ line }` for a line above it
      * - `gap` in a mark or slot: the room next to it
      * - `when` in a mark: `"selected"`, `"hovered"`, `"starts"` (a section), `"divides"` (a
      *   section, but not the first), or a function of the row
+     *
+     * **`header`** in a look has `slots` like those of a row. The marks take their values from `title` and `logo`, and the
+     * header is there when one of them has something to draw. For a look with the logo elsewhere, leave it out here.
+     *
+     * **`footer`** in a look has `slots` like those of a row, and more: `{ buttons }` for buttons. The marks take their
+     * values from what the option `footer` gives, and from `title` and `logo`. With `floating: true` the footer is a
+     * box over the end of the list, with `width` (0 for that of the panel), `radius`, `fill`, `border` and `borderWidth`.
+     *
+     * **`field`** in a look has `slots` too, for what is beside the text of the search field. Exactly one is
+     * `{ input: true }`, where the text goes. The others can use `title`, `logo` and `buttons`, which are the
+     * `fieldButtons` of `create()`. Buttons can only be at the right. The logo beside the text, and only the title in the header:
+     *
+     * ```js
+     * header: { slots: [{ lines: [[{ text: "title", size: "titleSize" }]], align: "center" }] },
+     * field: { slots: [{ image: "logo", size: 20, gap: 10 }, { input: true }, { buttons: "buttons" }] }
+     * ```
+     *
+     * **What it costs.** The panel is drawn anew at each key, each step of the highlight or the wheel, and when the
+     * mouse gets to another row. On a Retina screen each text is made into a picture once and remembered, so what
+     * counts is how many texts are new. Processor time of one draw, measured on an Apple M5 Pro that was busy with
+     * other things, so take it as a comparison:
+     *
+     * - `plain`, or a look of your own with only labels: 2 to 3 ms
+     * - everything in use: `standard`, `large` and `compact` 4 to 5 ms
+     * - ten rows whose labels were never shown before, as when a letter brings other rows: 12 ms
+     * - free, within what one can measure: icons, a shadow, a gradient, a divider, a scroll bar, a title, a
+     *   description, and a layer that has nothing to draw
+     * - matched letters in each row: 1 ms; each part of a label is a text of its own
+     *
+     * On a screen without Retina the texts are drawn anew each time, about 0.4 ms for each: 12 ms for `plain`, and
+     * 22 to 44 ms with everything in use. There it pays to begin with `plain` and to add only what you need:
+     * `{ extends: "plain", row: { slots: [...] } }`.
+     *
+     * Opening takes 6 to 11 ms, of which Hammerspoon's own chooser needs 2. A closed chooser costs nothing but the
+     * memory for up to 500 pictures of texts, about 15 MB. `npm run price` in the repository measures the draws.
      *
      * Sizes and colours in a row are values, or names of those in the look. **`menu`** in a look has what is
      * different in the menu of actions.
@@ -83,7 +123,7 @@ declare const _exports: {
     looks: Record<string, any>;
     /**
      * The built-in layers, by name. A layer is a function that takes a context and returns the
-     * elements of an `hs.canvas`. They are `panel`, `title`, `logo`, `fieldBox`, `chips`, `placeholder`,
+     * elements of an `hs.canvas`. They are `panel`, `header`, `fieldBox`, `fieldSlots`, `chips`, `placeholder`,
      * `hint`, `divider`, `empty`, `headings`, `rows`, `scrollbar` and `footer`.
      * @type {Record<string, Function>}
      */
@@ -114,8 +154,10 @@ import chooserModule = require("./lib/chooser.js");
  * - `title`, `placeholder`, and `empty`, the message when there are no rows
  * - `hint(text, row)`: a completion of the text
  * - `chips(text)`: `{ from, to, color }` for each part of the text to tint
- * - `footer(row)`: `{ text, buttons: [{ id, label, keys }] }`. Keys with ⌘, ⌥ or ⌃, and function
+ * - `footer(row)`: `{ text, buttons: [{ id, label, icon, keys }] }`. Keys with ⌘, ⌥ or ⌃, and function
  *   keys, run their button while the chooser is open. Others, such as `["↩"]`, are only drawn
+ * - `fieldButtons`: a list of such buttons beside the search field, for a look that has a place for them in
+ *   `field`. They stay the same while the chooser is open
  * - `actions(row)`: `{ id, label, icon, keys, section, enabled }` for each action on the highlighted
  *   row. ⌘K, or a button that is added to the footer, opens them as a small menu. Escape, typing or
  *   a click elsewhere closes it. The `keys` of an action run it without the menu too
@@ -125,7 +167,8 @@ import chooserModule = require("./lib/chooser.js");
  * **How it behaves:**
  * - `wrap`: with true, the arrow keys go on from the last row to the first, and back. An input
  *   method loses these keys on the first and last row. Needs the Accessibility permission
- * - `stayOpenWhenEmpty`: with true, Return does not close the chooser when there are no rows
+ * - `stayOpenWhenEmpty`: with false, Return closes the chooser when there are no rows, or none yet.
+ *   By default it stays open
  * - `scrollSpeed`: the points to scroll for a line of the mouse wheel, 10 by default
  *
  * **What it calls:** `onPick(row, modifiers)`, `onDismiss()`, `onButton(id, row)`,

@@ -303,6 +303,56 @@ Checked: 380 tests of ScreenEffects pass with Yuka in place of our engine too, a
 ## [2026-12-31] decision | CanvasElements leaves out `chain`, `merge` and `createGuard`
 They help our own Spoons with looks and mistakes and do not draw. A name that others use is hard to take away, so they went before the first push. They stay in `drawing/index.js` for the Spoons here.
 
+## [2026-12-31] done | RichChooser 0.10.1: function keys run their button
+The screen test found it: F6 of a footer button did nothing. `hs.hotkey` took the key but did not get the posted one, as with the arrow and page keys. Function keys go through `hs.eventtap.bindHotkey` now, and through `hs.hotkey` only without the Accessibility permission. A held key runs its button once.
+Only posted keys were tried, not F6 on the keyboard. The event tap does not say when somebody else has the key, so for function keys the console no longer names that.
+
+## [2026-12-31] done | RichChooser on the screen since it draws through the shared core
+`npm run test:screen -- objects speed looks settings`: 8 of 8, to the end, with 0.10.1. The run before it stopped at F6. The parts `typing`, `list`, `buttons`, `menu` and `opening` were last run with 0.9.0.
+- Wrapping with the arrow keys, `stayOpenWhenEmpty`, F6, an edge, a gradient, badges and outlined key caps work.
+- Opening with 30 rows, median of 9: 18 ms, at a load of 7 to 8, against 28.6 ms at a load of 13. So the shared core did not make it slower. With 5000 rows: 76.5 ms.
+- All 16 pictures were looked at. 15 are right, among them `compact` in dark, `standard` in light and the menus of the three looks. The menu of a short panel was not seen: its picture was taken when the next part had begun. The test waits there now, but was not run again.
+- The pictures in the README look the same as the looks now.
+- Known and still so: symbols are white on a light panel while macOS is dark, and the typed text has a dark rim in light mode.
+
+## [2026-12-31] decision | Return without rows leaves the chooser open
+The owner agreed to the proposal in the roadmap, and to work on all open points of RichChooser. `stayOpenWhenEmpty: false` closes it as before. Version 0.11.0.
+
+## [2026-12-31] done | RichChooser 0.12.0: the footer and the line of the search field are slots
+Step 2 of `design-core.md`. Rows, footer and field share `layers/slots.js`. New in a look: `footer`, `field` and `button`; new option: `fieldButtons`; a button can have an icon.
+- Buttons can only be at the right of the text: the native field begins about 45 points before its text and would lie over them. At the right it ends where the first button begins. Its place is worked out once, at opening, so these buttons do not change with the row.
+- 8000 random panels in the three looks are drawn as by 0.10.1, but for one thing: a footer text that is too long and has no buttons beside it is cut 6 points earlier. The frame around the footer's text is as wide as the text now.
+- Unit tests: 158 of RichChooser, 7 of them new. Six mistakes put in on purpose were each found by a test or by the comparison, two of them only after those were made stricter.
+
+## [2026-12-31] decision | Typing while the menu is open stays as it is
+It closes the menu and goes on in the search field. Proposed in the roadmap; the owner told us to do all open points. Filtering the actions would need the native field for a second text.
+
+## [2026-12-31] finding | Review of the core
+It works; five smells in our code, none of them a bug, and seven hacks that `hs.chooser` needs. The list and the proposed steps are in `design-core.md`, "Review". Nothing of it is built.
+
+## [2026-12-31] decision | `scrollSpeed` stays 10
+The owner scrolled a list on the trackpad at 10, 20 and 30 points a line and found 10 right. Of 1944 events, 1134 (58 %) had no line at all, so slow scrolling is jerky at any speed. The exact distance has to come from Hammerspoon; the request is drafted in `hammerspoon-requests.md`.
+
+## [2026-12-31] done | RichChooser 0.12.2, seen on the screen
+- `npm run test:screen` with 0.12.0: 45 checks passed, among them all of `typing`, `list`, `buttons`, `menu`, `opening`, `looks`, `settings` and `objects`. It stopped in `slots`, whose click was meant for a narrower button. Opening, median of 9: 19.6 ms at a load of about 8; 5000 rows: 79.4 ms.
+- Its picture showed two gaps between the icon and the keys of a button without a label. Fixed in 0.12.1, and `slots` passed then, 6 of 6.
+- The last picture showed the scroll bar beside a floating footer, over the round corner of the panel. It ends above the footer in 0.12.2. This is proven by a test, not seen on the screen again.
+- The menu of a short panel (picture 18) is right: it goes over the end of the panel and is not cut off.
+
+## [2026-12-31] done | RichChooser 0.13.0: a mark is made once, and the header is slots
+Steps 1 and 2 of the review of the core, asked for by the owner.
+- 23 key caps and 2 buttons are made for each draw of the standard look, before 46 and 4. That was not about speed: 0.11 to 0.13 ms in Node, before 0.14 ms.
+- New in a look: `header` with `slots`, `titleSize`, and `align: "center"` for the lines of a slot. A long title is cut before it reaches the logo.
+- Changed for looks of one's own: the layers `title` and `logo` are one layer now, `header`. `titleSize` sets the title, not `labelSize` less 1. A look with the logo elsewhere has to leave it out of `header`; `hasLogo` guessed that before.
+- Found on the way and fixed: a text in a slot at the left of the label was not drawn when it was narrower than two letters. No built-in look has one.
+Checked: 8000 random panels, in the three looks and in one with slots everywhere, are drawn as by 0.12.2, and as many with wide letters that are often cut. Four faults put in on purpose were found, one of them only with the wide letters. 797 tests pass. Not seen on the screen.
+
+## [2026-12-31] done | RichChooser 0.13.1: seen on the screen, and a sharp title
+- `npm run test:screen` with 0.13.0 stopped at "return reports the modifiers"; `typing` and `list` had passed. Run again with the other parts, `buttons` last: 38 of 38, to the end. The cause of the stop is most likely the test's timing, see `memory.md`. Opening, median of 9: 21 ms, before 19.6 ms; 5000 rows: 77.8 ms.
+- 21 pictures were compared with those of 0.12, pixel by pixel. The title in the header was blurred, since its middle was worked out between two pixels. It begins on a whole point in 0.13.1, up to half a point beside the exact middle.
+- The scroll bar ends above the floating footer, as built in 0.12.2. Nothing else differs but the caret, and picture 20, which was taken too late before.
+The part `looks` was run again with 0.13.1: the title is as sharp as in 0.12, in light and dark.
+
 ## [2026-12-31] done | WiiM 0.2.0: what a speaker cannot do is not sent to it
 - `setInput()`, `setEqualiser()` and `playPreset()` look at the speaker's own lists first, `restart()` at its model, and a command that was an `unknown command` is not sent again. `supports(command, value)` tells the caller. A speaker that does not tell gets the command. This costs one more question for these four commands (the model is asked for once), none for the volume.
 - Fixed: `setRepeat("off")` set Repeat All. WiiM's document sets with 0 (off) and -1 (all), but the speaker answers with the number it was given, and reads 0 as "all" and 4 as "off". The number that is read now also sets.
@@ -402,3 +452,34 @@ Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and 
 - Read in the source of both: they fetch the details of a title themselves, so its number, name, quality and folder are enough, and they answer 400 with a list of errors when they turn one down. That its text is in `errorMessage` was not seen in the source; without it the message has the error number only.
 - An added title can take long, so it has 30 seconds. After silence the message says to look before adding again.
 Tried in a copy of Command Layer 0.119.0, with its form and without. Not tried: Hammerspoon and a real server.
+
+## [2026-12-31] done | RichChooser 0.13.2 draws with `text` and `row` of the shared core
+`label`, `beside` and our `SPARE` are gone, and `line` has no user left, so it can leave `drawing/elements.js`. The branch of the core (`claude/richchooser-0e8faa`) is merged into this one for that. 8000 random panels are drawn as by 0.13.1.
+
+## [2026-12-31] finding | Texts are what a panel costs
+`npm run price` (new; 45 s on the screen, no keyboard) draws a small panel and one thing more at a time, and takes Hammerspoon's processor time. One run of two rounds, on a Mac with a load of 26 to 33, so compare the numbers rather than trust each.
+- A rule fits all 23 panels within 3 ms: 6.8 ms, and 0.39 for each text and 0.12 for each other element. Our own JavaScript is 0.2 to 0.5 ms of it, handing over 0.4 to 1.2.
+- The reason, read in the source of 2.0.1: `CanvasElementDrawing.drawText` makes a new `NSImage` of each text at every redraw, and each change redraws all elements. Icons cost next to nothing, since we keep their images.
+- Three matched letters in each row cost most: 17 ms, five times the texts.
+- Opening, median of 9: `hs.chooser` alone 2.2 ms, a small look 14.6, `large` 17.1, `standard` 18.
+Processor time on all threads, without the window server. How long the main thread is held up was not measured.
+
+## [2026-12-31] done | RichChooser 0.14.0: the looks `alfred` and `plain`, and prices in the documentation
+- `plain` is the least there is; more goes on top of it. `alfred` is from memory of that launcher, not from its files: Alfred is not installed here and a search found no numbers. Nothing in it is code but the choice of a colour for the highlighted row.
+- The demo has no logo any more: the stars were made up by us and belong to no look.
+- The placeholder begins 2 points later, since the caret stood on its first letter.
+- The caret itself is that of macOS: its colour, its height and its blinking come from Hammerspoon's text field and cannot be set.
+Not seen on the screen.
+
+## [2026-12-31] done | RichChooser 0.15.0: texts are remembered as pictures, and a typed letter comes before the panel
+The owner found typing slow. The search field is Hammerspoon's own, so a visible one would not be faster: it shares its thread with our drawing.
+- `lib/host/surface.js` makes each text into a picture once, on a canvas that is never shown, and draws the picture. Only on a screen with two pixels for a point, since `imageFromCanvas` makes such pictures; elsewhere texts stay texts. 500 are kept.
+- While a letter is dealt with, the panel is drawn 8 ms later. Rows, highlight and keys are right at once, so Return after a fast letter picks the right row; what comes within the 8 ms takes the place of the waiting panel.
+- `npm run price`, ms of processor time per draw, before (load 26 to 33) and now (load 7 to 20): small 11.7 and 2.8, `standard` 28.8 and 4.6, `compact` 44.3 and 4.8, `large` 21.9 and 4.4, three matched letters in each row 29 and 4.0. With all labels new at each draw 12.
+- Opening, median of 9: small 14.6 and 5.9, `large` 17.1 and 8.1, `standard` 18 and 10.9; `hs.chooser` itself 2.2 and 1.5. The load differed, so a part of this is the Mac.
+- Texts against pictures of the same panel: no pixel differs by more than 30 of 255, and they are sharp on the screen.
+Not measured: the time from a key to its letter on the screen.
+Screen test: the parts typing, list, buttons, menu, opening, speed and looks passed ("return reports the modifiers" in the second run). The part looks lost the picture of `large` to a chooser that was closed; settings, objects and slots passed in a run of their own (11 of 11).
+
+## [2026-12-31] finding | Two sessions on one screen
+A screen run of RichChooser and one of ScreenEffects ran at the same time: a fish is in a picture, and the chooser was closed. Another run got letters that the owner typed elsewhere. `pgrep` before the start does not help against a run that starts later.

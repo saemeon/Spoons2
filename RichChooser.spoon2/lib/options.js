@@ -17,6 +17,7 @@ const TYPES = {
     hint: ["function"],
     chips: ["function"],
     footer: ["function", "object"],
+    fieldButtons: ["array"],
     actions: ["function"],
     actionsButton: ["object"],
     screen: ["function"],
