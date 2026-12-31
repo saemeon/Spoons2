@@ -4,16 +4,14 @@
 
 const { box, fill, text } = require("./shapes.js")
 
-const BLACK = { red: 0, green: 0, blue: 0, alpha: 0.4 }
-
 function panel({ geometry, look }) {
     return [{
         ...fill(geometry.panel, look.colors.background, look.radius),
         action: "strokeAndFill",
         strokeColor: look.colors.border,
-        strokeWidth: 1,
+        strokeWidth: look.borderWidth,
         withShadow: true,
-        shadow: { blurRadius: look.shadow, color: BLACK, offset: { x: 0, y: look.shadow / 3 } },
+        shadow: { blurRadius: look.shadow, color: look.colors.shadow, offset: { x: 0, y: look.shadow / 3 } },
     }]
 }
 

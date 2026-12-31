@@ -16,16 +16,11 @@ declare function panel({ geometry, look }: {
     roundedRectRadii: number;
     action: string;
     strokeColor: any;
-    strokeWidth: number;
+    strokeWidth: any;
     withShadow: boolean;
     shadow: {
         blurRadius: any;
-        color: {
-            red: number;
-            green: number;
-            blue: number;
-            alpha: number;
-        };
+        color: any;
         offset: {
             x: number;
             y: number;

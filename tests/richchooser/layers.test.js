@@ -36,6 +36,15 @@ describe("compose", () => {
     })
 })
 
+describe("the panel", () => {
+    it("has the border and the shadow of the look, and a black shadow without them", () => {
+        const one = (look) => draw({}, { ...resolve({ layers: ["panel"], ...look }, "dark") }).elements[0]
+        const own = one({ borderWidth: 1.5, shadow: 30, colors: { border: "#FF9500", shadow: "#FF950080" } })
+        assert.deepEqual([own.strokeColor, own.strokeWidth, own.shadow], ["#FF9500", 1.5, { blurRadius: 30, color: "#FF950080", offset: { x: 0, y: 10 } }])
+        assert.deepEqual([one({}).strokeWidth, one({}).shadow.color], [1, "#00000066"])
+    })
+})
+
 describe("the field's layers", () => {
     it("put the rest of a completion right behind the text, or nothing without room", () => {
         assert.equal(draw({ text: "ab", hint: "cd" }, only("hint")).elements[0].frame.x, 10 + LOOK.fieldPadding + 20)

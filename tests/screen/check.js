@@ -219,6 +219,15 @@ parts.looks = [
     [0.4, () => picture("18-short-panel-menu")],
 ]
 
+parts.edge = [
+    [0, () => {
+        chooser?.hide()
+        const edge = { borderWidth: 1.5, radius: 18, colors: { border: "#FF9500", shadow: "#FF950099" } }
+        chooser = spoon.demo({ extends: "raycast", ...edge }, { screen: () => screen, appearance: "dark" })
+    }],
+    [0.4, () => picture("19-orange-edge")],
+]
+
 /** @type {string[]} */
 const chosen = require(`${__dirname}/parts.json`)
 const plan = [

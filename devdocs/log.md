@@ -73,3 +73,6 @@ Unit tests: 190 of 190. Seven mistakes put in on purpose were each found by a te
 
 ## [2026-12-31] decision | The screen test has parts, and stops at the first failure
 It took the owner's keyboard for too long, and what they typed made it fail. Now only the parts that a change touches are run. 0.5.0 gets no further full run: each check passed in at least one of the two runs.
+
+## [2026-12-31] done | RichChooser 0.6.0: the colour of the shadow and the width of the border
+`colors.shadow` and `borderWidth` in a look. The owner wants the orange of CommandLayer, whose border is `#FF9500` at 1.5 points. The built-in looks are as before. Unit tests: 191 of 191. Not seen on screen yet: `npm run test:screen -- edge`.

@@ -18,7 +18,7 @@ const SELECTION = { when: "selected", fill: "selection", radius: "rowRadius" }
 const DIVIDER = { when: "divides", line: "line" }
 
 const BASE = {
-    width: 680, margin: 48, radius: 12, shadow: 26, inset: 8,
+    width: 680, margin: 48, radius: 12, borderWidth: 1, shadow: 26, inset: 8,
     headerHeight: 28, logoSize: 16, fieldHeight: 54, fieldSize: 18, fieldPadding: 20,
     listHeight: 400, listPadding: 6, rowHeight: 40, rowRadius: 8, rowPadding: 10,
     headingHeight: 28, sectionSize: 11,
@@ -46,11 +46,11 @@ const BASE = {
     },
     colors: {
         dark: {
-            background: "#1C1C1F", border: "#48484C", field: "#2A2A2E", text: "#F2F2F2", dim: "#97979D", hint: "#6E6E75", accent: "#4DAAFC", match: "#6CB6FF",
+            background: "#1C1C1F", border: "#48484C", shadow: "#00000066", field: "#2A2A2E", text: "#F2F2F2", dim: "#97979D", hint: "#6E6E75", accent: "#4DAAFC", match: "#6CB6FF",
             line: "#36363A", selection: "#FFFFFF1C", hover: "#FFFFFF0D", keycap: "#FFFFFF1C", chip: "#4DAAFC40", scrollbar: "#FFFFFF40",
         },
         light: {
-            background: "#FBFBFC", border: "#C9C9CE", field: "#FFFFFF", text: "#1D1D1F", dim: "#6E6E75", hint: "#9A9AA1", accent: "#0A5BD0", match: "#0A5BD0",
+            background: "#FBFBFC", border: "#C9C9CE", shadow: "#00000066", field: "#FFFFFF", text: "#1D1D1F", dim: "#6E6E75", hint: "#9A9AA1", accent: "#0A5BD0", match: "#0A5BD0",
             line: "#DEDEE2", selection: "#00000014", hover: "#0000000A", keycap: "#00000012", chip: "#0A5BD026", scrollbar: "#00000040",
         },
     },

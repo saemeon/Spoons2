@@ -40,6 +40,9 @@ declare const _exports: {
      * - `when` in a mark: `"selected"`, `"hovered"`, `"starts"` (a section), `"divides"` (a
      *   section, but not the first), or a function of the row
      *
+     * The edge of the panel: `borderWidth`, `radius`, `shadow` (how far it is blurred), and
+     * `colors.border` and `colors.shadow`. A large shadow needs a larger `margin`.
+     *
      * Sizes and colours are values, or names of those in the look. `menu` in a look has what is
      * different in the menu of actions.
      * @type {Record<string, any>}
