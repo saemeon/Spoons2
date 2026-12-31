@@ -351,4 +351,4 @@ Checked: 8000 random panels, in the three looks and in one with slots everywhere
 - `npm run test:screen` with 0.13.0 stopped at "return reports the modifiers"; `typing` and `list` had passed. Run again with the other parts, `buttons` last: 38 of 38, to the end. The cause of the stop is most likely the test's timing, see `memory.md`. Opening, median of 9: 21 ms, before 19.6 ms; 5000 rows: 77.8 ms.
 - 21 pictures were compared with those of 0.12, pixel by pixel. The title in the header was blurred, since its middle was worked out between two pixels. It begins on a whole point in 0.13.1, up to half a point beside the exact middle.
 - The scroll bar ends above the floating footer, as built in 0.12.2. Nothing else differs but the caret, and picture 20, which was taken too late before.
-The sharp title is proven by a test for its place, not seen on the screen.
+The part `looks` was run again with 0.13.1: the title is as sharp as in 0.12, in light and dark.
