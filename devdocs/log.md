@@ -494,6 +494,7 @@ Owner: "ok use CanvasElements". It says what is inside, in Hammerspoon's own wor
 
 ## [2026-12-31] done | `line` is out of the core
 RichChooser 0.15.0 uses `text` and `row`, so nothing used `line` any more. The versions of the Spoons stay: only an unused function is gone from their copies.
+
 ## [2026-12-31] done | ScreenText 0.1.0
 Draws an area with macOS's `screencapture`, reads it with `hs.ocr`, and copies the text or gives it back.
 - Hammerspoon has no call for QR codes and barcodes. macOS's Vision does it from `osascript` in a few lines, in about 0.2 seconds for each area.
@@ -502,6 +503,7 @@ Draws an area with macOS's `screencapture`, reads it with `hs.ocr`, and copies t
 - Not asked by the Spoon: the permission. It names the page in Hammerspoon's settings.
 - Found on the way: `hugoh/TextCapture.spoon2` of 2026-12-30 copies the text of an area too. The question is in ROADMAP.md.
 Tried with pictures made for it: the codes by the Spoon's own code, the text by the same Vision calls in Swift. Not tried: Hammerspoon and the real screen.
+
 ## [2026-12-31] decision | A Spoon of our own for timers
 Looked at first; nothing was copied.
 - `hs_countdown-gt` for Hammerspoon 2 (dmgerman/hammer2spoons, MIT): one countdown at a time, in whole minutes, without a name, lost at a reload, and it needs two more Spoons. Good: it keeps the end time, and reads a time of day where a time that has passed means tomorrow. Both are here too.
@@ -512,12 +514,14 @@ Looked at first; nothing was copied.
 
 ## [2026-12-31] done | Timers 0.1.0
 Timers with names, several at once, Pomodoro rounds, the menu bar, actions for hotkeys, and a plugin for Command Layer with the prefix `timer `. 33 tests with a made-up clock; each failed on at least one of 63 deliberate faults, and each fault made a test fail. The plugin ran in the kernel of Command Layer 0.120.0 against its fake host. Not seen on the screen or heard.
+
 ## [2026-12-31] done | KeyboardLock 0.1.0
 No Spoon for Hammerspoon 2 did this: awesome-hs2, the topic `hammerspoon2-spoon` and a search of the code found two private modules, both without a timer. Why it always unlocks is in `devdocs/keyboardlock.md`.
 - It does not lock while Secure Input is on, and unlocks when it comes on: the keys would go on to the app.
 - It unlocks at sleep and when the screen is locked, since nobody sees the message then.
 - A second call does not make the lock longer, so the limit of 120 seconds holds.
 - 34 tests; 45 broken versions of the code each failed at least one of them. Nothing was tried in Hammerspoon.
+
 ## [2026-12-31] done | AutoQuit 0.1.0 quits named apps that were not used for a while
 One file, `AutoQuit.spoon2/init.js`: four events of `hs.application` keep the time at which each named app left the front, and one timer waits for the first whose minutes are over.
 - Looked at before: [AutoCloseApps](https://github.com/hugoh/AutoCloseApps.spoon2) 1.0.0 quits only apps without a window (or music players that are silent), needs Accessibility for that, looks every 10 minutes, counts the time in which the Mac sleeps, asks again at each look, and has no pause and no actions.

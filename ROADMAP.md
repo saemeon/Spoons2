@@ -7,6 +7,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of CanvasElements](#first-version-of-canvaselements) (owner)
 - [ ] [First version of VoiceInput](#first-version-of-voiceinput) (owner)
 - [ ] [First version of ScreenEffects](#first-version-of-screeneffects) (owner)
+
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
 - [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
@@ -19,6 +20,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of Timers](#first-version-of-timers) (owner)
 - [ ] [First version of KeyboardLock](#first-version-of-keyboardlock) (owner)
 - [ ] [First version of AutoQuit](#first-version-of-autoquit) (owner)
+
 ## Review
 ## Ideas
 - A detail pane.
@@ -248,6 +250,7 @@ done when: the owner has copied text from the screen and says what to change (ow
   - why: that Spoon, published on 2026-12-30, also copies the text of an area; it does not give the text back, and reads no whole screen, no file and no codes
   - options: keep ScreenText | use TextCapture and drop ScreenText | propose the missing parts there
   - proposed: keep ScreenText
+
 ### Timers
 
 #### First version of Timers
@@ -266,6 +269,7 @@ done when: the owner has used it for a day and says what to change (owner)
   - why: otherwise it runs, and sounds, while nobody is there
   - options: it waits | it begins by itself | a setting
   - proposed: it waits, as it is now
+
 ### KeyboardLock
 
 #### First version of KeyboardLock
@@ -274,6 +278,7 @@ done when: the owner has cleaned a keyboard with it and says what to change (own
 - [ ] try in the app, in this order: a click on the message, 5 seconds, a reload, the shortcut held down, a password field, sleep
 - [ ] which keys get through: media, brightness, Mission Control, Spotlight, dictation, Caps Lock, the globe key
 - [ ] how the message looks on the screen
+
 ### AutoQuit
 
 #### First version of AutoQuit
