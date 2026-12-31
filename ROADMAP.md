@@ -11,6 +11,8 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
 - [ ] [CommandLayer listens with VoiceInput](#commandlayer-listens-with-voiceinput)
 - [ ] [Publish the collection](#publish-the-collection) (owner)
+- [ ] [WiiM on a real speaker](#wiim-on-a-real-speaker) (owner)
+- [ ] [Both callers use WiiM](#both-callers-use-wiim)
 ## Review
 ## Ideas
 - A detail pane.
@@ -175,3 +177,23 @@ done when: the owner says yes or no to this proposal (owner)
 - [ ] CommandLayer ships a copy of `ScreenEffects.spoon2` and records its commit, as planned for RichChooser
 - [ ] `host.effects.play(name, text)` stays, and calls `play(name, { text })` of the copy, so no plugin and no user setting changes
 - [ ] its own drawing code in `host/services/effects.js` and the tests of it go
+
+### WiiM
+
+#### WiiM on a real speaker
+done when: each line was tried on a speaker, with the owner's yes, since a command can change what plays (owner)
+- [x] the state is right for the optical input; volume steps, mute and unmute arrive
+- [ ] it is found with Bonjour from Hammerspoon, and the state is right for Wi-Fi, HDMI and Line In
+- [ ] a volume key that repeats feels as quick as today: the first step reads five answers, not one (about 170 ms instead of 80 ms, measured outside Hammerspoon)
+- [x] what a speaker answers to a command it does not know: `unknown command`
+- [ ] what a speaker answers to `restart()`
+- [ ] how long a speaker that is off takes to be told so
+
+#### Both callers use WiiM
+done when: the speaker code exists once (proposal, not decided)
+- [ ] CommandLayer's plugin `wiim` ships a copy and keeps its panel, commands, settings and context keys. Its parsing, requests, state and `host/services/network.js` go: nothing else uses that file
+- [ ] the private media control keeps its keys, their target and the volume on screen, drawn from `onState`. Its search, requests, parsing and adding up of steps go
+- Q: Do the plugin's commands take the Spoon's words for repeat and output?
+  - why: a key of a person's own may hold the speaker's number today, such as `-1` for Repeat All
+  - options: words, and the old numbers are translated in the plugin | words only | numbers, translated to words in the plugin
+  - proposed: words, and the old numbers are translated in the plugin

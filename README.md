@@ -4,7 +4,7 @@
 
 The launcher has a repository of its own: [CommandLayer.spoon2](https://github.com/saemeon/CommandLayer.spoon2).
 
-They are building blocks for your own config and for other Spoons: lists and key panels to draw, speech to listen to, and effects for the screen. They are young, so a new version may rename an option.
+They are building blocks for your own config and for other Spoons: lists and key panels to draw, speech to listen to, effects for the screen, and WiiM speakers to steer. They are young, so a new version may rename an option.
 
 | `standard` | `large` | `compact` |
 | --- | --- | --- |
@@ -48,6 +48,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [RichChooser](#richchooser) | 0.8.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
 | [ScreenEffects](#screeneffects) | 0.6.2 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
+| [WiiM](#wiim) | 0.1.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
 
 ### KeyPanel
 
@@ -180,5 +181,34 @@ hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2", fn: (spoon) => spoon.de
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/VoiceInput.html) · [Source](VoiceInput.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+### WiiM
+
+Finds the WiiM speakers and streamers on your network, reads what they play, and steers them:
+play, volume, input, presets, equaliser, repeat, output and sleep timer.
+
+It is a building block for a config or another Spoon. It shows nothing and takes no keys. It
+looks for speakers from the first time you ask for them, and macOS then asks once whether
+Hammerspoon may use the local network. It uses
+[WiiM's HTTP API](https://www.wiimhome.com/pdf/HTTP%20API%20for%20WiiM%20Products.pdf).
+
+```js
+hs.spoons.use("WiiM", {
+    source: "saemeon/Spoons2",
+    fn: (spoon) => {
+        const wiim = spoon.create({
+            onState: (speaker, change) => {
+                if (change && "volume" in change) hs.ui.alert(`${speaker.name}  ${change.volume}`).show()
+            },
+        })
+        const louder = (by) => wiim.speaker("Kitchen")?.changeVolume(by)
+        hs.hotkey.bind(["cmd", "alt"], "up", () => louder(5))
+        hs.hotkey.bind(["cmd", "alt"], "down", () => louder(-5))
+        wiim.refresh()
+    },
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/WiiM.html) · [Source](WiiM.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 <!-- END SPOONS -->

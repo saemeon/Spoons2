@@ -20,3 +20,5 @@
 - `imageFromCanvas` draws a grey veil when an app icon is in it. The screen does not.
 - `hs.task` drops a piece of output that ends in the middle of a UTF-8 character. A program of ours prints ASCII.
 - `hs.task` can call `onTermination` from inside `start()`, when the program cannot be started.
+- curl's `--max-time` counts for each address of a call, not for the call. Its exit code is that of the last address.
+- `service.resolve()` of `hs.bonjour` can report "resolved" more than once. "stopped" or "error" is the end.

@@ -26,6 +26,9 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 - VoiceInput: which part does what is in `devdocs/voiceinput.md`.
 - ScreenEffects: `ScreenEffects.spoon2/lib/engine/README.md`. New actors, things and slogans are data; the engine stays as it is.
 
+## WiiM
+- Only `lib/host/` touches the network. Send nothing to a real speaker without the owner's yes: a command can change what plays.
+
 ## Facts
 - The tests prove the pure logic and the wiring against a fake `hs`. How it looks has to be seen on screen.
 - A test on screen takes the keyboard: announce it on the screen first.

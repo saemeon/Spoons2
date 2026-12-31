@@ -243,4 +243,21 @@ CommandLayer lists the actions of a Spoon and dropped its own effects for ours (
 
 ## [2026-12-31] decision | An action may have an icon and keywords
 Owner: the rule `spoon/valid-hotkeys` allows `icon` and `keywords` for each Spoon here, beside what Hammerspoon knows. Any other field is still an error. `Spoons2Template` does not have this, so an update of the tools from there must keep it (`BINDING_EXTRAS` in `tools/lib/extract.js`). ScreenEffects 0.6.2 has both for its 14 actions.
-||||||| 6fec278
+
+## [2026-12-31] decision | WiiM is a client with speakers, not a Spoon with one state
+`create(options)` gives each caller a client of its own, with its own speakers and callbacks, since two callers can run in one Hammerspoon. A speaker is an object that keeps its state. Values are words (`"all"`, `"lineOut"`), since the speaker has other numbers for reading than for setting.
+Where the two callers differ: the launcher wants every value and shows it in rows; the volume keys want one number at once. So `onState` says what a command just set, and nothing is read by itself.
+
+## [2026-12-31] done | WiiM 0.1.0
+Taken from CommandLayer's plugin `wiim`. Changed on the way:
+- One limit for all questions of a read, 5 seconds. curl's `--max-time` starts anew with each question, so a speaker that was off took up to 15 seconds.
+- A command that was not answered makes the state null. The plugin went on showing the new value until the next read.
+- Steps of the volume are added up in the Spoon, without a read between them.
+- An address is not asked for again while it is being asked for, and a search that failed starts again with `refresh()`.
+Tested against a stand-in for Hammerspoon, and the requests with the real curl against a local server that signs its own certificate. Not tried in Hammerspoon or on a speaker.
+
+## [2026-12-31] finding | WiiM on a real speaker
+Tried on one speaker on its optical input, with the owner's yes. The Spoon ran over Node with the real curl, not in Hammerspoon, and the address was given.
+- State, inputs, presets (none stored) and equalisers were read. One read of the state takes about 170 ms, `getPlayerStatus` alone about 80 ms.
+- One step down and up, mute and unmute arrived, each confirmed by a separate read.
+- A command it does not know is answered with `unknown command`. A command still resolves with true then, since the speaker answered; the read that follows shows the true state. No code was changed.
