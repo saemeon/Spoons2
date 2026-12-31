@@ -302,3 +302,6 @@ Checked: 380 tests of ScreenEffects pass with Yuka in place of our engine too, a
 
 ## [2026-12-31] decision | CanvasElements leaves out `chain`, `merge` and `createGuard`
 They help our own Spoons with looks and mistakes and do not draw. A name that others use is hard to take away, so they went before the first push. They stay in `drawing/index.js` for the Spoons here.
+
+## [2026-12-31] done | CanvasElements 0.1.0 seen in the app
+`demo()` ran for 15 seconds on the MacBook's built-in screen, with the owner's yes. All elements are drawn as intended in light and dark, and no shadow is cut off. Putting both halves up took 13 ms, one run. It draws through `show` and `whole`, so the way of drawing an object as a whole with one shadow works outside the trial too.

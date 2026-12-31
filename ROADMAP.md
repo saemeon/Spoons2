@@ -91,7 +91,7 @@ done when: each is proposed or dropped (owner)
 #### First version of CanvasElements
 done when: the owner has seen the demo in the app and settled the name (owner)
 - [x] the shared core as a Spoon, with `show`, a gallery and documentation
-- [ ] see `demo()` in the app, in light and dark
+- [x] see `demo()` in the app, in light and dark
 - Q: Is `CanvasElements` the right name?
   - why: it can be changed for free until the next push
   - options: CanvasElements | another name
