@@ -670,3 +670,6 @@ Asked by the owner. Wrong: `wrap` still said that an input method loses the arro
 ## [2026-12-31] decision | Text from the screen: TextCapture, no Spoon of our own
 Owner: "Use TextCapture". `hugoh/TextCapture.spoon2` (MIT, 2026-12-30) lets a person draw an area and copies its text, so ScreenText 0.1.0 is taken out again. It is whole in commit cd265fd, never tried in Hammerspoon. It also gave the text back to a caller, read the whole screen and picture files, and read QR codes and barcodes: a reason to look at it again if one of these is needed.
 The removal was merged only after 0.1.0 had been published. The owner was asked again, since a launcher could use the parts that TextCapture does not have, and chose TextCapture again.
+
+## [2026-12-31] done | RichChooser 0.22.0: the look `graphite`
+Asked by the owner: the layout of `standard` in a neutral grey, which `standard` had until it became orange and gold (0.19.0). It is the base as it stands, so it has no setting of its own.

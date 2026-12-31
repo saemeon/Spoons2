@@ -14,7 +14,7 @@ They are building blocks for your own config and for other Spoons: lists and key
 | --- | --- |
 | ![RichChooser with the look compact: narrow rows with lines between the sections](pictures/richchooser-compact.png) | ![RichChooser with the look vivid: a large search field and a violet highlight](pictures/richchooser-vivid.png) |
 
-Four looks of [RichChooser](#richchooser), with made-up rows. Each has a light and a dark version. There is a fifth, `plain`, and you can make your own.
+Four looks of [RichChooser](#richchooser), with made-up rows. Each has a light and a dark version. There are two more, `graphite`, which is `standard` in grey, and `plain`, and you can make your own.
 
 ![The elements of CanvasElements, in light and dark: texts, icons, key caps, bars, boxes, rows, columns and a sign built from layers](pictures/canvaselements.png)
 
@@ -57,7 +57,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [KeyboardLock](#keyboardlock) | 0.1.0 | Blocks the keyboard for some seconds, so that you can clean it. |
 | [KeyPanel](#keypanel) | 0.4.2 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
-| [RichChooser](#richchooser) | 0.21.3 | A list with a search field for launchers: icons, sections, completions, a menu of actions, and looks of your own. |
+| [RichChooser](#richchooser) | 0.22.0 | A list with a search field for launchers: icons, sections, completions, a menu of actions, and looks of your own. |
 | [ScreenEffects](#screeneffects) | 0.18.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
@@ -233,7 +233,7 @@ text and say what happens with the one that is picked; the chooser draws them an
 - **Rows** with an icon, a description, key caps, matched letters and sections
 - **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
 - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
-- **Five looks**, light and dark: `standard`, `large`, `compact`, `vivid` and `plain`
+- **Six looks**, light and dark: `standard`, `graphite`, `large`, `compact`, `vivid` and `plain`
 - **Looks of your own**, as data: sizes, colours, and what a row, the header, the footer and the field are made of. Or take the colours of a theme for VS Code
 - **A picture** of any look without opening it, for a preview in your settings
 

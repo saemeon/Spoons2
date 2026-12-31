@@ -5,7 +5,7 @@
  * - **Rows** with an icon, a description, key caps, matched letters and sections
  * - **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
  * - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
- * - **Five looks**, light and dark: `standard`, `large`, `compact`, `vivid` and `plain`
+ * - **Six looks**, light and dark: `standard`, `graphite`, `large`, `compact`, `vivid` and `plain`
  * - **Looks of your own**, as data: sizes, colours, and what a row, the header, the footer and the field are made of. Or take the colours of a theme for VS Code
  * - **A picture** of any look without opening it, for a preview in your settings
  *
@@ -52,7 +52,7 @@
  */
 declare const _exports: {
     /**
-     * The looks, by name: `standard` in orange and gold, `compact` with small rows and a frame around the search
+     * The looks, by name: `standard` in orange and gold, `graphite` with the same layout in a neutral grey, `compact` with small rows and a frame around the search
      * field, `large` with rows of two lines, `vivid` with a large field and a strong highlight, and `plain`, which has
      * only labels and a highlight. Add your own; it can name another one in
      * `extends`, and then gives only what differs:

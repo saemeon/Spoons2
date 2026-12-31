@@ -106,6 +106,8 @@ const looks = {
         },
         menu: { colors: { dark: { background: "#2A2420", border: "#C98536", selection: "#4D3419", selectedDim: "#B5A797" }, light: { background: "#FFFDF9", selection: "#F6E3C8", selectedDim: "#6F6254" } } },
     },
+    // The sizes and parts of standard in a neutral grey, which are those of the base.
+    graphite: {},
     // The least there is: a panel, a label for each row and the highlight.
     plain: {
         headerHeight: 0, footerHeight: 0, headingHeight: 0,

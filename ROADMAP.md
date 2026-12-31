@@ -77,7 +77,6 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] `standard` in orange and gold with an outline and a bronze highlight, as the look of our own; `vivid` in a violet of its own
 - [x] a look made from a theme for VS Code, by its name
 - [x] take the picture of `standard` for the README again, in the new colours
-- [ ] step 3 of the review: what `layers/index.js` has in common with KeyPanel, and which helpers of `drawing/` are public
 
 #### CommandLayer draws with RichChooser
 done when: a presenter in CommandLayer draws its lists with RichChooser, and the setting switches back
