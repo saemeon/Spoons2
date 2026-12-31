@@ -173,6 +173,11 @@ describe("the header", () => {
         // The panel is from 10 to 210; the logo of 16 is in the middle of 20. The title of 50 is around 110.
         assert.deepEqual(elements.map(({ type, frame }) => [type, frame.x, frame.y]), [["image", 30, 12], ["text", 85, 12]])
     })
+    it("begins a title on a whole point, since between two its letters are blurred", () => {
+        // The gap makes it 15 wide: its middle is that of the panel at 102.5
+        const { elements } = header({ title: "T" }, [{ lines: [[{ text: "title", size: 10, gap: 5 }]], align: "center" }])
+        assert.equal(elements[0].frame.x, 103 + 5)
+    })
     it("keeps a long title off the logo, and cuts it at the other end", () => {
         const [, title] = header({ title: "a title that is too long", logo: "x" }).elements
         assert.deepEqual([title.frame.x, title.frame.w], [54, 190 - 54])

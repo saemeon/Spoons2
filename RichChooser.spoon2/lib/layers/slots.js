@@ -90,8 +90,8 @@ function drawLines({ lines, align }, place, left, right, context) {
         let x = left
         if (align === "center") {
             const w = marks.reduce((sum, { gap, piece }) => sum + gap + piece.w, 0)
-            // In the middle of the whole line, but not over what is beside it.
-            x = Math.max(left, Math.min(right - w, frame.x + (frame.w - w) / 2))
+            // In the middle of the whole line, but not over what is beside it. Between two points, letters are blurred.
+            x = Math.max(left, Math.min(right - w, Math.round(frame.x + (frame.w - w) / 2)))
         }
         const elements = marks.flatMap(({ gap, piece }) => {
             x += gap

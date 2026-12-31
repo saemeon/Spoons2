@@ -346,3 +346,9 @@ Steps 1 and 2 of the review of the core, asked for by the owner.
 - Changed for looks of one's own: the layers `title` and `logo` are one layer now, `header`. `titleSize` sets the title, not `labelSize` less 1. A look with the logo elsewhere has to leave it out of `header`; `hasLogo` guessed that before.
 - Found on the way and fixed: a text in a slot at the left of the label was not drawn when it was narrower than two letters. No built-in look has one.
 Checked: 8000 random panels, in the three looks and in one with slots everywhere, are drawn as by 0.12.2, and as many with wide letters that are often cut. Four faults put in on purpose were found, one of them only with the wide letters. 797 tests pass. Not seen on the screen.
+
+## [2026-12-31] done | RichChooser 0.13.1: seen on the screen, and a sharp title
+- `npm run test:screen` with 0.13.0 stopped at "return reports the modifiers"; `typing` and `list` had passed. Run again with the other parts, `buttons` last: 38 of 38, to the end. The cause of the stop is most likely the test's timing, see `memory.md`. Opening, median of 9: 21 ms, before 19.6 ms; 5000 rows: 77.8 ms.
+- 21 pictures were compared with those of 0.12, pixel by pixel. The title in the header was blurred, since its middle was worked out between two pixels. It begins on a whole point in 0.13.1, up to half a point beside the exact middle.
+- The scroll bar ends above the floating footer, as built in 0.12.2. Nothing else differs but the caret, and picture 20, which was taken too late before.
+The sharp title is proven by a test for its place, not seen on the screen.
