@@ -9,7 +9,6 @@ Small, reusable Spoons for Hammerspoon 2.
 
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
-- [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
 - [ ] [Publish the collection](#publish-the-collection) (owner)
 - [ ] [WiiM on a real speaker](#wiim-on-a-real-speaker) (owner)
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
@@ -21,6 +20,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of AutoQuit](#first-version-of-autoquit) (owner)
 
 ## Review
+- [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
 ## Ideas
 - **Spoons that could come next.** The owner picks. Plugins of the launcher are planned in the [roadmap of Command Layer](https://github.com/saemeon/CommandLayer.spoon2/blob/main/ROADMAP.md).
   - Medium: a colour picker, which copies the colour under the pointer in the form you use.
@@ -115,7 +115,7 @@ done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/key
 - [x] its icons `fileType`, `font` with `glyph`, and `fallback`, which `drawing/host/icons.js` does not know; the Spoon takes an `HSImage` too, but tints only its own symbols
 - [x] `escape: false` in KeyPanel 0.3.0, since CommandLayer has that key as a hotkey while it is open
 - [x] CommandLayer copies 0.3.0 and uses the option (its commit 04bb2c1)
-- [ ] the width of the border as a value of the look; CommandLayer replaces the layer `panel` for it
+- [x] the width of the border as a value of the look; CommandLayer no longer replaces the layer `panel` (its commit c68ebe3)
 
 ### VoiceInput
 
