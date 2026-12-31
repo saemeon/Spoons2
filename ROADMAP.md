@@ -26,10 +26,11 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] rows described as data (slots and marks), and a look `large` made only of data
 - [ ] one run of `npm run test:screen -- settings` that goes to its end
 - Q: Do RichChooser and KeyPanel get one shared drawing core?
-  - why: asked by the owner. Both have layers, looks, a framed box, key caps, icons and a report of their own, and need the same settings. It reopens the decision of 2026-12-31 to wait until the same fix was needed twice or a third Spoon draws panels; VoiceInput draws only a box, a dot and a text
+  - why: asked by the owner. Both have layers, looks, a framed box, key caps, icons and a report of their own, and need the same settings. It reopens the decision of 2026-12-31 to wait until the same fix was needed twice or a third Spoon draws panels; VoiceInput draws only a box, a dot and a text, but `borderWidth` was needed in both
   - size: about 100 lines of the drawing code are the same in both now (shapes, icons, report, looks, surface, layers); CommandLayer's adapter requires three inner files of KeyPanel
   - options: no, copies and a test | the elements in RichChooser first, in a folder that needs no other file, and shared when KeyPanel takes them | a folder that the build copies into each Spoon now | a Spoon that the others need
-  - proposed: the elements in RichChooser first, ready to be shared
+  - proposed: the elements in RichChooser first, ready to be shared. After the merge, a small shared folder of helpers: shapes, report, the panel box, the merging of looks, icons and tint. Marks and slots stay here until KeyPanel needs them
+  - to know: the copies must be in `lib/drawing/`, since CommandLayer copies only `lib/`; a script of its own with a check makes them, not `tools/build.js`; a mark gets a box, and each Spoon decides where the box is
 - Q: Do buttons, key caps and badges become elements with settings, and footer and field line slots?
   - why: the owner wants to be able to rebuild looks they know, with round buttons, key caps with an outline and a floating footer; see "Step 2" in `devdocs/design-core.md`
   - options: only the elements | elements, then footer and field line | wait
