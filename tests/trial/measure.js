@@ -4,10 +4,11 @@
 
 "use strict"
 
-const { flat, whole, changes, matrix, shaded } = require(`${__dirname}/RichChooser.spoon2/lib/layers/objects.js`)
-const { label, beside, button } = require(`${__dirname}/RichChooser.spoon2/lib/layers/elements.js`)
-const { createThings } = require(`${__dirname}/RichChooser.spoon2/lib/host/things.js`)
-const { sign, SHADOW, SHADE } = require(`${__dirname}/sign.js`)
+const { flat, whole, changes, matrix } = require(`${__dirname}/RichChooser.spoon2/lib/drawing/objects.js`)
+const { keycap } = require(`${__dirname}/RichChooser.spoon2/lib/drawing/elements.js`)
+const { beside, button } = require(`${__dirname}/RichChooser.spoon2/lib/layers/composed.js`)
+const { createThings } = require(`${__dirname}/RichChooser.spoon2/lib/drawing/host/things.js`)
+const { sign, shaded, SHADOW, SHADE } = require(`${__dirname}/sign.js`)
 
 const NOTICE = 3
 const SECONDS = 2.5     // each way of drawing
@@ -118,11 +119,11 @@ function still() {
     const plain = { size: 12.5, height: 32, padding: 10, gap: 8, radius: 16, color: "#F2F2F2", fill: "#FFFFFF14", border: "#48484C", keycap: { ...cap, gap: 3 } }
     const badge = { size: 10.5, height: 16, padding: 7, radius: 8, color: "#4DAAFC", fill: "#4DAAFC40" }
     const rows = [
-        beside(["⌘", "⇧", "Space"].map((key) => label(key, cap, width)), 3),
-        beside(["⌘", "⇧", "Space"].map((key) => label(key, { ...cap, fill: null, border: "#97979D", radius: 5 }, width)), 3),
-        beside(["⌘", "⇧", "Space"].map((key) => label(key, { ...cap, radius: 9 }, width)), 3),
-        beside(["Pro", "New", "Beta"].map((text) => label(text, badge, width)), 6),
-        beside(["Pro", "New", "Beta"].map((text) => label(text, { ...badge, fill: null, border: "#4DAAFC" }, width)), 6),
+        beside(["⌘", "⇧", "Space"].map((key) => keycap(key, cap, width)), 3),
+        beside(["⌘", "⇧", "Space"].map((key) => keycap(key, { ...cap, fill: null, border: "#97979D", radius: 5 }, width)), 3),
+        beside(["⌘", "⇧", "Space"].map((key) => keycap(key, { ...cap, radius: 9 }, width)), 3),
+        beside(["Pro", "New", "Beta"].map((text) => keycap(text, badge, width)), 6),
+        beside(["Pro", "New", "Beta"].map((text) => keycap(text, { ...badge, fill: null, border: "#4DAAFC" }, width)), 6),
         button("Actions", ["⌘", "K"], plain, width),
     ]
     const at = (x) => matrix({ x, y: 560, scale: 1.2 })

@@ -3,8 +3,7 @@ declare const _exports: {
     sizeOf: typeof sizeOf;
     colorOf: typeof colorOf;
     heightOf: typeof heightOf;
-    keycaps: typeof keycaps;
-    atRight: typeof atRight;
+    styleOf: typeof styleOf;
     kinds: {
         text: {
             width: (mark: any, { row }: {
@@ -21,17 +20,7 @@ declare const _exports: {
             }, frame: any, { look, image }: {
                 image: any;
                 look: any;
-            }): {
-                type: string;
-                image: any;
-                imageAlpha: number;
-                frame: {
-                    x: any;
-                    y: any;
-                    w: any;
-                    h: any;
-                };
-            }[];
+            }): any[];
         };
         keys: {
             width: (mark: any, { row }: {
@@ -56,30 +45,12 @@ export = _exports;
 declare const sizeOf: (size: any, look: any) => any;
 /** A colour of the look by its name, or a colour as it is. */
 declare const colorOf: (color: any, look: any) => any;
-/** Some key caps as one object. */
-declare const keycaps: (keys: any, { look, width }: {
-    look: any;
-    width: any;
-}) => import("./objects.js").Thing;
-/** An object at the right end of a frame, in the middle of its height. */
-declare const atRight: (thing: any, frame: any) => any[];
+/** The settings of an object in a look, with the colours for their names. */
+declare const styleOf: (style: any, look: any) => any;
 /** A text is cut where the frame ends. */
 declare function drawText(mark: any, { row }: {
     row: any;
-}, frame: any, context: any): {
-    type: string;
-    text: string;
-    textSize: any;
-    textColor: any;
-    textAlignment: string;
-    textLineBreak: string;
-    frame: {
-        x: any;
-        y: any;
-        w: any;
-        h: any;
-    };
-}[];
+}, frame: any, context: any): any[];
 declare const kindOf: (mark: any) => any;
 /** The height of a line that holds a mark. */
 declare const heightOf: (mark: any, look: any) => any;

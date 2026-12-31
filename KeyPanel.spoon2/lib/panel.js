@@ -7,13 +7,13 @@ const geometry = require("./geometry.js")
 const { LETTERS, OTHERS } = require("./keys.js")
 const { checkOptions, checkContent } = require("./options.js")
 const { compose } = require("./layers/index.js")
-const { createGuard } = require("./report.js")
+const { createGuard } = require("./drawing/report.js")
 const { createModel } = require("./model.js")
 const { resolve } = require("./looks.js")
 const { createSurface } = require("./host/surface.js")
 const { takeKeys } = require("./host/keys.js")
 const { watchClicks } = require("./host/clicks.js")
-const { imageOf } = require("./host/icons.js")
+const { imageOf } = require("./drawing/host/icons.js")
 const { tint } = require("./host/tint.js")
 
 /**
@@ -40,7 +40,7 @@ function create(options) {
     // A mistake in the look shows now, not when it is opened.
     lookFor(options.appearance ?? "light")
 
-    const { guard, report, reset } = createGuard()
+    const { guard, report, reset } = createGuard("KeyPanel")
     const call = (name, ...values) => guard(name, () => options[name]?.(...values))
     const model = createModel(report)
     model.update({ title: options.title, lines: options.lines, rows: options.rows })

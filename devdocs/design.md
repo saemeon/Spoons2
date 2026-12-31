@@ -9,7 +9,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
                |     `-- geometry.js               where everything goes
                |-- menu.js                         the menu of actions: a second model with a look of its own
                |-- layers/                         what is drawn there
-               |-- report.js                       runs code that is not ours
+               |-- drawing/                        the shared core, a copy: objects, elements, reports, icons
                `-- host/                           one file for each piece of Hammerspoon
 ```
 
@@ -21,7 +21,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | `lib/menu.js` | the menu of actions, and the button that opens it | touch `hs`, draw |
 | `lib/geometry.js` | rectangles from a state and a look, and what is at a point | touch `hs`, draw |
 | `lib/layers/` | canvas elements from a context | touch `hs`, change the state |
-| `lib/report.js` | names a mistake once for each opening | know what it runs |
+| `lib/drawing/` | the shared core, see `drawing.md` | be changed here |
 | `lib/host/` | one piece of Hammerspoon in each file, with its oddities | require any other file |
 | `lib/chooser.js` | connects the parts; the only file that knows all of them | hold rules of its own |
 
@@ -37,7 +37,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | A rectangle has the wrong place or size | `geometry.js` (`measure`), then the look |
 | A colour, a size or an order is wrong | `looks.js` |
 | A row has the wrong parts | `row` of the look in `looks.js` |
-| A key cap or a badge is drawn wrongly | `layers/elements.js` (what it is made of), `layers/objects.js` (how that is drawn), `looks.js` (`keycap`, `badge`) |
+| A key cap or a badge is drawn wrongly | `drawing/elements.js` (what it is made of), `drawing/objects.js` (how that is drawn), `looks.js` (`keycap`, `badge`) |
 | All rows of all looks are drawn wrongly | `layers/rows.js` (where a slot goes), `layers/marks.js` (what is in it) |
 | One thing is drawn wrongly | its layer: `panel.js`, `field.js`, `list.js` or `footer.js` in `layers/` |
 | One thing is missing | the console: a layer or callback that failed is named there once |

@@ -7,7 +7,7 @@ const geometry = require("./geometry.js")
 const { check } = require("./options.js")
 const { clean } = require("./rows.js")
 const { compose } = require("./layers/index.js")
-const { createGuard } = require("./report.js")
+const { createGuard } = require("./drawing/report.js")
 const { BUTTON, createMenu, withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
 const { parse } = require("./shortcut.js")
@@ -16,7 +16,7 @@ const { createField } = require("./host/field.js")
 const { createSurface } = require("./host/surface.js")
 const { takeKeys, takeShortcuts, heldModifiers } = require("./host/keys.js")
 const { watchWheel } = require("./host/wheel.js")
-const { imageOf } = require("./host/icons.js")
+const { imageOf } = require("./drawing/host/icons.js")
 
 /**
  * The chooser that is open, or none. This also keeps one alive that nobody else holds.
@@ -36,7 +36,7 @@ function create(options) {
     // A mistake in the look shows now, not when it is opened.
     lookFor(options.appearance ?? "light")
 
-    const { guard, report, reset } = createGuard()
+    const { guard, report, reset } = createGuard("RichChooser")
     const call = (name, ...values) => guard(name, () => options[name]?.(...values))
 
     /**

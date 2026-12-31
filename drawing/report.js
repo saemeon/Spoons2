@@ -4,9 +4,10 @@
 
 /**
  * Makes a guard. It reports each mistake once until `reset()`, since a layer runs on every draw.
+ * @param {string} spoon The name that stands before each message
  * @param {(message: string) => void} [write]
  */
-function createGuard(write = (message) => console.error(message)) {
+function createGuard(spoon, write = (message) => console.error(message)) {
     const seen = new Set()
 
     /**
@@ -16,7 +17,7 @@ function createGuard(write = (message) => console.error(message)) {
      */
     function report(part, error) {
         const reason = error instanceof Error ? error.message : String(error)
-        const message = `[KeyPanel] ${part}: ${reason}`
+        const message = `[${spoon}] ${part}: ${reason}`
         if (seen.has(message)) return
         seen.add(message)
         write(message)

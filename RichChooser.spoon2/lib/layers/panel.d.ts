@@ -9,62 +9,14 @@ export = _exports;
 declare function panel({ geometry, look }: {
     geometry: any;
     look: any;
-}): ({
-    type: string;
-    frame: any;
-    roundedRectRadii: number;
-    fillGradient: string;
-    fillGradientColors: any[];
-    action: string;
-    strokeColor: any;
-    strokeWidth: any;
-    withShadow: boolean;
-    shadow: {
-        blurRadius: any;
-        color: any;
-        offset: {
-            x: number;
-            y: any;
-        };
-    };
-} | {
-    type: string;
-    frame: any;
-    roundedRectRadii: number;
-    fillColor: any;
-    action: string;
-    strokeColor: any;
-    strokeWidth: any;
-    withShadow: boolean;
-    shadow: {
-        blurRadius: any;
-        color: any;
-        offset: {
-            x: number;
-            y: any;
-        };
-    };
-})[];
+}): any[];
 declare function title({ geometry: { header }, state, look }: {
     geometry: {
         header: any;
     };
     look: any;
     state: any;
-}): {
-    type: string;
-    text: string;
-    textSize: any;
-    textColor: any;
-    textAlignment: string;
-    textLineBreak: string;
-    frame: {
-        x: any;
-        y: any;
-        w: any;
-        h: any;
-    };
-}[];
+}): any[];
 /** The logo in the header, above the beginning of the field's text. */
 declare function logo({ geometry: { header }, state, look, image }: {
     geometry: {
@@ -73,16 +25,7 @@ declare function logo({ geometry: { header }, state, look, image }: {
     image: any;
     look: any;
     state: any;
-}): {
-    type: string;
-    image: any;
-    frame: {
-        x: any;
-        y: any;
-        w: any;
-        h: any;
-    };
-}[];
+}): any[];
 /** The line between the field and the list. */
 declare function divider({ geometry: { field, list, message }, look }: {
     geometry: {
@@ -112,17 +55,4 @@ declare function empty({ geometry: { message }, state, look }: {
     };
     look: any;
     state: any;
-}): {
-    type: string;
-    text: string;
-    textSize: any;
-    textColor: any;
-    textAlignment: string;
-    textLineBreak: string;
-    frame: {
-        x: any;
-        y: any;
-        w: any;
-        h: any;
-    };
-}[];
+}): any[];

@@ -2,6 +2,7 @@
 
 "use strict"
 
+const { chain, merge } = require("./drawing/looks.js")
 const { checkRow } = require("./rowcheck.js")
 
 // The marks that rows are made of. `text`, `image`, `keys` and `badge` name a field of the row, sizes and
@@ -19,6 +20,8 @@ const DIVIDER = { when: "divides", line: "line" }
 
 // Colours of texts and lines. The others are areas, and can be a list for a gradient.
 const PLAIN = ["border", "shadow", "text", "dim", "hint", "accent", "match"]
+// Settings that are objects. One that is given changes only what it names.
+const OBJECTS = ["keycap", "badge", "row"]
 const DESIGNS = ["default", "monospaced", "rounded", "serif"]
 
 const BASE = {
@@ -141,36 +144,14 @@ function check(look) {
  * @returns {any}
  */
 function resolve(look, appearance, more = []) {
-    const chain = []
-    for (let next = look; next !== undefined;) {
-        const found = typeof next === "string" ? looks[next] : next
-        if (!found) throw new Error(`RichChooser: there is no look "${next}". There are: ${Object.keys(looks).join(", ")}`)
-        if (chain.includes(found)) throw new Error("RichChooser: a look extends itself")
-        chain.unshift(found)
-        next = found.extends
-    }
-    const all = [BASE, ...chain]
-    const merged = merge(all, appearance)
+    const all = [BASE, ...chain(look, looks, "RichChooser")]
+    const merged = merge(all, appearance, OBJECTS)
     // The menu has all sizes and colours of the look but for its own.
-    merged.menu = merge([{ ...merged, menu: undefined }, ...all.map(({ menu }) => menu ?? {})], appearance)
+    merged.menu = merge([{ ...merged, menu: undefined }, ...all.map(({ menu }) => menu ?? {})], appearance, OBJECTS)
     check(merged)
     check(merged.menu)
     merged.layers = [...merged.layers, ...more]
     return merged
-}
-
-/**
- * Puts looks over each other. Colours are either one set, or one for light and one for dark.
- * @param {any[]} all
- * @param {"light" | "dark"} appearance
- */
-function merge(all, appearance) {
-    return Object.assign({}, ...all, {
-        colors: Object.assign({}, ...all.map(({ colors = {} }) => colors.light || colors.dark ? colors[appearance] : colors)),
-        keycap: Object.assign({}, ...all.map(({ keycap }) => keycap)),
-        badge: Object.assign({}, ...all.map(({ badge }) => badge)),
-        row: Object.assign({}, ...all.map(({ row }) => row)),
-    })
 }
 
 module.exports = { looks, resolve }

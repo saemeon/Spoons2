@@ -37,4 +37,10 @@ function sign(text, { color = "#fffaf0", phase, shadow } = {}) {
     }
 }
 
-module.exports = { sign, SHADOW, SHADE }
+/** An object with a dark copy of its shapes below it: a shadow with a sharp edge. */
+function shaded(thing, { color, x, y }) {
+    const layers = thing.layers.filter((layer) => layer.outline).map((layer) => ({ ...layer, fill: color }))
+    return { ...thing, layers: [{ object: { w: thing.w, h: thing.h, layers }, x, y }, ...thing.layers] }
+}
+
+module.exports = { sign, shaded, SHADOW, SHADE }

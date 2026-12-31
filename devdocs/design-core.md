@@ -107,7 +107,7 @@ row: { slots: [..., { text: "badge", size: 11, color: "accent", box: "badge" }] 
 `keycap` in a look and `fieldRadius` would move into `elements`. Nobody uses them yet. The test stays the same: the three looks draw the same as before, and a look like the one in the pictures is data only.
 
 ## The object format (trial, 2026-12-31)
-Built on the branch claude/richchooser-0e8faa with the owner's yes to a trial. `lib/layers/objects.js`, with `lib/host/things.js` for the canvases. Whether it becomes shared is not decided.
+The trial became the shared core on the same day. What is in it now, and how to use it, is in `drawing.md`; names and places below are those of the trial.
 
 **An object** is `{ w, h, layers, shadow }`. Its layers go from the back to the front, in its own coordinates. It does not know where it goes or how it moves.
 

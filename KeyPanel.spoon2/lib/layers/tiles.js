@@ -2,10 +2,8 @@
 
 "use strict"
 
-const { fill, text } = require("./shapes.js")
-
-// How strong a tile is drawn that cannot be picked.
-const FAINT = 0.4
+const { flat } = require("../drawing/objects.js")
+const { FAINT, framed, icon, keycap, line } = require("../drawing/elements.js")
 
 /**
  * A layer that draws on some tiles.
@@ -20,28 +18,27 @@ function onTiles(where, draw) {
 
 const everyTile = (draw) => onTiles(() => true, draw)
 
-const framed = (frame, radius, color, border, width) => ({ ...fill(frame, color, radius), action: "strokeAndFill", strokeColor: border, strokeWidth: width })
-
-const tiles = everyTile(({ frame }, { look }) => [framed(frame, look.tileRadius, look.colors.tile, look.colors.tileBorder, 1)])
+const tiles = everyTile(({ frame }, { look }) =>
+    flat(framed(frame, { fill: look.colors.tile, radius: look.tileRadius, border: look.colors.tileBorder }), frame))
 
 const selection = everyTile(({ frame, selected }, { look }) =>
-    selected ? [framed(frame, look.tileRadius, look.colors.selection, look.colors.selectionBorder, 2)] : [])
+    selected ? flat(framed(frame, { fill: look.colors.selection, radius: look.tileRadius, border: look.colors.selectionBorder, borderWidth: 2 }), frame) : [])
 
 const icons = everyTile(({ row, parts }, { image }) => {
     const drawn = row.icon && parts.icon ? image(row.icon) : null
-    return drawn ? [{ type: "image", image: drawn, imageAlpha: row.enabled === false ? FAINT : 1, imageScaling: "scaleProportionally", frame: parts.icon }] : []
+    return drawn ? flat(icon(drawn, parts.icon, row.enabled === false ? FAINT : 1), parts.icon) : []
 })
 
-const keys = everyTile(({ key, parts }, { look }) => key && parts.key ? [
-    fill(parts.key, look.colors.key, look.keyRadius),
-    text(key.toUpperCase(), parts.key, look.keySize, look.colors.text, { textAlignment: "center", textWeight: "semibold" }),
-] : [])
+const keys = everyTile(({ key, parts }, { look }) => key && parts.key ? flat(keycap(key.toUpperCase(), {
+    size: look.keySize, w: parts.key.w, height: parts.key.h, radius: look.keyRadius,
+    fill: look.colors.key, color: look.colors.text, font: { textWeight: "semibold" },
+}), parts.key) : [])
 
 const labels = everyTile(({ row, parts }, { look }) =>
-    parts.label ? [text(row.label, parts.label, look.labelSize, row.enabled === false ? look.colors.dim : look.colors.text)] : [])
+    parts.label ? flat(line(row.label, parts.label, { size: look.labelSize, color: row.enabled === false ? look.colors.dim : look.colors.text }), parts.label) : [])
 
 const descriptions = everyTile(({ row, parts }, { look }) =>
-    row.description && parts.description ? [text(row.description, parts.description, look.descriptionSize, look.colors.dim)] : [])
+    row.description && parts.description ? flat(line(row.description, parts.description, { size: look.descriptionSize, color: look.colors.dim }), parts.description) : [])
 
 /** What a pick does to the panel: an arrow leads to other rows, a pin keeps it open. */
 const markOf = (row) => row.leads ? "chevron.right" : row.stay ? "pin" : null
@@ -49,7 +46,7 @@ const markOf = (row) => row.leads ? "chevron.right" : row.stay ? "pin" : null
 const marks = everyTile(({ row, parts }, { image }) => {
     const symbol = markOf(row)
     const drawn = symbol && parts.mark ? image({ symbol }) : null
-    return drawn ? [{ type: "image", image: drawn, imageAlpha: 0.6, imageScaling: "scaleProportionally", frame: parts.mark }] : []
+    return drawn ? flat(icon(drawn, parts.mark, 0.6), parts.mark) : []
 })
 
 module.exports = { onTiles, layers: { tiles, selection, icons, keys, labels, descriptions, marks } }

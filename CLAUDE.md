@@ -12,15 +12,18 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 - Run `npm run build` before `npm run typecheck`: the type check reads the built declarations.
 - `npm run test:screen -- <part>`: RichChooser in the running app, 5 to 15 seconds for a part with 3 of notice, listed in `tests/screen/run.js`. Run the parts that a change touches; without a part it runs all, about 35 seconds. One session at a time.
 
+## The shared core
+- `drawing/` has what more than one Spoon draws with: what is in it, and how to use or add an element, is in `devdocs/drawing.md`.
+- `lib/drawing/` in a Spoon is a copy. Change `drawing/`, then `npm run drawing`. It never decides where something goes or when it moves.
+
 ## RichChooser
 - Which part does what, and where to look when something is wrong: `devdocs/design.md`.
-- Only `lib/host/` and `lib/chooser.js` touch `hs`. A file in `lib/host/` requires no other file.
+- Only `lib/host/`, `lib/drawing/host/` and `lib/chooser.js` touch `hs`. A file in `lib/host/` requires no other file.
 - Everything that is drawn is a layer. A look is data: a new look needs no code.
 - It filters and ranks nothing: the rows come from whoever uses it.
 
 ## KeyPanel
-- Which part does what: `devdocs/keypanel.md`. Only `lib/host/` and `lib/panel.js` touch `hs`.
-- `layers/shapes.js` and `host/icons.js` are copies of RichChooser's: change them in both.
+- Which part does what: `devdocs/keypanel.md`. Only `lib/host/`, `lib/drawing/host/` and `lib/panel.js` touch `hs`.
 
 ## VoiceInput and ScreenEffects
 - VoiceInput: which part does what is in `devdocs/voiceinput.md`.

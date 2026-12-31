@@ -44,8 +44,8 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [KeyPanel](#keypanel) | 0.3.2 | A panel of tiles, each picked with one key, to build menus and key guides with. |
-| [RichChooser](#richchooser) | 0.9.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
+| [KeyPanel](#keypanel) | 0.4.0 | A panel of tiles, each picked with one key, to build menus and key guides with. |
+| [RichChooser](#richchooser) | 0.10.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
 | [ScreenEffects](#screeneffects) | 0.5.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 

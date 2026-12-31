@@ -9,20 +9,27 @@ const { box, fill, text } = require("./shapes.js")
 /** @typedef {import("./shapes.js").Frame} Frame */
 /**
  * A layer has one of `box`, `outline`, `text`, `image` and `object`:
- * - `{ box: frame, radius }` and `{ outline: points }`, with `fill`, `border` and `borderWidth`. A
- *   point is `[x, y]`, or `{ x, y, c1x, c1y, c2x, c2y }` at the end of a curve
+ * - `{ box: frame, radius }` and `{ outline: points }`, with `fill`, `border`,
+ *   `borderWidth` and a `shadow` of its own. A point is `[x, y]`, or `{ x, y, c1x, c1y, c2x, c2y }` at the end of a curve
  * - `{ text, frame, size, color, align, font }`, on one line
- * - `{ image, frame }`
+ * - `{ image, frame, alpha }`, in its own proportions
  * - `{ object, x, y }`: another object, with its 0, 0 at this place
  *
  * `shadow` is that of the whole object. Only `whole` draws it, and not that of an object inside.
- * @typedef {{ w: number, h: number, layers: Record<string, any>[], shadow?: { blur: number, color: string, x: number, y: number } }} Thing
+ * @typedef {{ blur: number, color: any, x: number, y: number }} Shadow
+ * @typedef {{ w: number, h: number, layers: Record<string, any>[], shadow?: Shadow }} Thing
  *
  * @typedef {{ m11: number, m12: number, m21: number, m22: number, tX: number, tY: number }} Matrix
  */
 
-/** The inside and the edge of a shape. Without a `fill` there is only the edge. */
-const paint = ({ fill: inside, border, borderWidth = 1 }) => ({
+/** @param {Shadow} [shadow] */
+const cast = (shadow) => shadow
+    ? { withShadow: true, shadow: { blurRadius: shadow.blur, color: shadow.color, offset: { x: shadow.x, y: shadow.y } } }
+    : {}
+
+/** The inside, the edge and the shadow of a shape. Without a `fill` there is only the edge. */
+const paint = ({ fill: inside, border, borderWidth = 1, shadow }) => ({
+    ...cast(shadow),
     ...border ? { action: inside ? "strokeAndFill" : "stroke", strokeColor: border, strokeWidth: borderWidth } : { action: inside ? "fill" : "skip" },
 })
 
@@ -34,7 +41,7 @@ const kinds = {
         coordinates: layer.outline.map((point) => Array.isArray(point) ? { x: point[0], y: point[1] } : point),
     }),
     text: ({ text: value, frame, size, color, align = "center", font }) => text(value, frame, size, color, { textAlignment: align, ...font }),
-    image: ({ image, frame }) => ({ type: "image", image, frame }),
+    image: ({ image, frame, alpha = 1 }) => ({ type: "image", image, imageAlpha: alpha, frame }),
 }
 
 function kindOf(layer) {
@@ -84,7 +91,7 @@ function flat(thing, at) {
 function whole({ w, h, shadow }, canvas, matrix) {
     return {
         type: "canvas", canvas, frame: box(0, 0, w, h), transformation: matrix,
-        ...shadow ? { withShadow: true, shadow: { blurRadius: shadow.blur, color: shadow.color, offset: { x: shadow.x, y: shadow.y } } } : {},
+        ...cast(shadow),
     }
 }
 
@@ -103,16 +110,4 @@ function changes(before, after) {
 /** A place, a size and a direction as a matrix. `facing` -1 mirrors it. */
 const matrix = ({ x, y, scale = 1, facing = 1 }) => ({ m11: scale * facing, m12: 0, m21: 0, m22: scale, tX: x, tY: y })
 
-/**
- * An object with a dark copy of its shapes below it: a shadow with a sharp edge.
- * @param {Thing} thing
- * @param {{ color: string, x: number, y: number }} shade
- * @returns {Thing}
- */
-function shaded(thing, { color, x, y }) {
-    const dark = spread(thing).filter((layer) => layer.box || layer.outline)
-        .map((layer) => ({ ...movedLayer(layer, x, y), fill: layer.fill && color, border: layer.border && color }))
-    return { ...thing, layers: [...dark, ...thing.layers] }
-}
-
-module.exports = { flat, whole, changes, matrix, shaded }
+module.exports = { flat, whole, changes, matrix }

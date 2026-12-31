@@ -2,11 +2,13 @@
 
 "use strict"
 
+const { chain, merge } = require("./drawing/looks.js")
+
 const PLACES = ["middle", "bottom"]
 
 const BASE = {
     place: "middle", edge: 32,
-    margin: 40, padding: 14, gap: 8, radius: 14, shadow: 22,
+    margin: 40, padding: 14, gap: 8, radius: 14, borderWidth: 1, shadow: 22,
     titleSize: 13, lineHeight: 22,
     tileWidth: 116, tileHeight: 104, tileRadius: 10,
     // Up to `columns` tiles side by side, and `manyColumns` from `manyTiles` on.
@@ -79,21 +81,9 @@ function check(look) {
  * @returns {any}
  */
 function resolve(look, appearance, more = []) {
-    const chain = []
-    for (let next = look; next !== undefined;) {
-        const found = typeof next === "string" ? looks[next] : next
-        if (!found) fail(`there is no look "${next}". There are: ${Object.keys(looks).join(", ")}`)
-        if (chain.includes(found)) fail("a look extends itself")
-        chain.unshift(found)
-        next = found.extends
-    }
-    const all = [BASE, ...chain]
-    const merged = Object.assign({}, ...all)
-    // Colours are either one set, or one for light and one for dark.
-    merged.colors = Object.assign({}, ...all.map(({ colors = {} }) => colors.light || colors.dark ? colors[appearance] : colors))
+    const merged = merge([BASE, ...chain(look, looks, "KeyPanel")], appearance, ["parts"])
     // A part that is null is taken away.
-    const parts = Object.assign({}, ...all.map((one) => one.parts))
-    merged.parts = Object.fromEntries(Object.entries(parts).filter(([, part]) => part))
+    merged.parts = Object.fromEntries(Object.entries(merged.parts).filter(([, part]) => part))
     check(merged)
     merged.layers = [...merged.layers, ...more]
     return merged

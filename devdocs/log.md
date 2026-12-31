@@ -231,3 +231,15 @@ Asked by the owner: elements with settings, one structure for all Spoons, and re
 ## [2026-12-31] finding | The full screen test of RichChooser, stopped at step 91 of 116
 39 checks passed: typing, list, buttons, menu, opening, speed. Then another app came to the front, which closes the chooser. Not reached: some pictures of the looks, `settings` (with `wrap`) and `objects`.
 Opening took 28.6 ms (median of 9) against 18 ms before, while the computer was busy (load 13). Putting the elements together takes 0.03 ms longer than in 0.8.0, so the objects do not explain it. To be measured again.
+
+## [2026-12-31] decision | A shared core for the Spoons that draw
+The owner said "Build the core". This replaces "KeyPanel is a Spoon of its own" where that says no core now; KeyPanel stays a Spoon of its own. Why now: the border width was needed in both Spoons, the trial showed that one format suits a key cap and a sign that moves, and the owner wants one structure for all Spoons, which improves when one of them meets something it cannot describe.
+Rules agreed on: the core says what an object is, never where it goes or when it moves; something enters when a second Spoon needs it, or when a Spoon cannot be built cleanly without it.
+Shared by copies that a script makes. A Spoon that the others need was turned down: Spoons have no dependencies, and each is installed alone.
+
+## [2026-12-31] done | drawing/, RichChooser 0.10.0 and KeyPanel 0.4.0
+- In it: the format, `framed` (panel box and framed box are the same thing, with and without a shadow), `line`, `icon`, `keycap`, the merging of looks, reports, icons. Not in it: `tint` (only KeyPanel has it), `compose` (the lists and buttons of RichChooser would bend it), badge and button (only RichChooser).
+- Both draw as before: 8000 random panels each, 338,811 and 447,080 elements, none differs, and the order is the same. An image that names its defaults counts as equal to one that does not. RichChooser's footer draws its buttons with `button` now.
+- New: `borderWidth` in a look of KeyPanel.
+- Lines of code without comments in `lib/`: 2,197 before; 2,101 now, 162 of them in the core. A copy of the core is in each Spoon on top of that.
+- Not seen on the screen since the change.

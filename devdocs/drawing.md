@@ -1,0 +1,74 @@
+# The shared core: drawing/
+
+What the Spoons draw with. Read this before you write a Spoon that draws, or change how one looks. The source is `drawing/` in this repository. Each Spoon that uses it has a copy in its `lib/drawing/`, since a Spoon is installed alone.
+
+RichChooser and KeyPanel use it. ScreenEffects follows later, one object at a time.
+
+## What is in it
+| File | Has |
+| --- | --- |
+| `objects.js` | the format of an object, and its two ways of drawing |
+| `elements.js` | ready-made objects: `framed`, `line`, `icon`, `keycap` |
+| `shapes.js` | frames, and the canvas elements of a rectangle and a text |
+| `looks.js` | `chain` and `merge`: how one look extends another |
+| `report.js` | `createGuard(spoon)`: keeps a mistake to the part it is in, and names it once |
+| `host/icons.js` | the image of an icon |
+| `host/things.js` | the canvases of objects that are drawn as a whole |
+
+## Rules
+- It says what an object is. It never decides where something goes or when it moves; each Spoon does.
+- It knows none of the Spoons. `objects.js` knows none of the ready-made elements.
+- Only `host/` touches `hs`, and its files require nothing.
+- Something enters when a second Spoon needs it, or when a Spoon cannot be built cleanly without it. Until then it stays in the one Spoon, as `button` in RichChooser's `layers/composed.js` does.
+
+`tests/drawing/` checks the second and the third, and that the copies are equal to the source.
+
+## An object
+A list of layers from the back to the front, in its own coordinates, with its size:
+
+```js
+{ w: 40, h: 20, layers: [
+    { box: { x: 0, y: 0, w: 40, h: 20 }, radius: 4, fill: "#333333" },
+    { text: "Hi", frame: { x: 0, y: 0, w: 40, h: 20 }, size: 12, color: "#FFFFFF" },
+] }
+```
+
+| Layer | Has |
+| --- | --- |
+| `box` | a frame, `radius`, `fill` (a colour, or a list for a gradient), `border`, `borderWidth`, `shadow` |
+| `outline` | points or curves, `fill`, `border`, `borderWidth`, `shadow` |
+| `text` | `frame`, `size`, `color`, `align`, `font` |
+| `image` | `frame`, `alpha` |
+| `object` | another object, at `x` and `y` |
+
+**Two ways to draw it**
+- `flat(object, at)` gives canvas elements to put among others. `at` is a place, or a matrix that can be animated.
+- `whole(object, canvas, matrix)` gives one element that shows a canvas of its own. Use it for a thing that fades, or needs one shadow around all its layers. `createThings()` makes these canvases. Who made them calls `destroy()`, after the canvas that shows them is gone.
+
+`changes(before, after)` gives what differs, for an outline that waves. A nested canvas is drawn anew only when the canvas around it changes. No Spoon uses `whole` yet; `tests/trial/` does, and its numbers are in `design-core.md`.
+
+## Use an element
+A ready-made element takes its size and its look, and gives an object. The Spoon says where it goes:
+
+```js
+const { flat } = require("../drawing/objects.js")
+const { framed, keycap } = require("../drawing/elements.js")
+
+const elements = [
+    ...flat(framed(frame, { fill: "#212121", radius: 14, border: "#555555", borderWidth: 1.5 }), frame),
+    ...flat(keycap("K", { size: 11, height: 18, padding: 5, radius: 4, fill: "#FFFFFF1C", color: "#FFFFFF" }, width), { x: 20, y: 10 }),
+]
+```
+
+- `framed(size, style)`: a panel with its shadow, a tile, a highlight, the frame around a field
+- `line(text, size, style)`: one line of text, cut off where it does not fit
+- `icon(image, size, alpha)`; `FAINT` is for one that cannot be used now
+- `keycap(text, style, width)`: a key cap, or any short text in a box, such as a badge. `width` measures a text; with a `w` in the style nothing is measured
+
+## Change or add something
+1. Change the source in `drawing/`, never a copy. Each copy says so in its first line.
+2. Run `npm run drawing`, which makes the copies. `npm run drawing:check` only says which are out of date.
+3. Add a test in `tests/drawing/`, and run `npm run build`.
+4. Look at every Spoon that has a copy, and raise its version. A change here changes all of them.
+
+For a Spoon that starts to use it, add its name to `USERS` in `tools/copy-drawing.js`.

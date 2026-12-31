@@ -3,24 +3,23 @@
 
 "use strict"
 
-const { box, inset, fill, text } = require("./shapes.js")
+const { flat } = require("../drawing/objects.js")
+const { framed, line } = require("../drawing/elements.js")
+const { box, inset, fill } = require("../drawing/shapes.js")
 
 /** Where the text of the field is. */
 const textFrame = ({ geometry: { field }, look }) => inset(field, look.fieldPadding)
 
 /** The frame around the field. */
 function fieldBox({ geometry: { field }, look }) {
-    return [{
-        ...fill(box(field.x + look.inset, field.y + 4, field.w - 2 * look.inset, field.h - 8), look.colors.field, look.fieldRadius),
-        action: "strokeAndFill",
-        strokeColor: look.colors.accent,
-        strokeWidth: 1,
-    }]
+    const size = { w: field.w - 2 * look.inset, h: field.h - 8 }
+    return flat(framed(size, { fill: look.colors.field, radius: look.fieldRadius, border: look.colors.accent }), { x: field.x + look.inset, y: field.y + 4 })
 }
 
 function placeholder(context) {
     const { state, look } = context
-    return state.text || !state.placeholder ? [] : [text(state.placeholder, textFrame(context), look.fieldSize, look.colors.dim)]
+    const frame = textFrame(context)
+    return state.text || !state.placeholder ? [] : flat(line(state.placeholder, frame, { size: look.fieldSize, color: look.colors.dim }), frame)
 }
 
 /** The rest of a completion, right behind the text. */
@@ -32,7 +31,7 @@ function hint(context) {
     const room = frame.w - typed
     // A text longer than the field is scrolled by it, and then nobody knows where it ends.
     if (room < look.fieldSize * 2) return []
-    return [text(state.hint, box(frame.x + typed, frame.y, room, frame.h), look.fieldSize, look.colors.hint)]
+    return flat(line(state.hint, { w: room, h: frame.h }, { size: look.fieldSize, color: look.colors.hint }), { x: frame.x + typed, y: frame.y })
 }
 
 /** A tint behind parts of the text. */

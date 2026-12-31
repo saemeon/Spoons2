@@ -3,20 +3,20 @@ declare const _exports: {
     whole: typeof whole;
     changes: typeof changes;
     matrix: typeof matrix;
-    shaded: typeof shaded;
 };
 export = _exports;
 export type Frame = import("./shapes.js").Frame;
+export type Shadow = {
+    blur: number;
+    color: any;
+    x: number;
+    y: number;
+};
 export type Thing = {
     w: number;
     h: number;
     layers: Record<string, any>[];
-    shadow?: {
-        blur: number;
-        color: string;
-        x: number;
-        y: number;
-    };
+    shadow?: Shadow;
 };
 export type Matrix = {
     m11: number;
@@ -43,6 +43,15 @@ declare function flat(thing: Thing, at: {
  * @param {Matrix} matrix
  */
 declare function whole({ w, h, shadow }: Thing, canvas: any, matrix: Matrix): {
+    withShadow: boolean;
+    shadow: {
+        blurRadius: number;
+        color: any;
+        offset: {
+            x: number;
+            y: number;
+        };
+    };
     type: string;
     canvas: any;
     frame: {
@@ -52,15 +61,18 @@ declare function whole({ w, h, shadow }: Thing, canvas: any, matrix: Matrix): {
         h: any;
     };
     transformation: Matrix;
-    withShadow?: boolean | undefined;
-    shadow?: {
-        blurRadius: number;
-        color: string;
-        offset: {
-            x: number;
-            y: number;
-        };
-    } | undefined;
+} | {
+    withShadow?: undefined;
+    shadow?: undefined;
+    type: string;
+    canvas: any;
+    frame: {
+        x: any;
+        y: any;
+        w: any;
+        h: any;
+    };
+    transformation: Matrix;
 };
 /**
  * What differs in the elements of an object that has changed, such as an outline that waves.
@@ -83,14 +95,3 @@ declare const matrix: ({ x, y, scale, facing }: {
     tX: any;
     tY: any;
 };
-/**
- * An object with a dark copy of its shapes below it: a shadow with a sharp edge.
- * @param {Thing} thing
- * @param {{ color: string, x: number, y: number }} shade
- * @returns {Thing}
- */
-declare function shaded(thing: Thing, { color, x, y }: {
-    color: string;
-    x: number;
-    y: number;
-}): Thing;

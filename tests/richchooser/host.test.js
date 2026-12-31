@@ -11,7 +11,7 @@ const { createField } = require("../../RichChooser.spoon2/lib/host/field.js")
 const { createSurface } = require("../../RichChooser.spoon2/lib/host/surface.js")
 const { takeKeys } = require("../../RichChooser.spoon2/lib/host/keys.js")
 const { watchWheel } = require("../../RichChooser.spoon2/lib/host/wheel.js")
-const { imageOf } = require("../../RichChooser.spoon2/lib/host/icons.js")
+const { imageOf } = require("../../RichChooser.spoon2/lib/drawing/host/icons.js")
 
 /** @type {ReturnType<typeof install>} */
 let world

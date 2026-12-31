@@ -4,7 +4,7 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { check } = require("../../RichChooser.spoon2/lib/options.js")
 const { options } = require("../../RichChooser.spoon2/lib/demo.js")
-const { createGuard } = require("../../RichChooser.spoon2/lib/report.js")
+const { createGuard } = require("../../RichChooser.spoon2/lib/drawing/report.js")
 
 describe("options", () => {
     it("of the demo are sound", () => { check(options) })
@@ -23,7 +23,7 @@ describe("options", () => {
 describe("a guard", () => {
     it("names the part, once, and gives the fallback", () => {
         const written = []
-        const { guard, reset } = createGuard((message) => written.push(message))
+        const { guard, reset } = createGuard("RichChooser", (message) => written.push(message))
         const fail = () => { throw new Error("oh") }
         assert.equal(guard("rows", fail, 5), 5)
         guard("rows", fail)

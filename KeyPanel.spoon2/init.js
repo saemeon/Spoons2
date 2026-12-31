@@ -47,7 +47,7 @@ module.exports = {
      *
      * **Sizes**, in points:
      * - `place`: `"middle"` or `"bottom"` of the screen, and `edge`, the distance to the lower edge
-     * - the panel: `padding`, `gap` (between tiles), `radius`, `shadow` (its blur) and `margin` (the
+     * - the panel: `padding`, `gap` (between tiles), `radius`, `borderWidth`, `shadow` (its blur) and `margin` (the
      *   room around the panel; a larger shadow needs more)
      * - the texts above the tiles: `titleSize`, `lineHeight`
      * - a tile: `tileWidth`, `tileHeight`, `tileRadius`, `keySize`, `keyRadius`, `labelSize`,
