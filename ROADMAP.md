@@ -4,6 +4,7 @@ Small, reusable Spoons for Hammerspoon 2.
 ## In progress
 - [ ] [First version of RichChooser](#first-version-of-richchooser) (owner)
 - [ ] [First version of KeyPanel](#first-version-of-keypanel) (owner)
+- [ ] [First version of CanvasElements](#first-version-of-canvaselements) (owner)
 - [ ] [First version of VoiceInput](#first-version-of-voiceinput) (owner)
 - [ ] [First version of ScreenEffects](#first-version-of-screeneffects) (owner)
 ## Todo
@@ -82,6 +83,17 @@ done when: each is proposed or dropped (owner)
 - [ ] to Spoons2Template: the documentation page put lists and code in a setting's description on one line; the fix and its test are here
 - [ ] a colour for symbol images in `hs.canvas`
 - [ ] several styles in one text of `hs.canvas`
+
+### CanvasElements
+
+#### First version of CanvasElements
+done when: the owner has seen the demo in the app and settled the name (owner)
+- [x] the shared core as a Spoon, with `show`, a gallery and documentation
+- [ ] see `demo()` in the app, in light and dark
+- Q: Is `CanvasElements` the right name?
+  - why: it can be changed for free until the next push
+  - options: CanvasElements | another name
+  - proposed: CanvasElements
 
 ### KeyPanel
 

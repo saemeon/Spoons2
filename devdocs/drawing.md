@@ -2,7 +2,7 @@
 
 What the Spoons draw with. Read this before you write a Spoon that draws, or change how one looks. The source is `drawing/` in this repository. Each Spoon that uses it has a copy in its `lib/drawing/`, since a Spoon is installed alone.
 
-RichChooser and KeyPanel use it. ScreenEffects follows later, one object at a time.
+RichChooser and KeyPanel use it, each with its own copy. The Spoon CanvasElements offers it to other people: `init.js` passes the entry on and documents it, `lib/stage.js` has `show`, and `lib/gallery.js` is what `demo()` shows. No Spoon here needs it. ScreenEffects follows later, one object at a time.
 
 ## What it offers
 `index.js` is the entry. It has all that is meant to be used from outside; what is not in it is an inner helper and can change.
@@ -80,7 +80,7 @@ const elements = [
 
 ## Change or add something
 1. Change the source in `drawing/`, never a copy. Each copy says so in its first line.
-2. If others may use it, add it to `drawing/index.js` and to the table above.
+2. If others may use it, add it to `drawing/index.js`, to the table above, and with its documentation to `CanvasElements.spoon2/init.js`; a ready-made element also to its gallery. The tests fail when one is missing.
 3. Run `npm run drawing`, which makes the copies. `npm run drawing:check` only says which are out of date.
 4. Add a test in `tests/drawing/`, and run `npm run build`.
 5. Look at every Spoon that has a copy, and raise its version. A change here changes all of them.

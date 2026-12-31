@@ -15,6 +15,7 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 ## The shared core
 - `drawing/` has what more than one Spoon draws with: what is in it, and how to use or add an element, is in `devdocs/drawing.md`.
 - `lib/drawing/` in a Spoon is a copy. Change `drawing/`, then `npm run drawing`. It never decides where something goes or when it moves.
+- CanvasElements offers `drawing/index.js` to other people, and no Spoon here needs it. A name or setting that changes there changes for them.
 
 ## RichChooser
 - Which part does what, and where to look when something is wrong: `devdocs/design.md`.

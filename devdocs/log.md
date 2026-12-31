@@ -243,7 +243,6 @@ CommandLayer lists the actions of a Spoon and dropped its own effects for ours (
 
 ## [2026-12-31] decision | An action may have an icon and keywords
 Owner: the rule `spoon/valid-hotkeys` allows `icon` and `keywords` for each Spoon here, beside what Hammerspoon knows. Any other field is still an error. `Spoons2Template` does not have this, so an update of the tools from there must keep it (`BINDING_EXTRAS` in `tools/lib/extract.js`). ScreenEffects 0.6.2 has both for its 14 actions.
-||||||| 6fec278
 
 ## [2026-12-31] done | RichChooser 0.9.0: objects, as a trial of a shared core
 Asked by the owner: elements with settings, one structure for all Spoons, and ready-made elements in it. On the branch claude/richchooser-0e8faa only. Key caps and badges are objects; a sign of ScreenEffects is drawn from the same format in `tests/trial/`. 8000 random panels are drawn as by 0.8.0. The format, the numbers and the elements that the Spoons have in common are in `design-core.md`.
@@ -261,7 +260,14 @@ Shared by copies that a script makes. A Spoon that the others need was turned do
 - In it: the format, `framed` (panel box and framed box are the same thing, with and without a shadow), `line`, `icon`, `keycap`, the merging of looks, reports, icons. Not in it: `tint` (only KeyPanel has it), `compose` (the lists and buttons of RichChooser would bend it), badge and button (only RichChooser).
 - Both draw as before: 8000 random panels each, 338,811 and 447,080 elements, none differs, and the order is the same. An image that names its defaults counts as equal to one that does not. RichChooser's footer draws its buttons with `button` now.
 - New: `borderWidth` in a look of KeyPanel.
-- `drawing/index.js` is the one entry with what others may use. The owner is thinking about offering the core as a Spoon; that is not decided, and nothing is built for it.
+- `drawing/index.js` is the one entry with what others may use.
 - Lines of code without comments in `lib/`: 2,197 before; 2,101 now, 162 of them in the core. A copy of the core is in each Spoon on top of that.
 - Not seen on the screen since the change.
-||||||| 6dcbee7
+
+## [2026-12-31] decision | The shared core is offered as a Spoon
+Owner: "Yes. I think I want a spoon. It's just, I mean, it doesn't cost anything, and other people could use it if they wanted to." It is for other people: RichChooser and KeyPanel keep their own copies, so that each is still installed alone. The name `CanvasElements` is a proposal; the owner has the last word.
+
+## [2026-12-31] done | CanvasElements 0.1.0, not yet seen in the app
+- It passes on the 14 names of `drawing/index.js` and adds `show`, `textWidth` and `demo`. No new elements.
+- A canvas cuts off what goes over its edge, so `show` leaves room for edges and shadows. A blur of 10 reaches about 15 points: the app draws it with a standard deviation of half the number (`CanvasElementDrawing.swift`).
+- The examples in its documentation are run by the tests, against a stand-in for Hammerspoon.

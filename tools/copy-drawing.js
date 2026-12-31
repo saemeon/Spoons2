@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, "..")
 const SOURCE = "drawing"
 
 /** The Spoons that have a copy. */
-const USERS = ["KeyPanel", "RichChooser"]
+const USERS = ["CanvasElements", "KeyPanel", "RichChooser"]
 
 const scriptsIn = (dir) => fs.existsSync(dir)
     ? fs.readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".js")).sort()
