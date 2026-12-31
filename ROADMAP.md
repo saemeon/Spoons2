@@ -50,6 +50,15 @@ done when: the owner has seen each effect on screen and says what to change (own
 - [ ] emoji without stalls: 70 texts that move hold Hammerspoon up; try pictures of the signs in place of texts
 - [ ] an effect on a second screen, with `screen`, fills that screen
 
+#### An engine for moving creatures
+done when: the owner has chosen the format, and birds and a horse are effects in it (owner)
+- [x] a trial with birds and a horse, `trials/actors/`
+- [ ] the player uses one timer for all changes
+- Q: How are the views of a creature given?
+  - why: it decides how much work a new creature is, and who can add one
+  - options: a function that draws a phase | a list of drawn views | both, a list being turned into a function
+  - proposed: both, a list being turned into a function
+
 #### CommandLayer plays its effects with Effects
 A proposal, not decided. done when: the owner says yes or no (owner)
 - [ ] CommandLayer ships a copy of `Effects.spoon2` and records its commit, as planned for RichChooser

@@ -21,3 +21,7 @@ Its strikes are more than a second apart, as fast flashing can harm. Two storms 
 ## [2026-12-31] finding | Effects on the MacBook's screen: emoji stalls
 Hammerspoon 2.0.1, each effect played through `play(name, { screen })` while the keyboard was on the other screen. A timer of 20 ms showed how long Hammerspoon was held up; that is not the frame rate. Longest delay, and delays over 50 ms: confetti 37 ms, 0; snow 37 ms, 0; rain 39 ms, 0; fireworks 70 ms, 1; thunder 51 ms, 1; emoji 120 and 132 ms, 44 and 43 in two runs of 4.7 s. The elements and changes are the same as in CommandLayer, so it should stall there too (not measured). That the moving texts are the cause is a guess.
 macOS's list of windows had none of Hammerspoon's left after each effect, nor after `stop()` with four playing (longest delay then 204 ms).
+
+## [2026-12-31] finding | A trial of moving creatures, and timers that hold Hammerspoon up
+`trials/actors/`: birds and a horse as limbs whose outlines are blended by `hs.canvas.animate`, moved by a transformation of their own. Both fit one format. On the MacBook's screen: 20 birds 157 ms longest delay, three horses 31 ms, 40 birds 529 and 639 ms, each time one delay at the start.
+The cause is one `hs.timer.doAfter` for each change, not the drawing: 1,250 and 2,500 empty timers alone gave 418 and 1,784 ms. 40 birds with a single timer that always waits for the next change: 75 ms. The player of Effects still makes one timer for each change.
