@@ -334,3 +334,8 @@ Owner's yes. A setting that is missing, unknown or of the wrong kind throws an e
 
 ## [2026-12-31] finding | What an element library needs: arranging, then a bar
 Asked by the owner. 13 drawing tools and about 45 Hammerspoon projects were looked at by two agents, and mpltablekit here. No library of elements for `hs.canvas` was found. The tools have rows, columns and padding in common; the projects draw a progress or level bar most of all that we lack. The proposal is in `elements-scope.md`.
+
+## [2026-12-31] decision | CanvasElements gets arranging and a bar, 0.2.0
+Owner: "Build both steps." `line` is now `text`, which is as wide as it needs; `row` and `column` make one object of several; `framed` goes around an object with `padding`; `bar` shows a share. `bar` is only in the Spoon, since no Spoon here needs it.
+`row` and `column` are in the core although only RichChooser needs them: it has one of its own. It is on a branch of its own, so `line` stays in `drawing/elements.js` until it moves over. KeyPanel uses `text` already (0.4.1).
+16,000 random panels of RichChooser and KeyPanel are drawn as before. The new gallery was seen outside Hammerspoon only.

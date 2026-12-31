@@ -18,6 +18,8 @@ const ABOVE = rule((value) => isNumber(value) && value > 0, "a number above 0")
 const FRAME = rule((value) => hasNumbers(value, ["x", "y", "w", "h"]), "a frame { x, y, w, h }")
 const TEXT = rule((value) => typeof value === "string" || isNumber(value), "a text")
 const ALIGN = rule((value) => ["left", "center", "right"].includes(value), '"left", "center" or "right"')
+const SIDE = rule((value) => ["start", "center", "end"].includes(value), '"start", "center" or "end"')
+const PADDING = rule((value) => (isNumber(value) && value >= 0) || (hasNumbers(value, ["x", "y"]) && value.x >= 0 && value.y >= 0), "a number from 0 on, or { x, y }")
 const FONT = rule(isObject, 'an object such as { textWeight: "bold" }')
 const SHADOW = rule((value) => hasNumbers(value, ["blur", "x", "y"]) && value.blur >= 0 && isColor(value.color), "a shadow { blur, color, x, y }")
 const FILL = rule((value) => Array.isArray(value) ? value.length > 1 && value.every(isColor) : isColor(value), `${COLOR.words}, or a list of two or more`)
@@ -30,8 +32,11 @@ const SIZE = { w: LENGTH, h: LENGTH }
 
 /** The settings of each ready-made element, and those it cannot be without. */
 const styles = {
-    framed: { known: { ...SHAPE, radius: LENGTH }, needed: [] },
-    line: { known: { size: ABOVE, color: COLOR, align: ALIGN, font: FONT }, needed: ["size", "color"] },
+    framed: { known: { ...SHAPE, radius: LENGTH, padding: PADDING }, needed: [] },
+    text: { known: { size: ABOVE, color: COLOR, w: LENGTH, height: ABOVE, align: ALIGN, font: FONT }, needed: ["size", "color"] },
+    bar: { known: { fill: FILL, track: FILL, radius: LENGTH }, needed: ["fill", "track"] },
+    row: { known: { gap: LENGTH, align: SIDE }, needed: [] },
+    column: { known: { gap: LENGTH, align: SIDE }, needed: [] },
     keycap: { known: { ...SHAPE, radius: LENGTH, size: ABOVE, height: ABOVE, color: COLOR, w: LENGTH, padding: LENGTH, font: FONT }, needed: ["size", "height", "color"] },
 }
 
@@ -62,7 +67,7 @@ const size = (where, given) => { if (!hasNumbers(given, ["w", "h"]) || given.w <
 
 /**
  * Checks the settings of a ready-made element.
- * @param {"framed" | "line" | "keycap"} name
+ * @param {"framed" | "text" | "keycap" | "bar" | "row" | "column"} name
  * @param {any} style
  */
 const style = (name, style) => settings(name, style, styles[name])
@@ -70,8 +75,8 @@ const style = (name, style) => settings(name, style, styles[name])
 /** @param {string} where @param {any} value */
 const text = (where, value) => { if (!TEXT.test(value)) fail(`${where} needs a text`) }
 
-/** @param {any} value */
-const alpha = (value) => { if (!ALPHA.test(value)) fail(`the strength of icon must be ${ALPHA.words}`) }
+/** @param {string} what @param {any} value */
+const share = (what, value) => { if (!ALPHA.test(value)) fail(`${what} must be ${ALPHA.words}`) }
 
 /**
  * Checks an object with all of its layers.
@@ -90,9 +95,15 @@ function object(thing, where = "an object") {
     }
 }
 
+/** @param {"row" | "column"} name @param {any} things */
+function objects(name, things) {
+    if (!Array.isArray(things)) fail(`${name} needs a list of objects`)
+    for (const [index, thing] of things.entries()) object(thing, `object ${index + 1} of ${name}`)
+}
+
 /** A place, or a matrix. @param {string} where @param {any} at */
 function place(where, at) {
     if (!hasNumbers(at, ["x", "y"]) && !hasNumbers(at, ["m11", "m12", "m21", "m22", "tX", "tY"])) fail(`${where} needs a place { x, y }`)
 }
 
-module.exports = { style, size, text, alpha, object, place }
+module.exports = { style, size, text, share, object, objects, place }

@@ -48,8 +48,8 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CanvasElements](#canvaselements) | 0.1.0 | Boxes, texts, icons and key caps to draw on the screen with, and a simple format to build your own. |
-| [KeyPanel](#keypanel) | 0.4.0 | A panel of tiles, each picked with one key, to build menus and key guides with. |
+| [CanvasElements](#canvaselements) | 0.2.0 | Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns. |
+| [KeyPanel](#keypanel) | 0.4.1 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [RichChooser](#richchooser) | 0.10.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
 | [ScreenEffects](#screeneffects) | 0.7.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
@@ -57,28 +57,23 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 ### CanvasElements
 
-Boxes, texts, icons and key caps to draw on the screen with, and a simple format to build your
-own things from. An object is a list of layers with a size. You say what it is once, and then show
-it at a place, move it, or put it into another one.
+Boxes, texts, icons, key caps and bars to draw on the screen with. Put them side by side or one
+below the other, draw a box around them, and show the result. Each knows its size, so you count no
+points. With a simple format you can also build your own.
 
-It is made for people who write a config or a Spoon and want to draw with `hs.canvas`, without
-counting points for each element. What is shown takes no clicks and no keys.
+It is made for people who write a config or a Spoon and want to draw with `hs.canvas`. What is shown
+takes no clicks and no keys.
 
 The Spoon is young: a new version may rename a function or a setting.
 
 ```js
 hs.spoons.use("CanvasElements", {
     source: "saemeon/Spoons2",
-    fn: ({ framed, line, keycap, show }) => {
-        const card = {
-            w: 240, h: 60,
-            layers: [
-                { object: framed({ w: 240, h: 60 }, { fill: "#242426", radius: 12, border: "#FFFFFF33" }), x: 0, y: 0 },
-                { object: line("Search with", { w: 120, h: 24 }, { size: 15, color: "#FFFFFF" }), x: 20, y: 18 },
-                { object: keycap("⌘ K", { size: 13, height: 24, padding: 8, radius: 5, fill: "#FFFFFF26", color: "#FFFFFF" }), x: 150, y: 18 },
-            ],
-            shadow: { blur: 24, color: "#00000080", x: 0, y: 8 },
-        }
+    fn: ({ text, keycap, row, framed, show }) => {
+        const card = framed(row([
+            text("Search with", { size: 15, color: "#FFFFFF" }),
+            keycap("⌘ K", { size: 13, height: 24, padding: 8, radius: 5, fill: "#FFFFFF26", color: "#FFFFFF" }),
+        ], { gap: 10 }), { padding: 18, fill: "#242426", radius: 12, border: "#FFFFFF33", shadow: { blur: 24, color: "#00000080", x: 0, y: 8 } })
         const shown = show(card)
         hs.timer.doAfter(5, () => shown.remove())
     },

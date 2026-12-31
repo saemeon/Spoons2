@@ -1,6 +1,6 @@
-# Scope of the elements: proposal
+# Scope of the elements
 
-Status, 2026-12-31: proposed, not decided. Asked by the owner: rescan mpltablekit, look at other Spoons and at other tools, so that the set is useful and complete.
+Status, 2026-12-31: the owner chose both steps, and they are built (CanvasElements 0.2.0). Asked by the owner: rescan mpltablekit, look at other Spoons and at other tools, so that the set is useful and complete.
 
 Sources: `mpltablekit` read here; two research agents read 13 drawing tools and about 45 Hammerspoon projects online. Their claims are [U] unless "checked" stands beside them. The counts are minimum counts from a sample that was chosen by search.
 
@@ -16,7 +16,7 @@ Sources: `mpltablekit` read here; two research agents read 13 drawing tools and 
 - `minimumTextSize` takes no width. So a text that wraps needs its line breaks found by us.
 - `nameOf` is the same in RichChooser and KeyPanel, and `drawOne` nearly so.
 
-## Proposed
+## Chosen
 | Step | What | Where | Why |
 | --- | --- | --- | --- |
 | 1 | `line` becomes `text`, and is as wide as its text when no width is given | core | in five drawing tools a line is a stroke; RichChooser needs the measuring |

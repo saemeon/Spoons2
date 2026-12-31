@@ -91,10 +91,9 @@ done when: each is proposed or dropped (owner)
 done when: the owner has seen the demo in the app and settled the name (owner)
 - [x] the shared core as a Spoon, with `show`, a gallery and documentation
 - [x] see `demo()` in the app, in light and dark
-- Q: Which elements come next?
-  - why: nothing helps to arrange things, and `line` means a stroke elsewhere; see `devdocs/elements-scope.md`
-  - options: text, row, column and a box around content | these and a bar | wait
-  - proposed: these and a bar
+- [x] 0.2.0: `text` that knows its width, `row`, `column`, a box around content, a bar, recipes; what comes later is in `devdocs/elements-scope.md`
+- [ ] see `demo()` of 0.2.0 in the app, and make the picture of the README anew: it shows 0.1.0
+- [ ] RichChooser takes `text` and `row` from the core in place of its own `label` and `beside`; then `line` leaves the core
 - Q: Is `CanvasElements` the right name?
   - why: it can be changed for free until the next push
   - options: CanvasElements | another name

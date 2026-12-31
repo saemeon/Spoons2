@@ -1,10 +1,10 @@
 /**
- * Boxes, texts, icons and key caps to draw on the screen with, and a simple format to build your
- * own things from. An object is a list of layers with a size. You say what it is once, and then show
- * it at a place, move it, or put it into another one.
+ * Boxes, texts, icons, key caps and bars to draw on the screen with. Put them side by side or one
+ * below the other, draw a box around them, and show the result. Each knows its size, so you count no
+ * points. With a simple format you can also build your own.
  *
- * It is made for people who write a config or a Spoon and want to draw with `hs.canvas`, without
- * counting points for each element. What is shown takes no clicks and no keys.
+ * It is made for people who write a config or a Spoon and want to draw with `hs.canvas`. What is shown
+ * takes no clicks and no keys.
  *
  * The Spoon is young: a new version may rename a function or a setting.
  *
@@ -19,9 +19,40 @@
  * A colour is `"#RGB"`, `"#RRGGBB"` or `"#RRGGBBAA"`, where `AA` is how strong it is: `"#FFFFFF80"` is
  * white at half strength. An `HSColor` works too, but names such as `"red"` do not.
  *
+ * ### Recipes
+ *
+ * `row` and `column` give an object again, so they go into each other. The colours are for a dark panel:
+ *
+ * ```js
+ * const { text, keycap, bar, row, column, framed, show } = spoon
+ * const panel = { padding: 18, fill: "#242426", radius: 12, border: "#FFFFFF33", shadow: { blur: 24, color: "#00000080", x: 0, y: 8 } }
+ * const words = { size: 14, color: "#FFFFFF" }
+ *
+ * // A message with a dot that says how it went
+ * const dot = framed({ w: 10, h: 10 }, { radius: 5, fill: "#30D158" })
+ * show(framed(row([dot, text("Backup done", words)], { gap: 10 }), panel), { x: 100, y: 100 })
+ *
+ * // A level, such as the volume. The number has a fixed width, so that the bar stays where it is
+ * const level = (value) => row([
+ *     bar(value, { w: 160, h: 8 }, { fill: "#FFFFFF", track: "#FFFFFF33" }),
+ *     text(`${Math.round(value * 100)} %`, { ...words, w: 46, align: "right" }),
+ * ], { gap: 12 })
+ * show(framed(level(0.6), panel), { x: 100, y: 200 })
+ *
+ * // A list of keys with a title and a thin line below it. The first column has a fixed width
+ * const cap = { size: 12, w: 44, height: 22, radius: 5, fill: "#FFFFFF26", color: "#FFFFFF" }
+ * const keys = [["⌘ K", "Search"], ["⌘ N", "New note"], ["⌘ ,", "Settings"]]
+ * const list = column([
+ *     text("Keys", { ...words, font: { textWeight: "semibold" } }),
+ *     framed({ w: 160, h: 1 }, { fill: "#FFFFFF33" }),
+ *     ...keys.map(([key, label]) => row([keycap(key, cap), text(label, words)], { gap: 12 })),
+ * ], { gap: 10 })
+ * show(framed(list, panel), { x: 100, y: 300 })
+ * ```
+ *
  * ### Build your own object
  *
- * An object is `{ w, h, layers, shadow }`. Its layers are drawn from the first to the last, and their
+ * What the elements cannot do, you draw yourself. An object is `{ w, h, layers, shadow }`. Its layers are drawn from the first to the last, and their
  * places count from its own upper left corner:
  *
  * ```js
@@ -87,16 +118,11 @@
  *
  * @example
  * hs.spoons.use("CanvasElements", {
- *     fn: ({ framed, line, keycap, show }) => {
- *         const card = {
- *             w: 240, h: 60,
- *             layers: [
- *                 { object: framed({ w: 240, h: 60 }, { fill: "#242426", radius: 12, border: "#FFFFFF33" }), x: 0, y: 0 },
- *                 { object: line("Search with", { w: 120, h: 24 }, { size: 15, color: "#FFFFFF" }), x: 20, y: 18 },
- *                 { object: keycap("⌘ K", { size: 13, height: 24, padding: 8, radius: 5, fill: "#FFFFFF26", color: "#FFFFFF" }), x: 150, y: 18 },
- *             ],
- *             shadow: { blur: 24, color: "#00000080", x: 0, y: 8 },
- *         }
+ *     fn: ({ text, keycap, row, framed, show }) => {
+ *         const card = framed(row([
+ *             text("Search with", { size: 15, color: "#FFFFFF" }),
+ *             keycap("⌘ K", { size: 13, height: 24, padding: 8, radius: 5, fill: "#FFFFFF26", color: "#FFFFFF" }),
+ *         ], { gap: 10 }), { padding: 18, fill: "#242426", radius: 12, border: "#FFFFFF33", shadow: { blur: 24, color: "#00000080", x: 0, y: 8 } })
  *         const shown = show(card)
  *         hs.timer.doAfter(5, () => shown.remove())
  *     },
@@ -108,6 +134,7 @@
 
 const check = require("./lib/check.js")
 const core = require("./lib/drawing/index.js")
+const { bar: drawBar } = require("./lib/bar.js")
 const { gallery } = require("./lib/gallery.js")
 const { createStage } = require("./lib/stage.js")
 
@@ -124,7 +151,7 @@ let ending = null
 
 module.exports = {
     show, textWidth, demo, shutdown,
-    framed, line, icon, keycap,
+    text, icon, keycap, bar, framed, row, column,
     /**
      * How strong an icon is drawn that cannot be used now, for `icon`.
      * @type {number}
@@ -185,29 +212,69 @@ function shutdown() {
 }
 
 /**
- * Makes a box: a panel, a tile, a highlight, or the frame around a field.
- * @param {Size} size `{ w, h }`
- * @param {Record<string, any>} style `fill` (a colour, or a list of colours for a gradient from left to right), `radius`, `border` (a colour), `borderWidth` (1 without it) and `shadow` (`{ blur, color, x, y }`)
+ * Makes a box: a panel, a tile, a highlight or a thin line. Around an object, it is as large as the
+ * object and the padding.
+ * @param {Size | Thing} content A size `{ w, h }`, or the object that goes into the box
+ * @param {Record<string, any>} style `fill` (a colour, or a list of colours for a gradient from left to right), `radius`, `border` (a colour), `borderWidth` (1 without it) and `shadow` (`{ blur, color, x, y }`). Around an object also `padding`, a number for all sides or `{ x, y }`
  * @returns {Thing} The object
  */
-function framed(size, style) {
-    check.size("framed", size)
+function framed(content, style) {
+    if (Array.isArray(/** @type {any} */ (content)?.layers)) check.object(content)
+    else check.size("framed", content)
     check.style("framed", style)
-    return core.framed(size, style)
+    return core.framed(content, style)
 }
 
 /**
- * Makes one line of text, in the middle of its height, and cut off where it does not fit.
- * @param {string} text The text
- * @param {Size} size `{ w, h }`
- * @param {{ size: number, color: string, align?: "left" | "center" | "right", font?: Record<string, any> }} style `size` in points, `color`, `align` (`"left"` without it) and `font`: `textWeight`, `textDesign` or `textFont`, as in `hs.canvas`
+ * Makes one line of text. It is as wide as it needs. With a width `w` it has that one, and is cut off
+ * where it does not fit.
+ * @param {string} value The text
+ * @param {{ size: number, color: string, w?: number, height?: number, align?: "left" | "center" | "right", font?: Record<string, any> }} style `size` in points, `color`, `w`, `height` (that of a line without it), `align` (`"left"` without it; it shows only with a `w`) and `font`: `textWeight`, `textDesign` or `textFont`, as in `hs.canvas`
+ * @param {(text: string, font: object) => number} [width] Measures the text, in place of `textWidth`
  * @returns {Thing} The object
  */
-function line(text, size, style) {
-    check.text("line", text)
-    check.size("line", size)
-    check.style("line", style)
-    return core.line(text, size, style)
+function text(value, style, width = stage.width) {
+    check.text("text", value)
+    check.style("text", style)
+    return core.text(String(value), style, width)
+}
+
+/**
+ * Makes a bar that shows a share, such as a volume or how much of a task is done.
+ * @param {number} value From 0 to 1
+ * @param {Size} size `{ w, h }` of the whole bar
+ * @param {{ fill: any, track: any, radius?: number }} style `fill`, the colour of the share, or a list for a gradient; `track`, that of the whole bar below it; `radius` (round ends without it). A small share is never shorter than its round ends
+ * @returns {Thing} The object
+ */
+function bar(value, size, style) {
+    check.share("the value of bar", value)
+    check.size("bar", size)
+    check.style("bar", style)
+    return drawBar(value, size, style)
+}
+
+/**
+ * Puts objects side by side. The result is an object again.
+ * @param {Thing[]} things The objects, from left to right
+ * @param {{ gap?: number, align?: "start" | "center" | "end" }} [style] `gap` between them (none without it), and `align`, their place in the height: at the top (`"start"`), in the middle (without it) or at the bottom (`"end"`)
+ * @returns {Thing} The object
+ */
+function row(things, style = {}) {
+    check.objects("row", things)
+    check.style("row", style)
+    return core.row(things, style)
+}
+
+/**
+ * Puts objects one below the other. The result is an object again.
+ * @param {Thing[]} things The objects, from the top to the bottom
+ * @param {{ gap?: number, align?: "start" | "center" | "end" }} [style] `gap` between them (none without it), and `align`, their place in the width: at the left (without it, or `"start"`), in the middle (`"center"`) or at the right (`"end"`)
+ * @returns {Thing} The object
+ */
+function column(things, style = {}) {
+    check.objects("column", things)
+    check.style("column", style)
+    return core.column(things, style)
 }
 
 /**
@@ -219,22 +286,22 @@ function line(text, size, style) {
  */
 function icon(image, size, alpha = 1) {
     check.size("icon", size)
-    check.alpha(alpha)
+    check.share("the strength of icon", alpha)
     return core.icon(image, size, alpha)
 }
 
 /**
  * Makes a key cap, or any other short text in a box, such as a badge. It is as wide as its text, but
  * not narrower than high.
- * @param {string} text The text
- * @param {{ size: number, height: number, color: string, w?: number, padding?: number, font?: Record<string, any>, radius?: number, fill?: any, border?: string, borderWidth?: number }} style `size` of the text, `height`, `color` of the text, `padding` at both sides, or a fixed width `w`; `font` as for `line`; `radius`, `fill`, `border` and `borderWidth` as for `framed`
+ * @param {string} value The text
+ * @param {{ size: number, height: number, color: string, w?: number, padding?: number, font?: Record<string, any>, radius?: number, fill?: any, border?: string, borderWidth?: number }} style `size` of the text, `height`, `color` of the text, `padding` at both sides, or a fixed width `w`; `font` as for `text`; `radius`, `fill`, `border` and `borderWidth` as for `framed`
  * @param {(text: string, font: object) => number} [width] Measures the text, in place of `textWidth`
  * @returns {Thing} The object
  */
-function keycap(text, style, width = stage.width) {
-    check.text("keycap", text)
+function keycap(value, style, width = stage.width) {
+    check.text("keycap", value)
     check.style("keycap", style)
-    return core.keycap(String(text), style, width)
+    return core.keycap(String(value), style, width)
 }
 
 /**
