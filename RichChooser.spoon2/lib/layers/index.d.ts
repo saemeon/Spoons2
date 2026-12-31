@@ -11,7 +11,7 @@ export type Context = {
      */
     geometry: any;
     /**
-     * `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `logo`, `footer`, `empty`, `placeholder`, `chips`, `fieldButtons`
+     * `text`, `composing`, `rows`, `selected`, `hovered`, `hint`, `title`, `logo`, `footer`, `empty`, `placeholder`, `chips`, `fieldButtons`
      */
     state: any;
     /**

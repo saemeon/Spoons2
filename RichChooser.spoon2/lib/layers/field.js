@@ -40,7 +40,7 @@ function placeholder(context) {
     const { state, look } = context
     // Exactly where a typed text begins, though the caret touches the first letter: typing it moves nothing.
     const frame = textFrame(context)
-    return state.text || !state.placeholder ? [] : flat(text(state.placeholder, { w: frame.w, height: frame.h, size: look.fieldSize, color: look.colors.dim }), frame)
+    return state.text || state.composing || !state.placeholder ? [] : flat(text(state.placeholder, { w: frame.w, height: frame.h, size: look.fieldSize, color: look.colors.dim }), frame)
 }
 
 /** The rest of a completion, right behind the text. */

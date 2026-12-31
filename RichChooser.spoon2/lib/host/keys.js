@@ -8,24 +8,29 @@
  * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void, onEscape: () => void, onWrap: (direction: -1 | 1) => void }} events
  */
 function takeKeys({ onPage, onTab, onEscape, onWrap }) {
-    // hs.hotkey does not see the page keys and the arrow keys. Without the Accessibility permission there is no such
-    // hotkey, and the native field moves by one row.
-    const pages = [
-        hs.eventtap.bindHotkey([], "pageup", () => onPage(-1), null),
-        hs.eventtap.bindHotkey([], "pagedown", () => onPage(1), null),
-    ]
     let wantsTab = false
     /** @type {HSHotkey | null} */
     let tab = null
     /** @type {HSHotkey | null} */
     let escape = null
+    // hs.hotkey does not see the page keys and the arrow keys. Without the Accessibility permission there is no such
+    // hotkey, and the native field moves by one row.
     /** @type {Record<string, HSEventTapHotkey | null>} */
-    const ends = { up: null, down: null }
-    const setEnd = (name, on, direction) => {
-        if (on === Boolean(ends[name])) return
-        if (ends[name]) hs.eventtap.removeHotkey(ends[name])
-        ends[name] = on ? hs.eventtap.bindHotkey([], name, () => onWrap(direction), null) : null
+    const tapped = {}
+    const setTapped = (name, on, run) => {
+        if (on === Boolean(tapped[name])) return
+        if (tapped[name]) hs.eventtap.removeHotkey(tapped[name])
+        tapped[name] = on ? hs.eventtap.bindHotkey([], name, run, null) : null
     }
+    const setPages = (on) => {
+        setTapped("pageup", on, () => onPage(-1))
+        setTapped("pagedown", on, () => onPage(1))
+    }
+    const setEnds = (first, last) => {
+        setTapped("up", first, () => onWrap(-1))
+        setTapped("down", last, () => onWrap(1))
+    }
+    setPages(true)
     return {
         /**
          * Tab is only ours while there is a completion to take. When somebody else has it, it is asked for
@@ -43,15 +48,13 @@ function takeKeys({ onPage, onTab, onEscape, onWrap }) {
             escape = on ? hs.hotkey.bind([], "escape", onEscape, null) : null
         },
         /** The arrow keys are only ours at the ends of the list, where the native field does nothing. */
-        setEnds(first, last) {
-            setEnd("up", first, -1)
-            setEnd("down", last, 1)
-        },
+        setEnds,
+        /** The page keys are ours, but not while a list of candidates of an input method needs them. */
+        setPages,
         release() {
             escape?.destroy()
-            setEnd("up", false, -1)
-            setEnd("down", false, 1)
-            for (const key of pages) if (key) hs.eventtap.removeHotkey(key)
+            setEnds(false, false)
+            setPages(false)
             tab?.destroy()
         },
     }

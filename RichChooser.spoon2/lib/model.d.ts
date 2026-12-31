@@ -44,6 +44,7 @@ declare function createModel(look: any, { text, title, logo, placeholder, empty,
         hovered: number;
         /** @type {any} */
         hoveredButton: any;
+        composing: boolean;
         hint: string;
         /** @type {any[]} */
         chips: any[];

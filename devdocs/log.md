@@ -670,3 +670,16 @@ Tried in the app with the dead key ¨ of the Swiss keyboard, which composes as a
 - The native field takes unfinished input as it should, and tells its text only once it is finished. But our placeholder stays under it, and both are hard to read.
 - Read in the code, not tried: while a text is unfinished, our event taps still take page up and page down, up on the first row and down on the last with `wrap`, and tab while there is a completion. A list of candidates needs these keys.
 - The accessibility tree has the search field without a name, an empty list and an empty canvas. So VoiceOver can read what is typed, but no row and no highlight. `hs.speech.announce()` could say the highlighted row; macOS asks once whether Hammerspoon may control VoiceOver.
+
+## [2026-12-31] done | RichChooser 0.21.2: unfinished letters
+Asked by the owner after the finding above. While a letter is unfinished, the placeholder and the completion are gone, the menu of actions closes, and page up, page down, the arrow keys, tab and the keys of buttons and actions are given back.
+- `lib/host/field.js` compares the text of the field in accessibility with the one it knows, every 0.05 s while the chooser is open. One look took about 0.1 ms. The field sends no events that could be used in place of that.
+- Seen in the app with ¨ and u, and with ^. That the keys are given back is only tested against the fake `hs`. Not tried with a real input method.
+
+## [2026-12-31] done | The documentation of RichChooser checked against the code; version 0.21.3
+Asked by the owner. Wrong: `wrap` still said that an input method loses the arrow keys. Missing: the colours of the highlighted row, what `enabled: false`, `accessory` and `section` do, what a layer of one's own gets, and what each method of a chooser does. The README has a list of what it can do, an example of a small launcher, and a picture of `vivid`, made with `picture()`.
+`tests/richchooser/docs.test.js` runs the examples, and fails when an option, a setting, a colour, a layer, a look or a method is not named in the documentation.
+
+## [2026-12-31] decision | Text from the screen: TextCapture, no Spoon of our own
+Owner: "Use TextCapture". `hugoh/TextCapture.spoon2` (MIT, 2026-12-30) lets a person draw an area and copies its text, so ScreenText 0.1.0 is taken out again. It is whole in commit cd265fd, never tried in Hammerspoon. It also gave the text back to a caller, read the whole screen and picture files, and read QR codes and barcodes: a reason to look at it again if one of these is needed.
+The removal was merged only after 0.1.0 had been published. The owner was asked again, since a launcher could use the parts that TextCapture does not have, and chose TextCapture again.

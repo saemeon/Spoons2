@@ -12,7 +12,7 @@ const { oneLine } = require("../drawing/shapes.js")
 /**
  * @typedef {object} Context What a layer gets
  * @property {any} geometry The rectangles, from `geometry.measure`
- * @property {any} state `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `logo`, `footer`, `empty`, `placeholder`, `chips`, `fieldButtons`
+ * @property {any} state `text`, `composing`, `rows`, `selected`, `hovered`, `hint`, `title`, `logo`, `footer`, `empty`, `placeholder`, `chips`, `fieldButtons`
  * @property {any} look Sizes and colours
  * @property {(text: string, font: object) => number} width Measures a text on one line
  * @property {(icon: any, color?: string) => any} image Makes the image of an icon. A symbol gets the colour, without one that of the text

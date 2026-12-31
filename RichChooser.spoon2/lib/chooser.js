@@ -65,6 +65,13 @@ function create(options) {
                 ask()
             } finally { typing = false }
         },
+        onCompose(on) {
+            if (!open) return
+            open.model.state.composing = on
+            open.keys?.setPages(!on)
+            if (menu) closeMenu()
+            else draw()
+        },
         onHighlight(index) {
             if (menu) {
                 if (menu.model.highlight(index)) draw()
@@ -176,7 +183,8 @@ function create(options) {
         // One of these may have closed it.
         if (!open) return
         keys?.setTab(model.state.hint !== "")
-        guard("footer", () => setShortcuts([...model.state.footer?.buttons ?? [], ...model.state.fieldButtons], actions))
+        // An input method has uses of its own for keys such as F6 while a letter is unfinished.
+        guard("footer", () => model.state.composing ? setShortcuts([], []) : setShortcuts([...model.state.footer?.buttons ?? [], ...model.state.fieldButtons], actions))
         setEnds()
         open.places = model.places
         const tools = toolsFor(surface, look)
@@ -256,7 +264,7 @@ function create(options) {
     function setEnds() {
         const state = front()?.model.state
         if (!options.wrap || !state) return
-        const many = state.rows.length > 1
+        const many = state.rows.length > 1 && !open?.model.state.composing
         open?.keys?.setEnds(many && state.selected === 0, many && state.selected === state.rows.length - 1)
     }
 

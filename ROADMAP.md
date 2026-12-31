@@ -15,7 +15,6 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
 - [ ] [First version of MediaStack](#first-version-of-mediastack) (owner)
 - [ ] [MediaStack changes something](#mediastack-changes-something)
-- [ ] [First version of ScreenText](#first-version-of-screentext) (owner)
 - [ ] [First version of Timers](#first-version-of-timers) (owner)
 - [ ] [First version of KeyboardLock](#first-version-of-keyboardlock) (owner)
 - [ ] [First version of AutoQuit](#first-version-of-autoquit) (owner)
@@ -53,7 +52,8 @@ done when: the first push is out, both Spoons install from GitHub, and awesome-h
 done when: the owner has used the demo in both looks and says what to change (owner)
 - [x] field, list, sections, separators, matched letters, keys, footer, completion, mouse, wheel
 - [x] looks `standard` and `compact`, light and dark
-- [ ] an input method (Japanese, Chinese): hide the placeholder and the completion, and give back our keys, while a text is unfinished; see the log of 2026-12-31. Not tried with a real input method, which has to be added in the system settings
+- [x] unfinished letters, as with an input method or an accent: the placeholder and the completion go, and our keys are given back
+- [ ] the same with a real input method (Japanese, Chinese), which has to be added in the system settings
 - [ ] VoiceOver: it finds neither the rows nor a name of the field; see the log of 2026-12-31. Not tried with VoiceOver itself
 - [x] symbols in the colour of the text, also when the look is light and macOS is dark
 - [x] step 3 of the review of the core: `drawing/layers.js`, and the tint of symbols in the core
@@ -239,19 +239,6 @@ done when: each of these asks first and works on a real server
 - [ ] search now for a missing film, episode or season
 - [ ] remove a download from the queue, with or without blocking the release
 - [ ] add a magnet link to qBittorrent
-
-### ScreenText
-
-#### First version of ScreenText
-done when: the owner has copied text from the screen and says what to change (owner)
-- [x] read an area, the screen or a file; copy an area; QR codes and barcodes
-- [ ] in the app: draw an area, a window with Space, Escape, the hotkey pressed twice
-- [ ] in the app: the message without the permission, and a reload while an area is drawn leaves no picture
-- [ ] in the app: `readScreen()`, also on a second screen to the left of the first or above it
-- Q: Does ScreenText stay beside `hugoh/TextCapture.spoon2`?
-  - why: that Spoon, published on 2026-12-30, also copies the text of an area; it does not give the text back, and reads no whole screen, no file and no codes
-  - options: keep ScreenText | use TextCapture and drop ScreenText | propose the missing parts there
-  - proposed: keep ScreenText
 
 ### Timers
 

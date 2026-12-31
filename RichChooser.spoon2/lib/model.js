@@ -38,6 +38,8 @@ function createModel(look, { text = "", title = "", logo = null, placeholder = "
         hovered: -1,
         /** @type {any} */
         hoveredButton: null,
+        // Whether a letter is unfinished. It is on the screen, but not in the text.
+        composing: false,
         hint: "",
         /** @type {any[]} */
         chips: [],
@@ -110,7 +112,7 @@ function createModel(look, { text = "", title = "", logo = null, placeholder = "
 
         /** Takes what depends on the text and the highlighted row. */
         dress({ completion, chips, footer }) {
-            state.hint = rest(state.text, completion)
+            state.hint = state.composing ? "" : rest(state.text, completion)
             state.chips = Array.isArray(chips) ? chips : []
             state.footer = footer && typeof footer === "object" ? footer : null
         },

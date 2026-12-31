@@ -109,6 +109,10 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 }, 
         get canvas() { return [...world.canvases].at(-1) },
         get texts() { return (world.canvas?.elements ?? []).filter((one) => one.type === "text").map((one) => one.text) },
         posted: [], timers: new Set(), pictures: 0,
+        repeating: new Set(), unfinished: "",
+        /** Has letters on the screen that are not in the text yet, or none, and lets the chooser look. */
+        compose(letters) { world.unfinished = letters; world.look() },
+        look() { for (const run of [...world.repeating]) run() },
         /** Whether no picture can be made of a canvas. */
         blind: false,
         /** Whether the next letter comes before the timers. */
@@ -118,7 +122,7 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 }, 
         /** Lets the keys arrive that were posted. They go to the field that has the keyboard. */
         tick() { for (const key of world.posted.splice(0)) world.focused?.press(key) },
         /** What is still taken: nothing, once every chooser is closed. */
-        get taken() { return [world.canvases.size, Object.keys(world.keys).length, world.taps.size] },
+        get taken() { return [world.canvases.size, Object.keys(world.keys).length, world.taps.size + world.repeating.size] },
         wheel(lines, x, y) { for (const run of world.taps) run({ location: { x, y }, scrollingDeltaY: lines }) },
         click(x, y) { world.mouse("mouseDown", x, y); world.mouse?.("mouseUp", x, y) },
     }
@@ -132,7 +136,9 @@ function install({ permission = true, screen = { x: 0, y: 0, w: 1000, h: 800 }, 
     globalThis.hs = {
         chooser: { create: () => { const native = fakeChooser(world); world.natives.push(native); return native } },
         canvas: { create: (frame) => fakeCanvas(frame, world), windowLevels: { floating: 3 } },
-        timer: { doAfter: (_, run) => { const timer = { run, stop() { world.timers.delete(timer) } }; world.timers.add(timer); return timer } },
+        timer: { doAfter: (_, run) => { const timer = { run, stop() { world.timers.delete(timer) } }; world.timers.add(timer); return timer }, doEvery: (_, run) => { const timer = { stop() { world.repeating.delete(run) } }; world.repeating.add(run); return timer } },
+        // What accessibility reads in the field, with the letters that are unfinished.
+        ax: { applicationElement: () => ({ attributeValue: () => permission && world.native.isVisible ? { attributeValue: () => world.native.query + world.unfinished } : null }) },
         hostinfo: { interfaceStyle: () => "dark" },
         screen: { main: () => ({ frame: screen, mode: { scale } }) },
         appinfo: { bundleIdentifier: "hammerspoon" },

@@ -22,7 +22,9 @@ declare function takeKeys({ onPage, onTab, onEscape, onWrap }: {
     /** Escape is only ours while the menu is open. Otherwise it closes the native field. */
     setEscape(on: any): void;
     /** The arrow keys are only ours at the ends of the list, where the native field does nothing. */
-    setEnds(first: any, last: any): void;
+    setEnds: (first: any, last: any) => void;
+    /** The page keys are ours, but not while a list of candidates of an input method needs them. */
+    setPages: (on: any) => void;
     release(): void;
 };
 /**

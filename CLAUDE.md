@@ -41,9 +41,6 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 - Which part does what, and how to add a service: `devdocs/mediastack.md`. Only `lib/host/` touches `hs`, only `lib/commandlayer/` knows the launcher.
 - Send nothing to a real server without the owner's yes. Never put a key or a real address into code, tests, documents or chat.
 
-## ScreenText
-- Which part does what: `devdocs/screentext.md`. Only `lib/host/` and `init.js` touch `hs`. A picture of the screen is deleted in every case.
-
 ## Timers
 - Which part does what: `devdocs/timers.md`. Only `lib/host/` touches `hs`, only `lib/commandlayer.js` knows the launcher.
 
