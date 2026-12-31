@@ -483,3 +483,10 @@ Screen test: the parts typing, list, buttons, menu, opening, speed and looks pas
 
 ## [2026-12-31] finding | Two sessions on one screen
 A screen run of RichChooser and one of ScreenEffects ran at the same time: a fish is in a picture, and the chooser was closed. Another run got letters that the owner typed elsewhere. `pgrep` before the start does not help against a run that starts later.
+
+## [2026-12-31] done | KeyboardLock 0.1.0
+No Spoon for Hammerspoon 2 did this: awesome-hs2, the topic `hammerspoon2-spoon` and a search of the code found two private modules, both without a timer. Why it always unlocks is in `devdocs/keyboardlock.md`.
+- It does not lock while Secure Input is on, and unlocks when it comes on: the keys would go on to the app.
+- It unlocks at sleep and when the screen is locked, since nobody sees the message then.
+- A second call does not make the lock longer, so the limit of 120 seconds holds.
+- 34 tests; 45 broken versions of the code each failed at least one of them. Nothing was tried in Hammerspoon.

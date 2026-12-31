@@ -29,3 +29,6 @@
 - `hs.http` and `fetch` have no time limit. macOS blocks plain http in an app without an exception (error -1022), and Hammerspoon 2.0.1 has none: private addresses and names without a dot or with `.local` pass, Tailscale's addresses (100.64 to 100.127), its names and all others with a dot do not. Seen in a small test app, not in Hammerspoon.
 - What `hs.task` prints with letters beyond ASCII goes through `base64` first (`MediaStack.spoon2/lib/host/http.js`).
 - `hs.ui.textPrompt` cannot hide what is typed. `osascript` with `display dialog … with hidden answer` can, and needs no permission.
+- An event tap gets no keys while Secure Input is on, and the app in front does: blocking them is not possible then. `isSecureInputEnabled()` tells.
+- An `HSEventTapEvent` does not say whether a `keyDown` is a repeat; `systemKey` does, for media keys.
+- A tap on `systemDefined` also gets events that are no keys, with `systemKey` null. Let them pass.

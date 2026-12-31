@@ -4,7 +4,7 @@
 
 The launcher has a repository of its own: [CommandLayer.spoon2](https://github.com/saemeon/CommandLayer.spoon2).
 
-They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, and the servers of a media stack to ask. They are young, so a new version may rename an option.
+They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, WiiM speakers to steer, the servers of a media stack to ask, and a lock to clean the keyboard. They are young, so a new version may rename an option.
 
 | `standard` | `large` | `compact` |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ You need [Node.js](https://nodejs.org) 22 or later. Run `npm install` once, then
 | `npm run readme` | Updates the list of Spoons below |
 | `npm run docs` | Builds the documentation into `_site/` |
 
-How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md).
+How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md), [KeyboardLock](devdocs/keyboardlock.md).
 
 The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). [MIT licence](LICENSE).
 
@@ -49,6 +49,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | Spoon | Version | What it does |
 | --- | --- | --- |
 | [CanvasElements](#canvaselements) | 0.2.0 | Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns. |
+| [KeyboardLock](#keyboardlock) | 0.1.0 | Blocks the keyboard for some seconds, so that you can clean it. |
 | [KeyPanel](#keypanel) | 0.4.1 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
 | [RichChooser](#richchooser) | 0.15.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
@@ -85,6 +86,30 @@ hs.spoons.use("CanvasElements", { source: "saemeon/Spoons2", fn: (spoon) => spoo
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/CanvasElements.html) · [Source](CanvasElements.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+
+### KeyboardLock
+
+Blocks the keyboard for some seconds, so that you can clean it. A message in the middle of the
+screen counts down. The keyboard comes back when the time is over, or when you click the message:
+the mouse and the trackpad go on working.
+
+It needs the Accessibility permission. Every keyboard is blocked, not only the built-in one.
+
+```js
+hs.spoons.use("KeyboardLock", {
+    source: "saemeon/Spoons2",
+    hotkeys: { lock: [["cmd", "alt", "ctrl"], "k"] },
+})
+
+// or, for another time:
+hs.spoons.use("KeyboardLock", {
+    source: "saemeon/Spoons2",
+    config: { seconds: 60 },
+    hotkeys: { lock: [["cmd", "alt", "ctrl"], "k"] },
+})
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/KeyboardLock.html) · [Source](KeyboardLock.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### KeyPanel
 

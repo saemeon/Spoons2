@@ -15,6 +15,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
 - [ ] [First version of MediaStack](#first-version-of-mediastack) (owner)
 - [ ] [MediaStack changes something](#mediastack-changes-something)
+- [ ] [First version of KeyboardLock](#first-version-of-keyboardlock) (owner)
 ## Review
 ## Ideas
 - A detail pane.
@@ -226,3 +227,12 @@ done when: each of these asks first and works on a real server
 - [ ] search now for a missing film, episode or season
 - [ ] remove a download from the queue, with or without blocking the release
 - [ ] add a magnet link to qBittorrent
+
+### KeyboardLock
+
+#### First version of KeyboardLock
+done when: the owner has cleaned a keyboard with it and says what to change (owner)
+- [x] the lock, its message, each way to unlock, and tests with a made-up clock and event tap
+- [ ] try in the app, in this order: a click on the message, 5 seconds, a reload, the shortcut held down, a password field, sleep
+- [ ] which keys get through: media, brightness, Mission Control, Spotlight, dictation, Caps Lock, the globe key
+- [ ] how the message looks on the screen
