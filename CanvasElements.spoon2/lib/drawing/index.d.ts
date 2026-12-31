@@ -97,7 +97,7 @@ declare const _exports: {
         report: (part: string, error: unknown) => void;
         reset: () => void;
     };
-    imageOf: (icon: any) => any;
+    imageOf: (icon: any, color?: string) => any;
     createThings: () => {
         add(elements: any[], { w, h }: {
             w: number;

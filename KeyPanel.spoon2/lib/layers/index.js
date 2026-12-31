@@ -4,6 +4,7 @@
 "use strict"
 
 const { onTiles, layers: onEach } = require("./tiles.js")
+const { nameOf, layerOf, elementsOf } = require("../drawing/layers.js")
 
 /**
  * @typedef {object} Context What a layer gets
@@ -16,21 +17,6 @@ const { onTiles, layers: onEach } = require("./tiles.js")
 /** @type {Record<string, any>} */
 const layers = { ...require("./panel.js"), ...onEach }
 
-function nameOf(entry, index) {
-    if (typeof entry === "string") return `layer "${entry}"`
-    return `layer ${index + 1}${entry?.name ? ` "${entry.name}"` : ""}`
-}
-
-/** The elements of one layer. Throws when there is no such layer or it returns no list. */
-function drawOne(entry, context) {
-    const draw = typeof entry === "function" ? entry : layers[entry]
-    if (!draw) throw new Error(`there is none of that name. There are: ${Object.keys(layers).join(", ")}`)
-    const elements = draw(context)
-    if (!Array.isArray(elements)) throw new Error("it returned no list of elements")
-    if (elements.some((element) => typeof element !== "object" || element === null)) throw new Error("an element is not an object")
-    return elements
-}
-
 /**
  * Draws all layers of a look, one above the other. A layer that fails is left out.
  * @param {Context} context
@@ -38,7 +24,7 @@ function drawOne(entry, context) {
  * @returns {any[]} The canvas elements
  */
 function compose(context, guard) {
-    return context.look.layers.flatMap((entry, index) => guard(nameOf(entry, index), () => drawOne(entry, context), []))
+    return context.look.layers.flatMap((entry, index) => guard(nameOf(entry, index), () => elementsOf(layerOf(entry, layers), context), []))
 }
 
 module.exports = { layers, compose, onTiles }

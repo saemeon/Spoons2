@@ -209,6 +209,6 @@ Asked by the owner after the slots were built: does the core work, and which hac
 | 2 | The header as slots (row 3) | small | low |
 | 3 | The shared part of `compose`, and which helpers are public (rows 4 and 5) | small | low, but it touches `drawing/` and KeyPanel |
 
-Steps 1 and 2 are built in 0.13.0 (owner's yes). Rows 1 to 3 of the first table describe 0.12. Step 3 belongs to whoever works on `drawing/`.
+Steps 1 and 2 are built in 0.13.0 (owner's yes). Rows 1 to 3 of the first table describe 0.12. Step 3 is built too (owner's yes, 2026-12-31): `drawing/layers.js` has what both `compose` share, and `drawing.md` says that `shapes.js` is for the Spoons here. The tint of symbols moved to `drawing/host/icons.js`, since RichChooser needs it as well.
 
 **A mark now** is made once into a piece `{ w, h, draw(frame) }`. It is not a plain object of `drawing/`, since a text is cut to the room it finds and a button carries its id. `label` in `composed.js` is the only place that knows the point to spare. The line of the field is worked out once for all layers.

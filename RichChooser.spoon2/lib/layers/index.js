@@ -6,6 +6,7 @@
 const { onRows, layers: inList } = require("./list.js")
 const { rows } = require("./rows.js")
 const { layers: inField, lineOf } = require("./field.js")
+const { nameOf, layerOf, elementsOf } = require("../drawing/layers.js")
 const { oneLine } = require("../drawing/shapes.js")
 
 /**
@@ -14,7 +15,7 @@ const { oneLine } = require("../drawing/shapes.js")
  * @property {any} state `text`, `rows`, `selected`, `hovered`, `hint`, `title`, `logo`, `footer`, `empty`, `placeholder`, `chips`, `fieldButtons`
  * @property {any} look Sizes and colours
  * @property {(text: string, font: object) => number} width Measures a text on one line
- * @property {(icon: any) => any} image Makes the image of an icon
+ * @property {(icon: any, color?: string) => any} image Makes the image of an icon. A symbol gets the colour, without one that of the text
  * @property {() => { found: any[], text: any }} [fieldLine] What is beside the text of the field, and where the text is. `compose` puts it there
  * @property {(part: string, run: () => any, fallback?: any) => any} [guard] Keeps a mistake to the part it is in. `compose` puts it there
  */
@@ -22,21 +23,11 @@ const { oneLine } = require("../drawing/shapes.js")
 /** @type {Record<string, any>} */
 const layers = { ...require("./panel.js"), ...inField, ...inList, rows, ...require("./footer.js") }
 
-function nameOf(entry, index) {
-    if (typeof entry === "string") return `layer "${entry}"`
-    return `layer ${index + 1}${entry?.name ? ` "${entry.name}"` : ""}`
-}
-
-/** The elements of one layer. Throws when there is no such layer or it returns no list. */
+/** The elements of one layer, and whether they are in the list. */
 function drawOne(entry, context) {
-    const draw = typeof entry === "function" ? entry : layers[entry]
-    if (!draw) throw new Error(`there is none of that name. There are: ${Object.keys(layers).join(", ")}`)
-    const elements = draw(context)
-    if (!Array.isArray(elements)) throw new Error("it returned no list of elements")
-    for (const element of elements) {
-        if (typeof element !== "object" || element === null) throw new Error("an element is not an object")
-        if (element.button !== undefined && !element.frame) throw new Error("a button has no frame")
-    }
+    const draw = layerOf(entry, layers)
+    const elements = elementsOf(draw, context)
+    if (elements.some(({ button, frame }) => button !== undefined && !frame)) throw new Error("a button has no frame")
     return { elements, inList: draw.area === "list" }
 }
 

@@ -41,7 +41,7 @@ function buttonsOf(mark, { row, frame }, { look, state, width, image }) {
     const { button: style } = look
     const height = style.height || Math.min(HIGHEST, frame.h - 8)
     return (valueOf(mark.buttons, row) ?? []).map(({ id, label, keys, icon: given }) => {
-        const drawn = given ? image(given) : null
+        const drawn = given ? image(given, colorOf(style.color, look)) : null
         const fill = state.hoveredButton === id ? style.hover : style.fill
         const all = {
             ...boxOf({ ...style, fill }, height, look), size: sizeOf(style.size, look), height, padding: style.padding, gap: style.gap,
@@ -66,7 +66,7 @@ const kinds = {
             w: size, h: lineHeight(size),
             draw(frame) {
                 const given = valueOf(mark.image, row)
-                const drawn = given ? image(given) : null
+                const drawn = given ? image(given, look.colors.text) : null
                 return drawn ? pieceOf(icon(drawn, { w: size, h: size }, row.enabled === false ? FAINT : 1)).draw(frame) : []
             },
         }

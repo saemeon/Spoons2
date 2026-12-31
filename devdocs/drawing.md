@@ -16,7 +16,7 @@ RichChooser, KeyPanel and ScreenEffects use it, each with its own copy. The Spoo
 | `createGuard` | keeping a mistake to the part it is in |
 | `imageOf`, `createThings` | what needs Hammerspoon: the image of an icon, and the canvases for `whole` |
 
-The Spoons here require the single files, so that their pure parts do not load those that touch `hs`. They also use the inner helpers of `shapes.js`.
+The Spoons here require the single files, so that their pure parts do not load those that touch `hs`. They also use `shapes.js` and `layers.js`. These are for the Spoons here and not for other people, so they can change, together with the Spoons.
 
 ## What is in it
 | File | Has |
@@ -26,8 +26,9 @@ The Spoons here require the single files, so that their pure parts do not load t
 | `elements.js` | ready-made objects: `framed`, `text`, `icon`, `keycap`, and `row` and `column` |
 | `shapes.js` | frames, and the canvas elements of a rectangle and a text |
 | `looks.js` | `chain` and `merge`: how one look extends another |
+| `layers.js` | what a look's layers have in common: their names, finding one, and checking what it draws |
 | `report.js` | `createGuard(spoon)`: keeps a mistake to the part it is in, and names it once |
-| `host/icons.js` | the image of an icon |
+| `host/icons.js` | the image of an icon, a symbol in a colour, and a large copy in ordinary colours |
 | `host/things.js` | the canvases of objects that are drawn as a whole |
 
 ## Rules

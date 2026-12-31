@@ -155,7 +155,7 @@ function create(options) {
     // --- Drawing
 
     /** What the layers need of Hammerspoon. */
-    const toolsFor = (surface) => ({ width: surface.width, image: (icon) => guard("icon", () => imageOf(icon), null) })
+    const toolsFor = (surface, look) => ({ width: surface.width, image: (icon, color = look.colors.text) => guard("icon", () => imageOf(icon, color), null) })
 
     /** After the highlighted row is another one. */
     function changed() {
@@ -179,7 +179,7 @@ function create(options) {
         guard("footer", () => setShortcuts([...model.state.footer?.buttons ?? [], ...model.state.fieldButtons], actions))
         setEnds()
         open.places = model.places
-        const tools = toolsFor(surface)
+        const tools = toolsFor(surface, look)
         const drawn = compose({ geometry: open.places, state: model.state, look, ...tools }, guard)
         open.buttons = drawn.buttons
         const onTop = menu ? compose({ geometry: menu.placeIn(open.places), state: menu.model.state, look: menu.look, ...tools }, guard).elements : []

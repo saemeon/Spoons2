@@ -4,6 +4,7 @@ const { describe, it, beforeEach, afterEach } = require("node:test")
 const assert = require("node:assert/strict")
 const { install } = require("./fake-hs.js")
 const spoon = require("../../RichChooser.spoon2/init.js")
+const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
 
 const image = (...given) => /** @type {any} */ (spoon.picture(...given))
 const textsOf = (picture) => picture.of.filter((one) => one.type === "text").map((one) => one.text)
@@ -29,11 +30,14 @@ describe("a picture of a look", () => {
         assert.ok(grounds(image("standard", { appearance: "light" })).includes("#FBF7F1"))
         assert.ok(grounds(image("standard")).includes("#1F1B18"))
     })
-    it("has copies of the icons, which are drawn anew in ordinary colours, but symbols as they are", () => {
+    it("has copies of the icons, which are drawn anew in ordinary colours, and symbols in the colour of the text", () => {
         const icons = (icon) => image("standard", { rows: [{ label: "a", icon }], logo: null }).of.filter((one) => one.type === "image").map((one) => one.image)
         const [copy] = icons({ app: "com.example" })
         assert.deepEqual([copy.copied, copy.size.w, copy.size.h], [true, 128, 64])
-        assert.equal(icons({ symbol: "star" })[0].copied, undefined)
+        // The highlighted row of standard, in dark; and one that is not highlighted, in light while macOS is dark.
+        assert.equal(icons({ symbol: "star" })[0].of[1].fillColor, resolve("standard", "dark").colors.selectedText ?? resolve("standard", "dark").colors.text)
+        const light = image("standard", { appearance: "light", rows: ["a", { label: "b", icon: { symbol: "star" } }], logo: null })
+        assert.equal(light.of.find((one) => one.type === "image").image.of[1].fillColor, resolve("standard", "light").colors.text)
     })
     it("leaves nothing behind, takes nothing, and leaves an open chooser alone", () => {
         const told = []

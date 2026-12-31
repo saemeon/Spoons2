@@ -14,7 +14,6 @@ const { createSurface } = require("./host/surface.js")
 const { takeKeys } = require("./host/keys.js")
 const { watchClicks } = require("./host/clicks.js")
 const { imageOf } = require("./drawing/host/icons.js")
-const { tint } = require("./host/tint.js")
 
 /**
  * The panel that is open, or none. This also keeps one alive that nobody else holds.
@@ -54,12 +53,6 @@ function create(options) {
 
     // --- Drawing
 
-    /** The image of an icon. A symbol gets the colour of the look. */
-    function imageFor(icon, look) {
-        const image = imageOf(icon)
-        return image && icon.symbol ? tint(image, icon.symbol, look.colors.symbol) : image
-    }
-
     function draw() {
         if (!open) return
         const { look, screen, surface } = open
@@ -67,7 +60,7 @@ function create(options) {
         const places = geometry.measure(state, look, screen)
         open.places = places
         surface.place(places.canvas)
-        surface.draw(compose({ places, state, look, image: (icon) => guard("icon", () => imageFor(icon, look), null) }, guard))
+        surface.draw(compose({ places, state, look, image: (icon) => guard("icon", () => imageOf(icon, look.colors.symbol), null) }, guard))
     }
 
     // --- What a person does
