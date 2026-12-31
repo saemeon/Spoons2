@@ -7,8 +7,8 @@ A small Swift program listens and prints lines of JSON; the JavaScript runs it, 
 | `lib/options.js` | checks the options, fills in the defaults | touch `hs` |
 | `lib/messages.js` | makes messages from the output of the program | touch `hs` |
 | `lib/pause.js` | knows when the person has stopped speaking | touch `hs`, read the clock |
-| `lib/drawing.js` | place and elements of the display | touch `hs` |
-| `lib/report.js` | names a mistake once for each listening | know what it runs |
+| `lib/panel.js` | place and elements of the display | touch `hs` |
+| `lib/drawing/` | the shared core, a copy: see [drawing.md](drawing.md) | be changed here |
 | `lib/host/` | one piece of Hammerspoon in each file: the program, the canvas, escape | require any other file |
 | `lib/display.js` | puts the drawing on the canvas | know the program |
 | `lib/listening.js` | connects the parts and gives back what was taken | hold rules of its own |
@@ -18,7 +18,7 @@ A small Swift program listens and prints lines of JSON; the JavaScript runs it, 
 | `lib/listener/sound.swift` | sound from the microphone or a file | |
 | `lib/listener/listen.swift` | the languages, and which one wins | |
 
-Only `lib/host/` and `lib/listening.js` touch `hs`.
+Only `lib/host/`, `lib/drawing/host/` and `lib/listening.js` touch `hs`.
 
 Try the program without the microphone:
 

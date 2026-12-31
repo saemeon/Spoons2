@@ -13,8 +13,9 @@ beforeEach(() => { world = install() })
 afterEach(() => { spoon.shutdown(); world.remove() })
 
 const NOTHING = [0, 0, 0, 0]
-const RED = "#ff453a"
-const GREY = "#8e8e93"
+const RED = "#FF453A"
+// `dim` of the theme Amber, in light.
+const GREY = "#6F6254"
 
 function start(options = {}) {
     const log = []
@@ -153,6 +154,21 @@ describe("the display and escape", () => {
     it("can be left out", () => {
         start({ display: false, escape: false })
         assert.deepEqual([world.canvases.size, world.escape], [0, null])
+    })
+
+    it("has the theme that you choose, light or dark as macOS is", () => {
+        const background = (theme) => { start({ theme }); return world.canvas.elements[0].fillColor }
+        assert.deepEqual([background(undefined), background("violet")], ["#FBF7F1", "#F3F3F6"])
+        world.style = "dark"
+        assert.deepEqual([background(undefined), background({ dark: "Graphite", light: "Amber" })], ["#1F1B18", "#1C1C1F"])
+        assert.equal(background({ extends: "Violet", colors: { background: "#123456" } }), "#123456")
+    })
+
+    it("says at once that there is no such theme, and leaves the listening before alone", () => {
+        const { listening } = start()
+        assert.throws(() => spoon.listen({ theme: "Ambr" }), /VoiceInput: there is no theme "Ambr"/)
+        assert.throws(() => spoon.listen({ theme: 3 }), /"theme" must be: string or object/)
+        assert.equal(listening.isListening, true)
     })
 
     it("can be your own", () => {

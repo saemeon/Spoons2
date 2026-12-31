@@ -19,3 +19,11 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 ## The README
 
 `npm run readme` writes everything between the markers. It takes a Spoon's description and its first example from the comment at the top of `init.js`; further examples, after a line that begins with `// or`, are only in the documentation. `tools/readme.json` says which Spoons come first and which pictures a Spoon shows. The first of its pictures, or the first row of them, is always visible; the others are in the closed part.
+
+## The list awesome-hs2
+[awesome-hs2](https://github.com/hugoh/awesome-hs2) searches GitHub twice a month, and a person there chooses what to list. So that it finds a Spoon:
+- the repository stays public and keeps its topic `hammerspoon2-spoon`
+- the Spoon is a `Name.spoon2` directory at the top level, with an `init.js` and a `spoon.json` that has `name`, `author`, `version` and `description`. `npm run lint` checks the fields
+- it is useful to other people, without anything from our own configuration
+
+The list shows the `description`, so it says in one English sentence what the Spoon does.

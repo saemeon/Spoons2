@@ -139,11 +139,11 @@ The trial became the shared core on the same day. What is in it now, and how to 
 - Whoever made the nested canvases destroys them, after the canvas that shows them: `createThings().destroy()`.
 
 ### Elements that the Spoons have in common
-From the code in main on 2026-12-31. "Nearly" means that a setting or a detail differs.
+From the code in main on 2026-12-31; VoiceInput draws with the shared core since 0.2.0. "Nearly" means that a setting or a detail differs.
 
 | Element | RichChooser | KeyPanel | VoiceInput | ScreenEffects |
 | --- | --- | --- | --- | --- |
-| Panel box: fill, border, radius, shadow | `panel` | `panel`, nearly: fixed border width and shadow colour | the box, nearly: no border, no shadow | no |
+| Panel box: fill, border, radius, shadow | `panel` | `panel`, nearly: fixed border width and shadow colour | the box | no |
 | Framed box: highlight, tile, search box | `selection`, `hover`, `fieldBox` | `tiles`, `selection` | no | the board of a sign, as an outline |
 | Key cap | `keys` | `keys`, nearly: fixed size, bold letter | no | no |
 | Text line, cut at its end | everywhere | title, lines, labels | nearly: cut at its beginning | no |

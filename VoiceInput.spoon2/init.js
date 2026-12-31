@@ -1,7 +1,8 @@
 /**
  * Listens to one sentence and gives back its text, with other readings of what was said. It can
  * listen for several languages at once, and keeps the one that it is surest of. A small display at
- * the lower edge of the screen shows what it hears; you can switch it off or draw your own.
+ * the lower edge of the screen shows what it hears, in the theme that you choose; you can switch it off or
+ * draw your own.
  *
  * It is a building block for a config or another Spoon: what the text means is up to you. The app
  * in front stays in front. Your voice stays on this Mac: the Spoon stores no sound and opens no
@@ -87,6 +88,9 @@ async function build() {
  * - `display`: `false` for none, or a function that returns your own, `{ show(state), remove() }`.
  *   `state` is `{ phase, text }`, and `phase` is `"starting"`, `"listening"` (the microphone is on)
  *   or `"finishing"`
+ * - `theme`: the colours of the built-in display, `"Amber"` by default. It takes what RichChooser and KeyPanel
+ *   take: `"Amber"`, `"Violet"`, `"Graphite"`, the name or the path of a theme for VS Code on your Mac,
+ *   `{ dark, light }` with one for each, or an object with `extends` and `colors`
  *
  * **What it calls:**
  * - `onText(text)`, with all that was heard so far, each time that changes
@@ -97,7 +101,7 @@ async function build() {
  * - `onError(message)`
  * - `onCancel()`, after escape, `cancel()` or another `listen()`
  *
- * It throws for an unknown option, and when the program is not built yet. A callback or display
+ * It throws for an unknown option or theme, and when the program is not built yet. A callback or display
  * that throws later is named in the console, and the rest goes on.
  * @param {Record<string, any>} [options] How it listens and what it calls
  * @returns {ReturnType<typeof startListening>} The listening: `finish()`, `cancel()`, `text` and `isListening`

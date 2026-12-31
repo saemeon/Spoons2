@@ -43,7 +43,7 @@ function fakeTask(world, [path, args, onEnd, , onOutput]) {
  */
 function install({ built = true, screen = true } = {}) {
     const world = {
-        built, launchFails: false, now: 0, canvases: new Set(), timers: new Set(), tasks: [], builds: [], alerts: [], errors: [], escape: null,
+        built, launchFails: false, now: 0, canvases: new Set(), timers: new Set(), tasks: [], builds: [], alerts: [], errors: [], escape: null, style: "light",
         get canvas() { return [...world.canvases].at(-1) },
         get task() { return world.tasks.at(-1) },
         /** What the display shows: its text, and the colour of its dot. */
@@ -64,8 +64,9 @@ function install({ built = true, screen = true } = {}) {
     Date.now = () => world.now
     globalThis.hs = {
         canvas: { create: (frame) => fakeCanvas(frame, world) },
-        fs: { read: (path) => fs.readFileSync(path, "utf8"), exists: (path) => { world.asked = path; return world.built }, homeDirectory: () => "/home" },
+        fs: { read: (path) => fs.readFileSync(path, "utf8"), exists: (path) => { world.asked = path; return world.built }, homeDirectory: () => "/home", isDirectory: () => false, isFile: () => false },
         hashing: { sha256: (text) => crypto.createHash("sha256").update(text).digest("hex") },
+        hostinfo: { interfaceStyle: () => world.style },
         hotkey: {
             create: (_, name, pressed) => {
                 const hotkey = { name, pressed, enable() { world.escape = hotkey }, destroy() { if (world.escape === hotkey) world.escape = null } }

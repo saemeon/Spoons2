@@ -14,10 +14,10 @@ const ROOT = path.join(__dirname, "..")
 const SOURCE = "drawing"
 
 /** The Spoons that have a copy. */
-const USERS = ["CanvasElements", "KeyPanel", "RichChooser", "ScreenEffects"]
+const USERS = ["CanvasElements", "KeyPanel", "RichChooser", "ScreenEffects", "VoiceInput"]
 
 /** The Spoons that have themes. The others do not get these files. */
-const THEMED = ["KeyPanel", "RichChooser"]
+const THEMED = ["KeyPanel", "RichChooser", "VoiceInput"]
 const THEMES = ["themes.js", "theming.js", "vscode.js", path.join("host", "themes.js")]
 
 const scriptsIn = (dir) => fs.existsSync(dir)

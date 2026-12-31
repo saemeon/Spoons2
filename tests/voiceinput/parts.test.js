@@ -6,8 +6,8 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { createReader } = require("../../VoiceInput.spoon2/lib/messages.js")
 const { createPause } = require("../../VoiceInput.spoon2/lib/pause.js")
-const { createGuard } = require("../../VoiceInput.spoon2/lib/report.js")
-const { frameOn, draw } = require("../../VoiceInput.spoon2/lib/drawing.js")
+const { createGuard } = require("../../VoiceInput.spoon2/lib/drawing/report.js")
+const { frameOn, draw } = require("../../VoiceInput.spoon2/lib/panel.js")
 const { readOptions } = require("../../VoiceInput.spoon2/lib/options.js")
 
 describe("what the program prints", () => {
@@ -48,22 +48,31 @@ describe("the pause after speaking", () => {
 })
 
 describe("the drawing", () => {
-    it("is in the middle, 120 points above the lower edge", () => {
-        // 100 + (1000 - 560) / 2, and 50 + 800 - 64 - 120
-        assert.deepEqual(frameOn({ x: 100, y: 50, w: 1000, h: 800 }), { x: 320, y: 666, w: 560, h: 64 })
+    const COLORS = { background: "#BABABA", border: "#B0B0B0", shadow: "#5AD5AD", text: "#7E7E7E", dim: "#D1D1D1" }
+    it("is in the middle, 120 points above the lower edge, with 40 for the shadow", () => {
+        // 100 + (1000 - 560) / 2 - 40, and 50 + 800 - 64 - 120 - 40
+        assert.deepEqual(frameOn({ x: 100, y: 50, w: 1000, h: 800 }), { x: 280, y: 626, w: 640, h: 144 })
     })
     it("has a red dot only while the microphone is on", () => {
-        const shows = (phase, text = "") => { const [, dot, words] = draw({ phase, text }); return [dot.fillColor, words.text] }
-        assert.deepEqual(shows("starting"), ["#8e8e93", "…"])
-        assert.deepEqual(shows("listening"), ["#ff453a", "Speak now"])
-        assert.deepEqual(shows("listening", "open"), ["#ff453a", "open"])
-        assert.deepEqual(shows("finishing", "open"), ["#8e8e93", "open"])
+        const shows = (phase, text = "") => { const [, dot, words] = draw({ phase, text }, COLORS); return [dot.fillColor, words.text, words.textColor] }
+        assert.deepEqual(shows("starting"), ["#D1D1D1", "…", "#D1D1D1"])
+        assert.deepEqual(shows("listening"), ["#FF453A", "Speak now", "#D1D1D1"])
+        assert.deepEqual(shows("listening", "open"), ["#FF453A", "open", "#7E7E7E"])
+        assert.deepEqual(shows("finishing", "open"), ["#D1D1D1", "open", "#7E7E7E"])
+    })
+    it("is a panel in the colours of the theme, with the dot and the text on the middle of its height", () => {
+        const [panel, dot, words] = draw({ phase: "listening", text: "open" }, COLORS)
+        assert.deepEqual([panel.fillColor, panel.strokeColor, panel.shadow.color], ["#BABABA", "#B0B0B0", "#5AD5AD"])
+        assert.deepEqual(panel.frame, { x: 40, y: 40, w: 560, h: 64 })
+        // 40 + 32 is the middle of the panel.
+        for (const { frame } of [dot, words]) assert.equal(frame.y + frame.h / 2, 72)
+        assert.equal(words.textLineBreak, "truncateHead")
     })
 })
 
 describe("the options", () => {
     it("have defaults, also for those that are undefined", () => {
-        const defaults = { languages: ["en_US"], silence: 1.2, longest: 30, display: true, escape: true }
+        const defaults = { languages: ["en_US"], silence: 1.2, longest: 30, display: true, theme: "Amber", escape: true }
         assert.deepEqual(readOptions({}), defaults)
         assert.deepEqual(readOptions({ silence: undefined, escape: false }), { ...defaults, escape: false })
     })
@@ -83,7 +92,7 @@ describe("the options", () => {
 describe("the guard", () => {
     it("names a mistake once and gives nothing", () => {
         const written = []
-        const guard = createGuard((message) => written.push(message))
+        const { guard } = createGuard("VoiceInput", (message) => written.push(message))
         const fails = () => { throw new Error("broken") }
         assert.equal(guard("onText", fails), undefined)
         guard("onText", fails)

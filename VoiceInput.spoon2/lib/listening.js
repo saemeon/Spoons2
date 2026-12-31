@@ -4,10 +4,10 @@
 
 const program = require("./host/program.js")
 const { takeEscape } = require("./host/escape.js")
-const { createDisplay } = require("./display.js")
+const { colorsFor, createDisplay } = require("./display.js")
 const { createReader } = require("./messages.js")
 const { createPause } = require("./pause.js")
-const { createGuard } = require("./report.js")
+const { createGuard } = require("./drawing/report.js")
 const { readOptions } = require("./options.js")
 
 /** How often it looks whether the person has stopped speaking, in seconds. */
@@ -19,10 +19,16 @@ const EVERY = 0.2
  */
 let current = null
 
-/** @param {boolean | (() => any)} wanted The option `display` */
-function displayFor(wanted) {
-    if (typeof wanted === "function") return wanted()
-    return wanted ? createDisplay() : null
+/**
+ * What makes the display. A mistake in the theme throws here, before anything is taken.
+ * @param {Record<string, any>} options
+ * @returns {() => any}
+ */
+function displayFor({ display, theme }) {
+    if (typeof display === "function") return () => display()
+    if (!display) return () => null
+    const colors = colorsFor(theme)
+    return () => createDisplay(colors)
 }
 
 /**
@@ -32,11 +38,12 @@ function displayFor(wanted) {
 function listen(given) {
     const options = readOptions(given)
     if (!program.isBuilt()) throw new Error("VoiceInput: the listener is not built yet. Call build() first")
+    const makeDisplay = displayFor(options)
     current?.cancel()
     // Its onCancel may have started another one.
     current?.stop()
 
-    const guard = createGuard()
+    const { guard } = createGuard("VoiceInput")
     const read = createReader()
     const pause = createPause()
     const began = Date.now()
@@ -116,7 +123,7 @@ function listen(given) {
 
     current = handle
     try {
-        held.display = guard("display", () => displayFor(options.display))
+        held.display = guard("display", makeDisplay)
         show()
         if (options.escape) held.escape = takeEscape(handle.cancel)
         // Before the program: one that cannot start says so at once, and then all is given back.

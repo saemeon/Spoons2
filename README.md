@@ -302,11 +302,12 @@ hs.spoons.use("Timers", {
 </details>
 
 <details>
-<summary><h3><a id="voiceinput"></a>VoiceInput <sub>0.1.0</sub></h3><br>Listens to speech in one or more languages and gives back the text, on this Mac.</summary>
+<summary><h3><a id="voiceinput"></a>VoiceInput <sub>0.2.0</sub></h3><br>Listens to speech in one or more languages and gives back the text, on this Mac.</summary>
 
 Listens to one sentence and gives back its text, with other readings of what was said. It can
 listen for several languages at once, and keeps the one that it is surest of. A small display at
-the lower edge of the screen shows what it hears; you can switch it off or draw your own.
+the lower edge of the screen shows what it hears, in the theme that you choose; you can switch it off or
+draw your own.
 
 It is a building block for a config or another Spoon: what the text means is up to you. The app
 in front stays in front. Your voice stays on this Mac: the Spoon stores no sound and opens no

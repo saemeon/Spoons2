@@ -41,10 +41,7 @@ done when: the first push is out, both Spoons install from GitHub, and awesome-h
 - [x] the first push; the checks on GitHub pass and the documentation is online
 - [ ] install both with `hs.spoons.use()` and `source: "saemeon/Spoons2"`
 - [x] pictures of KeyPanel in the README, drawn in the app with `tests/screen/keypanel-pictures.js`
-- Q: Shall the entry be proposed to awesome-hs2 as a pull request?
-  - why: its own search finds the repository by the topic, twice a month
-  - options: wait to be found | a pull request with RichChooser and KeyPanel under `building-blocks`
-  - proposed: wait to be found
+- [ ] awesome-hs2 finds the repository by its topic, as it did with Command Layer; its next search is on 2027-01-01 (owner: wait to be found)
 
 ### RichChooser
 
@@ -124,6 +121,7 @@ done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/key
 done when: the owner has spoken to the demo and says what to change (owner)
 - [x] listening, live text, other readings, languages, the build, a display to replace, finish and cancel
 - [ ] try in the app, with the microphone: `demo()`, a held key, escape, a pause, a refused microphone, a reload while it listens
+- [x] the display has the panel and the themes of the other Spoons
 - [ ] how the display looks on the screen
 
 ### ScreenEffects
@@ -256,14 +254,7 @@ done when: the owner has used it for a day and says what to change (owner)
 - [ ] the dialog of Start Timer… opens in front and takes the keyboard
 - [ ] a timer that runs while the Mac sleeps, and one over a reload
 - [ ] the prefix `timer ` in Command Layer
-- Q: Does `1:30` mean a minute and a half?
-  - why: the time left is shown in the same way, but some people mean an hour and a half
-  - options: 1 min 30 s | 1 h 30 min
-  - proposed: 1 min 30 s, as it is now
-- Q: Does the work after a break wait until you resume it?
-  - why: otherwise it runs, and sounds, while nobody is there
-  - options: it waits | it begins by itself | a setting
-  - proposed: it waits, as it is now
+- [x] `1:30` is a minute and a half, and the work after a break waits until you resume it (owner, 2026-12-31)
 
 ### KeyboardLock
 

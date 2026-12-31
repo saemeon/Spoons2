@@ -741,3 +741,16 @@ Asked by the owner, who said yes to "a layout, and the same themes as RichChoose
 
 ## [2026-12-31] decision | README: the order, and no picture for CanvasElements
 Owner: KeyPanel comes after RichChooser and before ScreenEffects, and CanvasElements shows no picture. The sentence of a Spoon begins on a line of its own: GitHub makes a heading in `<summary>` an inline block, so the sentence stood behind the title (measured on the page).
+
+## [2026-12-31] decision | VoiceInput 0.2.0: its display in the style of the other Spoons
+Asked by the owner. The display is drawn with the shared core: the panel of KeyPanel (radius, border, shadow) and the themes of RichChooser, `Amber` by default, in light and dark. The new option `theme` takes what the others take.
+- The red dot stays the same in each theme, since it says that the microphone is on. The grey one and the text before the first word have the colour `dim`.
+- A theme that is not there throws in `listen()`, before the listening before it is cancelled.
+- `lib/report.js` went: the shared core has the same one. `lib/drawing.js` is now `lib/panel.js`, beside the copy in `lib/drawing/`.
+
+## [2026-12-31] decision | Timers: `1:30` and the work after a break
+Owner: `1:30` stays a minute and a half, and the work after a break waits until you resume it.
+
+## [2026-12-31] finding | How awesome-hs2 finds a Spoon
+Read in its `CONTRIBUTING.md`, `catalog.py` and `manifests.py`. A search on the 1st and the 15th of each month takes public repositories with the topic `hammerspoon2-spoon` or `hammerspoon2`. A Spoon is `*.spoon2` at the top or in `Spoons/`, with an `init.js` and a `spoon.json` that has `name`, `author`, `version` and `description` as texts. A person then lists it with a category, when it is useful outside its author's own configuration. The text in the list is the `description`.
+- All ten Spoons here fit, and the repository has the topic. `npm run lint` refuses a Spoon without one of the four fields.

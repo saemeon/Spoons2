@@ -8,6 +8,7 @@ const OPTIONS = {
     silence: ["number", "function"],
     longest: ["number"],
     display: ["boolean", "function"],
+    theme: ["string", "object"],
     escape: ["boolean"],
     onText: ["function"],
     onResult: ["function"],
@@ -15,7 +16,7 @@ const OPTIONS = {
     onCancel: ["function"],
 }
 
-const DEFAULTS = { languages: ["en_US"], silence: 1.2, longest: 30, display: true, escape: true }
+const DEFAULTS = { languages: ["en_US"], silence: 1.2, longest: 30, display: true, theme: "Amber", escape: true }
 
 const typeOf = (value) => Array.isArray(value) ? "array" : typeof value
 
