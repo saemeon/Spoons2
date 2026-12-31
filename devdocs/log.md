@@ -69,3 +69,6 @@ The three weak spots from the comparison with hs_menu-gt; the owner asked for th
 
 ## [2026-12-31] done | The owner tried the demo of KeyPanel 0.2.0 in the app
 Their verdict: it looks right. They did not say which look they tried, nor anything on a held key; `pause()` with a chooser is not part of the demo.
+
+## [2026-12-31] done | KeyPanel 0.3.0 can leave escape alone
+The Command Layer session asked for it, with the owner's yes. CommandLayer has escape as a hotkey while it is open, so Hammerspoon logged an error each time a panel tried to take it. With `escape: false` the panel does not try; the default stays. That CommandLayer draws with KeyPanel since its 0.109.0 is that session's report, not checked here.

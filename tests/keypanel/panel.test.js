@@ -234,6 +234,17 @@ describe("a key panel", () => {
         panel.hide().hide()
         assert.deepEqual(world.taken, NOTHING)
     })
+    it("leaves escape alone when it is told to, also after a pause", () => {
+        const { panel, log } = open({ escape: false })
+        // 36 letters and digits, 4 arrows, return and backspace
+        assert.deepEqual([Object.keys(world.keys).length, world.keys.escape], [42, undefined])
+        panel.pause().resume()
+        assert.equal(world.keys.escape, undefined)
+        world.press("delete")
+        assert.deepEqual([log, world.taken], [["escape"], NOTHING])
+        open({ escape: true })
+        assert.ok(world.keys.escape)
+    })
     it("dismisses the one that is open", () => {
         const first = open()
         const second = open()

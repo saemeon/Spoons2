@@ -64,6 +64,8 @@ import panelModule = require("./lib/panel.js");
  * - `layers`: more layers, drawn on top
  * - `delay`: the seconds until it is drawn. Its keys work at once
  * - `screen()`: the `HSScreen` to open on
+ * - `escape`: `false` leaves the escape key alone, for a program that has it as a hotkey and closes
+ *   the panel itself
  *
  * **What it calls:** `onPick(row)`, `onBack()` for backspace, which closes the panel without it,
  * and `onDismiss(reason)`, with `"escape"` or `"away"`.

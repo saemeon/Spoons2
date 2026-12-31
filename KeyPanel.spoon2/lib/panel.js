@@ -158,7 +158,9 @@ function create(options) {
 
     function listen() {
         if (!open) return
-        open.keys = takeKeys(KEYS, { onDown, onHeld, onUp })
+        // Somebody else may have escape, and Hammerspoon logs an error for a key that is taken.
+        const keys = options.escape === false ? KEYS.filter((key) => key !== "escape") : KEYS
+        open.keys = takeKeys(keys, { onDown, onHeld, onUp })
         open.clicks = watchClicks(onClick)
     }
 

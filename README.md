@@ -31,7 +31,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [KeyPanel](#keypanel) | 0.2.0 | A short list as tiles, each with a key that picks it. Its look is data. |
+| [KeyPanel](#keypanel) | 0.3.0 | A short list as tiles, each with a key that picks it. Its look is data. |
 | [RichChooser](#richchooser) | 0.2.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
 
 ### KeyPanel

@@ -17,6 +17,7 @@ const OPTIONS = {
     appearance: ["string"],
     layers: ["array"],
     delay: ["number"],
+    escape: ["boolean"],
     screen: ["function"],
     onPick: ["function"],
     onBack: ["function"],

@@ -69,7 +69,9 @@ done when: the owner has used the demo in both looks and says what to change (ow
   - proposed: outside, as it is now
 
 #### CommandLayer draws with KeyPanel
-done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/keypanel.js` is gone
-- [ ] colours of `quickOpen.style` as a look
-- [ ] its icons `fileType`, `font` with `glyph`, and `fallback`, which `host/icons.js` does not know; the Spoon takes an `HSImage` too, but tints only its own symbols
-- [ ] escape: CommandLayer has it as a hotkey while it is open, so the Spoon cannot take it, and Hammerspoon logs that each time
+done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/keypanel.js` is only an adapter
+- [x] colours of `quickOpen.style` as a look
+- [x] its icons `fileType`, `font` with `glyph`, and `fallback`, which `host/icons.js` does not know; the Spoon takes an `HSImage` too, but tints only its own symbols
+- [x] `escape: false` in KeyPanel 0.3.0, since CommandLayer has that key as a hotkey while it is open
+- [ ] CommandLayer copies 0.3.0 and uses the option
+- [ ] the width of the border as a value of the look; CommandLayer replaces the layer `panel` for it

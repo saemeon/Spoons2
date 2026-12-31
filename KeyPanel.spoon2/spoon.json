@@ -1,7 +1,7 @@
 {
     "name": "KeyPanel",
     "author": "Simon Niederberger",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "A short list as tiles, each with a key that picks it. Its look is data.",
     "minimumHSVersion": "2.0.1"
 }
