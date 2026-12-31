@@ -23,6 +23,9 @@ Small, reusable Spoons for Hammerspoon 2.
 
 ## Review
 ## Ideas
+- **Spoons that could come next.** The owner picks. Plugins of the launcher are planned in the [roadmap of Command Layer](https://github.com/saemeon/CommandLayer.spoon2/blob/main/ROADMAP.md).
+  - Medium: a colour picker, which copies the colour under the pointer in the form you use.
+  - Decided against: a hyper key. Keep Awake as a Spoon of its own: not now.
 - A detail pane.
 - A grid of tiles.
 - Voice as a second source of the text, with the unfinished part in grey.
