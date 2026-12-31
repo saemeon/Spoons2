@@ -15,7 +15,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 ## What each part may know
 | Part | Does | Must not |
 | --- | --- | --- |
-| `lib/options.js`, `rows.js`, `looks.js` | check options and rows, fill in a look | touch `hs` |
+| `lib/options.js`, `rows.js`, `looks.js`, `shortcut.js` | check options and rows, fill in a look, read the keys of a button | touch `hs` |
 | `lib/model.js` | all rules about the highlight, scrolling and hovering | touch `hs`, draw |
 | `lib/geometry.js` | rectangles from a state and a look, and what is at a point | touch `hs`, draw |
 | `lib/layers/` | canvas elements from a context | touch `hs`, change the state |
@@ -39,6 +39,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | A click hits the wrong thing | `geometry.js` (`at`) |
 | The wheel is too fast, too slow or dead | `host/wheel.js`, or the Accessibility permission |
 | Page keys or Tab do nothing | `host/keys.js`, or the Accessibility permission for the page keys |
+| The keys of a button do nothing | `shortcut.js` (which keys we may take), `host/keys.js`, or the console: somebody else has them |
 | Old rows appear | `chooser.js` (`ask`) |
 | Something stays on the screen, or a key stays taken | `chooser.js` (`release`) |
 

@@ -47,3 +47,9 @@ Looked at in the pictures: both looks, light and dark, the tint, the completion,
 
 ## [2026-12-31] finding | The field selects a text because it was empty, not because it was early
 Setting the text one tick after opening did not help, and one set 0.9 seconds later was selected too. A selection that covers the whole text stays one when the text is replaced, and an empty text counts. A right arrow posted to Hammerspoon's own process puts the caret at the end; no other app can get it. Without the Accessibility permission the text stays selected.
+
+## [2026-12-31] decision | Which keys of a footer button we take
+Keys with ⌘, ⌥ or ⌃, and function keys, run their button while the chooser is open. Others are only drawn, since the search field needs them: Return picks, letters are typed. Keys that somebody else has are named in the console.
+
+## [2026-12-31] done | RichChooser 0.3.0: a logo, and working footer keys
+`npm run test:screen`: 33 of 33. Unit tests: 170 of 170. Opening with 30 rows, median of 9: 17.7 ms.

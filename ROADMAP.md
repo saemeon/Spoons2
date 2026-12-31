@@ -22,6 +22,11 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] looks `raycast` and `vscode`, light and dark
 - [ ] an input method (Japanese, Chinese) and VoiceOver
 - [x] a text longer than the field, and the caret behind a text given to `show()`
+- [x] a logo in the header, and keys that run the footer's buttons
+- Q: Do we build a generic core of parts, slots and marks?
+  - why: each new thing needs its own code now; see `devdocs/design-core.md`
+  - options: A leave it | B slots and marks for rows, header and footer | C also parts side by side, a detail pane, a grid
+  - proposed: B, tested by a Spotlight look that is data only
 - Q: Does scrolling feel right on a trackpad?
   - why: an event gives whole lines, and we take a line for 10 points; slow movements can give no line at all
   - options: keep 10 | another number | ask Hammerspoon for the exact distance
@@ -45,4 +50,5 @@ done when: each is proposed or dropped (owner)
 - [ ] scroll events in `hs.canvas`, and the exact distance in the scroll events of `hs.eventtap`
 - [ ] the documentation of `scrollWheel()`: negative scrolls down, not positive
 - [ ] to Spoons2Template: `tools/build.js` did not rebuild the declarations of a changed file; the fix and its test are here
+- [ ] a colour for symbol images in `hs.canvas`
 - [ ] several styles in one text of `hs.canvas`
