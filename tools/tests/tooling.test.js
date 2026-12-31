@@ -187,6 +187,21 @@ describe("build", () => {
             fs.rmSync(outDir, { recursive: true, force: true })
         }
     })
+
+    test("builds a required file again after it changed", () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spoon-js-"))
+        const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "spoon-build-test-"))
+        try {
+            fs.writeFileSync(path.join(dir, "init.js"), 'const part = require("./part.js")\nmodule.exports = { start: part.start }\n')
+            fs.writeFileSync(path.join(dir, "part.js"), "function start() { return 1 }\nmodule.exports = { start, added: true }\n")
+            // What an earlier build left, from before `added`.
+            fs.writeFileSync(path.join(dir, "part.d.ts"), "export function start(): number;\n")
+            buildSpoon({ name: "Parts", dir, relDir: "Parts.spoon2" }, outDir)
+            assert.match(fs.readFileSync(path.join(outDir, "part.d.ts"), "utf8"), /added/)
+        } finally {
+            for (const one of [dir, outDir]) fs.rmSync(one, { recursive: true, force: true })
+        }
+    })
 })
 
 describe("validate-spoons", () => {

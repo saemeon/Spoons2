@@ -85,6 +85,22 @@ function tsc(args) {
 }
 
 /**
+ * Copies a Spoon's JavaScript to a temporary directory, without the declarations built earlier.
+ * TypeScript reads `part.d.ts` in place of `part.js` when both are there, and then neither sees
+ * a change in `part.js` nor builds its declarations again.
+ */
+function copyWithoutBuilt(dir) {
+    const copy = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "spoon-sources-")))
+    const scripts = new Set(filesIn(dir, [".js"]))
+    for (const file of filesIn(dir, [".js", ".json", ".d.ts"])) {
+        if (file.endsWith(".d.ts") && scripts.has(file.replace(/\.d\.ts$/, ".js"))) continue
+        fs.mkdirSync(path.dirname(path.join(copy, file)), { recursive: true })
+        fs.copyFileSync(path.join(dir, file), path.join(copy, file))
+    }
+    return copy
+}
+
+/**
  * Builds one Spoon's files into `outDir`, laid out as they are in the Spoon.
  * @returns {string[]} The built files, relative to `outDir`
  */
@@ -100,8 +116,13 @@ function buildSpoon(spoon, outDir) {
     } else {
         // Declarations only, from init.js and whatever it require()s. Nothing is type checked,
         // as `npm run typecheck` does that (and only advises).
-        tsc([...COMMON_OPTIONS, "--allowJs", "--emitDeclarationOnly", "--noCheck",
-            "--rootDir", spoon.dir, "--outDir", outDir, path.join(spoon.dir, "init.js"), ...runtime])
+        const sources = copyWithoutBuilt(spoon.dir)
+        try {
+            tsc([...COMMON_OPTIONS, "--allowJs", "--emitDeclarationOnly", "--noCheck",
+                "--rootDir", sources, "--outDir", outDir, path.join(sources, "init.js"), ...runtime])
+        } finally {
+            fs.rmSync(sources, { recursive: true, force: true })
+        }
     }
 
     const declarations = path.join(outDir, "init.d.ts")
