@@ -580,3 +580,42 @@ Asked by the owner. `lookFromTheme(name)` reads the theme from VS Code or its ex
 - `selectedText`, `selectedDim` and `selectedMatch` work in every look now, also for key caps and the menu: a theme can put white text on a strong blue. `layers/rows.js` swaps them in, so no look has to describe its marks twice.
 - All 19 themes of VS Code on this Mac can be read as looks. Themes in the old format (`.tmTheme`) cannot.
 Seen on the screen: `standard` dark and light and `vivid` dark in their final colours, and looks from Dark Modern, Monokai and Solarized Light. Not seen: the menu of actions in the new colours. In two runs a chooser was closed or not there yet when its picture was taken; alone and in a repeated run it stayed open. The cause was not found, a click or another app that takes the keyboard would do it.
+
+## [2026-12-31] done | The disco finds the beat of the music by itself, 0.13.0
+Owner: "maybe we could ask spotify, or youtube. or i use FineTune as audio engin".
+- Asking does not work. Spotify refuses the tempo to new apps (its forum, not tried); nothing was found for YouTube; the links of FineTune 1.9.0 set volume and mute only (read in the app).
+- So `listen()` hears nine seconds of what the Mac plays. A small Swift program (`lib/listener/`) prints how hard something is hit, a hundred times a second, and `lib/tempo.js` finds the beat in these numbers. No sound is kept.
+- It hears through ScreenCaptureKit, which uses the permission that ScreenText needs too. A process tap, as FineTune has one, needs a text in Hammerspoon's own Info.plist that 2.0.1 does not have.
+- Measured on Apple's loops, whose tempo is known: 320 mixes of a drum loop with two others, each heard for 8 seconds. 311 got their tempo or its double, 9 got four thirds of it. Of those 311, 248 had the beat within 40 ms, half of them within 4 ms; the others are mostly between two beats. More weight for the bass did not help on mixes that were not used to choose it.
+- Not known: how late a loudspeaker over Bluetooth or the network plays, which moves the dance by as much.
+
+## [2026-12-31] finding | CommandLayer already plays its effects with ScreenEffects
+Its log says so (the entry "KeyPanel and ScreenEffects are loaded, not shipped"): the person loads the Spoon, and the launcher lists its actions. The section in our roadmap was out of date and is gone.
+
+## [2026-12-31] done | A horse race and a greyhound race, 0.14.0
+Owner: "The galloping horse should maybe also have riders, so it would be like a horse race. Maybe also a dog race with wind hounds." `horserace` and `dograce` are one effect with two sorts of runners (`effects/races.js`); the horses without riders stay. A racehorse is the horse with more limbs on it. Each runner picks a new speed about once a second, so they overtake each other and nobody knows who wins.
+
+## [2026-12-31] done | Groups that cross the screen are rows of a table, 0.14.1
+Owner: "how complex is it now? For example, to define the greyhound race?", and "should we have a more generic collection implementation?".
+- `actors/group.js` turns rows (which kinds, how many, how far apart, how high) into actors. Seven effects use it: horses, zoo, beaver, people, runners, races and chase. The first six went from 183 to 130 lines. In 1,500 runs of each, numbers, starts and heights are as before; only the horses are no longer able to start before the one in front of them.
+- It is no collection type. A scene holds any mix of actors already, and what a group does together stays a part of its own: a flock, a meeting, dancers on a beat. To look at again when a third case has to act as one.
+- `lowest` and `raised` in `sprites/outline.js` keep feet on the ground, for the rabbit and the greyhound. No shared gait for four legs: its settings would be as long as the drawings.
+
+## [2026-12-31] finding | The beat finder heard a real song, and needed parts of a beat, 0.14.2
+In Hammerspoon, with the owner's music: it hears without gaps (960 numbers each 0.02 seconds), and the disco started 11.4 seconds after `listen()`. Two of four hearings gave 120, two gave 150: the song hits ten times a second, which is 150 with four hits to a beat, but 120 with five fitted as well.
+So a beat also has to fit its half and its quarter. On the same 320 mixes of Apple's loops as before, wrong tempos went from 9 to 0. Which half of the beat is the strong one is still not found better: that was no part of this.
+
+## [2026-12-31] decision | A letter without a tile does nothing in KeyPanel
+The owner's answer: "Nothing, as now". The panel takes all letters and digits while it is open, so such a letter reaches nobody. Turned down: closing the panel, and letting the letter reach the app in front.
+
+## [2026-12-31] decision | Levels and key sequences stay outside KeyPanel
+The owner's answer: "Stay outside". Whoever uses the panel shows the next tiles: `onPick` calls `update()`, and `onBack` goes up. Command Layer has levels of its own, so building them in would put the same logic in two places. To look at again when somebody wants to write menus with KeyPanel directly in a config.
+
+## [2026-12-31] done | A held key types nothing into the app in front
+The owner held `s` in the demo of KeyPanel 0.4.1 with an empty TextEdit document in front, and let it go. The document was "still empty". A key that repeats (`k` under Media) was not reported.
+
+## [2026-12-31] done | A chooser gets its letters after `pause()`
+The owner opened `demo("guide")` of KeyPanel 0.4.1, paused, with an `hs.chooser` over it: a typed `n`, which is also the key of a tile, appeared in the search field. Whether Escape then closed the chooser first and the panel after `resume()` was asked for, but not reported.
+
+## [2026-12-31] done | First version of KeyPanel
+Closed by the owner ("Yes, close it") at KeyPanel 0.4.1. The owner saw both looks in the app and named no change to them; a held key and a chooser after `pause()` work there. `npm test`: 1207 of 1207 tests pass, for all Spoons. Not tried in the app: a click beside the panel, and light and dark each on purpose.

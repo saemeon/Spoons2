@@ -75,4 +75,15 @@ function oval([x, y], across, up) {
     return [[x - across, y], [x - 0.7 * across, y - 0.7 * up], [x, y - up], [x + 0.7 * across, y - 0.7 * up], [x + across, y], [x + 0.7 * across, y + 0.7 * up], [x, y + up], [x - 0.7 * across, y + 0.7 * up]]
 }
 
-module.exports = { smooth, sharp, end, bones, oval, radians }
+/** How low the lowest point of some outlines is. @param {Corner[][]} outlines */
+const lowest = (outlines) => Math.max(...outlines.flat().map(([, y]) => y))
+
+/**
+ * A frame, moved up.
+ * @param {Record<string, Corner[]>} frame
+ * @param {number} by
+ * @returns {Record<string, Corner[]>}
+ */
+const raised = (frame, by) => Object.fromEntries(Object.entries(frame).map(([name, points]) => [name, points.map(([x, y]) => [x, y - by])]))
+
+module.exports = { smooth, sharp, end, bones, oval, lowest, raised, radians }

@@ -115,7 +115,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, "birds of paper": { style: "paper" }, "birds parrots": { style: "parrot" }, "birds gulls": { style: "gull" }, "birds swans": { style: "swan" }, "birds geese": { style: "goose" }, horses: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: { bpm: 120 }, "dancers of paper": { style: "paper", bpm: 90 }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, "birds of paper": { style: "paper" }, "birds parrots": { style: "parrot" }, "birds gulls": { style: "gull" }, "birds swans": { style: "swan" }, "birds geese": { style: "goose" }, horses: {}, horserace: {}, dograce: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: { bpm: 120 }, "dancers of paper": { style: "paper", bpm: 90 }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -150,6 +150,26 @@ describe("the effects with actors", () => {
         })
     }
 
+    it("horserace and dograce: six with their numbers, the nearest one drawn last, and the lure stays in front", () => {
+        for (const name of ["horserace", "dograce"]) for (let seed = 1; seed <= 8; seed++) {
+            const { actors } = effects[name](SCREEN, seeded(seed), {})
+            const [lure, runners] = name === "dograce" ? [actors[0], actors.slice(1)] : [null, actors]
+            const numbers = runners.map(({ sprite }) => sprite.look.limbs.find((limb) => limb.name === "number").thing.layers.at(-1).text)
+            assert.deepEqual(numbers, ["1", "2", "3", "4", "5", "6"])
+            const lanes = runners.map(({ position }) => position.y)
+            assert.ok(lanes.every((y, index) => !index || y > lanes[index - 1]), lanes.join())
+            const { facing } = runners[0].sprite
+            const places = () => runners.map((one, index) => [one.position.x * facing, index]).sort(([a], [b]) => b - a).map(([, index]) => index)
+            const orders = new Set([places().join()])
+            for (let tick = 0; tick < 75; tick++) {
+                for (const actor of actors) actor.update(TICK)
+                orders.add(places().join())
+                if (lure) assert.ok(runners.every((one) => (lure.position.x - one.position.x) * facing > 60), `${seed} at ${tick}`)
+            }
+            // They overtake each other.
+            assert.ok(orders.size > 1, `${name} ${seed}`)
+        }
+    })
     it("zoo: has all sorts of animals, or many of one, and refuses one that it does not have", () => {
         const count = (options) => effects.zoo(SCREEN, seeded(1), options).actors.length
         // Two elephants, five fish, three penguins and two rabbits

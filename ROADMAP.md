@@ -3,7 +3,6 @@ Small, reusable Spoons for Hammerspoon 2.
 
 ## In progress
 - [ ] [First version of RichChooser](#first-version-of-richchooser) (owner)
-- [ ] [First version of KeyPanel](#first-version-of-keypanel) (owner)
 - [ ] [First version of CanvasElements](#first-version-of-canvaselements) (owner)
 - [ ] [First version of VoiceInput](#first-version-of-voiceinput) (owner)
 - [ ] [First version of ScreenEffects](#first-version-of-screeneffects) (owner)
@@ -106,21 +105,6 @@ done when: the owner has seen the demo in the app and settled the name (owner)
 
 ### KeyPanel
 
-#### First version of KeyPanel
-done when: the owner has used the demo in both looks and says what to change (owner)
-- [x] tiles, keys, highlight, mouse, delay, looks `tiles` and `guide`, light and dark
-- [x] the owner tried the demo of 0.2.0 in the app: it looks right (2026-12-31)
-- [x] 0.2.0: sharp symbols, keys that wait until they are let go, `pause()` and `resume()`
-- [ ] try in the app: a held key types nothing into the app in front, and a chooser gets its letters after `pause()`
-- Q: What does a letter without a tile do?
-  - why: the panel takes all letters and digits, so such a letter reaches nobody
-  - options: nothing | close the panel | reach the app in front
-  - proposed: nothing, as it is now
-- Q: Do levels and key sequences stay outside the Spoon?
-  - why: `onPick` calls `update()` with the next rows, and `onBack` goes up
-  - options: outside | inside
-  - proposed: outside, as it is now
-
 #### CommandLayer draws with KeyPanel
 done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/keypanel.js` is only an adapter
 - [x] colours of `quickOpen.style` as a look
@@ -195,13 +179,9 @@ done when: the owner has seen dancers and lights in the beat of a song and says 
 - [x] `bpm`: a move takes a number of beats, so that all fits a song
 - [x] a disco: a ball with coloured lights, a DJ, a crowd, and a star in a white suit
 - [x] tap the beat on a key: `tap()`
-- [ ] the beat from what is playing. Known so far: `hs` 2.0.1 gives no sound of the output, and the script interface of Spotify gives the name and the position of a song, but no tempo. Its web service seems to give the tempo no longer to new apps (read on its forum, not tried). Ways that are left: ask another service for the tempo of a song, or a small helper that listens to the output
-
-#### CommandLayer plays its effects with ScreenEffects
-done when: the owner says yes or no to this proposal (owner)
-- [ ] CommandLayer ships a copy of `ScreenEffects.spoon2` and records its commit, as planned for RichChooser
-- [ ] `host.effects.play(name, text)` stays, and calls `play(name, { text })` of the copy, so no plugin and no user setting changes
-- [ ] its own drawing code in `host/services/effects.js` and the tests of it go
+- [x] the beat from what is playing: `listen()`
+- [x] hear a real song: 150 was right (in Hammerspoon, with the disco)
+- [ ] see whether the dancers are on the beat, also with loudspeakers over Bluetooth or the network (owner)
 
 ### WiiM
 
