@@ -312,3 +312,6 @@ Corrected: `whole` fades an object as one only when it has a shadow. Without one
 
 ## [2026-12-31] done | CanvasElements names mistakes
 Owner's yes. A setting that is missing, unknown or of the wrong kind throws an error that names it, also in a layer of a nested object. Before, a text without a size had no place and was simply not drawn. The checks are a table in `CanvasElements.spoon2/lib/check.js`, not in the core: RichChooser and KeyPanel check their looks themselves and draw often.
+
+## [2026-12-31] finding | What an element library needs: arranging, then a bar
+Asked by the owner. 13 drawing tools and about 45 Hammerspoon projects were looked at by two agents, and mpltablekit here. No library of elements for `hs.canvas` was found. The tools have rows, columns and padding in common; the projects draw a progress or level bar most of all that we lack. The proposal is in `elements-scope.md`.

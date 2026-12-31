@@ -92,6 +92,10 @@ done when: each is proposed or dropped (owner)
 done when: the owner has seen the demo in the app and settled the name (owner)
 - [x] the shared core as a Spoon, with `show`, a gallery and documentation
 - [x] see `demo()` in the app, in light and dark
+- Q: Which elements come next?
+  - why: nothing helps to arrange things, and `line` means a stroke elsewhere; see `devdocs/elements-scope.md`
+  - options: text, row, column and a box around content | these and a bar | wait
+  - proposed: these and a bar
 - Q: Is `CanvasElements` the right name?
   - why: it can be changed for free until the next push
   - options: CanvasElements | another name
