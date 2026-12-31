@@ -224,6 +224,16 @@ describe("playing an effect", () => {
         assert.ok(titles.every((title) => /^[A-Z]/.test(title)), titles.join())
         assert.equal(effects.bindings.emoji.message, "Emoji Rain")
     })
+    it("gives each action a symbol and search words, for a launcher", () => {
+        const actions = Object.entries(effects.bindings)
+        for (const [name, { icon, keywords }] of actions) {
+            assert.match(icon.symbol, /^[a-z.]+$/, name)
+            assert.ok(keywords.length && keywords.every((word) => word && word === word.toLowerCase()), name)
+        }
+        // The words that found the effects in CommandLayer
+        const found = (word) => actions.filter(([, { keywords }]) => keywords.includes(word)).map(([name]) => name)
+        assert.deepEqual(["hooray", "new year", "christmas", "storm", "hearts"].map(found), [["confetti"], ["fireworks"], ["snow"], ["thunder"], ["emoji"]])
+    })
     it("has a hotkey action for each effect", () => {
         assert.deepEqual(Object.keys(effects.bindings), Object.keys(known))
         for (const { pressed } of Object.values(effects.bindings)) pressed()

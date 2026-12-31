@@ -104,4 +104,7 @@ Owner: a person holds an object, uses it, and can pass it on, so a sign should b
 One way for all would add logic for each of these. Signs, flags and the megaphone, which lie still in the hand, would be the smaller step.
 
 ## [2026-12-31] done | ScreenEffects 0.6.1: titles of the actions
-CommandLayer lists the actions of a Spoon and dropped its own effects for ours (owner's decision, as the session of CommandLayer reported it). It shows `message`, and also reads `icon` and `keywords` of a binding. Hammerspoon 2.0.1 ignores those two (`hs.spoons.js`), but our rule `spoon/valid-hotkeys` refuses them, so they wait for the owner. The names of the 14 actions and `play(name, { text })` stay stable, as settings there use them.
+CommandLayer lists the actions of a Spoon and dropped its own effects for ours (owner's decision, as the session of CommandLayer reported it). It shows `message`, and also reads `icon` and `keywords` of a binding. Hammerspoon 2.0.1 ignores those two (`hs.spoons.js`), but our rule `spoon/valid-hotkeys` refused them. The names of the 14 actions and `play(name, { text })` stay stable, as settings there use them.
+
+## [2026-12-31] decision | An action may have an icon and keywords
+Owner: the rule `spoon/valid-hotkeys` allows `icon` and `keywords` for each Spoon here, beside what Hammerspoon knows. Any other field is still an error. `Spoons2Template` does not have this, so an update of the tools from there must keep it (`BINDING_EXTRAS` in `tools/lib/extract.js`). ScreenEffects 0.6.2 has both for its 14 actions.

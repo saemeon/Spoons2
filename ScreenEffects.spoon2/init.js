@@ -58,35 +58,78 @@ const effects = module.exports = {
      */
     gift: "🎁🌹🎈🎂",
 
+    // `icon`, an SF Symbol, and `keywords`, other words that find the action, are for a launcher.
     bindings: {
         /** Throws confetti up from the lower corners. */
-        confetti: { pressed: () => play("confetti"), message: "Confetti" },
+        confetti: {
+            pressed: () => play("confetti"), message: "Confetti",
+            icon: { symbol: "party.popper" }, keywords: ["party", "celebrate", "hooray"],
+        },
         /** Lets ten rockets climb and burst over a dark sky. */
-        fireworks: { pressed: () => play("fireworks"), message: "Fireworks" },
+        fireworks: {
+            pressed: () => play("fireworks"), message: "Fireworks",
+            icon: { symbol: "fireworks" }, keywords: ["party", "celebrate", "new year"],
+        },
         /** Lets snow fall. */
-        snow: { pressed: () => play("snow"), message: "Snow" },
+        snow: {
+            pressed: () => play("snow"), message: "Snow",
+            icon: { symbol: "cloud.snow" }, keywords: ["winter", "christmas", "weather"],
+        },
         /** Lets rain fall. */
-        rain: { pressed: () => play("rain"), message: "Rain" },
+        rain: {
+            pressed: () => play("rain"), message: "Rain",
+            icon: { symbol: "cloud.rain" }, keywords: ["weather"],
+        },
         /** Plays a storm with three strikes of lightning. */
-        thunder: { pressed: () => play("thunder"), message: "Thunderstorm" },
+        thunder: {
+            pressed: () => play("thunder"), message: "Thunderstorm",
+            icon: { symbol: "cloud.bolt.rain" }, keywords: ["lightning", "storm", "weather"],
+        },
         /** Lets the emoji of the setting `emoji` fall. */
-        emoji: { pressed: () => play("emoji"), message: "Emoji Rain" },
+        emoji: {
+            pressed: () => play("emoji"), message: "Emoji Rain",
+            icon: { symbol: "face.smiling" }, keywords: ["balloons", "hearts", "party"],
+        },
         /** Lets a flock of birds fly over the screen. */
-        birds: { pressed: () => play("birds"), message: "Flock of Birds" },
+        birds: {
+            pressed: () => play("birds"), message: "Flock of Birds",
+            icon: { symbol: "bird" }, keywords: ["animals", "fly"],
+        },
         /** Lets some horses gallop along the lower edge. */
-        horses: { pressed: () => play("horses"), message: "Galloping Horses" },
+        horses: {
+            pressed: () => play("horses"), message: "Galloping Horses",
+            icon: { symbol: "figure.equestrian.sports" }, keywords: ["animals", "gallop"],
+        },
         /** Lets a beaver walk along the lower edge. */
-        beaver: { pressed: () => play("beaver"), message: "Beaver" },
+        beaver: {
+            pressed: () => play("beaver"), message: "Beaver",
+            icon: { symbol: "pawprint" }, keywords: ["animals"],
+        },
         /** Lets some people walk along the lower edge, and wave. */
-        people: { pressed: () => play("people"), message: "People Walking By" },
+        people: {
+            pressed: () => play("people"), message: "People Walking By",
+            icon: { symbol: "figure.walk" }, keywords: ["crowd", "wave"],
+        },
         /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-        protest: { pressed: () => play("protest"), message: "Protest" },
+        protest: {
+            pressed: () => play("protest"), message: "Protest",
+            icon: { symbol: "megaphone" }, keywords: ["demonstration", "police", "tomato", "slogans"],
+        },
         /** Lets a dog run after a cat. */
-        chase: { pressed: () => play("chase"), message: "Dog Chases Cat" },
+        chase: {
+            pressed: () => play("chase"), message: "Dog Chases Cat",
+            icon: { symbol: "cat" }, keywords: ["animals"],
+        },
         /** Lets someone give a present to someone else. */
-        gift: { pressed: () => play("gift"), message: "Gift" },
+        gift: {
+            pressed: () => play("gift"), message: "Gift",
+            icon: { symbol: "gift" }, keywords: ["present", "birthday"],
+        },
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-        banner: { pressed: () => play("banner"), message: "Banner" },
+        banner: {
+            pressed: () => play("banner"), message: "Banner",
+            icon: { symbol: "flag" }, keywords: ["birthday", "congratulations", "sign", "band"],
+        },
     },
 
     play, stop, shutdown,

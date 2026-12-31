@@ -306,10 +306,14 @@ describe("eslint-plugin-spoon", () => {
         valid: [{
             code: "module.exports = { bindings: { go() {}, stop: { released: () => {}, message: 'Stop' } }, defaultHotkeys: { go: [['cmd'], 'g'] } }",
             filename,
+        }, {
+            code: "module.exports = { bindings: { go: { pressed() {}, icon: { symbol: 'hare' }, keywords: ['run'] } } }",
+            filename,
         }],
         invalid: [
             { code: "module.exports = { bindings: { go() {} }, bindHotkeys() {} }", filename, errors: 1 },
             { code: "module.exports = { bindings: { go: { message: 'Go' } } }", filename, errors: 1 },
+            { code: "module.exports = { bindings: { go: { pressed() {}, keyword: ['run'] } } }", filename, errors: 1 },
             { code: "module.exports = { bindings: { go() {} }, defaultHotkeys: { went: [['cmd'], 'g'] } }", filename, errors: 1 },
             { code: "module.exports = { defaultHotkeys: { go: [['cmd'], 'g'] } }", filename, errors: 1 },
         ],
