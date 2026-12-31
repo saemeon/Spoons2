@@ -563,3 +563,9 @@ Its log says so (the entry "KeyPanel and ScreenEffects are loaded, not shipped")
 
 ## [2026-12-31] done | A horse race and a greyhound race, 0.14.0
 Owner: "The galloping horse should maybe also have riders, so it would be like a horse race. Maybe also a dog race with wind hounds." `horserace` and `dograce` are one effect with two sorts of runners (`effects/races.js`); the horses without riders stay. A racehorse is the horse with more limbs on it. Each runner picks a new speed about once a second, so they overtake each other and nobody knows who wins.
+
+## [2026-12-31] done | Groups that cross the screen are rows of a table, 0.14.1
+Owner: "how complex is it now? For example, to define the greyhound race?", and "should we have a more generic collection implementation?".
+- `actors/group.js` turns rows (which kinds, how many, how far apart, how high) into actors. Seven effects use it: horses, zoo, beaver, people, runners, races and chase. The first six went from 183 to 130 lines. In 1,500 runs of each, numbers, starts and heights are as before; only the horses are no longer able to start before the one in front of them.
+- It is no collection type. A scene holds any mix of actors already, and what a group does together stays a part of its own: a flock, a meeting, dancers on a beat. To look at again when a third case has to act as one.
+- `lowest` and `raised` in `sprites/outline.js` keep feet on the ground, for the rabbit and the greyhound. No shared gait for four legs: its settings would be as long as the drawings.

@@ -4,7 +4,7 @@ export = horses;
  * @param {() => number} random
  * @returns {import("../scene.js").Cast}
  */
-declare function horses(size: {
+declare const horses: (size: {
     w: number;
     h: number;
-}, random: () => number): import("../scene.js").Cast;
+}, random: () => number) => import("../scene.js").Cast;

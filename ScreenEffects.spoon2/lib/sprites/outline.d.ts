@@ -4,6 +4,8 @@ declare const _exports: {
     end: typeof end;
     bones: typeof bones;
     oval: typeof oval;
+    lowest: typeof lowest;
+    raised: typeof raised;
     radians: typeof radians;
 };
 export = _exports;
@@ -57,3 +59,12 @@ declare function end(from: Corner, bones: [number, number, number][]): Corner;
  * @returns {Corner[]}
  */
 declare function oval([x, y]: Corner, across: number, up: number): Corner[];
+/** How low the lowest point of some outlines is. @param {Corner[][]} outlines */
+declare const lowest: (outlines: Corner[][]) => number;
+/**
+ * A frame, moved up.
+ * @param {Record<string, Corner[]>} frame
+ * @param {number} by
+ * @returns {Record<string, Corner[]>}
+ */
+declare const raised: (frame: Record<string, Corner[]>, by: number) => Record<string, Corner[]>;

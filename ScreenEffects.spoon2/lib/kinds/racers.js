@@ -3,7 +3,7 @@
 
 "use strict"
 
-const { bones, oval } = require("../sprites/outline.js")
+const { bones, oval, lowest, raised } = require("../sprites/outline.js")
 const { board } = require("../sprites/things.js")
 const horse = require("./horse.js")
 
@@ -84,9 +84,8 @@ function sprint(phase) {
         eye: oval(at([53, -69]), 1.7, 1.7), nose: oval(at([68, -63.5]), 2.2, 2),
     }
     // It flies higher when it is stretched, and pushes itself up when a foot touches the ground.
-    const deep = Math.max(...[frame.nearHind, frame.farHind, frame.nearFront, frame.farFront].flat().map(([, y]) => y))
-    const lift = Math.max(deep, -4) + 5 * stretch ** 2
-    return Object.fromEntries(Object.entries(frame).map(([name, points]) => [name, points.map(([x, y]) => [x, y - lift])]))
+    const deep = lowest([frame.nearHind, frame.farHind, frame.nearFront, frame.farFront])
+    return raised(frame, Math.max(deep, -4) + 5 * stretch ** 2)
 }
 
 /**
