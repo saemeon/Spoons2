@@ -86,3 +86,10 @@ With `stayOpenWhenEmpty` the native field gets one row that cannot be picked, so
 
 ## [2026-12-31] finding | Gradients go from left to right only
 `hs.canvas` spreads a linear gradient over the diagonal of the shape. From top to bottom, a wide row would show only its middle, nearly one colour. The search field cannot have another font: `hs.chooser` only takes a size.
+
+## [2026-12-31] finding | A hotkey on a bare arrow key is never called
+`wrap` did nothing on screen: `hs.hotkey.bind` takes `up` but never calls it, as with the page keys. The stand-in accepted it, so the unit test passed. The stand-in is corrected, the test failed, and `hs.eventtap.bindHotkey` is used now.
+On screen this is not confirmed yet: the run after the fix ended without a result while another session worked in the same app.
+
+## [2026-12-31] decision | The looks have neutral names (0.8.0)
+Asked by the owner: no names of other products. `raycast` is `standard`, `vscode` is `compact`, `spotlight` is `large`. Older entries here use the old names. The aim is that a person can rebuild a look they know, not that we ship a copy.

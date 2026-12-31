@@ -539,7 +539,7 @@ describe("any order of what a person does", () => {
             const pick = (list) => list[Math.floor(next() * list.length)]
             let size = 20
             const chooser = create({
-                look: pick(["raycast", "vscode"]),
+                look: pick(["standard", "compact"]),
                 rows(text) {
                     const rows = Array.from({ length: Math.max(0, size - 5 * text.length) }, (_, index) => ({ label: `${text} ${index}`, section: `s${Math.floor(index / 4)}` }))
                     return next() < 0.3 ? Promise.resolve(rows) : rows

@@ -7,7 +7,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
 ## Review
 ## Ideas
-- A look for Alfred, and a detail pane.
+- A detail pane.
 - A grid of tiles.
 - Voice as a second source of the text, with the unfinished part in grey.
 - Glass behind the panel: `hs.canvas` has none.
@@ -19,15 +19,16 @@ Small, reusable Spoons for Hammerspoon 2.
 #### First version of RichChooser
 done when: the owner has used the demo in both looks and says what to change (owner)
 - [x] field, list, sections, separators, matched letters, keys, footer, completion, mouse, wheel
-- [x] looks `raycast` and `vscode`, light and dark
+- [x] looks `standard` and `compact`, light and dark
 - [ ] an input method (Japanese, Chinese) and VoiceOver
 - [x] a text longer than the field, and the caret behind a text given to `show()`
 - [x] a logo in the header, and keys that run the footer's buttons
-- [x] rows described as data (slots and marks), and a look `spotlight` made only of data
-- Q: Do header and footer get slots and marks too?
-  - why: step 2 of `devdocs/design-core.md`; the rows took more code, not less, so it should pay off
-  - options: do it now | wait until a look needs another header or footer
-  - proposed: wait
+- [x] rows described as data (slots and marks), and a look `large` made only of data
+- [ ] one run of `npm run test:screen -- settings` that goes to its end
+- Q: Do buttons, key caps and badges become elements with settings, and footer and field line slots?
+  - why: the owner wants to be able to rebuild looks they know, with round buttons, key caps with an outline and a floating footer; see "Step 2" in `devdocs/design-core.md`
+  - options: only the elements | elements, then footer and field line | wait
+  - proposed: elements, then footer and field line
 - [x] a menu of actions for the highlighted row on ⌘K
 - Q: What does typing do while the menu is open?
   - why: it closes the menu and goes on in the search field now; in Raycast it filters the actions

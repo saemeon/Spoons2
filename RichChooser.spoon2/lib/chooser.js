@@ -32,7 +32,7 @@ const systemAppearance = () => hs.hostinfo.interfaceStyle() === "dark" ? "dark" 
  */
 function create(options) {
     check(options)
-    const lookFor = (appearance) => resolve(options.look ?? "raycast", appearance, options.layers)
+    const lookFor = (appearance) => resolve(options.look ?? "standard", appearance, options.layers)
     // A mistake in the look shows now, not when it is opened.
     lookFor(options.appearance ?? "light")
 

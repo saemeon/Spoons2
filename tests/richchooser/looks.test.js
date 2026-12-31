@@ -6,7 +6,7 @@ const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
 
 describe("looks", () => {
     it("extend each other, and take one set of colours or two", () => {
-        const look = resolve({ extends: "vscode", rowHeight: 99, colors: { text: "#111111" } }, "dark", ["hint"])
+        const look = resolve({ extends: "compact", rowHeight: 99, colors: { text: "#111111" } }, "dark", ["hint"])
         assert.deepEqual([look.rowHeight, look.width, look.colors.text, look.colors.selection, look.layers.at(-1)], [99, 600, "#111111", "#04395E", "hint"])
     })
     it("keep the other sizes of a key cap", () => {

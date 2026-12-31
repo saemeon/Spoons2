@@ -65,9 +65,9 @@ const BASE = {
 
 /** @type {Record<string, any>} */
 const looks = {
-    raycast: {},
+    standard: {},
     // Rows of two lines, a large icon, no header and no footer.
-    spotlight: {
+    large: {
         radius: 22, fieldHeight: 61, fieldSize: 24, fieldPadding: 22, listHeight: 420, listPadding: 8,
         rowHeight: 52, rowRadius: 12, iconSize: 32, headerHeight: 0, footerHeight: 0,
         layers: ["panel", "chips", "placeholder", "hint", "divider", "empty", "headings", "rows", "scrollbar"],
@@ -77,7 +77,7 @@ const looks = {
             light: { background: "#F4F4F6", border: "#C4C4CA", selection: "#0000001A" },
         },
     },
-    vscode: {
+    compact: {
         width: 600, radius: 8, inset: 6, fieldHeight: 38, fieldSize: 13, fieldPadding: 14,
         listHeight: 440, listPadding: 4, rowHeight: 24, rowRadius: 3, rowPadding: 8,
         headingHeight: 0, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,

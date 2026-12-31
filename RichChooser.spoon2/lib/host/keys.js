@@ -8,7 +8,7 @@
  * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void, onEscape: () => void, onWrap: (direction: -1 | 1) => void }} events
  */
 function takeKeys({ onPage, onTab, onEscape, onWrap }) {
-    // hs.hotkey does not see the page keys. Without the Accessibility permission there is no such
+    // hs.hotkey does not see the page keys and the arrow keys. Without the Accessibility permission there is no such
     // hotkey, and the native field moves by one row.
     const pages = [
         hs.eventtap.bindHotkey([], "pageup", () => onPage(-1), null),
@@ -17,12 +17,12 @@ function takeKeys({ onPage, onTab, onEscape, onWrap }) {
     const tab = hs.hotkey.bind([], "tab", onTab, null)
     /** @type {HSHotkey | null} */
     let escape = null
-    /** @type {Record<string, HSHotkey | null>} */
+    /** @type {Record<string, HSEventTapHotkey | null>} */
     const ends = { up: null, down: null }
     const setEnd = (name, on, direction) => {
         if (on === Boolean(ends[name])) return
-        ends[name]?.destroy()
-        ends[name] = on ? hs.hotkey.bind([], name, () => onWrap(direction), null) : null
+        if (ends[name]) hs.eventtap.removeHotkey(ends[name])
+        ends[name] = on ? hs.eventtap.bindHotkey([], name, () => onWrap(direction), null) : null
     }
     tab?.disable()
     return {
@@ -43,7 +43,8 @@ function takeKeys({ onPage, onTab, onEscape, onWrap }) {
         },
         release() {
             escape?.destroy()
-            for (const name of ["up", "down"]) ends[name]?.destroy()
+            setEnd("up", false, -1)
+            setEnd("down", false, 1)
             for (const key of pages) if (key) hs.eventtap.removeHotkey(key)
             tab?.destroy()
         },

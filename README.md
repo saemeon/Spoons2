@@ -31,11 +31,11 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [RichChooser](#richchooser) | 0.7.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
+| [RichChooser](#richchooser) | 0.8.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
 
 ### RichChooser
 
-A list with a search field that can look like the launcher you know. A look is data: sizes,
+A list with a search field whose look you can shape as you like. A look is data: sizes,
 colours, what a row is made of, and the names of the layers that are drawn. You give the rows for a text; the
 chooser draws them with sections, separators, matched letters, keys and buttons.
 
@@ -49,7 +49,7 @@ hs.spoons.use("RichChooser", {
     fn: (spoon) => {
         const fruits = ["Apple", "Banana", "Cherry"]
         const chooser = spoon.create({
-            look: "vscode",
+            look: "compact",
             rows: (text) => fruits.filter((name) => name.toLowerCase().includes(text.toLowerCase())).map((label) => ({ label })),
             onPick: (row) => hs.ui.alert(row.label).show(),
         })
@@ -58,7 +58,7 @@ hs.spoons.use("RichChooser", {
 })
 
 // or, to see what it can do:
-hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("raycast") })
+hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo("standard") })
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/RichChooser.html) · [Source](RichChooser.spoon2) · Needs Hammerspoon 2 2.0.1 or later

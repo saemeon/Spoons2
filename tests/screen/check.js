@@ -189,54 +189,55 @@ parts.speed = [
 ]
 
 parts.looks = [
-    [0, () => { chooser?.hide(); chooser = spoon.demo("vscode", { screen: () => screen, appearance: "light" }).setText("files se") }],
-    [0.4, () => picture("5-vscode-light")],
+    [0, () => { chooser?.hide(); chooser = spoon.demo("compact", { screen: () => screen, appearance: "light" }).setText("files se") }],
+    [0.4, () => picture("5-compact-light")],
     // A picture is taken by another program, so it needs some time before the next change.
     [0.5, () => chooser.setText("a text that is much longer than the field, to see that the completion and the tint go away and nothing else breaks")],
     [0.3, () => picture("6-long-text")],
-    [0.4, () => { chooser.hide(); chooser = spoon.demo("raycast", { screen: () => screen, appearance: "dark" }).setText("files s") }],
-    [0.4, () => picture("7-raycast-dark")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("vscode", { screen: () => screen, appearance: "dark" }).setText("s") }],
-    [0.4, () => picture("8-vscode-dark")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("raycast", { screen: () => screen, appearance: "light" }) }],
-    [0.4, () => { picture("9-raycast-light") }],
+    [0.4, () => { chooser.hide(); chooser = spoon.demo("standard", { screen: () => screen, appearance: "dark" }).setText("files s") }],
+    [0.4, () => picture("7-standard-dark")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("compact", { screen: () => screen, appearance: "dark" }).setText("s") }],
+    [0.4, () => picture("8-compact-dark")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("standard", { screen: () => screen, appearance: "light" }) }],
+    [0.4, () => { picture("9-standard-light") }],
     [0.5, () => { chooser.setText("files s") }],
-    [0.3, () => picture("10-raycast-light-text")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("spotlight", { screen: () => screen, appearance: "dark" }).setText("s") }],
-    [0.4, () => picture("12-spotlight-dark")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("spotlight", { screen: () => screen, appearance: "light" }) }],
-    [0.4, () => picture("13-spotlight-light")],
+    [0.3, () => picture("10-standard-light-text")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "dark" }).setText("s") }],
+    [0.4, () => picture("12-large-dark")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "light" }) }],
+    [0.4, () => picture("13-large-light")],
     [0.5, () => key("k", ["cmd"])],
-    [0.4, () => picture("15-spotlight-light-menu")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("vscode", { screen: () => screen, appearance: "light" }) }],
+    [0.4, () => picture("15-large-light-menu")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("compact", { screen: () => screen, appearance: "light" }) }],
     [0.3, () => key("k", ["cmd"])],
-    [0.4, () => picture("16-vscode-light-menu")],
-    [0.5, () => { chooser.hide(); chooser = spoon.demo("raycast", { screen: () => screen, appearance: "dark" }) }],
+    [0.4, () => picture("16-compact-light-menu")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("standard", { screen: () => screen, appearance: "dark" }) }],
     [0.3, () => key("k", ["cmd"])],
-    [0.4, () => picture("17-raycast-dark-menu")],
+    [0.4, () => picture("17-standard-dark-menu")],
     [0.5, () => { chooser.setText("notes") }],
     [0.3, () => key("k", ["cmd"])],
     [0.4, () => picture("18-short-panel-menu")],
 ]
 
 parts.settings = [
-    [0, () => open({ wrap: true, stayOpenWhenEmpty: true })],
+    [0, () => open({ wrap: true, stayOpenWhenEmpty: true, footer: { buttons: [{ id: "f", label: "F", keys: ["F6"] }] } })],
     [0.3, () => key("up")],
     [0.3, () => { expect("up wraps to the last row", selected(), "row 29"); key("down") }],
     [0.3, () => { expect("down wraps to the first row", selected(), "alpha"); key("q") }],
     [0.3, () => key("return")],
-    [0.3, () => expect("return without rows leaves it open", [chooser.isVisible, events], [true, []])],
+    [0.3, () => { expect("return without rows leaves it open", [chooser.isVisible, events], [true, []]); key("f6") }],
+    [0.3, () => expect("a function key runs its button", events, [["button", "f"]])],
 
     [0, () => {
         chooser?.hide()
         const edge = { borderWidth: 1.5, radius: 18, shadow: 32, shadowDrop: 0, colors: { border: "#FF9500", shadow: "#FF950099" } }
-        chooser = spoon.demo({ extends: "raycast", ...edge }, { screen: () => screen, appearance: "dark" })
+        chooser = spoon.demo({ extends: "standard", ...edge }, { screen: () => screen, appearance: "dark" })
     }],
     [0.4, () => picture("19-orange-edge")],
     [0.5, () => {
         chooser.hide()
         const own = { textDesign: "monospaced", keycap: { radius: 9 }, colors: { background: ["#1C1C1F", "#3A2A1A"], selection: ["#FF950066", "#FF950011"] } }
-        chooser = spoon.demo({ extends: "raycast", ...own }, { screen: () => screen, appearance: "dark" })
+        chooser = spoon.demo({ extends: "standard", ...own }, { screen: () => screen, appearance: "dark" })
     }],
     [0.4, () => picture("20-gradient-monospaced")],
 ]
@@ -263,11 +264,13 @@ backdrop.replaceElements([
 backdrop.show()
 
 function finish() {
+    // What a failure left behind: a text that nobody sent, a closed chooser, another app in front
+    const left = { open: chooser?.isVisible, text: chooser?.text, events, front: front(), frontBefore }
     chooser?.hide()
     other.hide()
     backdrop.destroy()
     hs.mouse.setAbsolutePosition(mouseBefore.x, mouseBefore.y)
-    hs.fs.write(`${__dirname}/result.json`, JSON.stringify({ checks, times, steps: [step, plan.length] }))
+    hs.fs.write(`${__dirname}/result.json`, JSON.stringify({ checks, times, steps: [step, plan.length], left }))
 }
 
 let step = 0

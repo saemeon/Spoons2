@@ -40,14 +40,14 @@ const timer = setInterval(() => {
     if (!done && Date.now() - started < LONGEST) return
     clearInterval(timer)
     if (!done) {
-        console.error("No result. Is Hammerspoon 2 running?")
+        console.error("No result. Hammerspoon 2 is not running, or its config was reloaded meanwhile, perhaps by another session.")
         process.exitCode = 1
         return
     }
     report(JSON.parse(fs.readFileSync(result, "utf8")))
 }, 300)
 
-function report({ checks, times, steps: [step, all] }) {
+function report({ checks, times, steps: [step, all], left }) {
     for (const { name, ok, got, wanted } of checks) {
         console.log(ok ? `ok    ${name}` : `FAIL  ${name}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(wanted)}`)
     }
@@ -56,7 +56,7 @@ function report({ checks, times, steps: [step, all] }) {
     console.log(`${checks.length - failed} passed, ${failed} failed`)
     if (failed) {
         process.exitCode = 1
-        console.log(`Stopped at step ${step} of ${all}. Did somebody type?`)
+        console.log(`Stopped at step ${step} of ${all}. Did somebody type or click? ${JSON.stringify(left)}`)
     }
     const target = folder ?? path.join(dir, "pictures")
     fs.mkdirSync(target, { recursive: true })

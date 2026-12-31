@@ -111,7 +111,7 @@ describe("the rows", () => {
         assert.deepEqual(labels({ label: "x".repeat(30), keys: ["a", "b"] }).at(-1), ["x".repeat(30), 119])
     })
     it("mark the first row of a section, but draw no line above the first of the list", () => {
-        const { elements } = draw({ selected: -1 }, { ...only("rows"), headingHeight: 0, row: looks.vscode.row })
+        const { elements } = draw({ selected: -1 }, { ...only("rows"), headingHeight: 0, row: looks.compact.row })
         assert.equal(fills(elements).length, 1)
         assert.deepEqual(texts(elements).map((one) => one.text), ["one", "a", "b", "two", "c", "d"])
     })

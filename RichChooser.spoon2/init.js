@@ -1,5 +1,5 @@
 /**
- * A list with a search field that can look like the launcher you know. A look is data: sizes,
+ * A list with a search field whose look you can shape as you like. A look is data: sizes,
  * colours, what a row is made of, and the names of the layers that are drawn. You give the rows for a text; the
  * chooser draws them with sections, separators, matched letters, keys and buttons.
  *
@@ -12,7 +12,7 @@
  *     fn: (spoon) => {
  *         const fruits = ["Apple", "Banana", "Cherry"]
  *         const chooser = spoon.create({
- *             look: "vscode",
+ *             look: "compact",
  *             rows: (text) => fruits.filter((name) => name.toLowerCase().includes(text.toLowerCase())).map((label) => ({ label })),
  *             onPick: (row) => hs.ui.alert(row.label).show(),
  *         })
@@ -21,7 +21,7 @@
  * })
  *
  * // or, to see what it can do:
- * hs.spoons.use("RichChooser", { fn: (spoon) => spoon.demo("raycast") })
+ * hs.spoons.use("RichChooser", { fn: (spoon) => spoon.demo("standard") })
  */
 
 const chooserModule = require("./lib/chooser.js")
@@ -30,7 +30,8 @@ const { looks } = require("./lib/looks.js")
 
 module.exports = {
     /**
-     * The looks, by name: `raycast`, `vscode` and `spotlight`. Add your own; it can name another
+     * The looks, by name: `standard`, `compact` with small rows and a frame around the search
+     * field, and `large` with rows of two lines. Add your own; it can name another
      * one in `extends`.
      *
      * `row` in a look says what a row is made of. `slots` go from left to right, and exactly one
@@ -99,7 +100,7 @@ module.exports = {
  *
  * **How it behaves:**
  * - `wrap`: with true, the arrow keys go on from the last row to the first, and back. An input
- *   method loses these keys on the first and last row
+ *   method loses these keys on the first and last row. Needs the Accessibility permission
  * - `stayOpenWhenEmpty`: with true, Return does not close the chooser when there are no rows
  * - `scrollSpeed`: the points to scroll for a line of the mouse wheel, 10 by default
  *
@@ -132,7 +133,7 @@ function rowLayer(where, draw) {
  * @param {Record<string, any>} [options] Options put over those of the demo
  * @returns {ReturnType<typeof chooserModule.create>} The chooser
  */
-function demo(look = "raycast", options = {}) {
+function demo(look = "standard", options = {}) {
     return create({ ...require("./lib/demo.js").options, look, ...options }).show()
 }
 
