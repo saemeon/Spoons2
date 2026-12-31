@@ -189,6 +189,14 @@ describe("slots of the footer and the field", () => {
     })
 })
 
+describe("a button without a label", () => {
+    it("has one gap between its icon and its keys", () => {
+        const { buttons } = draw({ footer: { buttons: [{ id: 1, icon: "a", keys: ["K"] }] } }, only("footer"))
+        // 6, the icon of 16, a gap of 6, a key cap of 20, and 6
+        assert.equal(buttons[0].frame.w, 54)
+    })
+})
+
 describe("shapes", () => {
     it("split a label into matched and other letters", () => {
         assert.deepEqual(runs("Safari", [0, 1, 5]), [{ text: "Sa", matched: true }, { text: "far", matched: false }, { text: "i", matched: true }])

@@ -37,13 +37,13 @@ describe("a button", () => {
     it("is a text and key caps in a box, as wide as they are", () => {
         // 6, a text of 40 and 1 to spare, 6, two caps of 20 with a gap of 3, 6
         const thing = button("More", ["a", "b"], BUTTON, width)
-        const [area, first, , second, , text] = flat(thing, HOME)
+        const [area, text, first, , second] = flat(thing, HOME)
         assert.deepEqual([thing.w, area.frame.w, first.frame.x, second.frame.x, text.frame.x], [102, 102, 53, 76, 6])
         assert.equal(first.frame.y, 7)
         assert.equal(button("More", [], BUTTON, width).w, 53)
     })
     it("can have a look of its own, with key caps that have only an outline", () => {
-        const [area, cap] = flat(button("Open", ["↩"], { ...BUTTON, border: "#333333", radius: 16, keycap: { ...KEYCAP, fill: null, border: "#444444" } }, width), HOME)
+        const [area, , cap] = flat(button("Open", ["↩"], { ...BUTTON, border: "#333333", radius: 16, keycap: { ...KEYCAP, fill: null, border: "#444444" } }, width), HOME)
         assert.deepEqual([area.action, area.roundedRectRadii, cap.action], ["strokeAndFill", 16, "stroke"])
     })
 })

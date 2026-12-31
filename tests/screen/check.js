@@ -270,7 +270,7 @@ parts.slots = [
             footer: { floating: true, radius: 99, slots: [{ lines: [[{ text: "text", size: "descriptionSize", color: "dim" }]] }, { buttons: "buttons" }] },
         },
         logo: { app: "com.apple.finder" }, placeholder: "Search",
-        fieldButtons: [{ id: "add", icon: { symbol: "plus" } }, { id: "settings", icon: { symbol: "gearshape" }, keys: ["⌘", "J"] }],
+        fieldButtons: [{ id: "add", icon: { symbol: "plus" } }, { id: "settings", icon: { symbol: "gearshape" } }],
         footer: { text: "30 rows", buttons: [{ id: "open", label: "Open", keys: ["↩"] }, { id: "more", icon: { symbol: "ellipsis" } }] },
     })],
     [0.5, () => picture("22-slots")],

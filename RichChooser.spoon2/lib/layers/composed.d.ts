@@ -11,7 +11,7 @@ declare function beside(things: Thing[], gap: number): Thing;
  * An icon, a text and key caps in a box. With only an icon it is at least as wide as high.
  * @param {string} value
  * @param {string[]} keys
- * @param {any} style As for `keycap` in elements.js, with the `gap` before the key caps, and their own style in `keycap`
+ * @param {any} style As for `keycap` in elements.js, with the `gap` between the parts, and the style of the key caps in `keycap`
  * @param {(text: string, font: object) => number} width
  * @param {Thing | null} [picture] The icon
  * @returns {Thing}
