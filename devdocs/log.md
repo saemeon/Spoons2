@@ -483,3 +483,12 @@ Screen test: the parts typing, list, buttons, menu, opening, speed and looks pas
 
 ## [2026-12-31] finding | Two sessions on one screen
 A screen run of RichChooser and one of ScreenEffects ran at the same time: a fish is in a picture, and the chooser was closed. Another run got letters that the owner typed elsewhere. `pgrep` before the start does not help against a run that starts later.
+
+## [2026-12-31] done | ScreenText 0.1.0
+Draws an area with macOS's `screencapture`, reads it with `hs.ocr`, and copies the text or gives it back.
+- Hammerspoon has no call for QR codes and barcodes. macOS's Vision does it from `osascript` in a few lines, in about 0.2 seconds for each area.
+- In an area a code wins over the text: near a barcode the text had the same number with a wrong letter behind it. The whole screen and files give the text only, since a code somewhere on them would hide all of it.
+- A complaint of `screencapture` counts only when there is no picture, and silence without a picture is Escape.
+- Not asked by the Spoon: the permission. It names the page in Hammerspoon's settings.
+- Found on the way: `hugoh/TextCapture.spoon2` of 2026-12-30 copies the text of an area too. The question is in ROADMAP.md.
+Tried with pictures made for it: the codes by the Spoon's own code, the text by the same Vision calls in Swift. Not tried: Hammerspoon and the real screen.

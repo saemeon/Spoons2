@@ -15,6 +15,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
 - [ ] [First version of MediaStack](#first-version-of-mediastack) (owner)
 - [ ] [MediaStack changes something](#mediastack-changes-something)
+- [ ] [First version of ScreenText](#first-version-of-screentext) (owner)
 ## Review
 ## Ideas
 - A detail pane.
@@ -226,3 +227,16 @@ done when: each of these asks first and works on a real server
 - [ ] search now for a missing film, episode or season
 - [ ] remove a download from the queue, with or without blocking the release
 - [ ] add a magnet link to qBittorrent
+
+### ScreenText
+
+#### First version of ScreenText
+done when: the owner has copied text from the screen and says what to change (owner)
+- [x] read an area, the screen or a file; copy an area; QR codes and barcodes
+- [ ] in the app: draw an area, a window with Space, Escape, the hotkey pressed twice
+- [ ] in the app: the message without the permission, and a reload while an area is drawn leaves no picture
+- [ ] in the app: `readScreen()`, also on a second screen to the left of the first or above it
+- Q: Does ScreenText stay beside `hugoh/TextCapture.spoon2`?
+  - why: that Spoon, published on 2026-12-30, also copies the text of an area; it does not give the text back, and reads no whole screen, no file and no codes
+  - options: keep ScreenText | use TextCapture and drop ScreenText | propose the missing parts there
+  - proposed: keep ScreenText
