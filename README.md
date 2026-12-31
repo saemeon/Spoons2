@@ -31,65 +31,19 @@ The elements of CanvasElements, in light and dark.
 Twelve of the 37 effects of ScreenEffects, over made-up windows.
 
 <details>
-<summary>One picture for each of the 37 effects</summary>
+<summary>Twelve effects, each in a picture of its own</summary>
 
-**To celebrate**
-
-| `confetti` | `fireworks` | `balloons` | `hearts` |
+| `confetti` | `balloons` | `fruit` | `disco` |
 | --- | --- | --- | --- |
-| <img src="pictures/screeneffects/confetti.jpg" width="180" alt="confetti: paper in many colours"> | <img src="pictures/screeneffects/fireworks.jpg" width="180" alt="fireworks: a star of sparks over a dark screen"> | <img src="pictures/screeneffects/balloons.jpg" width="180" alt="balloons: balloons that rise"> | <img src="pictures/screeneffects/hearts.jpg" width="180" alt="hearts: hearts that rise"> |
+| <img src="pictures/screeneffects/confetti.jpg" width="180" alt="confetti: paper in many colours"> | <img src="pictures/screeneffects/balloons.jpg" width="180" alt="balloons: balloons that rise"> | <img src="pictures/screeneffects/fruit.jpg" width="180" alt="fruit: fruit cut in halves"> | <img src="pictures/screeneffects/disco.jpg" width="180" alt="disco: a disco ball, a DJ and dancers"> |
 
-| `emoji` | `gift` | `banner` |
-| --- | --- | --- |
-| <img src="pictures/screeneffects/emoji.jpg" width="180" alt="emoji: party poppers that fall"> | <img src="pictures/screeneffects/gift.jpg" width="180" alt="gift: someone gives a present to someone else"> | <img src="pictures/screeneffects/banner.jpg" width="180" alt="banner: people with letters on signs, behind a band"> |
-
-**Weather**
-
-| `snow` | `rain` | `thunder` | `blizzard` |
+| `zoo` | `spider` | `horserace` | `blizzard` |
 | --- | --- | --- | --- |
-| <img src="pictures/screeneffects/snow.jpg" width="180" alt="snow: snowflakes"> | <img src="pictures/screeneffects/rain.jpg" width="180" alt="rain: drops of rain"> | <img src="pictures/screeneffects/thunder.jpg" width="180" alt="thunder: lightning in a dark sky"> | <img src="pictures/screeneffects/blizzard.jpg" width="180" alt="blizzard: snow on the windows and high on the ground"> |
+| <img src="pictures/screeneffects/zoo.jpg" width="180" alt="zoo: an elephant, a crocodile, kangaroos, penguins and fish"> | <img src="pictures/screeneffects/spider.jpg" width="180" alt="spider: a spider in its web"> | <img src="pictures/screeneffects/horserace.jpg" width="180" alt="horserace: jockeys at the finish, with a cup"> | <img src="pictures/screeneffects/blizzard.jpg" width="180" alt="blizzard: snow on the windows and high on the ground"> |
 
-**Animals**
-
-| `zoo` | `birds` | `horses` | `beaver` |
+| `glass` | `beer` | `concert` | `rocket` |
 | --- | --- | --- | --- |
-| <img src="pictures/screeneffects/zoo.jpg" width="180" alt="zoo: an elephant, a crocodile, kangaroos, penguins and fish"> | <img src="pictures/screeneffects/birds.jpg" width="180" alt="birds: a flock of birds"> | <img src="pictures/screeneffects/horses.jpg" width="180" alt="horses: four horses that gallop"> | <img src="pictures/screeneffects/beaver.jpg" width="180" alt="beaver: a beaver"> |
-
-| `chase` | `cat` | `rooftops` | `insects` |
-| --- | --- | --- | --- |
-| <img src="pictures/screeneffects/chase.jpg" width="180" alt="chase: a dog and a cat that run"> | <img src="pictures/screeneffects/cat.jpg" width="180" alt="cat: a cat that sits by the mouse"> | <img src="pictures/screeneffects/rooftops.jpg" width="180" alt="rooftops: animals on the upper edges of windows"> | <img src="pictures/screeneffects/insects.jpg" width="180" alt="insects: ants on a road, and ladybirds"> |
-
-| `spider` |
-| --- |
-| <img src="pictures/screeneffects/spider.jpg" width="180" alt="spider: a spider in its web"> |
-
-**Races**
-
-| `horserace` | `dograce` |
-| --- | --- |
-| <img src="pictures/screeneffects/horserace.jpg" width="180" alt="horserace: jockeys at the finish, with a cup"> | <img src="pictures/screeneffects/dograce.jpg" width="180" alt="dograce: greyhounds before the finish"> |
-
-**Music**
-
-| `disco` | `concert` | `dancers` |
-| --- | --- | --- |
-| <img src="pictures/screeneffects/disco.jpg" width="180" alt="disco: a disco ball, a DJ and dancers"> | <img src="pictures/screeneffects/concert.jpg" width="180" alt="concert: a band on a stage, before a crowd"> | <img src="pictures/screeneffects/dancers.jpg" width="180" alt="dancers: six people in a row"> |
-
-**People**
-
-| `people` | `runners` | `protest` | `mower` |
-| --- | --- | --- | --- |
-| <img src="pictures/screeneffects/people.jpg" width="180" alt="people: people who walk and wave"> | <img src="pictures/screeneffects/runners.jpg" width="180" alt="runners: people who run"> | <img src="pictures/screeneffects/protest.jpg" width="180" alt="protest: people with slogans before a line of police"> | <img src="pictures/screeneffects/mower.jpg" width="180" alt="mower: someone who mows high grass"> |
-
-**Nonsense**
-
-| `glass` | `termites` | `beer` | `toasters` |
-| --- | --- | --- | --- |
-| <img src="pictures/screeneffects/glass.jpg" width="180" alt="glass: a hole in broken glass"> | <img src="pictures/screeneffects/termites.jpg" width="180" alt="termites: termites and the holes they eat"> | <img src="pictures/screeneffects/beer.jpg" width="180" alt="beer: beer that rises, with foam"> | <img src="pictures/screeneffects/toasters.jpg" width="180" alt="toasters: toasters with wings"> |
-
-| `fruit` | `rocket` | `lasers` | `spotlight` |
-| --- | --- | --- | --- |
-| <img src="pictures/screeneffects/fruit.jpg" width="180" alt="fruit: fruit cut in halves"> | <img src="pictures/screeneffects/rocket.jpg" width="180" alt="rocket: a rocket in its smoke"> | <img src="pictures/screeneffects/lasers.jpg" width="180" alt="lasers: thin beams over a dark screen"> | <img src="pictures/screeneffects/spotlight.jpg" width="180" alt="spotlight: a round light on a dark screen"> |
+| <img src="pictures/screeneffects/glass.jpg" width="180" alt="glass: a hole in broken glass"> | <img src="pictures/screeneffects/beer.jpg" width="180" alt="beer: beer that rises, with foam"> | <img src="pictures/screeneffects/concert.jpg" width="180" alt="concert: a band on a stage, before a crowd"> | <img src="pictures/screeneffects/rocket.jpg" width="180" alt="rocket: a rocket in its smoke"> |
 
 </details>
 

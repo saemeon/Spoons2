@@ -715,5 +715,5 @@ Asked by the owner as the last things before this version stays. `surprise` is a
 
 Checked: 5 of 5 faults put in on purpose were found. On the MacBook's screen with a mouse that a script moved: the sign can be read, longest delay 34 ms.
 
-## [2026-12-31] done | A picture of each effect in the README
-Asked by the owner: one for each, in a collapsed section. 37 pictures of about 10 KB from the running app, over made-up windows; small figures are shown larger.
+## [2026-12-31] done | Pictures of twelve effects in the README
+Asked by the owner: a selection of the best, in a collapsed section, not all 37. Pictures of about 10 KB from the running app, over made-up windows; small figures are shown larger.
