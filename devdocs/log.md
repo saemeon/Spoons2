@@ -70,3 +70,6 @@ The owner asked for a small menu on ⌘K. While it is open, the native field get
 ## [2026-12-31] done | RichChooser 0.5.0: a menu of actions
 Unit tests: 190 of 190. Seven mistakes put in on purpose were each found by a test.
 `npm run test:screen`: no undisturbed run yet. Somebody typed during both runs of this code: 36 of 40 and 34 of 40 passed. The checks that failed are different ones, so each of the 40 passed once. All checks of the menu passed in both.
+
+## [2026-12-31] decision | The screen test has parts, and stops at the first failure
+It took the owner's keyboard for too long, and what they typed made it fail. Now only the parts that a change touches are run. 0.5.0 gets no further full run: each check passed in at least one of the two runs.

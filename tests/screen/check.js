@@ -5,7 +5,7 @@
 
 const spoon = require(`${__dirname}/RichChooser.spoon2/init.js`)
 
-const NOTICE = 5
+const NOTICE = 3
 const screen = hs.screen.all().find((one) => one.name.startsWith("Built-in")) ?? hs.screen.main()
 const F = screen.frame
 const middle = F.x + F.w / 2
@@ -26,21 +26,10 @@ function time(name, run) {
     times[name] = Math.round((now() - before) * 10) / 10
 }
 
-// --- A backdrop, which also keeps clicks and the pictures away from what is behind it.
-const backdrop = hs.canvas.create(area).levelValue(1).clickActivating(false)
-backdrop.replaceElements([
-    { type: "rectangle", action: "fill", fillColor: "#8FA3B8" },
-    {
-        type: "text", text: `RichChooser test: please leave the keyboard and the mouse for 45 seconds, starting in ${NOTICE}`,
-        textSize: 18, textColor: "#FFFFFF", textAlignment: "center", frame: { x: 0, y: 20, w: area.w, h: 40 },
-    },
-])
 const other = hs.chooser.create()
 const mouseBefore = hs.mouse.absolutePosition()
 const front = () => hs.application.frontmost()?.name
 const frontBefore = front()
-backdrop.show()
-
 // --- What a person does. Nothing is sent once the chooser is closed, or it would go elsewhere.
 const guarded = (run) => { if (chooser?.isVisible) run(); else checks.push({ name: "the chooser is open for the next step", got: false, wanted: true, ok: false }) }
 const key = (name, modifiers = []) => guarded(() => hs.eventtap.keyStroke(modifiers, name))
@@ -69,9 +58,15 @@ const open = (options, text) => {
 }
 const selected = () => chooser.selected?.label ?? null
 
-/** @type {[number, () => void][]} Seconds to wait, then what to do */
-const plan = [
-    [NOTICE, () => time("open, 30 rows, first time", () => open({}))],
+/**
+ * The parts of the test. Each opens its own chooser, so that it can run alone. A step has the
+ * seconds to wait and what to do.
+ * @type {Record<string, [number, () => void][]>}
+ */
+const parts = {}
+
+parts.typing = [
+    [0, () => time("open, 30 rows, first time", () => open({}))],
     [0.4, () => expect("opens on the first row", [chooser.isVisible, selected()], [true, "alpha"])],
 
     [0, () => { key("g"); key("a") }],
@@ -81,8 +76,11 @@ const plan = [
     [0.3, () => { expect("the caret is behind the completion", chooser.text, "gammax"); picture("2-empty") }],
     [0.4, () => { key("a", ["cmd"]); key("delete") }],
     [0.3, () => expect("the text can be emptied", [chooser.text, selected()], ["", "alpha"])],
+]
 
-    [0, () => { key("down"); key("down") }],
+parts.list = [
+    [0, () => open({})],
+    [0.4, () => { key("down"); key("down") }],
     [0.3, () => { expect("down moves by a row", selected(), "gamma"); key("up") }],
     [0.3, () => { expect("up moves back", selected(), "beta"); key("return") }],
     [0.3, () => { expect("return does not pick a row that is not enabled", [chooser.isVisible, events], [true, []]); key("pagedown") }],
@@ -94,7 +92,9 @@ const plan = [
     // Page down and page up left the list 40 points down, and the wheel added 80: three rows.
     [0.4, () => click(middle, rowAt(3))],
     [0.4, () => expect("a click after scrolling picks the row under the mouse", [chooser.isVisible, events], [false, [["pick", "row 6"]]])],
+]
 
+parts.buttons = [
     [0, () => open({})],
     [0.4, () => click(middle, rowAt(1))],
     [0.3, () => expect("a click on a row that is not enabled does nothing", [chooser.isVisible, events], [true, []])],
@@ -110,7 +110,9 @@ const plan = [
     [0.3, () => { expect("the keys of a button may close it", chooser.isVisible, false); open({}) }],
     [0.3, () => key("k", ["cmd"])],
     [0.3, () => expect("and are taken again the next time", events, [["button", "more"]])],
+]
 
+parts.menu = [
     [0, () => open({ footer: { text: "test" }, actions, onAction: (id, row) => events.push(["action", id, row.label]) })],
     [0.3, () => { key("down"); key("k", ["cmd"]) }],
     [0.3, () => key("down")],
@@ -127,7 +129,9 @@ const plan = [
     [0.3, () => key("l")],
     [0.3, () => { expect("the text and its caret outlast the menu", chooser.text, "del"); key("escape") }],
     [0.3, () => expect("escape without the menu dismisses", [chooser.isVisible, events], [false, [["dismiss"]]])],
+]
 
+parts.opening = [
     [0, () => open({}, "ze")],
     [0.4, () => { expect("opens with a text", [chooser.text, selected()], ["ze", "zeta"]); picture("4-given-text"); key("t") }],
     [0.4, () => { expect("typing goes on behind a given text", chooser.text, "zet"); key("escape") }],
@@ -151,7 +155,9 @@ const plan = [
     [0.2, () => { expect("moves in rows that came late", selected(), "gamma"); key("r") }],
     [0.2, () => { expect("the highlight stays while rows are on their way", [chooser.text, selected()], ["r", "gamma"]); key("return") }],
     [0.3, () => expect("and return picks it", events, [["pick", "gamma"]])],
+]
 
+parts.speed = [
     [0, () => {
         const icon = HSImage.fromSymbol("star")
         open({ rows: () => [{ label: "two\nlines", icon }, { label: "no such app", icon: { app: "none.such" } }, { label: "👩‍👩‍👧 family", positions: [0], icon: { file: "/Applications" } }] })
@@ -180,8 +186,10 @@ const plan = [
         time("move by a row, 30", () => chooser.select(1))
         chooser.hide()
     }],
+]
 
-    [0, () => { chooser = spoon.demo("vscode", { screen: () => screen, appearance: "light" }).setText("files se") }],
+parts.looks = [
+    [0, () => { chooser?.hide(); chooser = spoon.demo("vscode", { screen: () => screen, appearance: "light" }).setText("files se") }],
     [0.4, () => picture("5-vscode-light")],
     // A picture is taken by another program, so it needs some time before the next change.
     [0.5, () => chooser.setText("a text that is much longer than the field, to see that the completion and the tint go away and nothing else breaks")],
@@ -209,19 +217,42 @@ const plan = [
     [0.5, () => { chooser.setText("notes") }],
     [0.3, () => key("k", ["cmd"])],
     [0.4, () => picture("18-short-panel-menu")],
-    [0.5, () => { chooser.hide(); expect("the app in front stayed there", front(), frontBefore) }],
 ]
+
+/** @type {string[]} */
+const chosen = require(`${__dirname}/parts.json`)
+const plan = [
+    /** @type {[number, () => void]} */ ([NOTICE, () => {}]),
+    ...(chosen.length ? chosen : Object.keys(parts)).flatMap((name) => parts[name]),
+    /** @type {[number, () => void]} */ ([0.5, () => { chooser?.hide(); expect("the app in front stayed there", front(), frontBefore) }]),
+]
+
+const seconds = Math.ceil(plan.reduce((sum, [wait]) => sum + wait, 0)) - NOTICE
+
+// --- A backdrop, which also keeps clicks and the pictures away from what is behind it.
+const backdrop = hs.canvas.create(area).levelValue(1).clickActivating(false)
+backdrop.replaceElements([
+    { type: "rectangle", action: "fill", fillColor: "#8FA3B8" },
+    {
+        type: "text", text: `RichChooser test: please leave the keyboard and the mouse for ${seconds} seconds, starting in ${NOTICE}`,
+        textSize: 18, textColor: "#FFFFFF", textAlignment: "center", frame: { x: 0, y: 20, w: area.w, h: 40 },
+    },
+])
+backdrop.show()
 
 function finish() {
     chooser?.hide()
     other.hide()
     backdrop.destroy()
     hs.mouse.setAbsolutePosition(mouseBefore.x, mouseBefore.y)
-    hs.fs.write(`${__dirname}/result.json`, JSON.stringify({ checks, times }))
+    hs.fs.write(`${__dirname}/result.json`, JSON.stringify({ checks, times, steps: [step, plan.length] }))
 }
 
+let step = 0
 function next(index) {
-    if (index === plan.length) { finish(); return }
+    step = index
+    // After a mistake the rest proves little. Mostly somebody typed, and wants the keyboard back.
+    if (index === plan.length || checks.some(({ ok }) => !ok)) { finish(); return }
     const [wait, run] = plan[index]
     hs.timer.doAfter(Math.max(0.02, wait), () => {
         try {

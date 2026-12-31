@@ -10,7 +10,7 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 ## Commands
 - `npm run lint`, `npm test`, `npm run typecheck`, `npm run build`, `npm run readme`
 - Run `npm run build` before `npm run typecheck`: the type check reads the built declarations.
-- `npm run test:screen`: RichChooser in the running app, about 30 seconds. One session at a time.
+- `npm run test:screen -- <part>`: RichChooser in the running app, 5 to 15 seconds for a part with 3 of notice, listed in `tests/screen/run.js`. Run the parts that a change touches; without a part it runs all, about 35 seconds. One session at a time.
 
 ## RichChooser
 - Which part does what, and where to look when something is wrong: `devdocs/design.md`.

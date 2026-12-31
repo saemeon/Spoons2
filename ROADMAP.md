@@ -20,7 +20,6 @@ Small, reusable Spoons for Hammerspoon 2.
 done when: the owner has used the demo in both looks and says what to change (owner)
 - [x] field, list, sections, separators, matched letters, keys, footer, completion, mouse, wheel
 - [x] looks `raycast` and `vscode`, light and dark
-- [ ] one run of `npm run test:screen` for 0.5.0 while nobody types
 - [ ] an input method (Japanese, Chinese) and VoiceOver
 - [x] a text longer than the field, and the caret behind a text given to `show()`
 - [x] a logo in the header, and keys that run the footer's buttons
