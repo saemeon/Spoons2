@@ -26,10 +26,12 @@ const headings = inList(({ geometry, look }) => geometry.headings.flatMap(({ tex
     return flat(line(text, place, { size: look.sectionSize, color: look.colors.dim, font: { textWeight: "semibold", ...typeface(look) } }), place)
 }))
 
-const scrollbar = inList(({ geometry: { list, contentHeight, scroll }, look }) => {
+const scrollbar = inList(({ geometry: { list, footer, contentHeight, scroll }, look }) => {
     if (contentHeight <= list.h) return []
-    const h = Math.max(24, list.h * list.h / contentHeight)
-    const way = (list.h - h - 4) * scroll / (contentHeight - list.h)
+    // A floating footer lies over the end of the list, where the panel has its round corners.
+    const room = Math.min(list.h, footer ? footer.y - list.y : list.h)
+    const h = Math.max(24, room * list.h / contentHeight)
+    const way = (room - h - 4) * scroll / (contentHeight - list.h)
     return [fill(box(list.x + list.w - 5, list.y + 2 + way, 3, h), look.colors.scrollbar, 1.5)]
 })
 

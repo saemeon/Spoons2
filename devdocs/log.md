@@ -329,3 +329,12 @@ It closes the menu and goes on in the search field. Proposed in the roadmap; the
 
 ## [2026-12-31] finding | Review of the core
 It works; five smells in our code, none of them a bug, and seven hacks that `hs.chooser` needs. The list and the proposed steps are in `design-core.md`, "Review". Nothing of it is built.
+
+## [2026-12-31] decision | `scrollSpeed` stays 10
+The owner scrolled a list on the trackpad at 10, 20 and 30 points a line and found 10 right. Of 1944 events, 1134 (58 %) had no line at all, so slow scrolling is jerky at any speed. The exact distance has to come from Hammerspoon; the request is drafted in `hammerspoon-requests.md`.
+
+## [2026-12-31] done | RichChooser 0.12.2, seen on the screen
+- `npm run test:screen` with 0.12.0: 45 checks passed, among them all of `typing`, `list`, `buttons`, `menu`, `opening`, `looks`, `settings` and `objects`. It stopped in `slots`, whose click was meant for a narrower button. Opening, median of 9: 19.6 ms at a load of about 8; 5000 rows: 79.4 ms.
+- Its picture showed two gaps between the icon and the keys of a button without a label. Fixed in 0.12.1, and `slots` passed then, 6 of 6.
+- The last picture showed the scroll bar beside a floating footer, over the round corner of the panel. It ends above the footer in 0.12.2. This is proven by a test, not seen on the screen again.
+- The menu of a short panel (picture 18) is right: it goes over the end of the panel and is not cut off.

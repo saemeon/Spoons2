@@ -147,6 +147,14 @@ describe("the rows", () => {
         assert.deepEqual([bar(0).y, bar(0).h], [82, 62.5])
         assert.equal(bar(60).y + bar(60).h, 178)
     })
+    it("end the scrollbar above a footer that floats over the list", () => {
+        const look = { ...only("scrollbar"), footer: { ...LOOK.footer, floating: true } }
+        const bar = (scroll) => drawn(draw({ scroll, footer: { text: "a" } }, look).elements)[0].frame
+        const last = bar(1000)
+        // The footer is 25 high at 151, so the bar has from 82 to 149.
+        assert.equal(bar(0).y, 82)
+        assert.equal(last.y + last.h, 149)
+    })
 })
 
 describe("the footer", () => {

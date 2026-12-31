@@ -48,16 +48,13 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] a logo in the header, and keys that run the footer's buttons
 - [x] rows described as data (slots and marks), and a look `large` made only of data
 - [x] one run of `npm run test:screen -- settings` that goes to its end
-- [ ] look at the menu of a short panel (picture 18 of the part `looks`); the last picture was taken too late
+- [x] look at the menu of a short panel (picture 18 of the part `looks`)
 - [x] a shared core for RichChooser and KeyPanel, see `devdocs/drawing.md`; key caps and badges are elements with settings
 - [ ] ScreenEffects draws with the shared core, one object at a time; first try signs that are drawn once as pictures, since 30 moving signs stall
 - [x] the footer and the line of the search field as slots, round buttons with icons, and a footer that floats; see "Step 2" in `devdocs/design-core.md`
 - [x] a menu of actions for the highlighted row on ⌘K
 - [x] typing while the menu is open closes it and goes on in the search field
-- Q: Does scrolling feel right on a trackpad?
-  - why: an event gives whole lines, and we take a line for 10 points; slow movements can give no line at all
-  - options: keep 10 | another number; the exact distance needs Hammerspoon, see "Requests to Hammerspoon"
-  - proposed: scroll in `npm run test:screen -- scroll` at 10, 20 and 30, then name one for the default
+- [x] scrolling on a trackpad: 10 points a line felt right to the owner; smooth slow scrolling needs the exact distance from Hammerspoon
 - [x] Return without rows leaves it open, unless `stayOpenWhenEmpty` is false
 - [ ] the dark rim around the typed text in light mode: it goes when Hammerspoon has a switch for the shadow; the request is drafted in `devdocs/hammerspoon-requests.md`
 - Q: Which steps of the review of the core are built?
