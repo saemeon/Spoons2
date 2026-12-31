@@ -8,6 +8,17 @@
  *
  * The Spoon is young: a new version may rename a function or a setting.
  *
+ * ### Places, sizes and colours
+ *
+ * In the examples below, `spoon` is what `fn` gets, or `hs.spoons.CanvasElements` once the Spoon is
+ * loaded.
+ *
+ * Places and sizes are in points, and `y` counts downwards. A place on the screen counts from the upper
+ * left corner of the primary screen, as in `hs.screen` and `hs.window`.
+ *
+ * A colour is `"#RGB"`, `"#RRGGBB"` or `"#RRGGBBAA"`, where `AA` is how strong it is: `"#FFFFFF80"` is
+ * white at half strength. An `HSColor` works too, but names such as `"red"` do not.
+ *
  * ### Build your own object
  *
  * An object is `{ w, h, layers, shadow }`. Its layers are drawn from the first to the last, and their
@@ -37,6 +48,9 @@
  * `{ blur, color, x, y }`. That of a layer lies behind this layer; that of the object lies behind all
  * of it, and counts for the object that is shown, not for one inside it.
  *
+ * What is shown does not change with the object. To show something else, call `remove()` and show the
+ * new one.
+ *
  * ### Draw on a canvas of your own
  *
  * `show` is the short way. With a canvas of your own, `flat` gives the elements for it, to be put
@@ -46,7 +60,28 @@
  * canvas.replaceElements([...spoon.flat(card, { x: 20, y: 20 }), ...spoon.flat(sign, { x: 300, y: 20 })])
  * ```
  *
- * To move or fade an object as one thing, or to give it one shadow, draw it with `whole`.
+ * ### Move an object
+ *
+ * `whole` draws an object as one element, which can be moved. The object needs a canvas of its own for
+ * that, which is never shown itself. This moves the `sign` of "Build your own object" to the right,
+ * and then removes it:
+ *
+ * ```js
+ * const things = spoon.createThings()
+ * const inner = things.add(spoon.flat(sign, { x: 0, y: 0 }), sign)
+ * const canvas = hs.canvas.create({ x: 200, y: 200, w: 500, h: 80 })
+ * canvas.replaceElements([spoon.whole(sign, inner, spoon.matrix({ x: 10, y: 10 }))])
+ * canvas.show()
+ *
+ * const there = spoon.matrix({ x: 400, y: 10 })
+ * hs.canvas.animate({ duration: 2 }, () => canvas.setElementAttribute(0, "transformation", there)).then(() => {
+ *     canvas.destroy()
+ *     things.destroy()
+ * })
+ * ```
+ *
+ * To fade it, change `canvasAlpha` of the element in the same way, from 1 to 0. Give the object a
+ * `shadow` for that: without one, each layer fades by itself, and those behind show through.
  *
  * @example
  * hs.spoons.use("CanvasElements", {
@@ -102,7 +137,7 @@ export type Place = {
 export type Thing = import("./lib/drawing/objects.js").Thing;
 export type Matrix = import("./lib/drawing/objects.js").Matrix;
 /**
- * Shows an object on the screen, over the windows, until it is removed.
+ * Shows an object on the screen, over the windows, until it is removed. Clicks go through it.
  * @param {Thing} thing The object
  * @param {Place} [at] Where its upper left corner goes on the screen. Without it, the object is in the middle of the main screen
  * @returns {{ remove(): void }} What is shown. `remove()` takes it away
@@ -152,12 +187,12 @@ declare function line(text: string, size: Size, style: {
 }): Thing;
 /**
  * Makes an icon, in the proportions of its image.
- * @param {HSImage} image The image; `imageOf` gets that of an app, a file or a symbol
+ * @param {HSImage | null} image The image; `imageOf` gets that of an app, a file or a symbol. Without one, nothing is drawn
  * @param {Size} size `{ w, h }`
  * @param {number} [alpha] How strong it is drawn, from 0 to 1, such as `FAINT`
  * @returns {Thing} The object
  */
-declare function icon(image: HSImage, size: Size, alpha?: number): Thing;
+declare function icon(image: HSImage | null, size: Size, alpha?: number): Thing;
 /**
  * Makes a key cap, or any other short text in a box, such as a badge. It is as wide as its text, but
  * not narrower than high.
@@ -180,7 +215,7 @@ declare function keycap(text: string, style: {
 }, width?: (text: string, font: object) => number): Thing;
 /**
  * Gets the image of an icon, and remembers it. A symbol is black; it has no colour of its own.
- * @param {Record<string, any>} source `{ app: bundleID }`, `{ file: path }` for the icon of a file, `{ path: imageFile }`, `{ symbol: name }`, or an `HSImage`
+ * @param {Record<string, any>} source `{ app: bundleID }`, `{ file: path }` for the icon of a file, `{ path: imageFile }`, `{ symbol: name }` for one of SF Symbols, or an `HSImage`
  * @returns {HSImage | null} The image, or null when there is none
  */
 declare function imageOf(source: Record<string, any>): HSImage | null;
@@ -192,14 +227,8 @@ declare function imageOf(source: Record<string, any>): HSImage | null;
  */
 declare function flat(thing: Thing, at: Place | Matrix): any[];
 /**
- * Gives one canvas element that draws an object as a whole, so that it moves and fades as one and has
- * one shadow. The object needs a canvas of its own for that, which is never shown itself:
- *
- * ```js
- * const things = spoon.createThings()
- * const inner = things.add(spoon.flat(sign, { x: 0, y: 0 }), sign)
- * canvas.replaceElements([spoon.whole(sign, inner, spoon.matrix({ x: 40, y: 40 }))])
- * ```
+ * Gives one canvas element that draws an object as a whole, so that it moves as one and has one
+ * shadow. The object needs a canvas of its own for that; see "Move an object" above.
  * @param {Thing} thing The object
  * @param {HSCanvas} canvas Its own canvas, from `createThings`
  * @param {Matrix} at Where it goes, from `matrix`
