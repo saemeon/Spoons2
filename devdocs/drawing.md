@@ -2,7 +2,7 @@
 
 What the Spoons draw with. Read this before you write a Spoon that draws, or change how one looks. The source is `drawing/` in this repository. Each Spoon that uses it has a copy in its `lib/drawing/`, since a Spoon is installed alone.
 
-RichChooser and KeyPanel use it, each with its own copy. The Spoon CanvasElements offers it to other people: `init.js` passes the entry on and documents it, `lib/stage.js` has `show`, and `lib/gallery.js` is what `demo()` shows. No Spoon here needs it. ScreenEffects follows later, one object at a time.
+RichChooser and KeyPanel use it, each with its own copy. The Spoon CanvasElements offers it to other people: `init.js` passes on what the entry has for drawing (not `chain`, `merge` and `createGuard`) and documents it, `lib/stage.js` has `show`, and `lib/gallery.js` is what `demo()` shows. No Spoon here needs it. ScreenEffects follows later, one object at a time.
 
 ## What it offers
 `index.js` is the entry. It has all that is meant to be used from outside; what is not in it is an inner helper and can change.

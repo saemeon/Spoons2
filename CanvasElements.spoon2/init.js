@@ -92,7 +92,7 @@ module.exports = {
      * @type {number}
      */
     FAINT: core.FAINT,
-    imageOf, flat, whole, changes, matrix, createThings, chain, merge, createGuard,
+    imageOf, flat, whole, changes, matrix, createThings,
 }
 
 /**
@@ -253,38 +253,4 @@ function matrix(place) {
  */
 function createThings() {
     return core.createThings()
-}
-
-/**
- * Finds a look and all that it extends. A look is an object with settings that can name another one
- * in `extends`, and then has only what differs.
- * @param {string | Record<string, any>} look A name, or an object
- * @param {Record<string, any>} looks The looks by name
- * @param {string} name The name that stands before a mistake, such as that of your Spoon
- * @returns {any[]} The looks, for `merge`
- */
-function chain(look, looks, name) {
-    return core.chain(look, looks, name)
-}
-
-/**
- * Puts looks over each other, the last one on top.
- * @param {any[]} looks The looks
- * @param {"light" | "dark"} appearance Which of the `colors` to take, when a look has them for `light` and `dark`
- * @param {string[]} [inner] Names of settings that are objects, and are put over each other too
- * @returns {Record<string, any>} One look
- */
-function merge(looks, appearance, inner = []) {
-    return core.merge(looks, appearance, inner)
-}
-
-/**
- * Makes a guard for code that is not yours, such as a callback. `guard(part, run, fallback)` runs a
- * function and gives `fallback` when it throws; `report(part, error)` writes a mistake to the console,
- * each one once, until `reset()`.
- * @param {string} name The name that stands before each message, such as that of your Spoon
- * @returns {ReturnType<typeof core.createGuard>} The guard
- */
-function createGuard(name) {
-    return core.createGuard(name)
 }

@@ -260,7 +260,7 @@ Tested against a stand-in for Hammerspoon, and the requests with the real curl a
 Tried on one speaker on its optical input, with the owner's yes. The Spoon ran over Node with the real curl, not in Hammerspoon, and the address was given.
 - State, inputs, presets (none stored) and equalisers were read. One read of the state takes about 170 ms, `getPlayerStatus` alone about 80 ms.
 - One step down and up, mute and unmute arrived, each confirmed by a separate read.
-- A command it does not know is answered with `unknown command`. A command still resolves with true then, since the speaker answered; the read that follows shows the true state. No code was changed.
+- A command it does not know is answered with `unknown command`. See WiiM 0.1.1.
 
 ## [2026-12-31] done | RichChooser 0.9.0: objects, as a trial of a shared core
 Asked by the owner: elements with settings, one structure for all Spoons, and ready-made elements in it. On the branch claude/richchooser-0e8faa only. Key caps and badges are objects; a sign of ScreenEffects is drawn from the same format in `tests/trial/`. 8000 random panels are drawn as by 0.8.0. The format, the numbers and the elements that the Spoons have in common are in `design-core.md`.
@@ -286,7 +286,7 @@ Shared by copies that a script makes. A Spoon that the others need was turned do
 Owner: "Yes. I think I want a spoon. It's just, I mean, it doesn't cost anything, and other people could use it if they wanted to." It is for other people: RichChooser and KeyPanel keep their own copies, so that each is still installed alone. The name `CanvasElements` is a proposal; the owner has the last word.
 
 ## [2026-12-31] done | CanvasElements 0.1.0, not yet seen in the app
-- It passes on the 14 names of `drawing/index.js` and adds `show`, `textWidth` and `demo`. No new elements.
+- It passes on what `drawing/index.js` has for drawing and adds `show`, `textWidth` and `demo`. No new elements.
 - A canvas cuts off what goes over its edge, so `show` leaves room for edges and shadows. A blur of 10 reaches about 15 points: the app draws it with a standard deviation of half the number (`CanvasElementDrawing.swift`).
 - The examples in its documentation are run by the tests, against a stand-in for Hammerspoon.
 
@@ -295,8 +295,10 @@ Owner: "Yes. I think I want a spoon. It's just, I mean, it doesn't cost anything
 - `colors`: `party`, `pastel`, `gold` or `forest`, from `lib/kinds/palettes.js`. A test asks for a contrast of 3 between a text and what it stands on.
 - The engine did not change. The sprite can now turn a text: its point may have a third number, the degrees.
 Checked: 380 tests of ScreenEffects pass with Yuka in place of our engine too, and the tests find 137 faults put in on purpose. Longest delays on the MacBook's screen, one run each: signs 48 ms, cloth 29 ms, bunting 33 ms, bunting with 58 letters 31 ms, none over 50 ms.
-- A command it does not know is answered with `unknown command`. See the next entry.
 
 ## [2026-12-31] done | WiiM 0.1.1: a refused command resolves with false
 `restart()` on a WiiM Pro Plus (firmware 4.8) is answered with `unknown command`, and the speaker does not restart: it answered for 150 seconds without a gap. WiiM's document names `reboot` (2.5.1) with the answer `{"status":"OK"}`, so the command is kept.
 0.1.0 resolved with true, since the speaker answered. Now `unknown command` and `{"status":"Failed"}` resolve with false, and the state is read again. Seen on the speaker too: `restart()` gives false, a mute command true.
+
+## [2026-12-31] decision | CanvasElements leaves out `chain`, `merge` and `createGuard`
+They help our own Spoons with looks and mistakes and do not draw. A name that others use is hard to take away, so they went before the first push. They stay in `drawing/index.js` for the Spoons here.

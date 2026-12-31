@@ -12,6 +12,8 @@ const { roomFor } = require("../../CanvasElements.spoon2/lib/stage.js")
 const { gallery } = require("../../CanvasElements.spoon2/lib/gallery.js")
 
 const SOURCE = fs.readFileSync(path.join(__dirname, "../../CanvasElements.spoon2/init.js"), "utf8")
+// What the core has for the Spoons of this repository, and not for drawing.
+const OURS = ["chain", "merge", "createGuard"]
 const square = spoon.framed({ w: 40, h: 20 }, { fill: "#111111" })
 
 /** @type {any} */
@@ -80,8 +82,8 @@ describe("show", () => {
 })
 
 describe("the Spoon", () => {
-    it("offers all that the core does, and four functions of its own", () => {
-        assert.deepEqual(Object.keys(spoon).sort(), [...Object.keys(core), "show", "textWidth", "demo", "shutdown"].sort())
+    it("offers what the core has for drawing, and four functions of its own", () => {
+        assert.deepEqual(Object.keys(spoon).sort(), [...Object.keys(core).filter((name) => !OURS.includes(name)), "show", "textWidth", "demo", "shutdown"].sort())
     })
     it("gives what the core gives", () => {
         const width = (text) => text.length * 10
