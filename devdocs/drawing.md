@@ -16,7 +16,7 @@ RichChooser, KeyPanel and ScreenEffects use it, each with its own copy. The Spoo
 | `createGuard` | keeping a mistake to the part it is in |
 | `imageOf`, `createThings` | what needs Hammerspoon: the image of an icon, and the canvases for `whole` |
 
-The Spoons here require the single files, so that their pure parts do not load those that touch `hs`. They also use the inner helpers of `shapes.js`. `elements.js` still has `line`, the older form of `text`, until RichChooser no longer uses it.
+The Spoons here require the single files, so that their pure parts do not load those that touch `hs`. They also use the inner helpers of `shapes.js`.
 
 ## What is in it
 | File | Has |

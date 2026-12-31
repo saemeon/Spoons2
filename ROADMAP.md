@@ -88,7 +88,7 @@ done when: the owner has seen the demo in the app and settled the name (owner)
 - [x] see `demo()` in the app, in light and dark
 - [x] 0.2.0: `text` that knows its width, `row`, `column`, a box around content, a bar, recipes; what comes later is in `devdocs/elements-scope.md`
 - [x] see `demo()` of 0.2.0 in the app, and make the picture of the README anew
-- [ ] RichChooser takes `text` and `row` from the core in place of its own `label` and `beside`; then `line` leaves the core
+- [x] RichChooser takes `text` and `row` from the core, and `line` is out of it
 - [x] the name: `CanvasElements`
 
 ### KeyPanel
