@@ -261,3 +261,31 @@ Tried on one speaker on its optical input, with the owner's yes. The Spoon ran o
 - State, inputs, presets (none stored) and equalisers were read. One read of the state takes about 170 ms, `getPlayerStatus` alone about 80 ms.
 - One step down and up, mute and unmute arrived, each confirmed by a separate read.
 - A command it does not know is answered with `unknown command`. A command still resolves with true then, since the speaker answered; the read that follows shows the true state. No code was changed.
+
+## [2026-12-31] done | RichChooser 0.9.0: objects, as a trial of a shared core
+Asked by the owner: elements with settings, one structure for all Spoons, and ready-made elements in it. On the branch claude/richchooser-0e8faa only. Key caps and badges are objects; a sign of ScreenEffects is drawn from the same format in `tests/trial/`. 8000 random panels are drawn as by 0.8.0. The format, the numbers and the elements that the Spoons have in common are in `design-core.md`.
+
+## [2026-12-31] finding | The full screen test of RichChooser, stopped at step 91 of 116
+39 checks passed: typing, list, buttons, menu, opening, speed. Then another app came to the front, which closes the chooser. Not reached: some pictures of the looks, `settings` (with `wrap`) and `objects`.
+Opening took 28.6 ms (median of 9) against 18 ms before, while the computer was busy (load 13). Putting the elements together takes 0.03 ms longer than in 0.8.0, so the objects do not explain it. To be measured again.
+
+## [2026-12-31] decision | A shared core for the Spoons that draw
+The owner said "Build the core". This replaces "KeyPanel is a Spoon of its own" where that says no core now; KeyPanel stays a Spoon of its own. Why now: the border width was needed in both Spoons, the trial showed that one format suits a key cap and a sign that moves, and the owner wants one structure for all Spoons, which improves when one of them meets something it cannot describe.
+Rules agreed on: the core says what an object is, never where it goes or when it moves; something enters when a second Spoon needs it, or when a Spoon cannot be built cleanly without it.
+Shared by copies that a script makes. A Spoon that the others need was turned down: Spoons have no dependencies, and each is installed alone.
+
+## [2026-12-31] done | drawing/, RichChooser 0.10.0 and KeyPanel 0.4.0
+- In it: the format, `framed` (panel box and framed box are the same thing, with and without a shadow), `line`, `icon`, `keycap`, the merging of looks, reports, icons. Not in it: `tint` (only KeyPanel has it), `compose` (the lists and buttons of RichChooser would bend it), badge and button (only RichChooser).
+- Both draw as before: 8000 random panels each, 338,811 and 447,080 elements, none differs, and the order is the same. An image that names its defaults counts as equal to one that does not. RichChooser's footer draws its buttons with `button` now.
+- New: `borderWidth` in a look of KeyPanel.
+- `drawing/index.js` is the one entry with what others may use.
+- Lines of code without comments in `lib/`: 2,197 before; 2,101 now, 162 of them in the core. A copy of the core is in each Spoon on top of that.
+- Not seen on the screen since the change.
+
+## [2026-12-31] decision | The shared core is offered as a Spoon
+Owner: "Yes. I think I want a spoon. It's just, I mean, it doesn't cost anything, and other people could use it if they wanted to." It is for other people: RichChooser and KeyPanel keep their own copies, so that each is still installed alone. The name `CanvasElements` is a proposal; the owner has the last word.
+
+## [2026-12-31] done | CanvasElements 0.1.0, not yet seen in the app
+- It passes on the 14 names of `drawing/index.js` and adds `show`, `textWidth` and `demo`. No new elements.
+- A canvas cuts off what goes over its edge, so `show` leaves room for edges and shadows. A blur of 10 reaches about 15 points: the app draws it with a standard deviation of half the number (`CanvasElementDrawing.swift`).
+- The examples in its documentation are run by the tests, against a stand-in for Hammerspoon.

@@ -1,3 +1,4 @@
+// A copy. Change drawing/host/icons.js and run `npm run drawing`.
 // Makes images of the icons that rows name.
 
 "use strict"

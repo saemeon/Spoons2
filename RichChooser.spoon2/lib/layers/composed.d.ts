@@ -1,0 +1,18 @@
+declare const _exports: {
+    beside: typeof beside;
+    button: typeof button;
+};
+export = _exports;
+export type Thing = import("../drawing/objects.js").Thing;
+/** @typedef {import("../drawing/objects.js").Thing} Thing */
+/** Some objects side by side as one. @param {Thing[]} things @param {number} gap @returns {Thing} */
+declare function beside(things: Thing[], gap: number): Thing;
+/**
+ * A text with key caps behind it, in a box.
+ * @param {string} value
+ * @param {string[]} keys
+ * @param {any} style As for `keycap` in elements.js, with the `gap` before the key caps, and their own style in `keycap`
+ * @param {(text: string, font: object) => number} width
+ * @returns {Thing}
+ */
+declare function button(value: string, keys: string[], { size, height, padding, gap, color, font, keycap, ...style }: any, width: (text: string, font: object) => number): Thing;

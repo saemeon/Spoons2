@@ -4,7 +4,7 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const geometry = require("../../RichChooser.spoon2/lib/geometry.js")
 const { compose, onRows } = require("../../RichChooser.spoon2/lib/layers/index.js")
-const { runs, caps } = require("../../RichChooser.spoon2/lib/layers/shapes.js")
+const { runs } = require("../../RichChooser.spoon2/lib/layers/texts.js")
 const { resolve, looks } = require("../../RichChooser.spoon2/lib/looks.js")
 const { LOOK, ROWS } = require("./look.js")
 
@@ -167,11 +167,6 @@ describe("shapes", () => {
     it("never cut an emoji or an accent off its letter", () => {
         assert.deepEqual(runs("a👨‍👩‍👧b", [1]), [{ text: "a", matched: false }, { text: "👨‍👩‍👧", matched: true }, { text: "b", matched: false }])
         assert.deepEqual(runs("e\u0301x", [0]), [{ text: "e\u0301", matched: true }, { text: "x", matched: false }])
-    })
-    it("begin key caps where the first one is", () => {
-        const context = { look: LOOK, width: (text) => text.length * 10 }
-        assert.equal(caps(["a", "b"], 100, { y: 0, h: 30 }, context).left, 57)
-        assert.equal(caps([], 100, { y: 0, h: 30 }, context).left, 100)
     })
 })
 

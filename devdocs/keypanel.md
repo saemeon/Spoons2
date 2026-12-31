@@ -9,11 +9,11 @@ One canvas draws everything, and hotkeys take the keys. The parts are split as i
 | `lib/model.js` | title, lines, rows, highlight | touch `hs`, draw |
 | `lib/geometry.js` | rectangles from a state, a look and a screen, and what is at a point | touch `hs`, draw |
 | `lib/layers/` | canvas elements from a context | touch `hs`, change the state |
-| `lib/report.js` | names a mistake once for each opening | know what it runs |
+| `lib/drawing/` | the shared core: objects, elements, the merging of looks, icons, reports | be changed here |
 | `lib/host/` | one piece of Hammerspoon in each file | require any other file |
 | `lib/panel.js` | connects the parts; the only file that knows all of them | hold rules of its own |
 
-`layers/shapes.js` and `host/icons.js` are copies of RichChooser's. Change them in both Spoons; `tests/keypanel/parts.test.js` fails when they differ.
+`lib/drawing/` is a copy of the shared core, see `drawing.md`.
 
 ## When something is wrong, look there
 | What you see | File |
@@ -22,6 +22,7 @@ One canvas draws everything, and hotkeys take the keys. The parts are split as i
 | A tile, or a thing in a tile, is at the wrong place | `looks.js` (`parts`), then `geometry.js` |
 | A colour or a size is wrong | `looks.js` |
 | One thing is drawn wrongly or missing | its layer in `layers/`; the console names one that failed |
+| A box, a key or a text is wrong in all Spoons | `drawing/` in the repository |
 | A symbol has the wrong colour | `host/tint.js` |
 | A key acts too early, too late or twice | `panel.js` (`onDown`, `onUp`, `onHeld`) |
 | A chooser over the panel gets no letters | whoever opened it has to call `pause()` first |

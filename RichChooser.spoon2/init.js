@@ -52,7 +52,10 @@ module.exports = {
      *   headings) and `sectionSize`
      * - a row: `rowHeight`, `rowRadius`, `rowPadding`, `iconSize`, `labelSize`, `labelWeight`,
      *   `descriptionSize`
-     * - `footerHeight`, and `keycap`: `{ size, height, gap, radius }`
+     * - `footerHeight`
+     * - a key cap and a badge: `keycap` and `badge`, each `{ size, height, padding, radius, color, fill, border, borderWidth }`,
+     *   and `gap` between key caps. `border` and `fill` can be `null`: `keycap: { fill: null, border: "dim" }`
+     *   has only an outline
      *
      * **`top`** is the part of the screen above the panel, such as 0.2.
      *
@@ -69,8 +72,8 @@ module.exports = {
      * **`row`** in a look says what a row is made of. `slots` go from left to right, and exactly one
      * has `lines`, which take the room that the others leave. `behind` is drawn below them.
      *
-     * - a mark in a slot: `{ text, size, weight, design, color, matched }`, `{ image, size }` or `{ keys }`.
-     *   `text`, `image` and `keys` name a field of the row, or are a function of the row
+     * - a mark in a slot: `{ text, size, weight, design, color, matched }`, `{ image, size }`, `{ keys }` or
+     *   `{ badge }`. `text`, `image`, `keys` and `badge` name a field of the row, or are a function of the row
      * - `{ first: [mark, ...] }`: the first mark that has something to draw
      * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out
      * - behind the row: `{ fill, radius }`, or `{ line }` for a line above it

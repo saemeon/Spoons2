@@ -1,0 +1,7 @@
+{
+    "name": "CanvasElements",
+    "author": "Simon Niederberger",
+    "version": "0.1.0",
+    "description": "Boxes, texts, icons and key caps to draw on the screen with, and a simple format to build your own.",
+    "minimumHSVersion": "2.0.1"
+}

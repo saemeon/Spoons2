@@ -2,21 +2,21 @@
 
 "use strict"
 
-const { box, fill, text, typeface } = require("./shapes.js")
+const { flat } = require("../drawing/objects.js")
+const { framed, icon, line } = require("../drawing/elements.js")
+const { box, fill } = require("../drawing/shapes.js")
+const { typeface } = require("./texts.js")
 
 function panel({ geometry, look }) {
-    return [{
-        ...fill(geometry.panel, look.colors.background, look.radius),
-        action: "strokeAndFill",
-        strokeColor: look.colors.border,
-        strokeWidth: look.borderWidth,
-        withShadow: true,
-        shadow: { blurRadius: look.shadow, color: look.colors.shadow, offset: { x: 0, y: look.shadowDrop } },
-    }]
+    const { background, border, shadow } = look.colors
+    return flat(framed(geometry.panel, {
+        fill: background, radius: look.radius, border, borderWidth: look.borderWidth,
+        shadow: { blur: look.shadow, color: shadow, x: 0, y: look.shadowDrop },
+    }), geometry.panel)
 }
 
 function title({ geometry: { header }, state, look }) {
-    return header && state.title ? [text(state.title, header, look.labelSize - 1, look.colors.text, { textAlignment: "center", ...typeface(look) })] : []
+    return header && state.title ? flat(line(state.title, header, { size: look.labelSize - 1, color: look.colors.text, align: "center", font: typeface(look) }), header) : []
 }
 
 /** The logo in the header, above the beginning of the field's text. */
@@ -24,7 +24,7 @@ function logo({ geometry: { header }, state, look, image }) {
     const drawn = header && state.logo ? image(state.logo) : null
     if (!drawn) return []
     const size = look.logoSize
-    return [{ type: "image", image: drawn, frame: box(header.x + look.fieldPadding, header.y + (header.h - size) / 2, size, size) }]
+    return flat(icon(drawn, { w: size, h: size }), { x: header.x + look.fieldPadding, y: header.y + (header.h - size) / 2 })
 }
 
 /** The line between the field and the list. */
@@ -34,7 +34,7 @@ function divider({ geometry: { field, list, message }, look }) {
 
 /** The message in place of an empty list. */
 function empty({ geometry: { message }, state, look }) {
-    return message ? [text(state.empty, message, look.labelSize, look.colors.dim, { textAlignment: "center", ...typeface(look) })] : []
+    return message ? flat(line(state.empty, message, { size: look.labelSize, color: look.colors.dim, align: "center", font: typeface(look) }), message) : []
 }
 
 module.exports = { panel, title, logo, divider, empty }

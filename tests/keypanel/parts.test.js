@@ -140,6 +140,18 @@ describe("the looks", () => {
     })
 })
 
+describe("the border", () => {
+    it("is as wide as the look says", () => {
+        const width = (look) => {
+            const filled = { ...resolve(look, "dark"), layers: ["panel"] }
+            const state = { title: "", lines: [], rows: [], keys: [], selected: 0 }
+            return compose({ places: measure(state, filled, { x: 0, y: 0, w: 1400, h: 900 }), state, look: filled, image: () => null }, (_, run) => run())[0].strokeWidth
+        }
+        assert.deepEqual([width("tiles"), width({ extends: "guide", borderWidth: 3 })], [1, 3])
+        assert.throws(() => resolve({ borderWidth: -1 }, "dark"), /"borderWidth"/)
+    })
+})
+
 describe("the layers", () => {
     const SCREEN = { x: 0, y: 0, w: 1400, h: 900 }
     function draw(rows, look, layers) {
@@ -180,15 +192,10 @@ describe("the parts", () => {
         const pure = [...read("."), ...read("layers")].filter(([name]) => !["demo.js"].includes(name))
             // lib/panel.js connects them all; layers/panel.js has the same name and is pure.
             .filter(([, text]) => !text.includes("host/"))
-        assert.equal(pure.length, 11)
+        assert.equal(pure.length, 9)
         for (const [name, text] of pure) assert.doesNotMatch(text, /\bhs\.|\bHS[A-Z]\w+/, name)
     })
     it("in host/ know nothing of each other or of the rest", () => {
         for (const [name, text] of read("host")) assert.doesNotMatch(text, /require\(/, name)
-    })
-    it("that are copies of RichChooser's are equal to them", () => {
-        for (const name of ["layers/shapes.js", "host/icons.js"]) {
-            assert.equal(code(path.join(LIB, name)), code(path.join(__dirname, "../../RichChooser.spoon2/lib", name)), `${name} differs: change it in both Spoons`)
-        }
     })
 })

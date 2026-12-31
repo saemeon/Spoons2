@@ -242,6 +242,21 @@ parts.settings = [
     [0.4, () => picture("20-gradient-monospaced")],
 ]
 
+// Key caps with an outline only, and badges, as in the launchers that the owner showed.
+parts.objects = [
+    [0, () => {
+        const LABEL = { text: "label", size: "labelSize", weight: "labelWeight" }
+        const look = {
+            extends: "standard", keycap: { fill: null, border: "dim", radius: 5 }, badge: {},
+            row: { slots: [{ lines: [[LABEL, { badge: "badge", gap: 8 }]] }, { keys: "keys", gap: 10 }] },
+        }
+        const rows = [{ label: "Quick note", badge: "Pro", keys: ["⌘", "N"] }, { label: "Clipboard", badge: "New", keys: ["⌥", "Space"] }, { label: "Without a badge", keys: ["F6"] }]
+        open({ look, rows: () => rows, hint: undefined })
+    }],
+    [0.5, () => { expect("opens with badges and outlined key caps", selected(), "Quick note"); picture("21-badges") }],
+    [0.4, () => { chooser.hide() }],
+]
+
 /** @type {string[]} */
 const chosen = require(`${__dirname}/parts.json`)
 const plan = [

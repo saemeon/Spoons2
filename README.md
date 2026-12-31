@@ -4,7 +4,7 @@
 
 The launcher has a repository of its own: [CommandLayer.spoon2](https://github.com/saemeon/CommandLayer.spoon2).
 
-They are building blocks for your own config and for other Spoons: lists and key panels to draw, speech to listen to, effects for the screen, and WiiM speakers to steer. They are young, so a new version may rename an option.
+They are building blocks for your own config and for other Spoons: lists and key panels, elements to draw your own things with, speech to listen to, effects for the screen, and WiiM speakers to steer. They are young, so a new version may rename an option.
 
 | `standard` | `large` | `compact` |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ You need [Node.js](https://nodejs.org) 22 or later. Run `npm install` once, then
 | `npm run readme` | Updates the list of Spoons below |
 | `npm run docs` | Builds the documentation into `_site/` |
 
-How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md).
+How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md).
 
 The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). [MIT licence](LICENSE).
 
@@ -44,11 +44,47 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [KeyPanel](#keypanel) | 0.3.2 | A panel of tiles, each picked with one key, to build menus and key guides with. |
-| [RichChooser](#richchooser) | 0.8.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
+| [CanvasElements](#canvaselements) | 0.1.0 | Boxes, texts, icons and key caps to draw on the screen with, and a simple format to build your own. |
+| [KeyPanel](#keypanel) | 0.4.0 | A panel of tiles, each picked with one key, to build menus and key guides with. |
+| [RichChooser](#richchooser) | 0.10.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
 | [ScreenEffects](#screeneffects) | 0.6.2 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
 | [WiiM](#wiim) | 0.1.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
+
+### CanvasElements
+
+Boxes, texts, icons and key caps to draw on the screen with, and a simple format to build your
+own things from. An object is a list of layers with a size. You say what it is once, and then show
+it at a place, move it, or put it into another one.
+
+It is made for people who write a config or a Spoon and want to draw with `hs.canvas`, without
+counting points for each element. What is shown takes no clicks and no keys.
+
+The Spoon is young: a new version may rename a function or a setting.
+
+```js
+hs.spoons.use("CanvasElements", {
+    source: "saemeon/Spoons2",
+    fn: ({ framed, line, keycap, show }) => {
+        const card = {
+            w: 240, h: 60,
+            layers: [
+                { object: framed({ w: 240, h: 60 }, { fill: "#242426", radius: 12, border: "#FFFFFF33" }), x: 0, y: 0 },
+                { object: line("Search with", { w: 120, h: 24 }, { size: 15, color: "#FFFFFF" }), x: 20, y: 18 },
+                { object: keycap("⌘ K", { size: 13, height: 24, padding: 8, radius: 5, fill: "#FFFFFF26", color: "#FFFFFF" }), x: 150, y: 18 },
+            ],
+            shadow: { blur: 24, color: "#00000080", x: 0, y: 8 },
+        }
+        const shown = show(card)
+        hs.timer.doAfter(5, () => shown.remove())
+    },
+})
+
+// or, to see every element, in light and dark:
+hs.spoons.use("CanvasElements", { source: "saemeon/Spoons2", fn: (spoon) => spoon.demo() })
+```
+
+[Documentation](https://saemeon.github.io/Spoons2/CanvasElements.html) · [Source](CanvasElements.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 ### KeyPanel
 

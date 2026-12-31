@@ -3,7 +3,9 @@
 
 "use strict"
 
-const { box, fill } = require("./shapes.js")
+const { flat } = require("../drawing/objects.js")
+const { framed } = require("../drawing/elements.js")
+const { box, fill } = require("../drawing/shapes.js")
 const { kindOf, sizeOf, colorOf, heightOf } = require("./marks.js")
 
 /** The states of a row that a mark can ask for in `when`. */
@@ -33,7 +35,7 @@ function drawBehind(mark, place, { look }) {
     const { frame } = place
     return mark.line
         ? [fill(box(frame.x, frame.y - 0.5, frame.w, 1), colorOf(mark.line, look))]
-        : [fill(frame, colorOf(mark.fill, look), sizeOf(mark.radius ?? 0, look))]
+        : flat(framed(frame, { fill: colorOf(mark.fill, look), radius: sizeOf(mark.radius ?? 0, look) }), frame)
 }
 
 /** The lines of a slot, one below the other, centred on the height of the row. */

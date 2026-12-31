@@ -2,7 +2,10 @@
 
 "use strict"
 
-const { box, inset, fill, text, typeface } = require("./shapes.js")
+const { flat } = require("../drawing/objects.js")
+const { line } = require("../drawing/elements.js")
+const { box, inset, fill } = require("../drawing/shapes.js")
+const { typeface } = require("./texts.js")
 
 /** Marks a layer as part of the list. */
 const inList = (draw) => Object.assign(draw, { area: "list" })
@@ -18,8 +21,10 @@ function onRows(where, draw) {
         .flatMap((place) => draw(place, context)))
 }
 
-const headings = inList(({ geometry, look }) => geometry.headings.map(({ text: name, frame }) =>
-    text(name, inset(frame, look.rowPadding), look.sectionSize, look.colors.dim, { textWeight: "semibold", ...typeface(look) })))
+const headings = inList(({ geometry, look }) => geometry.headings.flatMap(({ text, frame }) => {
+    const place = inset(frame, look.rowPadding)
+    return flat(line(text, place, { size: look.sectionSize, color: look.colors.dim, font: { textWeight: "semibold", ...typeface(look) } }), place)
+}))
 
 const scrollbar = inList(({ geometry: { list, contentHeight, scroll }, look }) => {
     if (contentHeight <= list.h) return []

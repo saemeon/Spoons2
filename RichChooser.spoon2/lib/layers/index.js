@@ -5,7 +5,7 @@
 
 const { onRows, layers: inList } = require("./list.js")
 const { rows } = require("./rows.js")
-const { oneLine } = require("./shapes.js")
+const { oneLine } = require("../drawing/shapes.js")
 
 /**
  * @typedef {object} Context What a layer gets

@@ -14,6 +14,8 @@
     "types": "node tools/fetch-types.js",
     "build": "node tools/build.js",
     "build:check": "node tools/build.js --check",
+    "drawing": "node tools/copy-drawing.js",
+    "drawing:check": "node tools/copy-drawing.js --check",
     "typecheck": "node tools/fetch-types.js --if-missing && tsc -p tsconfig.json",
     "readme": "node tools/generate-readme.js",
     "docs": "node tools/generate-docs.js",

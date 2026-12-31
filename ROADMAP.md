@@ -4,6 +4,7 @@ Small, reusable Spoons for Hammerspoon 2.
 ## In progress
 - [ ] [First version of RichChooser](#first-version-of-richchooser) (owner)
 - [ ] [First version of KeyPanel](#first-version-of-keypanel) (owner)
+- [ ] [First version of CanvasElements](#first-version-of-canvaselements) (owner)
 - [ ] [First version of VoiceInput](#first-version-of-voiceinput) (owner)
 - [ ] [First version of ScreenEffects](#first-version-of-screeneffects) (owner)
 ## Todo
@@ -47,18 +48,12 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] a logo in the header, and keys that run the footer's buttons
 - [x] rows described as data (slots and marks), and a look `large` made only of data
 - [ ] one run of `npm run test:screen -- settings` that goes to its end
-- Q: Do RichChooser and KeyPanel get one shared drawing core?
-  - why: asked by the owner. Both have layers, looks, a framed box, key caps, icons and a report of their own, and need the same settings. It reopens the decision of 2026-12-31 to wait until the same fix was needed twice or a third Spoon draws panels; VoiceInput draws only a box, a dot and a text, but `borderWidth` was needed in both
-  - size: about 100 lines of the drawing code are the same in both now (shapes, icons, report, looks, surface, layers); CommandLayer's adapter requires three inner files of KeyPanel
-  - options: no, copies and a test | the elements in RichChooser first, in a folder that needs no other file, and shared when KeyPanel takes them | a folder that the build copies into each Spoon now | a Spoon that the others need
-  - proposed: the elements in RichChooser first, ready to be shared. After the merge, a small shared folder of helpers: shapes, report, the panel box, the merging of looks, icons and tint. Marks and slots stay here until KeyPanel needs them
-  - to know: the copies must be in `lib/drawing/`, since CommandLayer copies only `lib/`; a script of its own with a check makes them, not `tools/build.js`; a mark gets a box, and each Spoon decides where the box is
-  - the owner's aim: the Spoons share one structure, and the core grows when a Spoon meets something it cannot describe. It covers what an object is, also for the actors of ScreenEffects, and not how it is placed or moves
-  - a way to do it: an object is a list of layers in its own coordinates, from 0, 0; RichChooser and KeyPanel place it, ScreenEffects moves it. A `canvas` element of `hs.canvas` can hold such a list and casts one shadow for all of it (read in the app's source, `drawNestedCanvas`; not tried, and the cost while it moves is not measured)
-- Q: Do buttons, key caps and badges become elements with settings, and footer and field line slots?
-  - why: the owner wants to be able to rebuild looks they know, with round buttons, key caps with an outline and a floating footer; see "Step 2" in `devdocs/design-core.md`
-  - options: only the elements | elements, then footer and field line | wait
-  - proposed: elements, then footer and field line
+- [x] a shared core for RichChooser and KeyPanel, see `devdocs/drawing.md`; key caps and badges are elements with settings
+- [ ] ScreenEffects draws with the shared core, one object at a time; first try signs that are drawn once as pictures, since 30 moving signs stall
+- Q: Do the footer and the line of the search field become slots?
+  - why: the owner wants to be able to rebuild looks they know, with round buttons, a logo beside the text and a floating footer; see "Step 2" in `devdocs/design-core.md`
+  - options: both | only the footer | wait
+  - proposed: both, the footer first
 - [x] a menu of actions for the highlighted row on ⌘K
 - Q: What does typing do while the menu is open?
   - why: it closes the menu and goes on in the search field now; in Raycast it filters the actions
@@ -91,6 +86,17 @@ done when: each is proposed or dropped (owner)
 - [ ] a colour for symbol images in `hs.canvas`
 - [ ] several styles in one text of `hs.canvas`
 
+### CanvasElements
+
+#### First version of CanvasElements
+done when: the owner has seen the demo in the app and settled the name (owner)
+- [x] the shared core as a Spoon, with `show`, a gallery and documentation
+- [ ] see `demo()` in the app, in light and dark
+- Q: Is `CanvasElements` the right name?
+  - why: it can be changed for free until the next push
+  - options: CanvasElements | another name
+  - proposed: CanvasElements
+
 ### KeyPanel
 
 #### First version of KeyPanel
@@ -111,7 +117,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 #### CommandLayer draws with KeyPanel
 done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/keypanel.js` is only an adapter
 - [x] colours of `quickOpen.style` as a look
-- [x] its icons `fileType`, `font` with `glyph`, and `fallback`, which `host/icons.js` does not know; the Spoon takes an `HSImage` too, but tints only its own symbols
+- [x] its icons `fileType`, `font` with `glyph`, and `fallback`, which `drawing/host/icons.js` does not know; the Spoon takes an `HSImage` too, but tints only its own symbols
 - [x] `escape: false` in KeyPanel 0.3.0, since CommandLayer has that key as a hotkey while it is open
 - [x] CommandLayer copies 0.3.0 and uses the option (its commit 04bb2c1)
 - [ ] the width of the border as a value of the look; CommandLayer replaces the layer `panel` for it

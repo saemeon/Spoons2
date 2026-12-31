@@ -105,3 +105,74 @@ row: { slots: [..., { text: "badge", size: 11, color: "accent", box: "badge" }] 
 | 2b | footer and field line as slots, floating footer | medium: the native field moves when something is at its left | medium |
 
 `keycap` in a look and `fieldRadius` would move into `elements`. Nobody uses them yet. The test stays the same: the three looks draw the same as before, and a look like the one in the pictures is data only.
+
+## The object format (trial, 2026-12-31)
+The trial became the shared core on the same day. What is in it now, and how to use it, is in `drawing.md`; names and places below are those of the trial.
+
+**An object** is `{ w, h, layers, shadow }`. Its layers go from the back to the front, in its own coordinates. It does not know where it goes or how it moves.
+
+| Layer | Has |
+| --- | --- |
+| `box` | a frame, `radius`, `fill`, `border`, `borderWidth` |
+| `outline` | points or curves, `fill`, `border`, `borderWidth` |
+| `text` | `frame`, `size`, `color`, `align`, `font` |
+| `image` | `frame` |
+
+**Two ways to draw it**
+- `flat(object, at)`: elements among the others of a canvas. `at` is a place, or a matrix that can be animated.
+- `whole(object, canvas, matrix)`: one element that shows a canvas of its own. It can have one shadow for all layers. `changes(before, after)` gives what differs, for an outline that waves.
+
+`shaded` puts a dark copy of the shapes below.
+
+**An object can hold objects**: a layer `{ object, x, y }`. When drawn, their layers are taken in at their place, so one matrix moves all.
+
+**Ready-made elements** are in `lib/layers/elements.js`, on top of the format, which knows none of them (a test checks that). Each is a function that gives an object:
+- `label(text, style, width)`: a key cap or a badge
+- `beside(objects, gap)`
+- `button(text, keys, style, width)`: a text and key caps in a box. With the settings of today's look it gives the same canvas elements as the footer's own code, with and without keys. The footer still uses its own code.
+
+**To know** (read in the app's source)
+- A nested canvas is drawn anew only when the canvas around it changes.
+- Without a shadow, `canvasAlpha` fades each layer on its own, so what is behind shows through. With one, the object fades as one.
+- Whoever made the nested canvases destroys them, after the canvas that shows them: `createThings().destroy()`.
+
+### Elements that the Spoons have in common
+From the code in main on 2026-12-31. "Nearly" means that a setting or a detail differs.
+
+| Element | RichChooser | KeyPanel | VoiceInput | ScreenEffects |
+| --- | --- | --- | --- | --- |
+| Panel box: fill, border, radius, shadow | `panel` | `panel`, nearly: fixed border width and shadow colour | the box, nearly: no border, no shadow | no |
+| Framed box: highlight, tile, search box | `selection`, `hover`, `fieldBox` | `tiles`, `selection` | no | the board of a sign, as an outline |
+| Key cap | `keys` | `keys`, nearly: fixed size, bold letter | no | no |
+| Text line, cut at its end | everywhere | title, lines, labels | nearly: cut at its beginning | no |
+| Icon, fainter when not enabled | rows, logo | `icons`, `marks` | no | no |
+| Icon with a label and a description | a row, by slots | a tile, by fixed places | dot and text, nearly | no |
+| Text in a box: badge, sign | `badge` of this trial | no | no | signs and the cloth, nearly: 27 to 59 points, an outline as the box |
+| Button | footer | no | no | no |
+| Emoji as a picture, so that it moves without stalls | no | no | no | falling emoji, things that are held |
+
+By the rule that something enters when a second Spoon needs it: panel box, framed box, key cap, text line and icon. The badge is close, the button and the emoji have one user each.
+
+The format lacks for these: a faint image (`imageAlpha`), and a text that is cut at its beginning. A dot is a box with a large radius.
+
+### Result on the screen
+`node tests/trial/run.js` on the MacBook's screen, 2.5 s for each way, one run, with other programs busy (load 13). A timer of 20 ms shows how long Hammerspoon was held up; that is not the frame rate. Processor: 100 % is one core.
+
+| | Signs | Median | Longest | Over 50 ms | Processor |
+| --- | --- | --- | --- | --- | --- |
+| Nothing moves | 0 | 20 ms | 22 ms | 0 | 1 % |
+| Flat, no shadow | 1 | 20 ms | 24 ms | 0 | 55 % |
+| Flat, dark copy | 1 | 20 ms | 27 ms | 0 | 73 % |
+| Whole, no shadow | 1 | 20 ms | 207 ms | 2 | 66 % |
+| Whole, one shadow | 1 | 23 ms | 40 ms | 0 | 57 % |
+| Flat, no shadow | 30 | 35 ms | 78 ms | 13 | 190 % |
+| Flat, dark copy | 30 | 39 ms | 67 ms | 12 | 187 % |
+| Whole, no shadow | 30 | 45 ms | 82 ms | 21 | 137 % |
+| Whole, one shadow | 30 | 39 ms | 73 ms | 16 | 157 % |
+| Flat, waves | 30 | 39 ms | 59 ms | 12 | 188 % |
+| Whole, one shadow, waves | 30 | 41 ms | 66 ms | 8 | 177 % |
+
+- One format suits both: key cap, badge, button, sign and waving sign are drawn from it.
+- A shadow costs no more than what one run varies. The 30 signs stall without a shadow too. A guess: it is their moving texts, as ScreenEffects found with emoji. To be tried with signs drawn once as pictures.
+- The 207 ms with one sign came once; its cause is not known.
+- The two ways to fade look as described above.

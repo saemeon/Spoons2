@@ -10,7 +10,7 @@ describe("looks", () => {
         assert.deepEqual([look.rowHeight, look.width, look.colors.text, look.colors.selection, look.layers.at(-1)], [99, 600, "#111111", "#04395E", "hint"])
     })
     it("keep the other sizes of a key cap", () => {
-        assert.deepEqual(resolve({ keycap: { size: 20 } }, "dark").keycap, { size: 20, height: 18, gap: 3, radius: 4 })
+        assert.deepEqual(resolve({ keycap: { size: 20 } }, "dark").keycap, { size: 20, height: 18, gap: 3, padding: 5, radius: 4, color: "text", fill: "keycap", border: null, borderWidth: 1 })
     })
     it("take names of your own", () => { assert.equal(resolve({ mine: 5 }, "dark").mine, 5) })
     it("name an unknown look, and one that extends itself", () => {

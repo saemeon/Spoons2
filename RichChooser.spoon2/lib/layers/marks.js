@@ -1,9 +1,13 @@
-// What can be drawn in a slot: a text, an image or key caps. A mark tells how wide it is and draws
+// What can be drawn in a slot: a text, an image, key caps or a badge. A mark tells how wide it is and draws
 // itself between two edges. It does not know where in the row it is. Pure.
 
 "use strict"
 
-const { box, text, typeface, caps, runs, lineHeight } = require("./shapes.js")
+const { flat } = require("../drawing/objects.js")
+const { FAINT, icon, keycap, line } = require("../drawing/elements.js")
+const { lineHeight } = require("../drawing/shapes.js")
+const { beside } = require("./composed.js")
+const { typeface, runs } = require("./texts.js")
 
 /** A size of the look by its name, or a number as it is. */
 const sizeOf = (size, look) => typeof size === "string" ? look[size] : size
@@ -16,6 +20,19 @@ const valueOf = (source, row) => typeof source === "function" ? source(row) : ro
 
 const asText = (value) => value === undefined || value === null ? "" : String(value)
 
+/** The settings of an object in a look, with the colours for their names. */
+const styleOf = (style, look) => ({
+    ...style, color: colorOf(style.color, look), fill: style.fill && colorOf(style.fill, look), border: style.border && colorOf(style.border, look),
+})
+
+/** Some key caps as one object. */
+const keycaps = (keys, { look, width }) => beside(keys.map((key) => keycap(String(key), styleOf(look.keycap, look), width)), look.keycap.gap)
+
+const badge = (value, { look, width }) => keycap(value, styleOf(look.badge, look), width)
+
+/** An object at the right end of a frame, in the middle of its height. */
+const atRight = (thing, frame) => flat(thing, { x: frame.x + frame.w - thing.w, y: frame.y + (frame.h - thing.h) / 2 })
+
 /** The kinds of marks. `width` is 0 when there is nothing to draw. */
 const kinds = {
     text: {
@@ -25,19 +42,27 @@ const kinds = {
     image: {
         width: (mark, _place, { look }) => sizeOf(mark.size, look),
         draw(mark, { row }, frame, { look, image }) {
-            const icon = valueOf(mark.image, row)
-            const drawn = icon ? image(icon) : null
+            const given = valueOf(mark.image, row)
+            const drawn = given ? image(given) : null
             if (!drawn) return []
             const size = sizeOf(mark.size, look)
-            return [{ type: "image", image: drawn, imageAlpha: row.enabled === false ? 0.4 : 1, frame: box(frame.x, frame.y + (frame.h - size) / 2, size, size) }]
+            return flat(icon(drawn, { w: size, h: size }, row.enabled === false ? FAINT : 1), { x: frame.x, y: frame.y + (frame.h - size) / 2 })
         },
     },
     keys: {
+        width: (mark, { row }, context) => keycaps(valueOf(mark.keys, row) ?? [], context).w,
+        draw: (mark, { row }, frame, context) => atRight(keycaps(valueOf(mark.keys, row), context), frame),
+    },
+    badge: {
         width(mark, { row }, context) {
-            const keys = valueOf(mark.keys, row) ?? []
-            return keys.length ? -caps(keys, 0, box(0, 0, 0, 0), context).left : 0
+            const value = asText(valueOf(mark.badge, row))
+            return value ? badge(value, context).w : 0
         },
-        draw: (mark, { row }, frame, context) => caps(valueOf(mark.keys, row), frame.x + frame.w, frame, context).elements,
+        // It begins where the frame does, and is left out when it does not fit.
+        draw(mark, { row }, frame, context) {
+            const thing = badge(asText(valueOf(mark.badge, row)), context)
+            return thing.w > frame.w ? [] : atRight(thing, { ...frame, w: thing.w })
+        },
     },
 }
 
@@ -56,13 +81,13 @@ function drawText(mark, { row }, frame, context) {
     const { look } = context
     const size = sizeOf(mark.size, look)
     const color = colorOf(mark.color ?? (row.enabled === false ? "dim" : "text"), look)
-    if (mark.align === "right") return [text(asText(valueOf(mark.text, row)), frame, size, color, { textAlignment: "right", ...typeface(look, mark.design) })]
+    if (mark.align === "right") return flat(line(asText(valueOf(mark.text, row)), frame, { size, color, align: "right", font: typeface(look, mark.design) }), frame)
     const elements = []
     let { x } = frame
     for (const { part, matched, font, w } of partsOf(mark, row, context)) {
         const room = Math.min(w + 1, frame.x + frame.w - x)
         // A cut text needs room for a letter and the ellipsis.
-        if (room > w || room > size * 2) elements.push(text(part, box(x, frame.y, room, frame.h), size, matched ? look.colors.match : color, font))
+        if (room > w || room > size * 2) elements.push(...flat(line(part, { w: room, h: frame.h }, { size, color: matched ? look.colors.match : color, font }), { x, y: frame.y }))
         x += w
     }
     return elements
@@ -71,6 +96,6 @@ function drawText(mark, { row }, frame, context) {
 const kindOf = (mark) => kinds[Object.keys(kinds).find((name) => name in mark) ?? ""]
 
 /** The height of a line that holds a mark. */
-const heightOf = (mark, look) => mark.keys ? look.keycap.height : lineHeight(sizeOf(mark.size, look))
+const heightOf = (mark, look) => mark.keys ? look.keycap.height : mark.badge ? look.badge.height : lineHeight(sizeOf(mark.size, look))
 
-module.exports = { kindOf, sizeOf, colorOf, heightOf, kinds }
+module.exports = { kindOf, sizeOf, colorOf, heightOf, styleOf, kinds }
