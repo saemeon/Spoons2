@@ -90,7 +90,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, horses: {}, beaver: {}, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, horses: {}, beaver: {}, people: {}, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -134,8 +134,12 @@ describe("the effects with actors", () => {
 })
 
 describe("a banner", () => {
-    const banner = (text, type, random = always(0)) => effects.banner(SCREEN, random, { text, type })
-    const texts = ({ actors }) => actors.flatMap(({ position, sprite }) => sprite.look.limbs.flatMap(({ text }) => text === undefined ? [] : [{ text, x: position.x }])).sort((a, b) => a.x - b.x)
+    const banner = (text, type, random = always(0), band = false) => effects.banner(SCREEN, random, { text, type, band })
+    /** The texts from the left, with the place of each on the screen. */
+    const texts = ({ actors }) => actors.flatMap(({ position, velocity, sprite }) => sprite.draw(position, velocity, 1).flatMap(({ transformation }, index) => {
+        const { text } = sprite.look.limbs[index]
+        return text === undefined ? [] : [{ text, x: transformation.tX }]
+    })).sort((a, b) => a.x - b.x)
 
     it("has someone for each letter, and a gap for a space", () => {
         const found = texts(banner("Hi  you"))
@@ -161,7 +165,7 @@ describe("a banner", () => {
             const { actors: [cloth, left, right] } = banner("Hi you", "cloth", random)
             assert.deepEqual(texts({ actors: [cloth, left, right] }).map(({ text }) => text), ["Hi you"])
             const half = (60 + 6 * 42 * 0.68) * 1.35 / 2
-            const pole = (one) => one.position.x + one.sprite.facing * 15 * 1.35
+            const pole = (one) => one.position.x + one.sprite.facing * 15 * one.sprite.size
             near([pole(left), pole(right)], [cloth.position.x - half, cloth.position.x + half])
         }
     })
@@ -171,6 +175,24 @@ describe("a banner", () => {
             const half = (60 + 6 * 42 * 0.68) * 1.3 / 2
             near(plane.position.x - cloth.position.x, facing * (half + 130 * 1.3))
         }
+    })
+    it("has a band ahead of the people, but not with a plane", () => {
+        const plays = ({ sprite }) => sprite.look.limbs.some(({ name }) => ["drum", "slide", "trumpet"].includes(name))
+        for (const [random, facing] of [[always(0), 1], [always(0.9), -1]]) {
+            for (const type of ["signs", "cloth"]) {
+                const { actors } = banner("Hi you", type, random, true)
+                const last = Math.max(...actors.filter((one) => !plays(one)).map(({ position }) => facing * position.x))
+                const band = actors.filter(plays).map(({ position }) => facing * position.x)
+                assert.equal(band.length, 3)
+                assert.ok(Math.min(...band) > last + 40, `${band} and ${last}`)
+            }
+            assert.equal(banner("Hi", "signs", random).actors.filter(plays).length, 0)
+            assert.equal(banner("Hi", "plane", random, true).actors.length, 2)
+        }
+    })
+    it("is carried by women, men and children", () => {
+        const { actors } = banner("Happy Birthday", "signs", seeded(3))
+        assert.equal(new Set(actors.map(({ sprite }) => sprite.size)).size, 3)
     })
     it("refuses a type it does not know and a text that is too long, and has nobody for an empty one", () => {
         assert.throws(() => banner("Hi", "balloon"), /no banner "balloon", only signs, cloth, plane/)

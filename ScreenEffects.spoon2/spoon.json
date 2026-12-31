@@ -1,7 +1,7 @@
 {
     "name": "ScreenEffects",
     "author": "Simon Niederberger",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "Confetti, fireworks, weather, animals or a banner with your text, over the screen.",
     "minimumHSVersion": "2.0.1"
 }

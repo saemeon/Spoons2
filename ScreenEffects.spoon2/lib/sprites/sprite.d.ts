@@ -11,6 +11,7 @@ export type Limb = {
 export type Animation = {
     frames: import("./animation.js").Frames;
     duration: import("../shapes.js").Range;
+    keepsPhase?: boolean;
 };
 export type Look = {
     limbs: Limb[];

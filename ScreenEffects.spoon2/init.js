@@ -1,6 +1,6 @@
 /**
  * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
- * falling emoji, a flock of birds, galloping horses, a beaver, or a banner with your text that
+ * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, or a banner with your text that
  * people carry or a plane pulls. An effect takes no clicks and no
  * keys, so you can go on working under it. It removes itself when it is over: the animals after
  * they have crossed the screen, and the others after 3 to 10 seconds.
@@ -65,7 +65,9 @@ const effects = module.exports = {
         horses: () => play("horses"),
         /** Lets a beaver walk along the lower edge. */
         beaver: () => play("beaver"),
-        /** Lets people carry the text of the setting `banner` over the screen. */
+        /** Lets some people walk along the lower edge, and wave. */
+        people: () => play("people"),
+        /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
         banner: () => play("banner"),
     },
 
@@ -77,14 +79,16 @@ const effects = module.exports = {
  * the seconds after which it starts. It throws an error for a name it does not know.
  *
  * The options are `text`, what falls in `"emoji"` or stands on the `"banner"`, in place of the
- * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, and `screen`, the
- * `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes `screen` only.
- * @param {string | { name: string, at?: number, text?: string, type?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"` or `"banner"`, or a list
- * @param {{ text?: string, type?: string, screen?: HSScreen }} [options] What is shown, and where
+ * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, `band`, whether
+ * musicians walk in front of the people with the banner (they do unless it is `false`), and
+ * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
+ * `screen` only.
+ * @param {string | { name: string, at?: number, text?: string, type?: string, band?: boolean }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"` or `"banner"`, or a list
+ * @param {{ text?: string, type?: string, band?: boolean, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 function play(what, options = {}) {
-    const wanted = typeof what === "string" ? [{ name: what, text: options.text, type: options.type }] : what
+    const wanted = typeof what === "string" ? [{ name: what, text: options.text, type: options.type, band: options.band }] : what
     for (const { name } of wanted) {
         if (!Object.hasOwn(known, name)) {
             throw new Error(`ScreenEffects: there is no effect "${name}", only ${Object.keys(known).join(", ")}`)
@@ -95,8 +99,8 @@ function play(what, options = {}) {
 
     const { x, y, w, h } = screen.fullFrame
     const allowed = wanted.filter(({ name }, index) => !ALONE.includes(name) || !(isPlaying(name) || wanted.slice(0, index).some((each) => each.name === name)))
-    const act = scene(allowed.map(({ name, at, text, type }) => {
-        const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type })
+    const act = scene(allowed.map(({ name, at, text, type, band }) => {
+        const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type, band })
         return { ...cast, at }
     }), { w, h })
     if (!act.elements.length) return effects

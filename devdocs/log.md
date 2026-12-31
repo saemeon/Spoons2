@@ -66,3 +66,7 @@ Found by a reading agent. Pages of OpenGameArt and Kenney refused it, so what is
 - GameArt2D (https://www.gameart2d.com/freebies.html): 14 free packs, CC0, smooth pictures; game characters, no horse and no bird.
 - Quaternius (https://quaternius.com): 12 animals and 52 people, CC0, but in 3D, so they would have to be rendered from the side first.
 - vscode-pets: the MIT licence does not cover its pictures; the dogs are CC BY-ND.
+
+## [2026-12-31] done | ScreenEffects 0.4.0: humans, and things that they use
+Owner: women and children too, musicians in front of the banner, and general humans for whom carrying something is only one thing they do; instruments and signs are things that a human uses. So `kinds/human/` has bodies and gestures, and `kinds/things.js` has the things: each knows how it looks and how it is held. New: the effect `people`, and `band` for the banner (on, unless it is `false`).
+Longest delay on the MacBook's screen, one run each: birds 36 ms, 16 people with signs and band 50 ms, people 38 ms, none over 50 ms. The engine tests and all others of ScreenEffects also pass with Yuka in place of our engine.

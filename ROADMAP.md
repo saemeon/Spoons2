@@ -63,6 +63,12 @@ done when: `play("banner", { text: "Happy Birthday" })` can be read on screen in
 - [x] a person that walks, and texts that read from the left, also when they walk to the left
 - [x] types: a letter for each walker, a cloth between two people, a cloth that a plane pulls
 
+#### Humans
+done when: the owner has seen people, the banner with its band, and says what to change (owner)
+- [x] women, men and children who walk, wave, or use a thing: a sign, a pole, a drum, a trombone, a trumpet
+- [ ] things that leave the hand: put down, handed over, thrown
+- [ ] idea of the owner: a demonstration in cartoon style, with slogans on signs, police with shields, and some who throw stones; needs things that fly on their own, and messages for who gets hit or ducks
+
 #### Effects together
 done when: one call plays several effects, each at its time (owner)
 - [x] a list in place of a name, with the time at which each one starts; thunder still never overlaps with itself
@@ -76,6 +82,7 @@ A proposal, not decided. done when: the owner says yes to a set, or no (owner)
 
 - Q: Do we want actors from sets of pictures beside our own drawings?
   - why: they bring many actors at once, but in another style, and most sets need credits
+  - answer so far: test GameArt2D; "would be nice if it worked" (owner, 2026-12-31)
   - options: only our own drawings | LPC, pixel art with people, horses, birds, cats and dogs | GameArt2D, smooth game characters
   - proposed: only our own drawings for now, as pixel art does not fit them; try one GameArt2D pack if more actors are wanted
 

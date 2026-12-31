@@ -9,7 +9,8 @@ const { Sprite } = require("../../ScreenEffects.spoon2/lib/sprites/sprite.js")
 const { Actor } = require("../../ScreenEffects.spoon2/lib/actors/actor.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
 const { flock } = require("../../ScreenEffects.spoon2/lib/actors/flock.js")
-const { person } = require("../../ScreenEffects.spoon2/lib/kinds/person.js")
+const { human, BODIES } = require("../../ScreenEffects.spoon2/lib/kinds/human/human.js")
+const { sign, clothPole, trumpet, trombone, drum, HOLD } = require("../../ScreenEffects.spoon2/lib/kinds/things.js")
 const { cloth } = require("../../ScreenEffects.spoon2/lib/kinds/cloth.js")
 const { plane } = require("../../ScreenEffects.spoon2/lib/kinds/plane.js")
 const { always, near } = require("./help.js")
@@ -54,8 +55,8 @@ describe("a sprite", () => {
     }
 
     it("draws each limb in the colour of the actor, its own, or one of its own", () => {
-        const limbs = [{ name: "box" }, { name: "box", shade: 0.5 }, { name: "hat", color: "#ff0000" }, { name: "hat", color: ["#111111", "#222222"] }]
-        assert.deepEqual(sprite({ limbs }, 1, always(0.9)).elements().map(({ fillColor }) => fillColor), ["#406080", "#203040", "#ff0000", "#222222"])
+        const limbs = [{ name: "box" }, { name: "box", shade: 0.5 }, { name: "hat", color: "#ff0000" }, { name: "hat", color: ["#111111", "#222222"] }, { name: "hat", color: "#404040", shade: 0.5 }]
+        assert.deepEqual(sprite({ limbs }, 1, always(0.9)).elements().map(({ fillColor }) => fillColor), ["#406080", "#203040", "#ff0000", "#222222", "#202020"])
     })
     it("goes on with an animation that plays already, and starts another one from its first frame", () => {
         const one = sprite()
@@ -154,7 +155,14 @@ describe("a flock", () => {
 describe("the kinds of actors", () => {
     const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
     const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
-    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), "person with a sign": person(1, "A"), "person with a pole": person(1), cloth: cloth(1, "Hi", 100, 1), plane: plane(1, 1) }
+    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), cloth: cloth(1, "Hi", 100, 1), plane: plane(1, 1) }
+
+    for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A"), clothPole, trumpet, trombone, drum })) {
+        for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
+            // One in a dress and one in trousers
+            for (const [index, number] of [0, 0.9].entries()) kinds[`${body} ${index + 1} with ${name}`] = human(always(number), { body, uses, waves: !uses, speed: 1 })
+        }
+    }
 
     for (const [name, { limbs, animations, states }] of Object.entries(kinds)) {
         it(`${name}: has every limb in every frame, always with as many points`, () => {
@@ -173,6 +181,31 @@ describe("the kinds of actors", () => {
         })
     }
 
+    it("human: has a sign at the same height and as large, letter and all, whoever holds it", () => {
+        const signs = /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES)).map((body) => {
+            const { size, limbs, animations } = human(always(0), { body, uses: sign("A"), speed: 1 })
+            const { board, letter: [[x, y]] } = frameAt(animations.walk.frames, 0.2)
+            assert.equal(x, HOLD)
+            const { textSize } = limbs.find(({ text }) => text === "A")
+            return [y, board[1][0] - board[0][0], board[2][1] - board[1][1], textSize].map((length) => length * size)
+        })
+        near(signs, [[-208, 84, 78, 59], [-208, 84, 78, 59], [-208, 84, 78, 59]])
+    })
+    it("human: a child is smaller than the others, with a larger head for its size", () => {
+        const [man, child] = /** @type {(keyof typeof BODIES)[]} */ (["man", "child"]).map((body) => {
+            const { size, animations } = human(always(0), { body, speed: 1 })
+            const heights = frameAt(animations.walk.frames, 0).head.map(([, y]) => y * size)
+            return { top: Math.min(...heights), head: Math.max(...heights) - Math.min(...heights) }
+        })
+        assert.ok(child.top > man.top * 0.8, `${child.top} and ${man.top}`)
+        assert.ok(child.head / child.top < man.head / man.top)
+    })
+    it("human: goes on walking when it starts to wave", () => {
+        const one = new Sprite(human(always(0), { body: "man", waves: true, speed: 1 }), 1, always(0.3))
+        one.play("walk")
+        one.play("wave")
+        assert.equal(one.phase, 0.3)
+    })
     it("beaver: shows its face each time it slaps its tail", () => {
         const { animations, states } = kinds.beaver
         const apart = ({ eye, otherEye }) => Math.abs(eye[0][0] - otherEye[0][0])

@@ -54,4 +54,14 @@ function bones([x, y], width, bones) {
     return [...side(1), ...side(-1).reverse()]
 }
 
-module.exports = { smooth, sharp, bones, radians }
+/**
+ * Where the last of some bones ends, such as a hand.
+ * @param {Corner} from
+ * @param {[number, number, number][]} bones As for `bones`
+ * @returns {Corner}
+ */
+function end(from, bones) {
+    return bones.reduce(([x, y], [length, angle]) => [x + length * Math.sin(radians(angle)), y + length * Math.cos(radians(angle))], from)
+}
+
+module.exports = { smooth, sharp, end, bones, radians }

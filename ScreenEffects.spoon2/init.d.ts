@@ -1,6 +1,6 @@
 /**
  * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
- * falling emoji, a flock of birds, galloping horses, a beaver, or a banner with your text that
+ * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, or a banner with your text that
  * people carry or a plane pulls. An effect takes no clicks and no
  * keys, so you can go on working under it. It removes itself when it is over: the animals after
  * they have crossed the screen, and the others after 3 to 10 seconds.
@@ -65,7 +65,9 @@ declare const _exports: {
                 horses: () => /*elided*/ any;
                 /** Lets a beaver walk along the lower edge. */
                 beaver: () => /*elided*/ any;
-                /** Lets people carry the text of the setting `banner` over the screen. */
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => /*elided*/ any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => /*elided*/ any;
             };
             play: typeof play;
@@ -103,7 +105,9 @@ declare const _exports: {
                 horses: () => any;
                 /** Lets a beaver walk along the lower edge. */
                 beaver: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen. */
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
             play: typeof play;
@@ -141,7 +145,9 @@ declare const _exports: {
                 horses: () => any;
                 /** Lets a beaver walk along the lower edge. */
                 beaver: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen. */
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
             play: typeof play;
@@ -179,7 +185,9 @@ declare const _exports: {
                 horses: () => any;
                 /** Lets a beaver walk along the lower edge. */
                 beaver: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen. */
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
             play: typeof play;
@@ -217,7 +225,9 @@ declare const _exports: {
                 horses: () => any;
                 /** Lets a beaver walk along the lower edge. */
                 beaver: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen. */
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
             play: typeof play;
@@ -255,7 +265,9 @@ declare const _exports: {
                 horses: () => any;
                 /** Lets a beaver walk along the lower edge. */
                 beaver: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen. */
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
             play: typeof play;
@@ -293,7 +305,9 @@ declare const _exports: {
                 horses: () => any;
                 /** Lets a beaver walk along the lower edge. */
                 beaver: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen. */
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
             play: typeof play;
@@ -331,7 +345,9 @@ declare const _exports: {
                 horses: () => any;
                 /** Lets a beaver walk along the lower edge. */
                 beaver: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen. */
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
             play: typeof play;
@@ -369,14 +385,56 @@ declare const _exports: {
                 horses: () => any;
                 /** Lets a beaver walk along the lower edge. */
                 beaver: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen. */
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
             play: typeof play;
             stop: typeof stop;
             shutdown: typeof shutdown;
         };
-        /** Lets people carry the text of the setting `banner` over the screen. */
+        /** Lets some people walk along the lower edge, and wave. */
+        people: () => {
+            /**
+             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+             * @type {string}
+             */
+            emoji: string;
+            /**
+             * What stands on `banner` when `play()` gets no text.
+             * @type {string}
+             */
+            banner: string;
+            bindings: {
+                /** Throws confetti up from the lower corners. */
+                confetti: () => any;
+                /** Lets ten rockets climb and burst over a dark sky. */
+                fireworks: () => any;
+                /** Lets snow fall. */
+                snow: () => any;
+                /** Lets rain fall. */
+                rain: () => any;
+                /** Plays a storm with three strikes of lightning. */
+                thunder: () => any;
+                /** Lets the emoji of the setting `emoji` fall. */
+                emoji: () => any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => any;
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                banner: () => any;
+            };
+            play: typeof play;
+            stop: typeof stop;
+            shutdown: typeof shutdown;
+        };
+        /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
         banner: () => {
             /**
              * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
@@ -407,7 +465,9 @@ declare const _exports: {
                 horses: () => any;
                 /** Lets a beaver walk along the lower edge. */
                 beaver: () => any;
-                /** Lets people carry the text of the setting `banner` over the screen. */
+                /** Lets some people walk along the lower edge, and wave. */
+                people: () => any;
+                /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
                 banner: () => any;
             };
             play: typeof play;
@@ -450,7 +510,9 @@ declare const effects: {
         horses: () => /*elided*/ any;
         /** Lets a beaver walk along the lower edge. */
         beaver: () => /*elided*/ any;
-        /** Lets people carry the text of the setting `banner` over the screen. */
+        /** Lets some people walk along the lower edge, and wave. */
+        people: () => /*elided*/ any;
+        /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
         banner: () => /*elided*/ any;
     };
     play: typeof play;
@@ -462,10 +524,12 @@ declare const effects: {
  * the seconds after which it starts. It throws an error for a name it does not know.
  *
  * The options are `text`, what falls in `"emoji"` or stands on the `"banner"`, in place of the
- * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, and `screen`, the
- * `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes `screen` only.
- * @param {string | { name: string, at?: number, text?: string, type?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"` or `"banner"`, or a list
- * @param {{ text?: string, type?: string, screen?: HSScreen }} [options] What is shown, and where
+ * settings, `type`, how the banner comes: `"signs"`, `"cloth"` or `"plane"`, `band`, whether
+ * musicians walk in front of the people with the banner (they do unless it is `false`), and
+ * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
+ * `screen` only.
+ * @param {string | { name: string, at?: number, text?: string, type?: string, band?: boolean }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"` or `"banner"`, or a list
+ * @param {{ text?: string, type?: string, band?: boolean, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 declare function play(what: string | {
@@ -473,9 +537,11 @@ declare function play(what: string | {
     at?: number;
     text?: string;
     type?: string;
+    band?: boolean;
 }[], options?: {
     text?: string;
     type?: string;
+    band?: boolean;
     screen?: HSScreen;
 }): typeof effects;
 /**

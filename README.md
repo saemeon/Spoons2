@@ -32,7 +32,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | Spoon | Version | What it does |
 | --- | --- | --- |
 | [RichChooser](#richchooser) | 0.1.0 | A chooser whose look is data: sections, separators, key hints, buttons and completions. |
-| [ScreenEffects](#screeneffects) | 0.3.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
+| [ScreenEffects](#screeneffects) | 0.4.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 
 ### RichChooser
 
@@ -67,7 +67,7 @@ hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.d
 ### ScreenEffects
 
 Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
-falling emoji, a flock of birds, galloping horses, a beaver, or a banner with your text that
+falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, or a banner with your text that
 people carry or a plane pulls. An effect takes no clicks and no
 keys, so you can go on working under it. It removes itself when it is over: the animals after
 they have crossed the screen, and the others after 3 to 10 seconds.

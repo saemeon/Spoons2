@@ -1,6 +1,7 @@
 declare const _exports: {
     smooth: typeof smooth;
     sharp: typeof sharp;
+    end: typeof end;
     bones: typeof bones;
     radians: typeof radians;
 };
@@ -40,3 +41,10 @@ declare function sharp(points: Corner[]): {
  * @returns {Corner[]}
  */
 declare function bones([x, y]: Corner, width: number, bones: number[][]): Corner[];
+/**
+ * Where the last of some bones ends, such as a hand.
+ * @param {Corner} from
+ * @param {[number, number, number][]} bones As for `bones`
+ * @returns {Corner}
+ */
+declare function end(from: Corner, bones: [number, number, number][]): Corner;

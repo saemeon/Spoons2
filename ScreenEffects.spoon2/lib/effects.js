@@ -4,8 +4,9 @@
 "use strict"
 
 /**
- * `random` gives 0 to 1. `text` is what falls or is carried, and `type` one of several sorts.
- * @typedef {{ text: string, type?: string }} Options
+ * `random` gives 0 to 1. `text` is what falls or is carried, `type` one of several sorts, and
+ * `band` whether there is music in front.
+ * @typedef {{ text: string, type?: string, band?: boolean }} Options
  * @typedef {(size: { w: number, h: number }, random: () => number, options: Options) => import("./scene.js").Cast} Effect
  */
 
@@ -29,6 +30,7 @@ const effects = {
     birds: require("./effects/birds.js"),
     horses: require("./effects/horses.js"),
     beaver: require("./effects/beaver.js"),
+    people: require("./effects/people.js"),
     banner: require("./effects/banner.js"),
 }
 

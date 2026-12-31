@@ -9,13 +9,14 @@ const { pick, choose } = require("../shapes.js")
 
 /**
  * A limb is an outline with a colour, drawn in the order of the list. The colour is that of the
- * sprite, made darker by `shade` (0 is black), or its own `color`, or one of a list of them. Its
+ * sprite, or its own `color`, or one of a list of them, made darker by `shade` (0 is black). Its
  * corners are round, unless it is `sharp`. A limb with a `text` shows that around its one point,
  * in a box of `width`; it is never mirrored.
  * @typedef {{ name: string, shade?: number, color?: string | string[], sharp?: boolean, text?: string, textSize?: number, width?: number }} Limb
  *
- * `duration` is how many seconds one round takes.
- * @typedef {{ frames: import("./animation.js").Frames, duration: import("../shapes.js").Range }} Animation
+ * `duration` is how many seconds one round takes. An animation that `keepsPhase` begins where the
+ * last one was, and not at its first frame, so that a walk goes on.
+ * @typedef {{ frames: import("./animation.js").Frames, duration: import("../shapes.js").Range, keepsPhase?: boolean }} Animation
  *
  * A look is drawn around 0, 0 and turned to the right. One that `tilts` points its nose up when it
  * climbs.
@@ -54,9 +55,10 @@ class Sprite {
      */
     play(name) {
         if (name === this.playing) return
-        if (this.playing) this.phase = 0
+        const { duration, keepsPhase } = this.look.animations[name]
+        if (this.playing && !keepsPhase) this.phase = 0
         this.playing = name
-        this.duration = pick(this.random, this.look.animations[name].duration)
+        this.duration = pick(this.random, duration)
     }
 
     /**
@@ -73,7 +75,7 @@ class Sprite {
     /** The elements as they are at first, without what `draw` gives. */
     elements() {
         return this.look.limbs.map(({ shade = 1, color, text, textSize, width }) => {
-            const own = color === undefined ? shaded(this.color, shade) : Array.isArray(color) ? choose(this.random, color) : color
+            const own = shaded(Array.isArray(color) ? choose(this.random, color) : color ?? this.color, shade)
             if (text === undefined) return { type: "segments", action: "fill", closed: true, fillColor: own }
             return {
                 type: "text", text, textSize, textWeight: "bold", textDesign: "rounded", textColor: own, textAlignment: "center",
