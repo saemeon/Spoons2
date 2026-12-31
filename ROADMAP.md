@@ -41,7 +41,7 @@ done when: the first push is out, both Spoons install from GitHub, and awesome-h
 - [x] the public repository, its topic `hammerspoon2-spoon`, and GitHub Pages for the documentation
 - [x] the first push; the checks on GitHub pass and the documentation is online
 - [ ] install both with `hs.spoons.use()` and `source: "saemeon/Spoons2"`
-- [ ] a picture of KeyPanel in the README, taken in the app
+- [x] pictures of KeyPanel in the README, drawn in the app with `tests/screen/keypanel-pictures.js`
 - Q: Shall the entry be proposed to awesome-hs2 as a pull request?
   - why: its own search finds the repository by the topic, twice a month
   - options: wait to be found | a pull request with RichChooser and KeyPanel under `building-blocks`

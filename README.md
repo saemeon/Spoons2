@@ -12,6 +12,12 @@ They are building blocks for your own config and for other Spoons: lists and key
 
 The three looks of RichChooser, with made-up rows.
 
+<img src="pictures/keypanel-tiles.png" width="596" alt="KeyPanel with the look tiles: a dark panel of six tiles, each with an icon, a name and its key">
+
+![KeyPanel with the look guide: a strip of small tiles for media, each with its key, and the volume above them](pictures/keypanel-guide.png)
+
+The two looks of KeyPanel, with made-up rows: a menu, and a guide to the keys that can come next. An arrow leads to more tiles, and a pin keeps the panel open.
+
 ![The elements of CanvasElements, in light and dark: texts, icons, key caps, bars, boxes, rows, columns and a sign built from layers](pictures/canvaselements.png)
 
 The elements of CanvasElements, in light and dark.
