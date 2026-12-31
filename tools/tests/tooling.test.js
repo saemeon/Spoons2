@@ -262,14 +262,14 @@ describe("generate-readme", () => {
 
     test("lists the example Spoon, with this repository in its example", () => {
         const markdown = render({ root: FIXTURES, slug: "someone/spoons", docs: "https://someone.github.io/spoons/" })
-        assert.match(markdown, /\| \[Example\]\(#example\) \|/)
+        assert.match(markdown, /<h3><a id="example"><\/a>Example <sub>[\d.]+<\/sub><\/h3>\w/)
         assert.match(markdown, /source: "someone\/spoons"/)
         assert.match(markdown, /\(https:\/\/someone\.github\.io\/spoons\/Example\.html\)/)
     })
 
     test("closes each Spoon, with its heading in the line that stays visible", () => {
         const markdown = render({ root: FIXTURES, slug: null, docs: null })
-        assert.match(markdown, /<details>\n<summary><h3>Example<\/h3><\/summary>\n\n/)
+        assert.match(markdown, /<details>\n<summary><h3>.*Example .*<\/summary>\n\n/)
         assert.equal(markdown.split("<details>").length, markdown.split("\n\n</details>").length)
     })
 
@@ -279,22 +279,36 @@ describe("generate-readme", () => {
     })
 
     test("puts the Spoons that the settings name first, and shows their pictures", () => {
-        const names = (settings) => [...render({ root: ROOT, slug: null, docs: null, settings }).matchAll(/<h3>(\w+)/g)].map((m) => m[1])
+        const names = (settings) => [...render({ root: ROOT, slug: null, docs: null, settings }).matchAll(/<h3><a id="\w+"><\/a>(\w+)/g)].map((m) => m[1])
         assert.deepEqual(names({ first: ["WiiM", "Timers"] }).slice(0, 3), ["WiiM", "Timers", "AutoQuit"])
         assert.equal(names({})[0], "AutoQuit")
         const markdown = render({ root: FIXTURES, slug: null, docs: null, settings: { pictures: { Example: [{ file: "a.png", alt: 'A "b"', caption: "Here", width: 9 }] } } })
         assert.match(markdown, /Here:\n\n<img src="a\.png" alt="A &quot;b&quot;" width="9">/)
     })
 
+    test("shows the first picture below the closed part, and the others in it", () => {
+        const pictures = { Example: [{ file: "a.png", alt: "A" }, { file: "b.png", alt: "B" }] }
+        const markdown = render({ root: FIXTURES, slug: null, docs: null, settings: { pictures } })
+        const end = markdown.indexOf("</details>")
+        assert.ok(markdown.indexOf("a.png") > end)
+        assert.ok(markdown.indexOf("b.png") > 0 && markdown.indexOf("b.png") < end)
+    })
+
+    test("puts pictures in a list of their own side by side", () => {
+        const row = [{ file: "a.png", alt: "A", caption: "One" }, { file: "b.png", alt: "B" }]
+        const markdown = render({ root: FIXTURES, slug: null, docs: null, settings: { pictures: { Example: [row] } } })
+        assert.ok(markdown.includes('\n\n| One |  |\n| --- | --- |\n| <img src="a.png" alt="A"> | <img src="b.png" alt="B"> |'))
+    })
+
     test("names only pictures and Spoons that exist in tools/readme.json", () => {
         const { first, pictures } = require("../readme.json")
         for (const name of [...first, ...Object.keys(pictures)]) assert.ok(fs.existsSync(path.join(ROOT, `${name}.spoon2`)), name)
-        for (const { file, alt } of Object.values(pictures).flat()) assert.ok(alt && fs.existsSync(path.join(ROOT, file)), file)
+        for (const { file, alt } of Object.values(pictures).flat(2)) assert.ok(alt && fs.existsSync(path.join(ROOT, file)), file)
     })
 
     test("links to the docs site above the list of Spoons, when there is one", () => {
         const markdown = render({ root: FIXTURES, slug: "someone/spoons", docs: "https://someone.github.io/spoons/" })
-        assert.ok(markdown.indexOf("](https://someone.github.io/spoons/)**") < markdown.indexOf("| Spoon |"))
+        assert.ok(markdown.indexOf("](https://someone.github.io/spoons/)**") < markdown.indexOf("<details>"))
         assert.doesNotMatch(render({ root: FIXTURES, slug: null, docs: null }), /Read the documentation/)
     })
 })

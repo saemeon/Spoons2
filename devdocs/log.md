@@ -722,6 +722,13 @@ Owner: "the readme is way too long", and it was "really hard to read", with prev
 - Order and pictures are in `tools/readme.json`. What is for developers moved to `CONTRIBUTING.md`.
 - `tools/generate-readme.js` differs from the template's now, so a change of it there has to be merged by hand.
 
+## [2026-12-31] done | Pictures of twelve effects in the README
+Asked by the owner: a selection of the best, in a collapsed section, not all 37. Pictures of about 10 KB from the running app, over made-up windows; small figures are shown larger.
+They are three rows of `tools/readme.json`, in the closed part of ScreenEffects.
+
+## [2026-12-31] decision | The README without a table, and with pictures below each title
+Owner, on the README of ae46f6a: "At the moment it still seems like duplicated". So the pictures at the top and the table are gone. The version stands behind the title, the sentence of the table is below it, and the first pictures of a Spoon are always visible there. "Use one" is at the end. This replaces "The table stays" in the entry on the shorter README.
+
 ## [2026-12-31] decision | KeyPanel 0.5.0: a layout and a theme, with the themes of RichChooser
 Asked by the owner, who said yes to "a layout, and the same themes as RichChooser". `tiles` and `guide` are the layouts, as they were; they never had colours of their own. The themes, the reader of those for VS Code and the rules of `extends` moved from RichChooser to `drawing/`.
 - The default is Amber, as in RichChooser. The grey from before is near to Graphite, but the highlighted tile has a blue outline there, where it was grey.
