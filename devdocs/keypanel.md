@@ -1,0 +1,28 @@
+# KeyPanel: which part does what
+
+One canvas draws everything, and hotkeys take the keys. The parts are split as in RichChooser (`design.md`); why it is a Spoon of its own is in `keypanel-scope.md`.
+
+| Part | Does | Must not |
+| --- | --- | --- |
+| `lib/options.js`, `rows.js`, `looks.js` | check options and rows, fill in a look | touch `hs` |
+| `lib/keys.js` | which row gets which key | touch `hs` |
+| `lib/model.js` | title, lines, rows, highlight | touch `hs`, draw |
+| `lib/geometry.js` | rectangles from a state, a look and a screen, and what is at a point | touch `hs`, draw |
+| `lib/layers/` | canvas elements from a context | touch `hs`, change the state |
+| `lib/report.js` | names a mistake once for each opening | know what it runs |
+| `lib/host/` | one piece of Hammerspoon in each file | require any other file |
+| `lib/panel.js` | connects the parts; the only file that knows all of them | hold rules of its own |
+
+`layers/shapes.js` and `host/icons.js` are copies of RichChooser's. Change them in both Spoons; `tests/keypanel/parts.test.js` fails when they differ.
+
+## When something is wrong, look there
+| What you see | File |
+| --- | --- |
+| A row has the wrong letter | `keys.js`; the console names a letter that is used twice |
+| A tile, or a thing in a tile, is at the wrong place | `looks.js` (`parts`), then `geometry.js` |
+| A colour or a size is wrong | `looks.js` |
+| One thing is drawn wrongly or missing | its layer in `layers/`; the console names one that failed |
+| A symbol has the wrong colour | `host/tint.js` |
+| A key does nothing | `host/keys.js`; somebody else may have it as a hotkey |
+| A click beside the panel does not close it | `host/clicks.js`, or the Accessibility permission |
+| Something stays on the screen, or a key stays taken | `panel.js` (`release`) |

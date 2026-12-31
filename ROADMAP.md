@@ -3,8 +3,10 @@ Small, reusable Spoons for Hammerspoon 2.
 
 ## In progress
 - [ ] [First version of RichChooser](#first-version-of-richchooser) (owner)
+- [ ] [First version of KeyPanel](#first-version-of-keypanel) (owner)
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
+- [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
 ## Review
 ## Ideas
 - Looks for Alfred and Spotlight: rows with two lines, a detail pane.
@@ -47,3 +49,24 @@ done when: each is proposed or dropped (owner)
 - [ ] the documentation of `scrollWheel()`: negative scrolls down, not positive
 - [ ] to Spoons2Template: `tools/build.js` did not rebuild the declarations of a changed file; the fix and its test are here
 - [ ] several styles in one text of `hs.canvas`
+
+### KeyPanel
+
+#### First version of KeyPanel
+done when: the owner has used the demo in both looks and says what to change (owner)
+- [x] tiles, keys, highlight, mouse, delay, looks `tiles` and `guide`, light and dark
+- [ ] see it in the app: both looks, a tinted symbol, an app icon, a click beside the panel
+- Q: What does a letter without a tile do?
+  - why: the panel takes all letters and digits, so such a letter reaches nobody
+  - options: nothing | close the panel | reach the app in front
+  - proposed: nothing, as it is now
+- Q: Do levels and key sequences stay outside the Spoon?
+  - why: `onPick` calls `update()` with the next rows, and `onBack` goes up
+  - options: outside | inside
+  - proposed: outside, as it is now
+
+#### CommandLayer draws with KeyPanel
+done when: its presenters `keyPanel` and `keyGuide` use the Spoon, and `host/keypanel.js` is gone
+- [ ] colours of `quickOpen.style` as a look
+- [ ] its icons `fileType`, `font` with `glyph`, and `fallback`, which `host/icons.js` does not know; the Spoon takes an `HSImage` too, but tints only its own symbols
+- [ ] escape: CommandLayer has it as a hotkey while it is open, so the Spoon cannot take it, and Hammerspoon logs that each time

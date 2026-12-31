@@ -1,6 +1,6 @@
 # Key Panel: scope
 
-Status: proposal of 2026-12-31. Nothing is built. The owner decides.
+Status: the owner chose option B on 2026-12-31. KeyPanel 0.1.0 is built with the proposed answers to questions 2 to 5, which the owner has not confirmed. This page is the comparison as it was before building; what was built is in `keypanel.md`.
 
 **Recommendation: option B.** Key Panel becomes a Spoon of its own. It starts with exact copies of two small files of RichChooser, and a test keeps them equal. A shared core comes later, if both Spoons show that they need one.
 

@@ -43,3 +43,13 @@ Found by comparing the stand-in with `HSChooser.swift`; each has a test that fai
 
 The rows are now handed over before the field gets its window, which should make opening faster; this is not measured.
 The screen test ran once, before these changes: 21 passed, 1 failed (the caret behind a given text). It has more checks now, which have not run.
+
+## [2026-12-31] decision | KeyPanel is a Spoon of its own
+The owner chose it over extending RichChooser and over a shared core now (`keypanel-scope.md`). In RichChooser the native field holds the keyboard, and a letter types; here hotkeys do, and a letter picks. A core is taken out when the same fix was needed in both Spoons, or when a third Spoon draws panels.
+
+## [2026-12-31] done | KeyPanel 0.1.0, not yet tried in the app
+Behaviour and sizes follow CommandLayer's `host/keypanel.js` at 32803df. New: looks as data, a tile's parts by their distance to its edges, `leads`, `onBack`, a shadow, its own escape key, and a pick only when the mouse is pressed and let go on the same tile.
+Tested against a fake `hs`; of 33 deliberate mistakes in the code, the tests caught 32, and the last one changed nothing that can be noticed. Both looks were drawn from their elements outside Hammerspoon, with blocks for the icons.
+
+## [2026-12-31] finding | KeyPanel is twice as long as estimated
+1,140 lines with comments, not about 500. 102 of them are the two copied files. Of the other 430 lines of code in `lib/`, 124 also stand in RichChooser, mostly in `panel.js`, `looks.js`, `report.js`, `rows.js` and `options.js`. So a core would save more than the scope page says.
