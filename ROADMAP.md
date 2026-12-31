@@ -54,6 +54,9 @@ done when: the owner has seen each effect on screen and says what to change (own
 done when: the owner has seen birds, horses and the beaver and says what to change (owner)
 - [x] one timer for each effect, a world that goes on in ticks, creatures as data, behaviours that follow each other
 - [x] a flock whose birds react to each other, horses, a beaver that shows its face when it slaps its tail
+- [ ] try Yuka in Hammerspoon with a flock: does it load, how large, how fast against ours
+- [ ] names and structure of Yuka and Phaser: scene, entity, vehicle, steering behaviour, state machine, sprite, animation, timeline
+- [ ] a fixed time step
 - [ ] the mouse: birds fly away from the pointer
 
 #### People with a banner

@@ -36,3 +36,11 @@ Birds that react to each other need the state of the others, and the mouse can c
 
 ## [2026-12-31] decision | Effects is called ScreenEffects
 Owner's choice: "Effects" could also mean sounds or windows. Entries above use the old name.
+
+## [2026-12-31] finding | How NPC engines are built, and whether one can be used
+Owner: do not reinvent the wheel; take over names and structure. Read through a reading agent, so not checked word by word.
+- Yuka (https://github.com/Mugen87/yuka, 0.7.8, MIT, no dependencies) is a JavaScript library for game AI without drawing: `EntityManager`, `Vehicle` with a `SteeringManager`, `StateMachine` with `State` (`enter`, `execute`, `exit`), messages between entities. Last commit January 2023, not archived. Its `Time` works without a browser; the built file was not tried in Hammerspoon.
+- Against us: it calculates in three dimensions, and it moves one entity after the other, so a bird sees some neighbours before and some after their move. Ours lets all decide first.
+- Reynolds (https://www.red3d.com/cwr/steer/gdc99/) splits a character into action selection, steering and locomotion: our behaviours, the forces of the flock, and views with movement. The rules of a flock are separation, alignment and cohesion.
+- Phaser (https://phaser.io/oss/docs/phaser/concepts/scenes): `Scene`, `Sprite`, animations with `key`, `frames`, `duration`, `repeat`, and a `Timeline` whose entries have `at` and `run`. A `Group` there is only a list. The whole engine draws in a browser, so it cannot be used here.
+- Nystrom (https://gameprogrammingpatterns.com): a fixed time step with a limit for catching up; what a kind shares is kept apart from the single one (Type Object); a finite state machine is enough until behaviour gets complex. We use a variable step now.
