@@ -13,6 +13,9 @@ function fakeHs() {
     const mouse = { x: -5000, y: -5000 }
     const timers = []
     const animations = []
+    /** The windows from the front to the back, and the functions for links by their host */
+    const windows = []
+    const links = new Map()
     const screen = (x, y, w, h) => ({ fullFrame: { x, y, w, h } })
     const focused = screen(0, 0, 1000, 500)
 
@@ -45,11 +48,19 @@ function fakeHs() {
             create: createCanvas,
             animate(options, change) { animations.push({ at: now, ...options }); change() },
         },
+        window: { orderedWindows: () => windows },
+        urlevent: { bind(name, callback) { if (callback) links.set(name, callback); else links.delete(name) } },
         eventtap: { mouseLocation: () => mouse },
         timer: {
             secondsSinceEpoch: () => 1000 + now,
             doAfter(seconds, callback) {
                 const timer = { due: now + seconds, callback, waiting: true, stop() { timer.waiting = false } }
+                timers.push(timer)
+                return timer
+            },
+            // The clock of this Hammerspoon starts at midnight.
+            doAt(seconds, every, callback) {
+                const timer = { due: seconds, every, callback, waiting: true, stop() { timer.waiting = false } }
                 timers.push(timer)
                 return timer
             },
@@ -63,13 +74,14 @@ function fakeHs() {
             const [next] = timers.filter(({ waiting, due }) => waiting && due <= until).sort((a, b) => a.due - b.due)
             if (!next) break
             now = next.due
-            next.waiting = false
+            if (next.every) next.due += next.every
+            else next.waiting = false
             next.callback()
         }
         now = until
     }
 
-    return { hs, screen, mouse, get canvases() { return canvases.filter(({ shown }) => shown) }, animations, advance, waiting: () => timers.filter((timer) => timer.waiting).length, open: () => canvases.filter((canvas) => !canvas.destroyed) }
+    return { hs, screen, mouse, windows, links, get canvases() { return canvases.filter(({ shown }) => shown) }, animations, advance, waiting: () => timers.filter((timer) => timer.waiting).length, open: () => canvases.filter((canvas) => !canvas.destroyed) }
 }
 
 module.exports = { fakeHs, FakeImage }

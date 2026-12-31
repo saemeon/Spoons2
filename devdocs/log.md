@@ -639,6 +639,18 @@ A post comes up from the ground and sees whose nose is first over the line (`act
 ## [2026-12-31] done | Four more animals in the zoo, 0.18.0
 A giraffe that bends its neck, a lion that roars, a kangaroo with a young one in its pouch, and a crocodile that snaps. Each is a file with its drawing and one row in `effects/zoo.js`. New in a row: `later`, as the slow ones walked in one heap.
 
+## [2026-12-31] done | Fourteen tricks with the screen, and effects that start by themselves, 0.19.0
+Asked by the owner after a look at what other tools have (Desktop Destroyer, After Dark, Neko): `balloons`, `hearts`, `blizzard`, `cat`, `rooftops`, `insects`, `spider`, `glass`, `termites`, `beer`, `mower`, `toasters`, `lasers`, `spotlight`. Tools that you hold yourself stay out, as an effect takes no clicks. The engine did not change.
+- `actors/along.js`: someone who follows a way with a timetable. So a thread, a hole or cut grass can be drawn as a part at the time at which its maker is there. It came in place of path following, which Yuka has and our engine does not.
+- A look can point its head wherever it goes (`heads`), for animals seen from above.
+- `ledges.js` finds the upper edges of windows that can be seen. The windows are read once, when the effect starts, so an animal stays in the air when its window is moved.
+- `start()` plays what is in `clock` at its time each day, and with `links` what a link asks for. Links are off at first, as a web page could open one.
+- The toasters are our own drawing, not the ones of After Dark.
+
+The picture in the README is what the canvases really showed (`imageFromCanvas()`), over two windows drawn by a script.
+
+Checked: 640 tests of ScreenEffects, 637 of them that apply with Yuka in place of our engine too; 20 faults put in on purpose, 17 found, one more after a new check, and two that nobody would see. Longest delay on the MacBook's screen, 15 effects for 5 to 9 seconds each: 42 ms (insects), none over 50 ms, no window left. The link and the clock were tried in the app.
+
 ## [2026-12-31] decision | RichChooser 0.20.1: 20 points of the menu of actions are over the edge
 The owner wanted it "a bit further to the right", cut at the golden ratio. Seen on the screen, 115 points of 300 outside were "too far", and the owner wanted it "slightly more to the right than before": 20 points, in place of 8. The canvas has as much room at the right as the menu needs, and the menu never leaves the screen at the right.
 

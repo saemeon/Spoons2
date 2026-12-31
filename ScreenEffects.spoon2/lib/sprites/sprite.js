@@ -22,12 +22,14 @@ const { pick, choose } = require("../shapes.js")
  * @typedef {{ frames: import("./animation.js").Frames, duration: import("../shapes.js").Range, keepsPhase?: boolean }} Animation
  *
  * A look is drawn around 0, 0 and turned to the right. One that `tilts` points its nose up when it
- * climbs.
- * @typedef {{ limbs: Limb[], size: import("../shapes.js").Range, colors: string[], tilts?: boolean, animations: Record<string, Animation> }} Look
+ * climbs. One that `heads`, such as a spider seen from above, points it wherever it goes.
+ * @typedef {{ limbs: Limb[], size: import("../shapes.js").Range, colors: string[], tilts?: boolean, heads?: boolean, animations: Record<string, Animation> }} Look
  */
 
 // The size of a sprite that is not to be seen. At 0, its matrix could not be blended back.
 const HIDDEN = 0.001
+// So far one that heads somewhere turns at most in a second, in degrees.
+const TURNS = 900
 // Lengths that differ by less are the same, as they are computed.
 const SAME = 1e-6
 
@@ -72,6 +74,8 @@ class Sprite {
         this.phase = random()
         /** @type {import("./outline.js").Corner[][]} What was drawn last of each limb */
         this._drawn = []
+        /** Where it heads, in radians, down from the right or the left that it faces */
+        this.heading = 0
     }
 
     /**
@@ -89,12 +93,22 @@ class Sprite {
     /**
      * Goes on by some seconds, and turns to where the actor goes.
      * @param {number} delta
-     * @param {{ x: number }} velocity
+     * @param {{ x: number, y: number }} velocity
      */
     update(delta, velocity) {
         this.phase = (this.phase + delta / this.duration) % 1
+        if (this.look.heads) return this._head(delta, velocity)
         // Only when it clearly goes the other way
         if (Math.abs(velocity.x) > 40) this.facing = velocity.x > 0 ? 1 : -1
+    }
+
+    /** Turns to where it goes, the short way round. It never mirrors, and stays as it is when it stops. */
+    _head(delta, { x, y }) {
+        if (Math.hypot(x, y) < 1) return
+        const wanted = Math.atan2(y, this.facing * x)
+        const way = Math.atan2(Math.sin(wanted - this.heading), Math.cos(wanted - this.heading))
+        const most = radians(TURNS) * delta
+        this.heading += Math.max(-most, Math.min(most, way))
     }
 
     /** The elements as they are at first, without what `draw` gives. */
@@ -140,7 +154,7 @@ class Sprite {
 
     _matrix(position, velocity, scale) {
         const size = this.size * scale
-        const tilt = this.look.tilts ? this.facing * Math.atan2(velocity.y, Math.abs(velocity.x)) * 0.7 : 0
+        const tilt = this.look.heads ? this.facing * this.heading : this.look.tilts ? this.facing * Math.atan2(velocity.y, Math.abs(velocity.x)) * 0.7 : 0
         const [cos, sin] = [Math.cos(tilt) * size, Math.sin(tilt) * size]
         return { m11: cos * this.facing, m12: sin * this.facing, m21: -sin, m22: cos, tX: position.x * scale, tY: position.y * scale }
     }

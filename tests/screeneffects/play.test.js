@@ -2,6 +2,7 @@
 
 const { describe, it, beforeEach, afterEach } = require("node:test")
 const assert = require("node:assert/strict")
+const fs = require("node:fs")
 const effects = require("../../ScreenEffects.spoon2/init.js")
 const { effects: known } = require("../../ScreenEffects.spoon2/lib/effects.js")
 const { fakeHs, FakeImage } = require("./fake-hs.js")
@@ -62,7 +63,7 @@ describe("playing an effect", () => {
             assert.equal(world.open().length, 0, name)
             assert.equal(world.waiting(), 0, name)
         }
-        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(22).fill(1))
+        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(36).fill(1))
     })
     it("plays two at once, and each ends at its own time", () => {
         evenly(() => effects.play("confetti").play("confetti").play("rain"))
@@ -196,6 +197,47 @@ describe("playing an effect", () => {
         effects.play([{ name: "banner", band: false }])
         assert.equal(count(), 0)
     })
+    it("plays the effects of the clock each day, and those of a link, from start() to shutdown()", () => {
+        effects.clock = { "00:10": "rain", "17:30": [{ name: "snow" }, { name: "rain", at: 1 }] }
+        effects.start()
+        // A second start does not make two of each.
+        effects.start()
+        assert.deepEqual([world.waiting(), world.links.size], [2, 0])
+        world.advance(599)
+        assert.equal(world.canvases.length, 0)
+        world.advance(2)
+        assert.equal(world.canvases.length, 1)
+        effects.stop()
+        // Until the next day at 0:11
+        world.advance(86400 + 60)
+        assert.equal(world.canvases.length, 3)
+
+        effects.links = true
+        effects.start()
+        world.links.get("screeneffects")("screeneffects", { play: "emoji", text: "🍕" })
+        assert.equal(world.canvases.at(-1).elements[0].image.text, "🍕")
+        world.links.get("screeneffects")("screeneffects", {})
+        assert.equal(world.canvases.length, 4)
+        effects.shutdown()
+        assert.deepEqual([world.waiting(), world.links.size], [0, 0])
+        effects.links = false
+        effects.clock = {}
+    })
+    it("refuses a clock with a wrong time or effect, before anything is set", () => {
+        for (const [clock, message] of [[{ "24:00": "rain" }, /"24:00" is not a time/], [{ "9:00": "rain" }, /"9:00" is not a time/], [{ "09:00": "rain", "10:00": "hail" }, /no effect "hail"/], [{ "09:00": [{ name: "hail" }] }, /no effect "hail"/]]) {
+            effects.clock = clock
+            assert.throws(() => effects.start(), message)
+            assert.equal(world.waiting(), 0)
+        }
+        effects.clock = {}
+    })
+    it("lets snow lie on the windows of the screen it plays on, but not on panels", () => {
+        world.windows.push({ isStandard: false, frame: { x: 1000, y: 100, w: 300, h: 50 } }, { isStandard: true, frame: null }, { isStandard: true, frame: { x: 1100, y: 150, w: 200, h: 100 } })
+        const caps = (screen) => { effects.play("blizzard", { screen }); return world.canvases.at(-1).elements.slice(0, 3).filter(({ type }) => type === "segments").map(({ transformation: { tY } }) => tY) }
+        // The screen begins at 1000, 50. The first elements are the snow on the windows.
+        assert.deepEqual(caps(world.screen(1000, 50, 400, 300)), [100])
+        assert.deepEqual(caps(world.screen(0, 0, 400, 300)), [])
+    })
     it("ends everything at once with stop() and shutdown()", () => {
         for (const end of [effects.stop, effects.shutdown]) {
             effects.play("confetti").play("fireworks")
@@ -230,26 +272,34 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 0)
     })
     it("names the effects when it does not know one", () => {
-        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, horserace, dograce, beaver, people, runners, disco, concert, dancers, protest, chase, gift, zoo, rocket, banner/)
+        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, horserace, dograce, beaver, people, runners, disco, concert, dancers, protest, chase, gift, zoo, rocket, balloons, hearts, blizzard, cat, rooftops, insects, spider, glass, termites, beer, mower, toasters, lasers, spotlight, banner/)
         assert.throws(() => effects.play("toString"), /no effect/)
         assert.throws(() => effects.play([{ name: "snow" }, { name: "hail" }]), /no effect "hail"/)
         assert.equal(world.canvases.length, 0)
     })
+    it("has each effect in the table of its documentation, and the right number of them", () => {
+        const [overview] = fs.readFileSync(require.resolve("../../ScreenEffects.spoon2/init.js"), "utf8").split("*/")
+        const rows = overview.split("\n").filter((line) => line.startsWith(" * | `"))
+        const named = rows.flatMap((row) => [...row.split(" | ")[1].matchAll(/`([a-z]+)`/g)].map(([, name]) => name))
+        assert.deepEqual(named.sort(), Object.keys(known).sort())
+        assert.match(overview, new RegExp(`all ${named.length} effects`))
+        assert.match(require("../../ScreenEffects.spoon2/spoon.json").description, new RegExp(`^${named.length} effects`))
+    })
     it("gives each action a title of its own, for a launcher", () => {
         const titles = Object.values(effects.bindings).map(({ message }) => message)
-        assert.equal(new Set(titles).size, 25)
+        assert.equal(new Set(titles).size, 39)
         assert.ok(titles.every((title) => /^[A-Z]/.test(title)), titles.join())
         assert.equal(effects.bindings.emoji.message, "Emoji Rain")
     })
     it("gives each action a symbol and search words, for a launcher", () => {
         const actions = Object.entries(effects.bindings)
         for (const [name, { icon, keywords }] of actions) {
-            assert.match(icon.symbol, /^[a-z.]+$/, name)
+            assert.match(icon.symbol, /^[a-z0-9.]+$/, name)
             assert.ok(keywords.length && keywords.every((word) => word && word === word.toLowerCase()), name)
         }
         // The words that found the effects in CommandLayer
         const found = (word) => actions.filter(([, { keywords }]) => keywords.includes(word)).map(([name]) => name)
-        assert.deepEqual(["hooray", "new year", "christmas", "storm", "hearts"].map(found), [["confetti"], ["fireworks"], ["snow"], ["thunder"], ["emoji"]])
+        assert.deepEqual(["hooray", "new year", "christmas", "storm", "valentine"].map(found), [["confetti"], ["fireworks"], ["snow"], ["thunder"], ["hearts"]])
     })
     it("sets the tempo with eight taps, and starts a disco with the last one", () => {
         effects.bpm = 100
@@ -273,6 +323,6 @@ describe("playing an effect", () => {
         const names = Object.keys(effects.bindings).filter((name) => !["tap", "listen", "listenConcert"].includes(name))
         assert.deepEqual(names, Object.keys(known))
         for (const name of names) effects.bindings[name].pressed()
-        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "segments", "segments", "rectangle", "rectangle", "segments", "segments", "image", "segments", "segments", "oval", "segments"])
+        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "segments", "segments", "rectangle", "rectangle", "segments", "segments", "image", "segments", "segments", "oval", "segments", "segments", "oval", "segments", "segments", "segments", "segments", "segments", "segments", "segments", "rectangle", "segments", "rectangle", "oval", "segments"])
     })
 })

@@ -9,6 +9,7 @@ export type Options = {
     style?: string;
     colors?: string;
     bpm: number;
+    windows?: () => import("./ledges.js").Frame[];
 };
 export type Effect = (size: {
     w: number;

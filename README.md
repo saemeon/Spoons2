@@ -16,6 +16,10 @@ The three looks of RichChooser, with made-up rows.
 
 The elements of CanvasElements, in light and dark.
 
+![Twelve effects of ScreenEffects over two made-up windows: confetti, fireworks, people who carry a banner, a zoo, a disco, a concert, broken glass, a spider in its web, beer, snow on the windows, animals that walk on the windows, and parrots](pictures/screeneffects.png)
+
+Twelve of the 36 effects of ScreenEffects, over made-up windows.
+
 ## Use one
 
 `hs.spoons.use()` with `source: "saemeon/Spoons2"` downloads and installs a Spoon the first time it runs. The examples below show it. To get a newer version later, run `hs.spoons.update("RichChooser")` in the console. To work on a Spoon, name its folder in `path` instead of `source`.
@@ -36,7 +40,7 @@ You need [Node.js](https://nodejs.org) 22 or later. Run `npm install` once, then
 | `npm run readme` | Updates the list of Spoons below |
 | `npm run docs` | Builds the documentation into `_site/` |
 
-How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [the engine of ScreenEffects](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md), [ScreenText](devdocs/screentext.md), [Timers](devdocs/timers.md), [KeyboardLock](devdocs/keyboardlock.md).
+How the Spoons are built, and where to look when something is wrong: [RichChooser](devdocs/design.md), [KeyPanel](devdocs/keypanel.md), [what they draw with, and CanvasElements](devdocs/drawing.md), [VoiceInput](devdocs/voiceinput.md), [ScreenEffects](devdocs/screeneffects.md) and [its engine](ScreenEffects.spoon2/lib/engine/README.md), [MediaStack](devdocs/mediastack.md), [ScreenText](devdocs/screentext.md), [Timers](devdocs/timers.md), [KeyboardLock](devdocs/keyboardlock.md).
 
 The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). [MIT licence](LICENSE).
 
@@ -54,7 +58,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [KeyPanel](#keypanel) | 0.4.2 | A panel of tiles, each picked with one key, to build menus and key guides with. |
 | [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
 | [RichChooser](#richchooser) | 0.21.1 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
-| [ScreenEffects](#screeneffects) | 0.18.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
+| [ScreenEffects](#screeneffects) | 0.19.0 | 36 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text. |
 | [ScreenText](#screentext) | 0.1.0 | Copies the text in an area of the screen that you draw, or gives it to your own code. |
 | [Timers](#timers) | 0.1.0 | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
@@ -254,20 +258,29 @@ hs.spoons.use("RichChooser", { source: "saemeon/Spoons2", fn: (spoon) => spoon.d
 
 ### ScreenEffects
 
-Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
-falling emoji, a flock of birds, galloping horses, a horse race, a greyhound race, a beaver, people who walk by, a disco, a concert, a present, or a banner with your text that
-people carry or a plane pulls. An effect takes no clicks and no
-keys, so you can go on working under it. It removes itself when it is over: the animals after
-they have crossed the screen, and the others after 3 to 10 seconds.
+Plays short effects over the whole screen, for fun or to celebrate something. You go on working under
+them: an effect takes no clicks and no keys, and it goes away by itself.
 
-Several effects can play at once, and a scene plays some of them, each at its time. Only thunder
-is never played twice at once: a second one is left out, so that lightning never flashes fast.
+- **To celebrate:** confetti, fireworks, balloons, hearts, falling emoji, a present, and a banner with your
+  text that people carry or a plane pulls
+- **Weather:** snow, rain, a thunderstorm, and a blizzard whose snow lies on your windows
+- **Animals:** a zoo of eight sorts, a flock of birds, horses, a beaver, a dog that chases a cat, insects, a
+  spider that spins a web, animals that walk on your windows, and a cat that runs after the mouse
+- **Races:** horses or greyhounds, with a winner and a cup
+- **Music:** a disco, a concert and dancers, who can move to the beat of the song that is playing
+- **People:** passers-by, runners, a protest with your slogans, and someone who mows the lawn
+- **Nonsense:** a stone that breaks the screen, termites that eat it, beer that fills it, flying toasters, a
+  rocket, lasers, and a spotlight that follows the mouse
+
+An effect plays on a hotkey, from a launcher or from your code. Several can play at once, a scene
+plays some of them at their times, and `start()` plays them at times of the day or when a link is opened.
+The documentation has a table of all 36 effects with their options.
 
 ```js
 hs.spoons.use("ScreenEffects", {
     source: "saemeon/Spoons2",
     config: { emoji: "🎉🥳" },
-    hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"] },
+    hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"], listen: [["cmd", "alt", "ctrl"], "d"] },
 })
 
 // or, from your own code:
@@ -278,6 +291,10 @@ hs.spoons.use("ScreenEffects", {
     source: "saemeon/Spoons2",
     fn: (spoon) => spoon.play([{ name: "banner", text: "Well done" }, { name: "confetti", when: "middle" }]),
 })
+
+// or by themselves: beer at half past five, and an effect at the end of a long command, with
+// make; open -g "hammerspoon2://screeneffects?play=confetti"
+hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2", config: { clock: { "17:30": "beer" }, links: true }, start: true })
 ```
 
 [Documentation](https://saemeon.github.io/Spoons2/ScreenEffects.html) · [Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later

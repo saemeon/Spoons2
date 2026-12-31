@@ -1,4 +1,4 @@
-// Plays an act on a canvas of its own. This is the only file of the effects that touches `hs`.
+// Plays an act on a canvas of its own. Only this file, `init.js` and the folders `host` touch `hs`.
 
 "use strict"
 

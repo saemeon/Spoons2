@@ -177,6 +177,13 @@ done when: the owner has seen the first animals and says which come next (owner)
 - [x] a giraffe, a lion, a kangaroo and a crocodile
 - [ ] the new animals, and the finish of the two races with the winner and the cup: seen and right (owner)
 
+#### Tricks with the screen
+done when: the owner has seen each one and says what to change (owner)
+- [x] glass that breaks, a spider with its web, insects, termites that eat holes, a mower, toasters, balloons, hearts, a spotlight, lasers, snow that piles up, beer that fills the screen, a cat that runs after the mouse, animals on the windows
+- [x] effects at times of the day (`clock`) and from a link (`links`), both off at first
+- [x] the documentation has a table of all effects with their options, and the README a picture
+- [ ] each of them seen and right (owner)
+
 #### A disco that dances to the beat
 done when: the owner has seen dancers and lights in the beat of a song and says what to change (owner)
 - [x] dance moves as a general set of movements, like walking: any person can do any of them, and a dance is a list of moves

@@ -19,6 +19,7 @@ export type Look = {
     size: import("../shapes.js").Range;
     colors: string[];
     tilts?: boolean;
+    heads?: boolean;
     animations: Record<string, Animation>;
 };
 /**
@@ -35,8 +36,8 @@ export type Look = {
  * @typedef {{ frames: import("./animation.js").Frames, duration: import("../shapes.js").Range, keepsPhase?: boolean }} Animation
  *
  * A look is drawn around 0, 0 and turned to the right. One that `tilts` points its nose up when it
- * climbs.
- * @typedef {{ limbs: Limb[], size: import("../shapes.js").Range, colors: string[], tilts?: boolean, animations: Record<string, Animation> }} Look
+ * climbs. One that `heads`, such as a spider seen from above, points it wherever it goes.
+ * @typedef {{ limbs: Limb[], size: import("../shapes.js").Range, colors: string[], tilts?: boolean, heads?: boolean, animations: Record<string, Animation> }} Look
  */
 declare const HIDDEN = 0.001;
 declare class Sprite {
@@ -50,6 +51,8 @@ declare class Sprite {
     phase: number;
     /** @type {import("./outline.js").Corner[][]} What was drawn last of each limb */
     _drawn: import("./outline.js").Corner[][];
+    /** Where it heads, in radians, down from the right or the left that it faces */
+    heading: number;
     /**
      * @param {Look} look
      * @param {1 | -1} facing 1 for the right
@@ -64,10 +67,16 @@ declare class Sprite {
     /**
      * Goes on by some seconds, and turns to where the actor goes.
      * @param {number} delta
-     * @param {{ x: number }} velocity
+     * @param {{ x: number, y: number }} velocity
      */
     update(delta: number, velocity: {
         x: number;
+        y: number;
+    }): void;
+    /** Turns to where it goes, the short way round. It never mirrors, and stays as it is when it stops. */
+    _head(delta: any, { x, y }: {
+        x: any;
+        y: any;
     }): void;
     /** The elements as they are at first, without what `draw` gives. */
     elements(): any[];
