@@ -17,15 +17,17 @@ const config = (options) => options.map(([name, value]) => `${name} = ${quoted(v
 
 /**
  * @param {string} url
- * @param {{ headers?: Record<string, string>, form?: Record<string, string>, seconds: number }} more
- *   With `form` it is sent as a POST
+ * @param {{ headers?: Record<string, string>, form?: Record<string, string>, json?: object, seconds: number }} more
+ *   With `form` or `json` it is sent as a POST
  * @returns {Promise<{ status: number, body: string } | null>} null without an answer
  */
-async function request(url, { headers = {}, form, seconds }) {
+async function request(url, { headers = {}, form, json, seconds }) {
     const input = config([
         ["url", url], ["proto", "=http,https"], ["max-time", seconds], ["write-out", "\\n%{http_code}"],
         ...Object.entries(headers).map(([name, value]) => ["header", `${name}: ${value}`]),
         ...Object.entries(form ?? {}).map(([name, value]) => ["data-urlencode", `${name}=${value}`]),
+        // `data-raw`, since `data` reads a file when the text begins with "@".
+        ...json ? [["header", "Content-Type: application/json"], ["data-raw", JSON.stringify(json)]] : [],
     ])
     const { output } = await run("/bin/sh", ["-c", COMMAND], input)
     const text = hs.hashing.base64Decode(output.replace(/\s/g, "")) ?? ""

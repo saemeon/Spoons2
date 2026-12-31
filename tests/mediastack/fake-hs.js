@@ -9,7 +9,7 @@ const base64 = (text) => Buffer.from(text, "utf8").toString("base64").replace(/.
 
 /** The options that curl was given, by name; one that can come twice is a list. */
 function optionsOf(input) {
-    const options = { header: [], "data-urlencode": [] }
+    const options = { header: [], "data-urlencode": [], "data-raw": undefined }
     for (const line of input.split("\n")) {
         const [, name, quoted] = /^([\w-]+) = "(.*)"$/.exec(line) ?? []
         const value = quoted.replace(/\\(.)/g, "$1")
@@ -21,33 +21,37 @@ function optionsOf(input) {
 
 /**
  * Puts the stand-in in place.
- * @param {Record<string, { key?: string, answers: Record<string, any>, status?: number, isDown?: boolean }>} [servers]
+ * @param {Record<string, { key?: string, answers: Record<string, any>, status?: number, body?: string, isDown?: boolean, refuses?: string }>} [servers]
  *   By address. An answer is by the start of its path; a function gets the path. With `key`, a call
  *   without that key is refused
  */
 function install(servers = {}) {
     const world = {
-        servers, calls: /** @type {{ url: string, path: string, headers: string[], form: string[] }[]} */ ([]), tasks: /** @type {any[]} */ ([]),
+        servers, calls: /** @type {{ url: string, path: string, headers: string[], form: string[], json: any }[]} */ ([]), tasks: /** @type {any[]} */ ([]),
         /** What is in the Keychain, by service and address. */
         keys: /** @type {Record<string, string>} */ ({}),
         /** What the person types into the dialog; null for Cancel. */
         typed: /** @type {string | null} */ (null),
         /** A call with this text in it waits in `held` until a test runs it. */
         slow: "", held: /** @type {(() => void)[]} */ ([]),
+        /** What is kept in the user defaults. */
+        kept: /** @type {Record<string, any>} */ ({}),
         paths: () => world.calls.map(({ path }) => path),
     }
     function curl(input) {
-        const { url, header: headers, "data-urlencode": form } = optionsOf(input)
+        const { url, header: headers, "data-urlencode": form, "data-raw": raw } = optionsOf(input)
         const address = Object.keys(servers).find((each) => url.startsWith(each))
         const path = url.slice(address?.length ?? 0)
-        world.calls.push({ url, path, headers, form })
+        const json = raw && JSON.parse(raw)
+        world.calls.push({ url, path, headers, form, json })
         const server = address && servers[address]
         if (!server || server.isDown) return "\n000"
         if (server.key && !headers.some((each) => each.endsWith(server.key ?? ""))) return "no\n401"
-        if (server.status) return `no\n${server.status}`
+        if (server.status) return `${server.body ?? "no"}\n${server.status}`
+        if (server.refuses && raw && path === server.refuses) return "no\n500"
         const known = Object.keys(server.answers).filter((each) => path.startsWith(each)).sort((a, b) => b.length - a.length)[0]
         if (known === undefined) return "not found\n404"
-        const answer = typeof server.answers[known] === "function" ? server.answers[known](path, form) : server.answers[known]
+        const answer = typeof server.answers[known] === "function" ? server.answers[known](path, form, json) : server.answers[known]
         return `${typeof answer === "string" ? answer : JSON.stringify(answer)}\n200`
     }
     globalThis.hs = {
@@ -69,6 +73,7 @@ function install(servers = {}) {
             },
         },
         hashing: { base64Decode: (text) => Buffer.from(text, "base64").toString("utf8") },
+        userdefaults: { get: (key) => world.kept[key] ?? null, set: (key, value) => { world.kept[key] = value } },
         keychain: {
             isAvailable: true,
             get: async (service, account) => world.keys[`${service} ${account}`] ?? null,
@@ -112,10 +117,16 @@ const qbittorrentServer = (over = {}) => ({
     answers: { "/api/v2/torrents/info": (path) => path.includes("filter=downloading") ? TORRENTS.slice(0, 2) : TORRENTS, "/api/v2/torrents/stop": "", "/api/v2/torrents/start": "", ...over },
 })
 
+const setup = {
+    "/api/v3/qualityprofile": [{ id: 1, name: "Any", items: [] }, { id: 4, name: "HD" }],
+    "/api/v3/rootfolder": [{ id: 1, path: "/media/a", accessible: true, freeSpace: 2.5e12 }, { id: 2, path: "/media/b", accessible: true }, { id: 3, path: "/gone", accessible: false }],
+}
+
 const film = { id: 7, tmdbId: 111, imdbId: "tt0000111", title: "The Long Pier", year: 2010, monitored: true }
 const radarrServer = (over = {}) => ({
     key: "r4d",
     answers: {
+        ...setup, "/api/v3/movie": (path, form, json) => ({ ...json, id: 70 }),
         "/api/v3/movie/lookup": [{ ...film, hasFile: true }, { tmdbId: 222, title: "The Longer Pier", year: 0 }],
         "/api/v3/queue": { totalRecords: 1, records: [{ id: 1, downloadId: "D1", movie: film, title: "The.Long.Pier.2010", size: 100, sizeleft: 25, status: "completed", trackedDownloadStatus: "warning", trackedDownloadState: "importBlocked", statusMessages: [{ title: "The.Long.Pier.2010", messages: ["Not an upgrade", "Not an upgrade"] }] }] },
         "/api/v3/calendar": [
@@ -133,6 +144,7 @@ const episode = (number, more = {}) => ({ id: 100 + number, seasonNumber: 2, epi
 const sonarrServer = (over = {}) => ({
     key: "s0n",
     answers: {
+        ...setup, "/api/v3/series": (path, form, json) => ({ ...json, id: 70, titleSlug: "paper-boats" }),
         "/api/v3/series/lookup": [series, { ...series, id: 0, tvdbId: 666, title: "Paper Boats" }],
         "/api/v3/queue": { records: [
             ...[1, 2, 3].map((number) => ({ id: number, downloadId: "PACK", series, episode: episode(number), size: 300, sizeleft: 150, timeleft: "1.02:03:04", status: "downloading", trackedDownloadStatus: "ok" })),

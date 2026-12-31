@@ -391,5 +391,14 @@ Some runs had delays of 100 to 500 ms for a few seconds, also at the end of the 
 
 ## [2026-12-31] done | A rocket, runners and dancers, 0.10.0
 A gesture of a human can now place the legs too, lean, turn around and leave the ground (`lib/kinds/human/moves.js`). A move is written once and works for all bodies, drawn and of paper. The dance is a table of moves in `lib/effects/dancers.js`; all dancers have the same states with the same times, so they stay in step without a message. The rocket is an actor whose states get faster and faster, and its smoke is parts with steps. The engine and the actors are as before.
-On the MacBook's screen, one run, longest delay: rocket 27 ms, runners 34 ms, dancers 48 ms.
+On the MacBook's screen, longest delay: rocket 27 and 27 ms, runners 34 and 30 ms, dancers 48 ms. Paper dancers in three runs: 72 ms (one over 50), 149 ms (five over 50), 38 ms (none). They redraw 72 outlines at each tick from beginning to end, fewer than paper runners with 108, so the amount of drawing does not explain it. The cause is not known.
 Asked whether the zoo should move to the shared drawing core: no. The core draws things that keep their shape, and an animal changes its outline at each tick.
+
+## [2026-12-31] done | MediaStack 0.2.0 adds titles to Radarr and Sonarr
+Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and `add(title, options)`, and in the launcher a pick of a new title asks for quality, folder and "search now" in one form. The last answers come first the next time, since the launcher's form cannot preselect.
+- Added to the agreed question: which episodes of a series (all, future, first or newest season). Without it "search now" fetches every season.
+- "Search now" is off until it was chosen once.
+- An added title is monitored. A film counts as available from its release on, not in cinemas. A series has season folders and the type "standard"; anime and daily series are changed in Sonarr.
+- Read in the source of both: they fetch the details of a title themselves, so its number, name, quality and folder are enough, and they answer 400 with a list of errors when they turn one down. That its text is in `errorMessage` was not seen in the source; without it the message has the error number only.
+- An added title can take long, so it has 30 seconds. After silence the message says to look before adding again.
+Tried in a copy of Command Layer 0.119.0, with its form and without. Not tried: Hammerspoon and a real server.

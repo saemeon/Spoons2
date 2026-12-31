@@ -1,9 +1,10 @@
 // Radarr and Sonarr in the launcher Command Layer: one list with the search and what the server says.
-// Nothing is added from here: a new title opens the app's own page for it.
+// A new title is added after a question; the last answers come first the next time.
 
 "use strict"
 
-const { common, timeLeft, percent, dayOf, line } = require("./common.js")
+const { common, sizeOf, timeLeft, percent, dayOf, line } = require("./common.js")
+const remembered = require("../host/remembered.js")
 
 const SECONDS = 5
 // All but the downloads changes seldom, so it is read again after so many milliseconds.
@@ -11,6 +12,7 @@ const FRESH = 60_000
 const SHORTEST = 2
 
 const DOWNLOAD = { downloading: "", queued: "Queued", paused: "Paused", waitingToImport: "Waiting for import", importing: "Importing", blocked: "Needs your help", failed: "Failed", warning: "Warning", unknown: "" }
+const EPISODES = { all: "All episodes", future: "Only those not out yet", firstSeason: "The first season", lastSeason: "The newest season" }
 const RELEASES = { cinema: "In cinemas", digital: "Digital", disc: "On disc", episode: "" }
 const STATES = { available: "Available", missing: "Missing", unmonitored: "Not monitored", notReleased: "" }
 
@@ -70,10 +72,50 @@ const arr = ({ name, displayName, finds, things, symbol, port, website }) => (cl
         }
     }
 
-    // A title that is there opens its page, a new one the page where it can be added.
-    const titleRow = ({ title, year, inLibrary, hasFile, page: url, imdbId }) => ({
-        kind: "url", id: url, url, imdbId, mediaService: name, label: title, icon: { symbol: inLibrary ? "checkmark.circle" : "plus.circle" },
-        description: line(year, inLibrary ? line(`In ${displayName}`, hasFile !== undefined && (hasFile ? "Available" : "No file yet")) : `Add it in ${displayName}`), command: "browser.open",
+    /**
+     * Asks several things in one window, or one after the other when the launcher has its forms off.
+     * @param {string} title
+     * @param {{ name: string, placeholder: string, options: { label: string, value: any }[] }[]} fields
+     * @returns {Promise<Record<string, any> | undefined>} Nothing when it was left
+     */
+    async function ask(title, fields) {
+        if (cl.getCommands().some(({ id }) => id === "form.open")) return cl.executeCommand("form.open", { title, fields })
+        const answers = {}
+        for (const { name: field, placeholder, options } of fields) {
+            const answer = await cl.executeCommand("quickOpen.input", { placeholder: `${title}: ${placeholder}`, options })
+            if (answer === undefined || answer === null) return undefined
+            answers[field] = answer
+        }
+        return answers
+    }
+
+    const add = ({ mediaId, label }) => attempt(async () => {
+        const { qualities, folders, episodes } = await service.choices()
+        if (!qualities.length || !folders.length) { cl.alert(`${displayName} needs a ${qualities.length ? "root folder" : "quality profile"} in its settings first`); return }
+        const last = remembered.get(`${name}.add`) ?? {}
+        // A form begins with the first choice, so the last answer goes there.
+        const field = (id, placeholder, options) => ({ name: id, placeholder, options: [...options.filter(({ value }) => value === last[id]), ...options.filter(({ value }) => value !== last[id])] })
+        const answers = await ask(`Add “${label}” to ${displayName}`, [
+            field("quality", "Quality", qualities.map((quality) => ({ label: quality.name, value: quality.id }))),
+            field("folder", "Folder", folders.map(({ path, free }) => ({ label: line(path, free !== null && `${sizeOf(free)} free`), value: path }))),
+            ...episodes.length ? [field("episodes", "Which episodes", episodes.map((value) => ({ label: EPISODES[value], value })))] : [],
+            // Words, since the launcher's own question takes no "false" for an answer.
+            field("search", "Search for it now", [{ label: "No, wait for new releases", value: "later" }, { label: "Yes", value: "now" }]),
+        ])
+        if (!answers) return
+        const { search: when, ...choice } = answers
+        const added = await service.add({ id: mediaId, title: label }, { ...choice, searchNow: when === "now" })
+        remembered.set(`${name}.add`, answers)
+        cl.alert(`${added.title} is in ${displayName} now${when === "now" ? ", which searches for it" : ""}`)
+        // The lists have it at their next read.
+        readAt = -Infinity
+        cl.invalidate()
+    })
+
+    // A title that is there opens its page, a new one asks how to add it.
+    const titleRow = ({ id: mediaId, title, year, inLibrary, hasFile, page: url, imdbId }) => ({
+        kind: "url", id: url, url, imdbId, mediaId, isNew: !inLibrary, mediaService: name, label: title, icon: { symbol: inLibrary ? "checkmark.circle" : "plus.circle" },
+        description: line(year, inLibrary ? line(`In ${displayName}`, hasFile !== undefined && (hasFile ? "Available" : "No file yet")) : `Add it to ${displayName}…`), command: inLibrary ? "browser.open" : `${name}.add`,
     })
 
     async function titles(query) {
@@ -101,7 +143,7 @@ const arr = ({ name, displayName, finds, things, symbol, port, website }) => (cl
 
     return {
         name, displayName,
-        description: `Searches ${displayName} for a ${finds} and says whether it is there already, and shows what is downloading, what comes next and what is missing. You add a ${finds} in ${displayName} itself. It needs the address of your ${displayName} and its API key.`,
+        description: `Searches ${displayName} for a ${finds} and says whether it is there already, adds a new one, and shows what is downloading, what comes next and what is missing. It needs the address of your ${displayName} and its API key.`,
         links: { [displayName]: website },
         configuration,
         commands: [
@@ -117,6 +159,10 @@ const arr = ({ name, displayName, finds, things, symbol, port, website }) => (cl
                     if (!found) { cl.alert("No page of a film or series on IMDb is in front"); return undefined }
                     return search(`imdb:${found.id}`)
                 },
+            },
+            {
+                id: `${name}.add`, title: `Add to ${displayName}…`, category: displayName, icon: { symbol: "plus.circle" }, palette: false,
+                args: { title: { kind: "url", when: `isNew && mediaService == '${name}'` } }, run: ({ title }) => add(title),
             },
             {
                 id: `${name}.openImdb`, title: "Open on IMDb", category: displayName, icon: { symbol: "globe" }, palette: false,

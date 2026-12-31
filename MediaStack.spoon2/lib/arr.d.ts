@@ -16,6 +16,10 @@ declare function secondsOf(time: any): number | null;
  * @param {(entry: any) => any} app.found A title of the search
  * @param {(entry: any) => string} app.path Its page in the app
  * @param {(entry: any) => string} app.term What the app's search finds exactly this title with
+ * @param {string} app.add The path a new title is sent to
+ * @param {Record<string, string>} app.episodes Which episodes can be wanted, in our words and the server's; empty for films
+ * @param {(entry: any) => number} app.id What the title has in the database that both sides know
+ * @param {(id: number, searchNow: boolean, episodes: string) => object} app.added What a new title needs beside its name, quality and folder
  * @param {(entries: any[]) => { title: string, detail: string, path: string }} app.download The rows of one download
  * @param {(entry: any, from: number, to: number) => any} app.release One that comes or is missing
  */
@@ -29,6 +33,10 @@ declare const arr: (app: {
     found: (entry: any) => any;
     path: (entry: any) => string;
     term: (entry: any) => string;
+    add: string;
+    episodes: Record<string, string>;
+    id: (entry: any) => number;
+    added: (id: number, searchNow: boolean, episodes: string) => object;
     download: (entries: any[]) => {
         title: string;
         detail: string;
@@ -41,6 +49,23 @@ declare const arr: (app: {
     removeKey(): boolean;
     searchPage: (text: any) => string;
     search(text: any): Promise<any>;
+    choices(): Promise<{
+        qualities: any;
+        folders: any;
+        episodes: string[];
+    }>;
+    add({ id, title }: {
+        id: any;
+        title: any;
+    }, { quality, folder, searchNow, episodes }: {
+        episodes?: string | undefined;
+        folder: any;
+        quality: any;
+        searchNow?: boolean | undefined;
+    }): Promise<{
+        title: any;
+        page: string;
+    }>;
     queue(): Promise<{
         title: string;
         detail: string;

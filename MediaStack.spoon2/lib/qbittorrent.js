@@ -29,7 +29,7 @@ function torrent({ hash, name, state, progress = 0, size = 0, dlspeed = 0, upspe
 
 function createQbittorrent(options) {
     const service = createService({ name: "qBittorrent", keyName: "API key", headers: (key) => ({ Authorization: `Bearer ${key}` }) }, options)
-    const tell = (command) => async ({ id }) => { await service.request(`/api/v2/torrents/${command}`, { hashes: id }) }
+    const tell = (command) => async ({ id }) => { await service.request(`/api/v2/torrents/${command}`, { form: { hashes: id } }) }
 
     return {
         async torrents(filter = "all") {
