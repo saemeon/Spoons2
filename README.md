@@ -49,7 +49,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | [RichChooser](#richchooser) | 0.10.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
 | [ScreenEffects](#screeneffects) | 0.7.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
-| [WiiM](#wiim) | 0.1.1 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
+| [WiiM](#wiim) | 0.3.0 | Finds WiiM network speakers and streamers, reads what they play and steers them. |
 
 ### CanvasElements
 
