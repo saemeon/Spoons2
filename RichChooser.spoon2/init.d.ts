@@ -26,7 +26,7 @@
 declare const _exports: {
     /**
      * The looks, by name: `standard`, `compact` with small rows and a frame around the search
-     * field, `large` with rows of two lines, `alfred` in the manner of that launcher, and `plain`, which has
+     * field, `large` with rows of two lines, `vivid` with a large field and a strong highlight, and `plain`, which has
      * only labels and a highlight. Add your own; it can name another one in
      * `extends`, and then gives only what differs:
      *
@@ -127,7 +127,7 @@ declare const _exports: {
      *
      * ```js
      * // Always in the corner, for one chooser
-     * spoon.create({ look: { extends: "alfred", menu: { place: "corner", shift: { x: 16, y: 16 } } }, ... })
+     * spoon.create({ look: { extends: "vivid", menu: { place: "corner", shift: { x: 16, y: 16 } } }, ... })
      * ```
      * @type {Record<string, any>}
      */

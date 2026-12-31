@@ -226,8 +226,8 @@ parts.looks = [
     [0.5, () => { chooser.setText("files s") }],
     [0.3, () => picture("10-standard-light-text")],
     ...["dark", "light"].flatMap((appearance) => /** @type {[number, () => void][]} */ ([
-        [0.5, () => { chooser.hide(); chooser = spoon.demo("alfred", { screen: () => screen, appearance }).setText("s") }],
-        [0.4, () => picture(`25-alfred-${appearance}`)],
+        [0.5, () => { chooser.hide(); chooser = spoon.demo("vivid", { screen: () => screen, appearance }).setText("s") }],
+        [0.4, () => picture(`25-vivid-${appearance}`)],
     ])),
     [0.5, () => { chooser.hide(); chooser = spoon.demo("plain", { screen: () => screen, appearance: "dark" }) }],
     [0.4, () => picture("26-plain-dark")],
@@ -251,7 +251,7 @@ parts.looks = [
 ]
 
 // The completion before and after Tab, for whoever compares the pictures: no letter may move.
-parts.completion = ["standard", "compact", "large", "alfred"].flatMap((look) => /** @type {[number, () => void][]} */ ([
+parts.completion = ["standard", "compact", "large", "vivid"].flatMap((look) => /** @type {[number, () => void][]} */ ([
     [0.3, () => { chooser?.hide(); chooser = spoon.demo(look, { screen: () => screen, appearance: "dark", title: "" }).setText("sys") }],
     [0.4, () => { expect(`${look}: has a text to complete`, chooser.text, "sys"); picture(`27-${look}-completion`) }],
     [0.3, () => key("tab")],

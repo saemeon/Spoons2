@@ -272,16 +272,16 @@ describe("shapes", () => {
     })
 })
 
-describe("the look alfred", () => {
+describe("the look vivid", () => {
     it("writes on its strong highlight in a colour of its own", () => {
-        const look = resolve("alfred", "light")
+        const look = resolve("vivid", "light")
         const rows = ["a", "b"].map((label) => ({ label, description: "d", accessory: "c" }))
         const all = texts(draw({ rows, title: "" }, look).elements).map((one) => [one.text, one.textColor])
         const { text, dim, selectedText, selectedDim } = look.colors
         assert.deepEqual(all, [["c", selectedDim], ["a", selectedText], ["d", selectedDim], ["c", dim], ["b", text], ["d", dim]])
     })
     it("dims the label of a row that is not enabled, also on the highlight", () => {
-        const look = resolve("alfred", "light")
+        const look = resolve("vivid", "light")
         const rows = ["a", "b"].map((label) => ({ label, enabled: false }))
         assert.deepEqual(texts(draw({ rows, title: "" }, look).elements).map((one) => one.textColor), [look.colors.selectedDim, look.colors.dim])
     })

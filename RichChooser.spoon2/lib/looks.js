@@ -97,8 +97,8 @@ const looks = {
         layers: ["panel", "placeholder", "empty", "rows", "scrollbar"],
         row: { behind: [SELECTION], slots: [{ lines: [[{ ...LABEL, matched: false }]] }] },
     },
-    // In the manner of Alfred: a large field, rows of two lines, a highlight in a strong colour.
-    alfred: {
+    // A large field, rows of two lines, a highlight in a strong colour.
+    vivid: {
         width: 620, radius: 14, inset: 10, fieldHeight: 66, fieldSize: 28, fieldPadding: 20,
         listHeight: 448, listPadding: 8, rowHeight: 48, rowRadius: 8, rowPadding: 10,
         iconSize: 32, labelSize: 16, labelWeight: "regular", descriptionSize: 11, headerHeight: 0, footerHeight: 0, headingHeight: 0,

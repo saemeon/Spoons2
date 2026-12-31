@@ -562,3 +562,6 @@ One file, `AutoQuit.spoon2/init.js`: four events of `hs.application` keep the ti
 - A name that is wrong throws at `start()`; one that is only not installed is named in the console.
 - No `commandLayer`: `bindings` and `showMessage` are enough. `apps` is not a simple property, so it stays in `init.js`.
 Not tried in Hammerspoon.
+
+## [2026-12-31] done | RichChooser 0.18.0: the look `alfred` is called `vivid`
+Asked by the owner, and decided before: no names of other products (see "neutral names", 0.8.0). `alfred` was in 0.14.0 to 0.17.0, and 0.15.0 is on GitHub. Older entries here use the old name. Somebody who uses it gets an error that lists the looks. The look itself is the same: general shapes and colours of our own, with no picture or icon of another product.
