@@ -13,6 +13,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - A grid of tiles.
 - Voice as a second source of the text, with the unfinished part in grey.
 - Glass behind the panel: `hs.canvas` has none.
+- KeyPanel, from hs_menu-gt: `rows` as a function that is asked at each opening; a second action for a held key; capital letters, `space` and signs as keys.
 
 ## Topics
 
@@ -56,6 +57,9 @@ done when: each is proposed or dropped (owner)
 done when: the owner has used the demo in both looks and says what to change (owner)
 - [x] tiles, keys, highlight, mouse, delay, looks `tiles` and `guide`, light and dark
 - [ ] see it in the app: both looks, a tinted symbol, an app icon, a click beside the panel
+- [ ] sharp symbols: make the image larger before it is tinted (`host/tint.js`), if they look blurred
+- [ ] a row with `stay` that opens a chooser: the panel keeps the letters
+- [ ] a key held after the panel has closed: does it type into the app in front?
 - Q: What does a letter without a tile do?
   - why: the panel takes all letters and digits, so such a letter reaches nobody
   - options: nothing | close the panel | reach the app in front

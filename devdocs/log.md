@@ -53,3 +53,10 @@ Tested against a fake `hs`; of 33 deliberate mistakes in the code, the tests cau
 
 ## [2026-12-31] finding | KeyPanel is twice as long as estimated
 1,140 lines with comments, not about 500. 102 of them are the two copied files. Of the other 430 lines of code in `lib/`, 124 also stand in RichChooser, mostly in `panel.js`, `looks.js`, `report.js`, `rows.js` and `options.js`. So a core would save more than the scope page says.
+
+## [2026-12-31] finding | hs_menu-gt beside KeyPanel
+Read at dmgerman/hammer2spoons f7b08fe (readme, on-screen presenter, notes on dependencies), not run. It draws a menu as square tiles with a letter below each, on the screen or a Stream Deck. It takes keys only: a click goes to the window behind it, and it has no highlight, no arrow keys, no lines above the tiles and one arrangement of a tile. It has what KeyPanel leaves out: levels, commands, pictures that change.
+- It makes a symbol larger before tinting it, because a canvas draws an image at the resolution it has. `host/tint.js` does not, so our symbols may be blurred; to be seen on screen.
+- A hotkey gets a key before a chooser does. So it gives its keys back while a chooser of its author's other Spoon is open. KeyPanel does not: a row with `stay` that opens a chooser would leave the letters with the panel.
+- An action runs when the key comes up. KeyPanel picks when it goes down, so a key held after the panel has closed may type into the app in front (not tried).
+- Its Spoons need each other and throw in `start()` when one is missing; only their test files are copied, with a script that checks the copies. For us that does not fit, since CommandLayer ships its Spoons inside itself.
