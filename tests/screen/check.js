@@ -1,0 +1,152 @@
+// Runs inside Hammerspoon 2. Started by run.js, which copies it next to the Spoon.
+/* global hs */
+
+"use strict"
+
+const spoon = require(`${__dirname}/RichChooser.spoon2/init.js`)
+
+const NOTICE = 5
+const screen = hs.screen.all().find((one) => one.name.startsWith("Built-in")) ?? hs.screen.main()
+const F = screen.frame
+const middle = F.x + F.w / 2
+const area = { x: middle - 460, y: F.y + 80, w: 920, h: 780 }
+
+const checks = []
+const times = {}
+let events = []
+let chooser = null
+
+const expect = (name, got, wanted) => checks.push({ name, got, wanted, ok: JSON.stringify(got) === JSON.stringify(wanted) })
+const now = () => hs.timer.absoluteTime() / 1e6
+function time(name, run) {
+    const before = now()
+    run()
+    times[name] = Math.round((now() - before) * 10) / 10
+}
+
+// --- A backdrop, which also keeps clicks and the pictures away from what is behind it.
+const backdrop = hs.canvas.create(area).levelValue(1).clickActivating(false)
+backdrop.replaceElements([
+    { type: "rectangle", action: "fill", fillColor: "#8FA3B8" },
+    {
+        type: "text", text: `RichChooser test: please leave the keyboard and the mouse for 20 seconds, starting in ${NOTICE}`,
+        textSize: 18, textColor: "#FFFFFF", textAlignment: "center", frame: { x: 0, y: 20, w: area.w, h: 40 },
+    },
+])
+const mouseBefore = hs.mouse.absolutePosition()
+const front = () => hs.application.frontmost()?.name
+const frontBefore = front()
+backdrop.show()
+
+// --- What a person does. Nothing is sent once the chooser is closed, or it would go elsewhere.
+const guarded = (run) => { if (chooser?.isVisible) run(); else checks.push({ name: "the chooser is open for the next step", got: false, wanted: true, ok: false }) }
+const key = (name, modifiers = []) => guarded(() => hs.eventtap.keyStroke(modifiers, name))
+const click = (x, y) => guarded(() => hs.eventtap.leftClick(x, y))
+const picture = (name) => { hs.task.create("/usr/sbin/screencapture", ["-x", `-R${area.x},${area.y},${area.w},${area.h}`, `${__dirname}/${name}.png`], () => {}).start() }
+
+// --- Rows without sections and titles, so that their places are easy to work out.
+const names = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta"]
+const plain = {
+    appearance: "dark", screen: () => screen,
+    rows: (text) => [...names, ...Array.from({ length: 24 }, (_, index) => `row ${index + 6}`)].map((label) => ({ label, enabled: label !== "beta" })).filter((row) => row.label.includes(text)),
+    hint: (text) => names.find((name) => name.startsWith(text)),
+    footer: { text: "test", buttons: [{ id: "more", label: "More", keys: ["⌘", "K"] }] },
+    onPick: (row, modifiers) => events.push(["pick", row.label, ...modifiers]),
+    onButton: (id) => events.push(["button", id]),
+    onDismiss: () => events.push(["dismiss"]),
+}
+const LOOK = { top: F.h * 0.2, field: 54, padding: 6, row: 40, list: 400, footer: 40, width: 680 }
+const rowAt = (index) => F.y + LOOK.top + LOOK.field + LOOK.padding + LOOK.row * (index + 0.5)
+const open = (options, text) => {
+    chooser?.hide()
+    events = []
+    chooser = spoon.create({ ...plain, ...options })
+    chooser.show(text)
+}
+const selected = () => chooser.selected?.label ?? null
+
+/** @type {[number, () => void][]} Seconds to wait, then what to do */
+const plan = [
+    [NOTICE, () => time("open, 30 rows, first time", () => open({}))],
+    [0.4, () => expect("opens on the first row", [chooser.isVisible, selected()], [true, "alpha"])],
+
+    [0, () => { key("g"); key("a") }],
+    [0.3, () => { expect("typing asks for the rows", [chooser.text, selected()], ["ga", "gamma"]); picture("1-completion") }],
+    [0.4, () => key("tab")],
+    [0.3, () => { expect("tab takes the completion", chooser.text, "gamma"); key("x") }],
+    [0.3, () => { expect("the caret is behind the completion", chooser.text, "gammax"); picture("2-empty") }],
+    [0.4, () => { key("a", ["cmd"]); key("delete") }],
+    [0.3, () => expect("the text can be emptied", [chooser.text, selected()], ["", "alpha"])],
+
+    [0, () => { key("down"); key("down") }],
+    [0.3, () => { expect("down moves by a row", selected(), "gamma"); key("up") }],
+    [0.3, () => { expect("up moves back", selected(), "beta"); key("return") }],
+    [0.3, () => { expect("return does not pick a row that is not enabled", [chooser.isVisible, events], [true, []]); key("pagedown") }],
+    [0.3, () => { expect("page down moves by nine rows", selected(), "row 10"); key("pageup") }],
+    [0.3, () => expect("page up moves back", selected(), "beta")],
+
+    [0, () => { hs.mouse.setAbsolutePosition(middle, rowAt(3)); hs.eventtap.scrollWheel(0, -8, middle, rowAt(3)) }],
+    [0.5, () => { expect("the wheel leaves the highlight", selected(), "beta"); picture("3-scrolled") }],
+    // 80 points down, so the row that was sixth is fourth now.
+    [0.4, () => click(middle, rowAt(3))],
+    [0.4, () => expect("a click after scrolling picks the row under the mouse", [chooser.isVisible, events], [false, [["pick", "zeta"]]])],
+
+    [0, () => open({})],
+    [0.4, () => click(middle, rowAt(1))],
+    [0.3, () => expect("a click on a row that is not enabled does nothing", [chooser.isVisible, events], [true, []])],
+    [0, () => click(middle + LOOK.width / 2 - 40, F.y + LOOK.top + LOOK.field + LOOK.list + LOOK.footer / 2)],
+    [0.3, () => { expect("a click on a button runs it and stays open", [chooser.isVisible, events], [true, [["button", "more"]]]); key("d") }],
+    [0.3, () => { expect("the field has the keyboard after a click", chooser.text, "d"); key("return", ["alt"]) }],
+    [0.4, () => expect("return reports the modifiers", events.at(-1), ["pick", "delta", "alt"])],
+
+    [0, () => open({}, "ze")],
+    [0.4, () => { expect("opens with a text", [chooser.text, selected()], ["ze", "zeta"]); picture("4-given-text"); key("t") }],
+    [0.4, () => { times["typing into a given text gives"] = JSON.stringify(chooser.text); key("escape") }],
+    [0.3, () => expect("escape dismisses", [chooser.isVisible, events], [false, [["dismiss"]]])],
+
+    [0, () => open({})],
+    [0.4, () => click(area.x + 20, area.y + 20)],
+    [0.3, () => expect("a click elsewhere dismisses", [chooser.isVisible, events], [false, [["dismiss"]]])],
+
+    [0, () => {
+        const thousands = Array.from({ length: 5000 }, (_, index) => ({ label: `file ${index}`, description: "folder" }))
+        time("open, 5000 rows", () => open({ rows: () => thousands }))
+        time("new rows, 5000", () => chooser.refresh())
+        time("move by a row, 5000", () => chooser.select(2500))
+    }],
+    [0.4, () => { expect("goes far down", selected(), "file 2500"); time("close", () => chooser.hide()) }],
+    [0, () => {
+        time("open, 30 rows, again", () => open({}))
+        time("new rows, 30", () => chooser.refresh())
+        time("move by a row, 30", () => chooser.select(1))
+        chooser.hide()
+    }],
+
+    [0, () => { chooser = spoon.demo("vscode", { screen: () => screen, appearance: "light" }).setText("files se") }],
+    [0.4, () => { picture("5-vscode-light"); chooser.setText("a text that is much longer than the field, to see that the completion and the tint go away and nothing else breaks") }],
+    [0.5, () => picture("6-long-text")],
+    [0.4, () => { chooser.hide(); chooser = spoon.demo("raycast", { screen: () => screen, appearance: "dark" }).setText("files s") }],
+    [0.5, () => picture("7-raycast-dark")],
+    [0.4, () => { chooser.hide(); expect("the app in front stayed there", front(), frontBefore) }],
+]
+
+function finish() {
+    chooser?.hide()
+    backdrop.destroy()
+    hs.mouse.setAbsolutePosition(mouseBefore.x, mouseBefore.y)
+    hs.fs.write(`${__dirname}/result.json`, JSON.stringify({ checks, times }))
+}
+
+function next(index) {
+    if (index === plan.length) { finish(); return }
+    const [wait, run] = plan[index]
+    hs.timer.doAfter(Math.max(0.02, wait), () => {
+        try {
+            run()
+        } catch (error) {
+            checks.push({ name: `step ${index} throws`, got: String(error), wanted: null, ok: false })
+        }
+        next(index + 1)
+    })
+}
+next(0)
