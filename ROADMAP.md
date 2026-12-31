@@ -21,8 +21,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] field, list, sections, separators, matched letters, keys, footer, completion, mouse, wheel
 - [x] looks `raycast` and `vscode`, light and dark
 - [ ] an input method (Japanese, Chinese) and VoiceOver
-- [ ] `npm run test:screen` with 0.2.0: the caret behind a given text, a text longer than the field, all looks, light and dark
-- [ ] measure the opening of 0.2.0; before it: 22 ms the first time and 34 ms later (30 rows), 47 ms (5000 rows)
+- [x] a text longer than the field, and the caret behind a text given to `show()`
 - Q: Does scrolling feel right on a trackpad?
   - why: an event gives whole lines, and we take a line for 10 points; slow movements can give no line at all
   - options: keep 10 | another number | ask Hammerspoon for the exact distance

@@ -30,7 +30,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | --- | --- |
 | Return picks another row than the highlighted one | `host/field.js` (`selected`, `quietly`) |
 | The typed text is too high, too low, or not in line with the completion | `host/field.js` (`GLASS`, `place`) |
-| The caret is at the wrong place, or the next key replaces the text | `host/field.js` (`show`, `waiting`) |
+| The caret is at the wrong place, or the next key replaces the text | `host/field.js` (`caretToEnd`) |
 | The list jumps, or the highlighted row is out of sight | `model.js`, `geometry.js` (`reveal`) |
 | A rectangle has the wrong place or size | `geometry.js` (`measure`), then the look |
 | A colour, a size or an order is wrong | `looks.js` |
@@ -46,8 +46,8 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 1. A chooser that is still open is dismissed.
 2. The keys and the wheel are taken.
 3. The rows are asked for, once, with the given text. If they come late, the panel is drawn without rows.
-4. The field gets its place, the canvas is shown, then the field, empty.
-5. One tick later the field gets the given text.
+4. The field gets its place, the canvas is shown, then the field with the given text.
+5. With a text, a right arrow is posted to Hammerspoon itself, since the native field selects that text.
 
 ## Tests
 - `tests/richchooser/`: against `fake-hs.js`, which follows `HSChooser.swift` of Hammerspoon 2.0.1. When the app does something else than the stand-in, correct the stand-in first and see a test fail.

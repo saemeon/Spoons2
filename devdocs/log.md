@@ -29,7 +29,7 @@ Its documentation says that positive is down.
 ## [2026-12-31] finding | The template's `tools/build.js` kept old declarations
 It did not rebuild the declarations of a changed file. Fixed here with a test. Worth reporting to Hammerspoon/Spoons2Template; nothing is posted.
 
-## [2026-12-31] done | RichChooser 0.2.0, not yet tried in the app
+## [2026-12-31] done | RichChooser 0.2.0
 Found by comparing the stand-in with `HSChooser.swift`; each has a test that failed first:
 - a given text was selected, so the next key replaced it
 - after `setText()` with late rows, Return picked the first row and not the highlighted one
@@ -41,5 +41,9 @@ Found by comparing the stand-in with `HSChooser.swift`; each has a test that fai
 - a label with a line break was measured and drawn as several lines
 - images of icons were remembered without end
 
-The rows are now handed over before the field gets its window, which should make opening faster; this is not measured.
-The screen test ran once, before these changes: 21 passed, 1 failed (the caret behind a given text). It has more checks now, which have not run.
+`npm run test:screen`: 30 of 30. The code before these changes fails 5 of the same 30.
+The rows are now handed over before the field gets its window. Opening with 30 rows, median of 9: 15.4 ms, before 17.4 ms, one run each. The gain is small. With 5000 rows there is none (73 and 75 ms).
+Looked at in the pictures: both looks, light and dark, the tint, the completion, a long text. The typed text is half a point lower than the completion.
+
+## [2026-12-31] finding | The field selects a text because it was empty, not because it was early
+Setting the text one tick after opening did not help, and one set 0.9 seconds later was selected too. A selection that covers the whole text stays one when the text is replaced, and an empty text counts. A right arrow posted to Hammerspoon's own process puts the caret at the end; no other app can get it. Without the Accessibility permission the text stays selected.

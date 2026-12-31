@@ -3,7 +3,8 @@
 - `hs.chooser` with `visibleRows = 0` and rows is a bare field: arrows, return and escape work, and `onSelectionChange` tells the row. With no rows, the arrows report nothing.
 - `hs.chooser` sends its highlight to the first row at every change: typing, `query`, `refreshChoices()`, `show()`. On typing it reports that before it reports the text, still with the old rows.
 - `hs.chooser` is 1 point higher with rows than without, also when none is shown.
-- `hs.chooser` selects the text it has when it opens, and also a text set right after `show()`.
+- `hs.chooser` selects the text it has when it opens, and also a text set into an empty field, however late. Only a key ends that, so `lib/host/field.js` posts a right arrow to Hammerspoon itself.
+- Opening times vary by a factor of two from one to the next: compare medians, and old and new code right after each other.
 - `hs.chooser` tells nothing while an input method composes. So our placeholder and completion stay drawn under the unfinished text (read in the source, not seen).
 - `hs.hotkey.bind` returns null when an enabled hotkey has the same key.
 - The wheel event counts lines, not points. `scrollWheel()` is documented as positive = down, but negative scrolls down.
