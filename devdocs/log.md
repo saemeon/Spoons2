@@ -333,4 +333,8 @@ It listens through the Spoon VoiceInput and removed its own listener (its commit
 ScreenEffects 0.8.0 draws with the shared core. Signs, placards, flags, the text of a cloth and emoji are objects of it (`lib/sprites/things.js`); `player.js` draws each once and moves the picture. A figure whose outline keeps its shape is only moved: 86 outlines at a tick, before 374, for 30 signs of paper people.
 On the MacBook's screen, 30 signs, longest delay and delays over 50 ms. Before: 80 ms, 28 (drawn, 8 s) and 94 ms, 108 (paper, 12 s). After: 35 and 32 ms, none (drawn); 37 and 33 ms, none (paper). One more run of the drawn ones, right after Hammerspoon had read its configuration anew, had one delay of 66 ms. The protest of paper people: 31 ms.
 An edge of a box lies half under its inside, so the rim of a sign is a box of its own.
-Lost: the letters are pictures at twice their size, which was not compared on a screen larger than the MacBook's.
+Open: the letters are pictures at twice their size, which was not compared on a screen larger than the MacBook's.
+
+## [2026-12-31] done | Richer confetti and fireworks
+Owner: "yes weather looks ok. confetti and firework could be a bit more complex". Confetti: paper, dots, triangles, stars and streamers, which sink to and fro and turn over in five swings; 4.25 s, before 2.9 s. The pieces move in six paces, as each time of its own costs a change, and with one pace all are seen from the edge at once. Fireworks: a star, a palm, and a kind whose sparks burst again; rockets lose embers. How the sparks of a kind look is a table (`STYLES`).
+On the MacBook's screen, two runs each, longest delay: confetti 29 and 30 ms, fireworks 30 and 33 ms.

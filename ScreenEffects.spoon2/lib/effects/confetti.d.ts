@@ -1,4 +1,5 @@
 export = confetti;
+export type Thing = import("../drawing/objects.js").Thing;
 /**
  * @param {{ w: number, h: number }} size
  * @param {() => number} random

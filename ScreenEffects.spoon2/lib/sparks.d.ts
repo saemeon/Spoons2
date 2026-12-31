@@ -8,7 +8,7 @@ export type Direction = {
     inner: boolean;
 };
 /**
- * @param {string} kind "heart", "ring", "willow" or "ball"
+ * @param {string} kind "heart", "star", "ring", "willow", "palm", "split", "small" or "ball"
  * @param {() => number} random
  * @returns {Direction[]}
  */

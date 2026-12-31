@@ -134,7 +134,8 @@ done when: the owner has spoken to the demo and says what to change (owner)
 #### First version of ScreenEffects
 done when: the owner has seen each effect on screen and says what to change (owner)
 - [x] confetti, fireworks, snow, rain, thunder and emoji, taken from CommandLayer
-- [ ] each effect looks as in CommandLayer and runs smoothly
+- [x] snow, rain and thunder look right (owner)
+- [ ] confetti with five shapes that sway and turn over, fireworks with a star, a palm and sparks that burst again: seen and right (owner)
 - [x] two effects at once run smoothly, and clicks go through to what is below
 - [x] `stop()` in the middle of four effects leaves no window
 - [x] a reload of the config in the middle of an effect leaves nothing on the screen

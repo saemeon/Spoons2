@@ -20,9 +20,10 @@ function after(parts) {
 
 /** The elements that can be seen: they are not transparent, and not wholly above or below the screen. */
 function inSight(elements) {
-    return elements.filter(({ fillColor, strokeColor, fillGradientColors, frame, coordinates }) => {
+    return elements.filter(({ fillColor, strokeColor, fillGradientColors, frame, coordinates, transformation: { m12, m22, tY } = { m12: 0, m22: 1, tY: 0 } }) => {
         const colors = fillGradientColors ?? [fillColor ?? strokeColor ?? {}]
-        const heights = coordinates ? coordinates.map(({ y }) => y) : frame ? [frame.y, frame.y + frame.h] : [0, SIZE.h]
+        const corners = coordinates ?? (frame ? [0, 1].flatMap((x) => [0, 1].map((y) => ({ x: frame.x + x * frame.w, y: frame.y + y * frame.h }))) : [{ x: 0, y: 0 }, { x: 0, y: SIZE.h }])
+        const heights = corners.map(({ x, y }) => m12 * x + m22 * y + tY)
         return colors.some(({ alpha = 1 }) => alpha > 0) && Math.max(...heights) > 0 && Math.min(...heights) < SIZE.h
     })
 }
