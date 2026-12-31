@@ -260,6 +260,18 @@ parts.completion = ["standard", "compact", "large", "alfred"].flatMap((look) => 
     [0.4, () => picture(`28-${look}-menu`)],
 ]))
 
+// The pictures of the README, without a row under the mouse.
+parts.readme = [
+    [0, () => { hs.mouse.setAbsolutePosition(area.x + 5, area.y + area.h - 5); chooser?.hide(); chooser = spoon.demo("standard", { screen: () => screen, appearance: "dark" }).setText("files s") }],
+    [0.5, () => picture("readme-standard")],
+    [0.4, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "light" }) }],
+    [0.4, () => key("k", ["cmd"])],
+    [0.5, () => picture("readme-large")],
+    [0.4, () => { chooser.hide(); chooser = spoon.demo("compact", { screen: () => screen, appearance: "dark" }).setText("s") }],
+    [0.5, () => { picture("readme-compact"); expect("the pictures of the README are of open choosers", chooser.isVisible, true) }],
+    [0.4, () => {}],
+]
+
 parts.settings = [
     [0, () => open({ wrap: true, footer: { buttons: [{ id: "f", label: "F", keys: ["F6"] }] } })],
     [0.3, () => key("up")],
@@ -347,8 +359,8 @@ parts.scroll = [
     }])),
     [8, () => { if (counter) hs.eventtap.removeWatcher(counter); Object.assign(times, { "scroll events": wheel.events, "of these without a line": wheel.without, "events by lines": JSON.stringify(wheel.lines) }) }],
 ]
-// It needs a person, so it is only run by its name.
-const BY_NAME = ["scroll"]
+// Only run by their names: one needs a person, the other tests nothing.
+const BY_NAME = ["scroll", "readme"]
 
 /** @type {string[]} */
 const chosen = require(`${__dirname}/parts.json`)

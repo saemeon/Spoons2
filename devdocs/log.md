@@ -433,3 +433,4 @@ The owner saw the first letter jump when they typed what the placeholder says. T
 
 ## [2026-12-31] decision | The menu of actions opens beside the row
 The owner compared both places in `alfred` and chose the one level with the highlighted row, 16 points over the right edge. It is the default of all looks since 0.17.0; `menu: { place: "corner" }` in a look has the old place.
+The pictures of the README were taken again, with `npm run test:screen -- readme`. In the light one the symbols of the menu are white on white, since macOS was dark.
