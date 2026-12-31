@@ -4,9 +4,9 @@
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
-const { FAINT, icon, keycap, line } = require("../drawing/elements.js")
+const { FAINT, SPARE, icon, keycap, row: rowOf, text: textOf } = require("../drawing/elements.js")
 const { lineHeight } = require("../drawing/shapes.js")
-const { beside, button, label, SPARE } = require("./composed.js")
+const { button } = require("./composed.js")
 const { typeface, runs } = require("./texts.js")
 
 /** A size of the look by its name, or a number as it is. */
@@ -71,7 +71,7 @@ const kinds = {
             },
         }
     },
-    keys: (mark, { row }, { look, width }) => pieceOf(beside((valueOf(mark.keys, row) ?? []).map((key) => keycap(String(key), styleOf(look.keycap, look), width)), look.keycap.gap)),
+    keys: (mark, { row }, { look, width }) => pieceOf(rowOf((valueOf(mark.keys, row) ?? []).map((key) => keycap(String(key), styleOf(look.keycap, look), width)), { gap: look.keycap.gap })),
     badge(mark, { row }, { look, width }) {
         const value = asText(valueOf(mark.badge, row))
         if (!value) return { w: 0, h: 0, draw: () => [] }
@@ -83,7 +83,7 @@ const kinds = {
         const all = buttonsOf(mark, place, context)
         const { space } = context.look.button
         return {
-            w: beside(all.map(({ thing }) => thing), space).w, h: 0,
+            w: rowOf(all.map(({ thing }) => thing), { gap: space }).w, h: 0,
             // From the right, so that the last one ends where the frame does.
             draw(frame) {
                 let right = frame.x + frame.w
@@ -109,8 +109,8 @@ function textPiece(mark, { row }, { look, width }) {
             size, height, align: mark.align, color: matched ? look.colors.match : color,
             font: { ...matched ? { textWeight: "bold" } : weight ? { textWeight: weight } : {}, ...typeface(look, mark.design) },
         }
-        const thing = label(text, style, width)
-        return { thing, w: thing.w - SPARE, cut: (w) => line(text, { w, h: height }, style) }
+        const thing = textOf(text, style, width)
+        return { thing, w: thing.w - SPARE, cut: (w) => textOf(text, { ...style, w }) }
     })
     return {
         w: parts.reduce((sum, { w }) => sum + w, 0), h: height,

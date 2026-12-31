@@ -3,7 +3,7 @@
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
-const { framed, line } = require("../drawing/elements.js")
+const { framed, text } = require("../drawing/elements.js")
 const { box, fill } = require("../drawing/shapes.js")
 const { drawSlots, edges } = require("./slots.js")
 const { typeface } = require("./texts.js")
@@ -31,7 +31,7 @@ function divider({ geometry: { field, list, message }, look }) {
 
 /** The message in place of an empty list. */
 function empty({ geometry: { message }, state, look }) {
-    return message ? flat(line(state.empty, message, { size: look.labelSize, color: look.colors.dim, align: "center", font: typeface(look) }), message) : []
+    return message ? flat(text(state.empty, { w: message.w, height: message.h, size: look.labelSize, color: look.colors.dim, align: "center", font: typeface(look) }), message) : []
 }
 
 module.exports = { panel, header, divider, empty }

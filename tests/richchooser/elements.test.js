@@ -1,18 +1,17 @@
-// Objects in a RichChooser: buttons, things side by side, and badges in a row.
+// Objects in a RichChooser: buttons, and badges in a row.
 
 "use strict"
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { flat } = require("../../RichChooser.spoon2/lib/drawing/objects.js")
-const { beside, button } = require("../../RichChooser.spoon2/lib/layers/composed.js")
+const { button } = require("../../RichChooser.spoon2/lib/layers/composed.js")
 const { compose } = require("../../RichChooser.spoon2/lib/layers/index.js")
 const { resolve } = require("../../RichChooser.spoon2/lib/looks.js")
 const { measure } = require("../../RichChooser.spoon2/lib/geometry.js")
 
 const width = (text) => text.length * 10
 const HOME = { x: 0, y: 0 }
-const square = { w: 10, h: 10, layers: [{ box: { x: 0, y: 0, w: 10, h: 10 }, fill: "#111111" }] }
 
 /** The elements of one row that has a badge, in a look with some settings. */
 function rowWith(badge, more = {}, w = 680) {
@@ -21,14 +20,6 @@ function rowWith(badge, more = {}, w = 680) {
     const state = { text: "", rows: [{ label: "ab", badge }], selected: 0, scroll: 0, hovered: -1, footer: null, title: "", hint: "", chips: [] }
     return compose({ geometry: measure(state, look), state, look, width, image: () => null }, (_, run) => run()).elements
 }
-
-describe("objects side by side", () => {
-    it("have a gap between them, and none at all has no size", () => {
-        const both = beside([square, square], 3)
-        assert.deepEqual([both.w, flat(both, HOME).map((one) => one.frame.x)], [23, [0, 13]])
-        assert.deepEqual(beside([], 3), { w: 0, h: 0, layers: [] })
-    })
-})
 
 describe("a button", () => {
     const KEYCAP = { size: 11, height: 18, padding: 5, radius: 4, gap: 3, fill: "#FFFFFF1C", color: "#F2F2F2" }

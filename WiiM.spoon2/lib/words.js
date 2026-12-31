@@ -6,20 +6,21 @@
 /** The inputs, by the speaker's own word. */
 const INPUTS = { wifi: "Wi-Fi", bluetooth: "Bluetooth", "line-in": "Line In", optical: "Optical", HDMI: "HDMI", udisk: "USB Disk" }
 
-// The state has other numbers than the command that sets it. "shuffleOnce" can only be read.
+// The number of the state also sets it. WiiM's document has others for setting (off 0, all -1), but a
+// WiiM Pro Plus takes 0 as "all" and answers -1 with -1.
 const REPEATS = {
-    off: { label: "Off", state: 4, command: 0 },
-    all: { label: "Repeat All", state: 0, command: -1 },
-    one: { label: "Repeat One", state: 1, command: 1 },
-    shuffle: { label: "Shuffle", state: 2, command: 2 },
-    shuffleOnce: { label: "Shuffle Once", state: 3, command: undefined },
+    off: { label: "Off", number: 4 },
+    all: { label: "Repeat All", number: 0 },
+    one: { label: "Repeat One", number: 1 },
+    shuffle: { label: "Shuffle", number: 2 },
+    shuffleOnce: { label: "Shuffle Once", number: 3 },
 }
 
 // Other models have outputs that WiiM's document has no number for.
 const OUTPUTS = {
-    optical: { label: "Optical", state: 1, command: 1 },
-    lineOut: { label: "Line Out", state: 2, command: 2 },
-    coaxial: { label: "Coaxial", state: 3, command: 3 },
+    optical: { label: "Optical", number: 1 },
+    lineOut: { label: "Line Out", number: 2 },
+    coaxial: { label: "Coaxial", number: 3 },
 }
 
 /** Only the labels of a table, by word. */

@@ -352,3 +352,44 @@ Checked: 8000 random panels, in the three looks and in one with slots everywhere
 - 21 pictures were compared with those of 0.12, pixel by pixel. The title in the header was blurred, since its middle was worked out between two pixels. It begins on a whole point in 0.13.1, up to half a point beside the exact middle.
 - The scroll bar ends above the floating footer, as built in 0.12.2. Nothing else differs but the caret, and picture 20, which was taken too late before.
 The part `looks` was run again with 0.13.1: the title is as sharp as in 0.12, in light and dark.
+||||||| a2461c3
+
+## [2026-12-31] done | WiiM 0.2.0: what a speaker cannot do is not sent to it
+- `setInput()`, `setEqualiser()` and `playPreset()` look at the speaker's own lists first, `restart()` at its model, and a command that was an `unknown command` is not sent again. `supports(command, value)` tells the caller. A speaker that does not tell gets the command. This costs one more question for these four commands (the model is asked for once), none for the volume.
+- Fixed: `setRepeat("off")` set Repeat All. WiiM's document sets with 0 (off) and -1 (all), but the speaker answers with the number it was given, and reads 0 as "all" and 4 as "off". The number that is read now also sets.
+- Tried on a WiiM Pro Plus: 19 commands, each with its answer, the state after it and what was sent. Not tried: play, next, previous, another input or output, and how the repeat plays, since nothing was playing from the network.
+
+## [2026-12-31] done | WiiM 0.2.1: a change of the input
+Tried on a WiiM Pro Plus with Wi-Fi, Bluetooth, Line In and optical. Each change was made and read right.
+- From Bluetooth to Wi-Fi the speaker says nothing for 3 to 5 seconds, drops the first question of a read and answers the others. The state was null then, as for a speaker that is off. Such a read is now asked again, once.
+- Each input has a volume of its own. A step of the volume right after a change counted from the old one. A command whose outcome is not known now makes the state old.
+- Play, next and previous are answered with `OK` also when there is nothing to play. The state then stays as it is.
+
+## [2026-12-31] done | WiiM 0.3.0 brings a plugin for Command Layer
+Command Layer 0.114.0 loads what a Spoon exports as `commandLayer` (its log, 2026-12-31). So WiiM holds the core, and `lib/commandlayer.js` only shows it. This replaces the plan of a copy in Command Layer. The launcher calls the Spoon; the core does not know it.
+The layer came from the session that works on Command Layer. Changed here: a refused command says "cannot do that", the row for a restart is hidden for a model that cannot, and `shuffleOnce` is offered.
+Its 11 tests with the launcher's code pass (one number for the repeat and an answer to `getStatusEx` changed in them). Not tried in Hammerspoon.
+
+## [2026-12-31] done | CanvasElements 0.1.0 seen in the app
+`demo()` ran for 15 seconds on the MacBook's built-in screen, with the owner's yes. All elements are drawn as intended in light and dark, and no shadow is cut off. Putting both halves up took 13 ms, one run. It draws through `show` and `whole`, so the way of drawing an object as a whole with one shadow works outside the trial too.
+
+## [2026-12-31] done | The documentation of CanvasElements, read as a newcomer
+Added: what `spoon` is in the examples, where places count from, which colours work, that a shown object does not change, and a complete example that moves an object. The tests run that one too, against a stand-in; it was not seen in the app.
+Corrected: `whole` fades an object as one only when it has a shadow. Without one, each layer fades by itself (`drawNestedCanvas` in `CanvasElementDrawing.swift`, and seen in the picture of the trial).
+
+## [2026-12-31] done | CommandLayer uses VoiceInput and WiiM
+It listens through the Spoon VoiceInput and removed its own listener (its commit 0ed3d99), and takes the WiiM plugin that the Spoon brings (739d1ee).
+
+## [2026-12-31] done | CanvasElements names mistakes
+Owner's yes. A setting that is missing, unknown or of the wrong kind throws an error that names it, also in a layer of a nested object. Before, a text without a size had no place and was simply not drawn. The checks are a table in `CanvasElements.spoon2/lib/check.js`, not in the core: RichChooser and KeyPanel check their looks themselves and draw often.
+
+## [2026-12-31] finding | What an element library needs: arranging, then a bar
+Asked by the owner. 13 drawing tools and about 45 Hammerspoon projects were looked at by two agents, and mpltablekit here. No library of elements for `hs.canvas` was found. The tools have rows, columns and padding in common; the projects draw a progress or level bar most of all that we lack. The proposal is in `elements-scope.md`.
+
+## [2026-12-31] decision | CanvasElements gets arranging and a bar, 0.2.0
+Owner: "Build both steps." `line` is now `text`, which is as wide as it needs; `row` and `column` make one object of several; `framed` goes around an object with `padding`; `bar` shows a share. `bar` is only in the Spoon, since no Spoon here needs it.
+`row` and `column` are in the core although only RichChooser needs them: it has one of its own. It is on a branch of its own, so `line` stays in `drawing/elements.js` until it moves over. KeyPanel uses `text` already (0.4.1).
+16,000 random panels of RichChooser and KeyPanel are drawn as before. The new gallery was seen in Hammerspoon with the owner's yes, light and dark; it took 14 ms to show. The recipes were run only against a stand-in.
+
+## [2026-12-31] done | RichChooser 0.13.2 draws with `text` and `row` of the shared core
+`label`, `beside` and our `SPARE` are gone, and `line` has no user left, so it can leave `drawing/elements.js`. The branch of the core (`claude/richchooser-0e8faa`) is merged into this one for that. 8000 random panels are drawn as by 0.13.1.

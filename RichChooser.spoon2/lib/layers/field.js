@@ -4,7 +4,7 @@
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
-const { framed, line } = require("../drawing/elements.js")
+const { framed, text } = require("../drawing/elements.js")
 const { box, inset, fill } = require("../drawing/shapes.js")
 const { arrange, drawFound, edges } = require("./slots.js")
 
@@ -39,7 +39,7 @@ function fieldBox({ geometry: { field }, look }) {
 function placeholder(context) {
     const { state, look } = context
     const frame = textFrame(context)
-    return state.text || !state.placeholder ? [] : flat(line(state.placeholder, frame, { size: look.fieldSize, color: look.colors.dim }), frame)
+    return state.text || !state.placeholder ? [] : flat(text(state.placeholder, { w: frame.w, height: frame.h, size: look.fieldSize, color: look.colors.dim }), frame)
 }
 
 /** The rest of a completion, right behind the text. */
@@ -51,7 +51,7 @@ function hint(context) {
     const room = frame.w - typed
     // A text longer than the field is scrolled by it, and then nobody knows where it ends.
     if (room < look.fieldSize * 2) return []
-    return flat(line(state.hint, { w: room, h: frame.h }, { size: look.fieldSize, color: look.colors.hint }), { x: frame.x + typed, y: frame.y })
+    return flat(text(state.hint, { w: room, height: frame.h, size: look.fieldSize, color: look.colors.hint }), { x: frame.x + typed, y: frame.y })
 }
 
 /** A tint behind parts of the text. */

@@ -10,7 +10,6 @@ Small, reusable Spoons for Hammerspoon 2.
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
 - [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
-- [ ] [CommandLayer listens with VoiceInput](#commandlayer-listens-with-voiceinput)
 - [ ] [Publish the collection](#publish-the-collection) (owner)
 - [ ] [WiiM on a real speaker](#wiim-on-a-real-speaker) (owner)
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
@@ -58,7 +57,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] Return without rows leaves it open, unless `stayOpenWhenEmpty` is false
 - [ ] the dark rim around the typed text in light mode: it goes when Hammerspoon has a switch for the shadow; the request is drafted in `devdocs/hammerspoon-requests.md`
 - [x] steps 1 and 2 of the review of the core: a mark is made once, and the header is made of slots; see "Review" in `devdocs/design-core.md`
-- [ ] once `616de0b` of `claude/richchooser-0e8faa` is in `main`: use `text`, `row` and `SPARE` of `drawing/` in place of `label`, `beside` and our own `SPARE`, and `line` nowhere; then tell the session of `drawing/`, which takes `line` out
+- [x] `text` and `row` of `drawing/` in place of `label` and `beside`
 - [ ] step 3 of the review: what `layers/index.js` has in common with KeyPanel, and which helpers of `drawing/` are public
 
 #### CommandLayer draws with RichChooser
@@ -81,7 +80,10 @@ done when: each is proposed or dropped (owner)
 #### First version of CanvasElements
 done when: the owner has seen the demo in the app and settled the name (owner)
 - [x] the shared core as a Spoon, with `show`, a gallery and documentation
-- [ ] see `demo()` in the app, in light and dark
+- [x] see `demo()` in the app, in light and dark
+- [x] 0.2.0: `text` that knows its width, `row`, `column`, a box around content, a bar, recipes; what comes later is in `devdocs/elements-scope.md`
+- [x] see `demo()` of 0.2.0 in the app, and make the picture of the README anew
+- [ ] RichChooser takes `text` and `row` from the core in place of its own `label` and `beside`; then `line` leaves the core
 - Q: Is `CanvasElements` the right name?
   - why: it can be changed for free until the next push
   - options: CanvasElements | another name
@@ -119,10 +121,6 @@ done when: the owner has spoken to the demo and says what to change (owner)
 - [x] listening, live text, other readings, languages, the build, a display to replace, finish and cancel
 - [ ] try in the app, with the microphone: `demo()`, a held key, escape, a pause, a refused microphone, a reload while it listens
 - [ ] how the display looks on the screen
-
-#### CommandLayer listens with VoiceInput
-done when: its plugin `voice` uses a copy of the Spoon, and `lib/listen.swift` is gone there
-- [ ] the owner agrees to the proposal in `devdocs/voiceinput.md`
 
 ### ScreenEffects
 
@@ -179,7 +177,9 @@ done when: the owner says yes or no to this proposal (owner)
 #### WiiM on a real speaker
 done when: each line was tried on a speaker, with the owner's yes, since a command can change what plays (owner)
 - [x] the state is right for the optical input; volume steps, mute and unmute arrive
-- [ ] it is found with Bonjour from Hammerspoon, and the state is right for Wi-Fi, HDMI and Line In
+- [ ] it is found with Bonjour from Hammerspoon, and the state is right for HDMI, and for Wi-Fi while music plays
+- [x] a change to each input the speaker has
+- [ ] play, next, previous, a preset and each way to repeat, while music plays; another output
 - [ ] a volume key that repeats feels as quick as today: the first step reads five answers, not one (about 170 ms instead of 80 ms, measured outside Hammerspoon)
 - [x] what a speaker answers to a command it does not know: `unknown command`
 - [x] what a speaker answers to `restart()`: a WiiM Pro Plus refuses it with `unknown command`
@@ -187,7 +187,8 @@ done when: each line was tried on a speaker, with the owner's yes, since a comma
 
 #### Both callers use WiiM
 done when: the speaker code exists once (proposal, not decided)
-- [ ] CommandLayer's plugin `wiim` ships a copy and keeps its panel, commands, settings and context keys. Its parsing, requests, state and `host/services/network.js` go: nothing else uses that file
+- [x] the Spoon brings the plugin for Command Layer in `commandLayer`, with the same command ids and settings
+- [x] Command Layer drops its own plugin `wiim` and `host/services/network.js` (its commit 739d1ee)
 - [ ] the private media control keeps its keys, their target and the volume on screen, drawn from `onState`. Its search, requests, parsing and adding up of steps go
 - Q: Do the plugin's commands take the Spoon's words for repeat and output?
   - why: a key of a person's own may hold the speaker's number today, such as `-1` for Repeat All

@@ -10,45 +10,37 @@ declare const _exports: {
     REPEATS: {
         off: {
             label: string;
-            state: number;
-            command: number;
+            number: number;
         };
         all: {
             label: string;
-            state: number;
-            command: number;
+            number: number;
         };
         one: {
             label: string;
-            state: number;
-            command: number;
+            number: number;
         };
         shuffle: {
             label: string;
-            state: number;
-            command: number;
+            number: number;
         };
         shuffleOnce: {
             label: string;
-            state: number;
-            command: undefined;
+            number: number;
         };
     };
     OUTPUTS: {
         optical: {
             label: string;
-            state: number;
-            command: number;
+            number: number;
         };
         lineOut: {
             label: string;
-            state: number;
-            command: number;
+            number: number;
         };
         coaxial: {
             label: string;
-            state: number;
-            command: number;
+            number: number;
         };
     };
     labels: typeof labels;

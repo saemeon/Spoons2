@@ -5,7 +5,7 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { flat, whole, changes, matrix } = require("../../drawing/objects.js")
-const { framed, line, icon, keycap, FAINT } = require("../../drawing/elements.js")
+const { framed, text, line, icon, keycap, FAINT, row, column } = require("../../drawing/elements.js")
 const { sign, shaded, SHADOW } = require("../trial/sign.js")
 
 const width = (text) => text.length * 10
@@ -93,5 +93,45 @@ describe("the ready-made elements", () => {
     it("give a key cap a fixed width without measuring it", () => {
         const [box, text] = flat(keycap("K", { size: 15, w: 22, height: 26, color: "#222222", fill: "#111111" }), HOME)
         assert.deepEqual([box.frame, text.frame.w], [{ x: 0, y: 0, w: 22, h: 26 }, 22])
+    })
+    it("make a text as wide as it needs, with a point to spare, and as high as a line", () => {
+        // 3 letters of 10, and 12 for a size of 10
+        const thing = text("a\nb", { size: 10, color: "#111111", font: { textWeight: "bold" } }, width)
+        assert.deepEqual([thing.w, thing.h], [31, 12])
+        const [one] = flat(thing, HOME)
+        assert.deepEqual([one.text, one.textAlignment, one.textWeight], ["a b", "left", "bold"])
+    })
+    it("give a text a fixed width without measuring it, as `line` does", () => {
+        const style = { size: 10, color: "#111111", align: "right" }
+        assert.deepEqual(text("a", { ...style, w: 100, height: 30 }), line("a", SIZE, style))
+    })
+    it("put a box around an object, with padding", () => {
+        const thing = framed({ ...SIZE, layers: [{ box: { x: 0, y: 0, ...SIZE }, fill: "#222222" }] }, { fill: "#111111", padding: { x: 10, y: 4 } })
+        assert.deepEqual([thing.w, thing.h], [120, 38])
+        assert.deepEqual(flat(thing, HOME).map((one) => one.frame), [{ x: 0, y: 0, w: 120, h: 38 }, { x: 10, y: 4, w: 100, h: 30 }])
+        assert.equal(framed({ w: 5, h: 5, layers: [] }, { padding: 3 }).w, 11)
+    })
+})
+
+describe("a row and a column", () => {
+    const thing = (w, h) => framed({ w, h }, { fill: "#111111" })
+    const things = [thing(10, 20), thing(30, 10)]
+    const places = (one) => flat(one, HOME).map(({ frame }) => [frame.x, frame.y])
+
+    it("put things side by side, in the middle unless told otherwise", () => {
+        const all = row(things, { gap: 5 })
+        assert.deepEqual([all.w, all.h, places(all)], [45, 20, [[0, 0], [15, 5]]])
+        assert.deepEqual(places(row(things, { align: "start" })), [[0, 0], [10, 0]])
+        assert.deepEqual(places(row(things, { align: "end" })), [[0, 0], [10, 10]])
+    })
+    it("put things one below the other, at the left unless told otherwise", () => {
+        const all = column(things, { gap: 5 })
+        assert.deepEqual([all.w, all.h, places(all)], [30, 35, [[0, 0], [0, 25]]])
+        assert.deepEqual(places(column(things, { align: "center" })), [[10, 0], [0, 20]])
+        assert.deepEqual(places(column(things, { align: "end" })), [[20, 0], [0, 20]])
+    })
+    it("go into each other, and have no size without things", () => {
+        assert.deepEqual(places(row([thing(10, 40), column(things)])), [[0, 0], [10, 5], [10, 25]])
+        assert.deepEqual([row([], { gap: 5 }), column([], { gap: 5 })], [{ w: 0, h: 0, layers: [] }, { w: 0, h: 0, layers: [] }])
     })
 })

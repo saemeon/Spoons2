@@ -3,7 +3,7 @@
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
-const { line } = require("../drawing/elements.js")
+const { text: textOf } = require("../drawing/elements.js")
 const { box, inset, fill } = require("../drawing/shapes.js")
 const { typeface } = require("./texts.js")
 
@@ -23,7 +23,7 @@ function onRows(where, draw) {
 
 const headings = inList(({ geometry, look }) => geometry.headings.flatMap(({ text, frame }) => {
     const place = inset(frame, look.rowPadding)
-    return flat(line(text, place, { size: look.sectionSize, color: look.colors.dim, font: { textWeight: "semibold", ...typeface(look) } }), place)
+    return flat(textOf(text, { w: place.w, height: place.h, size: look.sectionSize, color: look.colors.dim, font: { textWeight: "semibold", ...typeface(look) } }), place)
 }))
 
 const scrollbar = inList(({ geometry: { list, footer, contentHeight, scroll }, look }) => {
