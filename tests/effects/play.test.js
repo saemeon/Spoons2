@@ -38,15 +38,21 @@ describe("playing an effect", () => {
         world.advance(3)
         near(world.animations, [{ at: 0, duration: 0.7, curve: "easeOut" }, { at: 0, duration: 8, curve: "linear" }, { at: 0.7, duration: 2.2, curve: "easeIn" }])
     })
+    it("has one timer for each effect, as many timers hold Hammerspoon up", () => {
+        effects.play("fireworks").play("birds")
+        assert.equal(world.waiting(), 2)
+        world.advance(2)
+        assert.equal(world.waiting(), 2)
+    })
     it("removes the canvas and all timers of each effect when it is over", () => {
         for (const name of Object.keys(known)) {
             effects.play(name)
             assert.equal(world.open().length, 1, name)
-            world.advance(11)
+            world.advance(61)
             assert.equal(world.open().length, 0, name)
             assert.equal(world.waiting(), 0, name)
         }
-        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), [1, 1, 1, 1, 1, 1])
+        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), [1, 1, 1, 1, 1, 1, 1, 1, 1])
     })
     it("plays two at once, and each ends at its own time", () => {
         effects.play("confetti").play("confetti").play("rain")
@@ -100,12 +106,12 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 0)
     })
     it("names the effects when it does not know one", () => {
-        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji/)
+        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver/)
         assert.throws(() => effects.play("toString"), /no effect/)
     })
     it("has a hotkey action for each effect", () => {
         assert.deepEqual(Object.keys(effects.bindings), Object.keys(known))
         for (const action of Object.values(effects.bindings)) action()
-        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "text"])
+        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "text", "segments", "segments", "segments"])
     })
 })

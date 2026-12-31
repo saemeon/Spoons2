@@ -44,4 +44,27 @@ function duration(parts) {
     return Math.max(0, ...parts.flatMap(({ steps }) => steps.map(({ at, seconds }) => at + seconds)))
 }
 
-module.exports = { changes, duration }
+// Seconds that the canvas stays after the last step, as a timer and an animation do not end at
+// exactly the same time.
+const REST = 0.1
+
+/**
+ * An act that plays the parts of an effect.
+ * @param {Part[]} parts
+ * @returns {import("./player.js").Act}
+ */
+function act(parts) {
+    const waiting = changes(parts)
+    const end = duration(parts) + REST
+    return {
+        elements: parts.map(({ element }) => element),
+        next(now) {
+            const due = []
+            while (waiting.length && waiting[0].at <= now) due.push(waiting.shift())
+            if (waiting.length) return { changes: due, again: waiting[0].at }
+            return { changes: due, again: now < end ? end : null }
+        },
+    }
+}
+
+module.exports = { changes, duration, act }

@@ -51,13 +51,22 @@ done when: the owner has seen each effect on screen and says what to change (own
 - [ ] an effect on a second screen, with `screen`, fills that screen
 
 #### An engine for moving creatures
-done when: the owner has chosen the format, and birds and a horse are effects in it (owner)
-- [x] a trial with birds and a horse, `trials/actors/`
-- [ ] the player uses one timer for all changes
-- Q: How are the views of a creature given?
-  - why: it decides how much work a new creature is, and who can add one
-  - options: a function that draws a phase | a list of drawn views | both, a list being turned into a function
-  - proposed: both, a list being turned into a function
+done when: the owner has seen birds, horses and the beaver and says what to change (owner)
+- [x] one timer for each effect, a world that goes on in ticks, creatures as data, behaviours that follow each other
+- [x] a flock whose birds react to each other, horses, a beaver that shows its face when it slaps its tail
+- [ ] the mouse: birds fly away from the pointer
+
+#### People with a banner
+done when: `play("banner", { text: "Happy Birthday" })` can be read on screen in each type (owner)
+- [ ] a person that walks, as a creature
+- [ ] a text on a limb: the walkers line up so that it reads from the left, also when they walk to the left
+- [ ] types: a letter for each walker, a cloth between two people, a banner that a plane or the birds pull
+
+#### Effects together
+done when: one call plays several effects, each at its time (owner)
+- [ ] a list in place of a name, with the time at which each one starts
+- [ ] a start that waits for something, such as confetti when the banner is in the middle
+- [ ] thunder still never overlaps with itself
 
 #### CommandLayer plays its effects with Effects
 A proposal, not decided. done when: the owner says yes or no (owner)

@@ -1,10 +1,15 @@
-// Outlines for limbs.
+// Outlines of limbs. A limb is a list of points `[x, y]` around it.
 
 "use strict"
 
+/** @typedef {number[]} Corner */
+
 const radians = (degrees) => degrees * Math.PI / 180
 
-/** A closed curve through points, as the coordinates of a `segments` element. */
+/**
+ * A closed curve through points, as the coordinates of a `segments` element.
+ * @param {Corner[]} points
+ */
 function smooth(points) {
     const at = (index) => points[(index + points.length) % points.length]
     const curve = (index) => {
@@ -20,17 +25,25 @@ function smooth(points) {
 }
 
 /**
- * A leg or a tail: from a point along bones, each `[length, degrees, width at its end]`. 0 degrees
- * hangs down, more swings forward.
+ * The points of a leg or a tail: from a place along bones, each `[length, degrees, width at its
+ * end]`. 0 degrees hangs down, more swings forward.
+ * @param {Corner} from
+ * @param {number} width
+ * @param {number[][]} bones
+ * @returns {Corner[]}
  */
-function limb([x, y], width, bones) {
+function bones([x, y], width, bones) {
     const joints = [{ x, y, width, angle: bones[0][1] }]
     for (const [length, angle, end] of bones) {
-        const last = joints.at(-1)
+        const last = joints[joints.length - 1]
         joints.push({ x: last.x + length * Math.sin(radians(angle)), y: last.y + length * Math.cos(radians(angle)), width: end, angle })
     }
-    const side = (sign) => joints.map((joint) => [joint.x + sign * joint.width / 2 * Math.cos(radians(joint.angle)), joint.y - sign * joint.width / 2 * Math.sin(radians(joint.angle))])
-    return smooth([...side(1), ...side(-1).reverse()])
+    /** @returns {Corner[]} */
+    const side = (sign) => joints.map((joint) => {
+        const half = sign * joint.width / 2
+        return [joint.x + half * Math.cos(radians(joint.angle)), joint.y - half * Math.sin(radians(joint.angle))]
+    })
+    return [...side(1), ...side(-1).reverse()]
 }
 
-module.exports = { smooth, limb, radians }
+module.exports = { smooth, bones, radians }

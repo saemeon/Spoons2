@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { changes, duration } = require("../../Effects.spoon2/lib/timeline.js")
+const { changes, duration, act } = require("../../Effects.spoon2/lib/timeline.js")
 
 const part = (...steps) => ({ element: {}, steps })
 
@@ -26,5 +26,21 @@ describe("timeline", () => {
     it("lasts until the last step is over, which need not be the one that starts last", () => {
         assert.equal(duration([part({ at: 0, seconds: 5, to: {} }), part({ at: 3, seconds: 1, to: {} })]), 5)
         assert.equal(duration([]), 0)
+    })
+    it("gives as an act what begins by now, and says when to ask again", () => {
+        const { elements, next } = act([
+            { element: { type: "oval" }, steps: [{ at: 0, seconds: 1, to: { a: 1 } }, { at: 2, seconds: 1, to: { a: 2 } }] },
+        ])
+        const values = ({ changes: due }) => due.map(({ attributes }) => attributes.get(0).a)
+        assert.deepEqual(elements, [{ type: "oval" }])
+        const first = next(0)
+        assert.deepEqual([values(first), first.again], [[1], 2])
+        // Asked too early, it has nothing yet.
+        const early = next(1.9)
+        assert.deepEqual([values(early), early.again], [[], 2])
+        // The last change takes until 3, and the canvas stays 0.1 longer.
+        const last = next(2.01)
+        assert.deepEqual([values(last), last.again], [[2], 3.1])
+        assert.equal(next(3.1).again, null)
     })
 })

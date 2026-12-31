@@ -34,6 +34,7 @@ function fakeHs() {
             animate(options, change) { animations.push({ at: now, ...options }); change() },
         },
         timer: {
+            secondsSinceEpoch: () => 1000 + now,
             doAfter(seconds, callback) {
                 const timer = { due: now + seconds, callback, waiting: true, stop() { timer.waiting = false } }
                 timers.push(timer)

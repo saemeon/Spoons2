@@ -1,6 +1,7 @@
 declare const _exports: {
     changes: typeof changes;
     duration: typeof duration;
+    act: typeof act;
 };
 export = _exports;
 export type Curve = "linear" | "easeIn" | "easeOut" | "easeInOut";
@@ -44,3 +45,9 @@ declare function changes(parts: Part[]): Change[];
  * @param {Part[]} parts
  */
 declare function duration(parts: Part[]): number;
+/**
+ * An act that plays the parts of an effect.
+ * @param {Part[]} parts
+ * @returns {import("./player.js").Act}
+ */
+declare function act(parts: Part[]): import("./player.js").Act;

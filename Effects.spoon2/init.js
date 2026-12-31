@@ -1,7 +1,8 @@
 /**
- * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder or falling
- * emoji. An effect takes no clicks and no keys, so you can go on working under it. It removes
- * itself when it is over, after 3 to 10 seconds.
+ * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
+ * falling emoji, a flock of birds, galloping horses or a beaver. An effect takes no clicks and no
+ * keys, so you can go on working under it. It removes itself when it is over: the animals after
+ * they have crossed the screen, and the others after 3 to 10 seconds.
  *
  * Several effects can play at once, except thunder: while it plays, a second one is ignored, so
  * that lightning never flashes fast.
@@ -45,6 +46,12 @@ const effects = module.exports = {
         thunder: () => play("thunder"),
         /** Lets the emoji of the setting `emoji` fall. */
         emoji: () => play("emoji"),
+        /** Lets a flock of birds fly over the screen. */
+        birds: () => play("birds"),
+        /** Lets some horses gallop along the lower edge. */
+        horses: () => play("horses"),
+        /** Lets a beaver walk along the lower edge. */
+        beaver: () => play("beaver"),
     },
 
     play, stop, shutdown,
@@ -55,7 +62,7 @@ const effects = module.exports = {
  *
  * The options are `text`, the emoji that fall in `"emoji"`, in place of the setting `emoji`, and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus.
- * @param {string} name `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"` or `"emoji"`
+ * @param {string} name `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"` or `"beaver"`
  * @param {{ text?: string, screen?: HSScreen }} [options] What falls, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
@@ -68,10 +75,10 @@ function play(name, options = {}) {
     if (!screen) return effects
 
     const { x, y, w, h } = screen.fullFrame
-    const parts = known[name]({ w, h }, Math.random, options.text ?? effects.emoji)
-    if (!parts.length) return effects
+    const act = known[name]({ w, h }, Math.random, options.text ?? effects.emoji)
+    if (!act) return effects
 
-    const run = { name, stop: player.play(parts, { x, y, w, h }, () => playing.delete(run)) }
+    const run = { name, stop: player.play(act, { x, y, w, h }, () => playing.delete(run)) }
     playing.add(run)
     return effects
 }

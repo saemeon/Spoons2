@@ -1,44 +1,51 @@
-// Plays the parts of an effect on a canvas of its own. This is the only file of the effects that
-// touches `hs`.
+// Plays an act on a canvas of its own. This is the only file of the effects that touches `hs`.
 
 "use strict"
 
-const timeline = require("./timeline.js")
-
-// Seconds that the canvas stays after the last step, as a timer and an animation do not end at
-// exactly the same time.
-const REST = 0.1
+/**
+ * What the player plays. It asks `next` with the seconds since the start, and gets the changes
+ * that begin now, and when to ask again, or null when it is over.
+ *
+ * So there is one timer for each act. A timer for each change held Hammerspoon up for half a
+ * second when there were 2,500.
+ * @typedef {{ seconds: number, curve: import("./timeline.js").Curve, attributes: Map<number, Record<string, any>> }} Move
+ * @typedef {{ elements: Record<string, any>[], next: (now: number) => { changes: Move[], again: number | null } }} Act
+ */
 
 /**
- * Plays an effect once, and removes its canvas afterwards.
- * @param {import("./timeline.js").Part[]} parts
+ * Plays an act once, and removes its canvas afterwards.
+ * @param {Act} act
  * @param {{ x: number, y: number, w: number, h: number }} frame Where on the screens
  * @param {() => void} onEnd Called when it is over or was stopped, but not if this function throws
  * @returns {() => void} Stops it at once
  */
-function play(parts, frame, onEnd) {
+function play(act, frame, onEnd) {
     const canvas = hs.canvas.create(frame)
-    /** @type {HSTimer[]} */
-    const timers = []
+    const begin = hs.timer.secondsSinceEpoch()
+    /** @type {HSTimer | null} */
+    let timer = null
 
     function clean() {
-        for (const timer of timers) timer.stop()
+        timer?.stop()
         canvas.destroy()
     }
     function end() {
         clean()
         onEnd()
     }
+    function tick() {
+        const { changes, again } = act.next(hs.timer.secondsSinceEpoch() - begin)
+        if (again === null) return end()
+        for (const change of changes) animate(canvas, change)
+        const wait = again - (hs.timer.secondsSinceEpoch() - begin)
+        timer = hs.timer.doAfter(Math.max(0.001, wait), tick)
+    }
 
     try {
         canvas.level("screenSaver").clickActivating(false).ignoreMouseEvents(true)
-        canvas.appendElements(/** @type {HSCanvasElement[]} */ (parts.map(({ element }) => element)))
+        canvas.appendElements(/** @type {HSCanvasElement[]} */ (act.elements))
         canvas.show()
-        for (const change of timeline.changes(parts)) {
-            if (change.at > 0) timers.push(hs.timer.doAfter(change.at, () => animate(canvas, change)))
-            else animate(canvas, change)
-        }
-        timers.push(hs.timer.doAfter(timeline.duration(parts) + REST, end))
+        tick()
     } catch (error) {
         clean()
         throw error
@@ -48,7 +55,7 @@ function play(parts, frame, onEnd) {
 
 /**
  * @param {HSCanvas} canvas
- * @param {import("./timeline.js").Change} change
+ * @param {Move} change
  */
 function animate(canvas, { seconds, curve, attributes }) {
     hs.canvas.animate({ duration: seconds, curve }, () => {

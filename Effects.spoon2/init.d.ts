@@ -1,7 +1,8 @@
 /**
- * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder or falling
- * emoji. An effect takes no clicks and no keys, so you can go on working under it. It removes
- * itself when it is over, after 3 to 10 seconds.
+ * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
+ * falling emoji, a flock of birds, galloping horses or a beaver. An effect takes no clicks and no
+ * keys, so you can go on working under it. It removes itself when it is over: the animals after
+ * they have crossed the screen, and the others after 3 to 10 seconds.
  *
  * Several effects can play at once, except thunder: while it plays, a second one is ignored, so
  * that lightning never flashes fast.
@@ -42,6 +43,12 @@ declare const _exports: {
                 thunder: () => /*elided*/ any;
                 /** Lets the emoji of the setting `emoji` fall. */
                 emoji: () => /*elided*/ any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => /*elided*/ any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => /*elided*/ any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => /*elided*/ any;
             };
             play: typeof play;
             stop: typeof stop;
@@ -67,6 +74,12 @@ declare const _exports: {
                 thunder: () => any;
                 /** Lets the emoji of the setting `emoji` fall. */
                 emoji: () => any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => any;
             };
             play: typeof play;
             stop: typeof stop;
@@ -92,6 +105,12 @@ declare const _exports: {
                 thunder: () => any;
                 /** Lets the emoji of the setting `emoji` fall. */
                 emoji: () => any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => any;
             };
             play: typeof play;
             stop: typeof stop;
@@ -117,6 +136,12 @@ declare const _exports: {
                 thunder: () => any;
                 /** Lets the emoji of the setting `emoji` fall. */
                 emoji: () => any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => any;
             };
             play: typeof play;
             stop: typeof stop;
@@ -142,6 +167,12 @@ declare const _exports: {
                 thunder: () => any;
                 /** Lets the emoji of the setting `emoji` fall. */
                 emoji: () => any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => any;
             };
             play: typeof play;
             stop: typeof stop;
@@ -167,6 +198,105 @@ declare const _exports: {
                 thunder: () => any;
                 /** Lets the emoji of the setting `emoji` fall. */
                 emoji: () => any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => any;
+            };
+            play: typeof play;
+            stop: typeof stop;
+            shutdown: typeof shutdown;
+        };
+        /** Lets a flock of birds fly over the screen. */
+        birds: () => {
+            /**
+             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+             * @type {string}
+             */
+            emoji: string;
+            bindings: {
+                /** Throws confetti up from the lower corners. */
+                confetti: () => any;
+                /** Lets ten rockets climb and burst over a dark sky. */
+                fireworks: () => any;
+                /** Lets snow fall. */
+                snow: () => any;
+                /** Lets rain fall. */
+                rain: () => any;
+                /** Plays a storm with three strikes of lightning. */
+                thunder: () => any;
+                /** Lets the emoji of the setting `emoji` fall. */
+                emoji: () => any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => any;
+            };
+            play: typeof play;
+            stop: typeof stop;
+            shutdown: typeof shutdown;
+        };
+        /** Lets some horses gallop along the lower edge. */
+        horses: () => {
+            /**
+             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+             * @type {string}
+             */
+            emoji: string;
+            bindings: {
+                /** Throws confetti up from the lower corners. */
+                confetti: () => any;
+                /** Lets ten rockets climb and burst over a dark sky. */
+                fireworks: () => any;
+                /** Lets snow fall. */
+                snow: () => any;
+                /** Lets rain fall. */
+                rain: () => any;
+                /** Plays a storm with three strikes of lightning. */
+                thunder: () => any;
+                /** Lets the emoji of the setting `emoji` fall. */
+                emoji: () => any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => any;
+            };
+            play: typeof play;
+            stop: typeof stop;
+            shutdown: typeof shutdown;
+        };
+        /** Lets a beaver walk along the lower edge. */
+        beaver: () => {
+            /**
+             * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
+             * @type {string}
+             */
+            emoji: string;
+            bindings: {
+                /** Throws confetti up from the lower corners. */
+                confetti: () => any;
+                /** Lets ten rockets climb and burst over a dark sky. */
+                fireworks: () => any;
+                /** Lets snow fall. */
+                snow: () => any;
+                /** Lets rain fall. */
+                rain: () => any;
+                /** Plays a storm with three strikes of lightning. */
+                thunder: () => any;
+                /** Lets the emoji of the setting `emoji` fall. */
+                emoji: () => any;
+                /** Lets a flock of birds fly over the screen. */
+                birds: () => any;
+                /** Lets some horses gallop along the lower edge. */
+                horses: () => any;
+                /** Lets a beaver walk along the lower edge. */
+                beaver: () => any;
             };
             play: typeof play;
             stop: typeof stop;
@@ -197,6 +327,12 @@ declare const effects: {
         thunder: () => /*elided*/ any;
         /** Lets the emoji of the setting `emoji` fall. */
         emoji: () => /*elided*/ any;
+        /** Lets a flock of birds fly over the screen. */
+        birds: () => /*elided*/ any;
+        /** Lets some horses gallop along the lower edge. */
+        horses: () => /*elided*/ any;
+        /** Lets a beaver walk along the lower edge. */
+        beaver: () => /*elided*/ any;
     };
     play: typeof play;
     stop: typeof stop;
@@ -207,7 +343,7 @@ declare const effects: {
  *
  * The options are `text`, the emoji that fall in `"emoji"`, in place of the setting `emoji`, and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus.
- * @param {string} name `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"` or `"emoji"`
+ * @param {string} name `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"` or `"beaver"`
  * @param {{ text?: string, screen?: HSScreen }} [options] What falls, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
