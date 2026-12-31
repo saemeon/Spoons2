@@ -318,3 +318,10 @@ Tried on a WiiM Pro Plus with Wi-Fi, Bluetooth, Line In and optical. Each change
 Command Layer 0.114.0 loads what a Spoon exports as `commandLayer` (its log, 2026-12-31). So WiiM holds the core, and `lib/commandlayer.js` only shows it. This replaces the plan of a copy in Command Layer. The launcher calls the Spoon; the core does not know it.
 The layer came from the session that works on Command Layer. Changed here: a refused command says "cannot do that", the row for a restart is hidden for a model that cannot, and `shuffleOnce` is offered.
 Its 11 tests with the launcher's code pass (one number for the repeat and an answer to `getStatusEx` changed in them). Not tried in Hammerspoon.
+
+## [2026-12-31] done | CanvasElements 0.1.0 seen in the app
+`demo()` ran for 15 seconds on the MacBook's built-in screen, with the owner's yes. All elements are drawn as intended in light and dark, and no shadow is cut off. Putting both halves up took 13 ms, one run. It draws through `show` and `whole`, so the way of drawing an object as a whole with one shadow works outside the trial too.
+
+## [2026-12-31] done | The documentation of CanvasElements, read as a newcomer
+Added: what `spoon` is in the examples, where places count from, which colours work, that a shown object does not change, and a complete example that moves an object. The tests run that one too, against a stand-in; it was not seen in the app.
+Corrected: `whole` fades an object as one only when it has a shadow. Without one, each layer fades by itself (`drawNestedCanvas` in `CanvasElementDrawing.swift`, and seen in the picture of the trial).

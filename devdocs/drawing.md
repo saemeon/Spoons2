@@ -57,9 +57,9 @@ A list of layers from the back to the front, in its own coordinates, with its si
 
 **Two ways to draw it**
 - `flat(object, at)` gives canvas elements to put among others. `at` is a place, or a matrix that can be animated.
-- `whole(object, canvas, matrix)` gives one element that shows a canvas of its own. Use it for a thing that fades, or needs one shadow around all its layers. `createThings()` makes these canvases. Who made them calls `destroy()`, after the canvas that shows them is gone.
+- `whole(object, canvas, matrix)` gives one element that shows a canvas of its own. Use it for a thing that moves, or needs one shadow around all its layers. It fades as one only with a shadow; without one, each layer fades by itself. `createThings()` makes these canvases. Who made them calls `destroy()`, after the canvas that shows them is gone.
 
-`changes(before, after)` gives what differs, for an outline that waves. A nested canvas is drawn anew only when the canvas around it changes. No Spoon uses `whole` yet; `tests/trial/` does, and its numbers are in `design-core.md`.
+`changes(before, after)` gives what differs, for an outline that waves. A nested canvas is drawn anew only when the canvas around it changes. `show` of CanvasElements uses `whole` for an object with a shadow; the numbers of the trial are in `design-core.md`.
 
 ## Use an element
 A ready-made element takes its size and its look, and gives an object. The Spoon says where it goes:

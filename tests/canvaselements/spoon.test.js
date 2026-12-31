@@ -141,7 +141,7 @@ describe("the examples of the documentation", () => {
     // Text after the example would be shown as a part of it, and running it fails.
     const comment = SOURCE.slice(0, SOURCE.indexOf("*/")).split("\n").map((row) => row.replace(/^ \* ?/, "")).join("\n")
     const [, pasted] = /@example\n([\s\S]*)$/.exec(comment) ?? []
-    const [own, more] = [...comment.matchAll(/```js\n([\s\S]*?)```/g)].map(([, code]) => code)
+    const [own, more, moving] = [...comment.matchAll(/```js\n([\s\S]*?)```/g)].map(([, code]) => code)
 
     it("work as they are pasted", () => {
         assert.match(pasted, /show\(card\)/)
@@ -158,5 +158,20 @@ describe("the examples of the documentation", () => {
         const canvas = { replaceElements(elements) { this.elements = elements } }
         new Function("spoon", "canvas", "card", "sign", more)(spoon, canvas, square, square)
         assert.equal(canvas.elements.length, 2)
+    })
+    it("for an object that moves too, and leave nothing behind", async () => {
+        const moved = []
+        let finished = () => {}
+        globalThis.hs.canvas.animate = (_options, change) => { change(); return new Promise((resolve) => { finished = resolve }) }
+        const { create } = globalThis.hs.canvas
+        globalThis.hs.canvas.create = (frame) => Object.assign(create(frame), { setElementAttribute: (...all) => moved.push(all) })
+        const sign = { ...square, layers: [...square.layers, { text: "a", frame: { x: 0, y: 0, w: 40, h: 20 }, size: 9, color: "#111111" }] }
+        new Function("spoon", "sign", moving)(spoon, sign)
+        const [{ elements: [element] }] = visible()
+        assert.deepEqual([element.type, element.transformation.tX, element.canvas.elements.length], ["canvas", 10, 2])
+        assert.deepEqual(moved.map(([index, key, value]) => [index, key, value.tX]), [[0, "transformation", 400]])
+        finished()
+        await new Promise((resolve) => setImmediate(resolve))
+        assert.equal(world.alive.size, 0)
     })
 })
