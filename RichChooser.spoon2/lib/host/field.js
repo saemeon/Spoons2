@@ -19,6 +19,7 @@ const leftOf = (size) => BESIDE + (GLASS[Math.round(size) - SMALLEST] ?? Math.ro
 /**
  * @typedef {object} Events
  * @property {(text: string) => void} onText The person typed
+ * @property {(on: boolean) => void} onCompose A letter is unfinished, as with Japanese or an accent, or no longer
  * @property {(index: number) => void} onHighlight The highlight is on another row
  * @property {(index: number) => void} onPick Return; the field is closed already
  * @property {() => void} onDismiss Escape, or a click elsewhere; the field is closed already
@@ -27,6 +28,12 @@ const leftOf = (size) => BESIDE + (GLASS[Math.round(size) - SMALLEST] ?? Math.ro
 
 // The only choice when there are no rows and Return shall not close: one that cannot be picked.
 const NOTHING = { text: "", valid: false, index: 0 }
+
+// Seconds between two looks at the text on the screen. One takes about 0.1 ms.
+const LOOK = 0.05
+
+/** Our application, as macOS knows it. */
+const ourselves = () => hs.application.matchingBundleID(hs.appinfo.bundleIdentifier)
 
 /**
  * @param {Events} events
@@ -42,6 +49,40 @@ function createField(events, stay = false) {
     let known = ""
     // Set while we change the native field ourselves: what it reports then is not the person.
     let silent = false
+    // The native field does not tell about unfinished letters, but accessibility sees them in its text.
+    let composing = false
+    /** @type {HSTimer | null} */
+    let looking = null
+    /** @type {HSAXElement | null} */
+    let seen = null
+    // Set while a text of ours is on its way to the screen: until then the old one is there.
+    let late = false
+
+    function setComposing(on) {
+        if (on === composing) return
+        composing = on
+        events.onCompose(on)
+    }
+
+    function lookForLetters() {
+        if (late) {
+            late = false
+            return
+        }
+        if (!seen) {
+            const app = ourselves()
+            seen = (app && hs.ax.applicationElement(app)?.attributeValue("AXFocusedUIElement")) ?? null
+        }
+        const text = seen?.attributeValue("AXValue")
+        setComposing(typeof text === "string" && text !== known)
+    }
+
+    function stopLooking() {
+        looking?.stop()
+        looking = null
+        seen = null
+        composing = false
+    }
 
     /** Changes the native field, and puts its highlight back. */
     function quietly(change) {
@@ -62,6 +103,7 @@ function createField(events, stay = false) {
     function putText(text) {
         if (text === known) return
         known = text
+        late = true
         quietly(() => {
             native.query = text
             // Setting the text filters the rows, which is not wanted.
@@ -75,7 +117,7 @@ function createField(events, stay = false) {
      * posted to ourselves only, and lost without the Accessibility permission.
      */
     function caretToEnd() {
-        const app = hs.application.matchingBundleID(hs.appinfo.bundleIdentifier)
+        const app = ourselves()
         if (!app) return
         for (const down of [true, false]) hs.eventtap.makeKeyEvent("right", down, [])?.post(app)
     }
@@ -92,8 +134,13 @@ function createField(events, stay = false) {
         known = text
         quietly(() => {})
         events.onText(text)
+        // After the text, or the placeholder would be there for a moment.
+        setComposing(false)
     }
-    native.onHide = () => events.onClose()
+    native.onHide = () => {
+        stopLooking()
+        events.onClose()
+    }
     native.onSelect = (choice) => {
         if (choice) events.onPick(/** @type {any} */ (choice).index)
         else events.onDismiss()
@@ -144,6 +191,7 @@ function createField(events, stay = false) {
             putText(text)
             quietly(() => native.show())
             if (text) caretToEnd()
+            if (native.isVisible) looking ??= hs.timer.doEvery(LOOK, lookForLetters)
         },
 
         /** Closes it. Only `onClose` is told. */

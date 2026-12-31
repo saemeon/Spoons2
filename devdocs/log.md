@@ -641,3 +641,8 @@ Tried in the app with the dead key ¨ of the Swiss keyboard, which composes as a
 - The native field takes unfinished input as it should, and tells its text only once it is finished. But our placeholder stays under it, and both are hard to read.
 - Read in the code, not tried: while a text is unfinished, our event taps still take page up and page down, up on the first row and down on the last with `wrap`, and tab while there is a completion. A list of candidates needs these keys.
 - The accessibility tree has the search field without a name, an empty list and an empty canvas. So VoiceOver can read what is typed, but no row and no highlight. `hs.speech.announce()` could say the highlighted row; macOS asks once whether Hammerspoon may control VoiceOver.
+
+## [2026-12-31] done | RichChooser 0.21.2: unfinished letters
+Asked by the owner after the finding above. While a letter is unfinished, the placeholder and the completion are gone, the menu of actions closes, and page up, page down, the arrow keys, tab and the keys of buttons and actions are given back.
+- `lib/host/field.js` compares the text of the field in accessibility with the one it knows, every 0.05 s while the chooser is open. One look took about 0.1 ms. The field sends no events that could be used in place of that.
+- Seen in the app with ¨ and u, and with ^. That the keys are given back is only tested against the fake `hs`. Not tried with a real input method.

@@ -8,6 +8,10 @@ export type Events = {
      */
     onText: (text: string) => void;
     /**
+     * A letter is unfinished, as with Japanese or an accent, or no longer
+     */
+    onCompose: (on: boolean) => void;
+    /**
      * The highlight is on another row
      */
     onHighlight: (index: number) => void;

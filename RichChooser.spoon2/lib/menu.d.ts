@@ -34,6 +34,7 @@ declare function createMenu(look: any, actions: any[], row: any): {
             } | null;
             hovered: number;
             hoveredButton: any;
+            composing: boolean;
             hint: string;
             chips: any[];
             footer: any;

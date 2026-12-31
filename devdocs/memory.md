@@ -6,7 +6,7 @@
 - `hs.chooser` selects the text it has when it opens, and also a text set into an empty field, however late. Only a key ends that, so `lib/host/field.js` posts a right arrow to Hammerspoon itself.
 - A symbol image follows the appearance of macOS, and `hs.canvas` cannot colour it. With another `appearance` it is white on white or black on black.
 - Opening times vary by a factor of two from one to the next: compare medians, and old and new code right after each other.
-- `hs.chooser` tells nothing while an input method composes. So our placeholder and completion stay drawn under the unfinished text (seen with the dead key ¨, 2026-12-31). `AXValue` of `hs.ax.focusedElement()` has the unfinished text already, so it differs from what the chooser knows: that is how to notice it.
+- `hs.chooser` tells nothing while an input method composes. So our placeholder and completion stay drawn under the unfinished text (seen with the dead key ¨, 2026-12-31). `AXValue` of `hs.ax.focusedElement()` has the unfinished text already, so it differs from what the chooser knows: that is how `lib/host/field.js` notices it. The field sends no accessibility events (`AXValueChanged` is not supported).
 - `hs.hotkey.bind` returns null when an enabled hotkey has the same key.
 - The wheel event counts lines, not points. `scrollWheel()` is documented as positive = down, but negative scrolls down.
 - `leftClick(x, y)` takes two numbers, not a point.
