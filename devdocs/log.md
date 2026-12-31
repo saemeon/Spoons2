@@ -325,3 +325,6 @@ Its 11 tests with the launcher's code pass (one number for the repeat and an ans
 ## [2026-12-31] done | The documentation of CanvasElements, read as a newcomer
 Added: what `spoon` is in the examples, where places count from, which colours work, that a shown object does not change, and a complete example that moves an object. The tests run that one too, against a stand-in; it was not seen in the app.
 Corrected: `whole` fades an object as one only when it has a shadow. Without one, each layer fades by itself (`drawNestedCanvas` in `CanvasElementDrawing.swift`, and seen in the picture of the trial).
+
+## [2026-12-31] done | CommandLayer uses VoiceInput and WiiM
+It listens through the Spoon VoiceInput and removed its own listener (its commit 0ed3d99), and takes the WiiM plugin that the Spoon brings (739d1ee).

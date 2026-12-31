@@ -10,7 +10,6 @@ Small, reusable Spoons for Hammerspoon 2.
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
 - [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
-- [ ] [CommandLayer listens with VoiceInput](#commandlayer-listens-with-voiceinput)
 - [ ] [Publish the collection](#publish-the-collection) (owner)
 - [ ] [WiiM on a real speaker](#wiim-on-a-real-speaker) (owner)
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
@@ -130,10 +129,6 @@ done when: the owner has spoken to the demo and says what to change (owner)
 - [ ] try in the app, with the microphone: `demo()`, a held key, escape, a pause, a refused microphone, a reload while it listens
 - [ ] how the display looks on the screen
 
-#### CommandLayer listens with VoiceInput
-done when: its plugin `voice` uses a copy of the Spoon, and `lib/listen.swift` is gone there
-- [ ] the owner agrees to the proposal in `devdocs/voiceinput.md`
-
 ### ScreenEffects
 
 #### First version of ScreenEffects
@@ -200,7 +195,7 @@ done when: each line was tried on a speaker, with the owner's yes, since a comma
 #### Both callers use WiiM
 done when: the speaker code exists once (proposal, not decided)
 - [x] the Spoon brings the plugin for Command Layer in `commandLayer`, with the same command ids and settings
-- [ ] Command Layer drops its own plugin `wiim` and `host/services/network.js`: nothing else uses that file. Until then its own one stays in use
+- [x] Command Layer drops its own plugin `wiim` and `host/services/network.js` (its commit 739d1ee)
 - [ ] the private media control keeps its keys, their target and the volume on screen, drawn from `onState`. Its search, requests, parsing and adding up of steps go
 - Q: Do the plugin's commands take the Spoon's words for repeat and output?
   - why: a key of a person's own may hold the speaker's number today, such as `-1` for Repeat All
