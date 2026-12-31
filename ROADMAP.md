@@ -15,6 +15,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [Both callers use WiiM](#both-callers-use-wiim)
 - [ ] [First version of MediaStack](#first-version-of-mediastack) (owner)
 - [ ] [MediaStack changes something](#mediastack-changes-something)
+- [ ] [First version of AutoQuit](#first-version-of-autoquit) (owner)
 ## Review
 ## Ideas
 - A detail pane.
@@ -226,3 +227,14 @@ done when: each of these asks first and works on a real server
 - [ ] search now for a missing film, episode or season
 - [ ] remove a download from the queue, with or without blocking the release
 - [ ] add a magnet link to qBittorrent
+
+### AutoQuit
+
+#### First version of AutoQuit
+done when: the owner has used it for a day and says what to change (owner)
+- [x] named apps with their minutes, the safety rules, a pause, a message, and actions for a launcher
+- [ ] an app that is not used is quit, with `apps: { "com.apple.Dictionary": 1 }`
+- [ ] an app with unsaved work shows its question once, stays open, and is not asked again until it was used
+- [ ] the minutes stand still while the Mac sleeps
+- [ ] a player that keeps the Mac awake is left alone
+- [ ] `toggle`, `pauseHour` and `showMessage` in Command Layer

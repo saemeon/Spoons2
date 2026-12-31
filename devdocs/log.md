@@ -483,3 +483,13 @@ Screen test: the parts typing, list, buttons, menu, opening, speed and looks pas
 
 ## [2026-12-31] finding | Two sessions on one screen
 A screen run of RichChooser and one of ScreenEffects ran at the same time: a fish is in a picture, and the chooser was closed. Another run got letters that the owner typed elsewhere. `pgrep` before the start does not help against a run that starts later.
+
+## [2026-12-31] done | AutoQuit 0.1.0 quits named apps that were not used for a while
+One file, `AutoQuit.spoon2/init.js`: four events of `hs.application` keep the time at which each named app left the front, and one timer waits for the first whose minutes are over.
+- Looked at before: [AutoCloseApps](https://github.com/hugoh/AutoCloseApps.spoon2) 1.0.0 quits only apps without a window (or music players that are silent), needs Accessibility for that, looks every 10 minutes, counts the time in which the Mac sleeps, asks again at each look, and has no pause and no actions.
+- "Is asked once" holds over a pause, but not over a reload of the config: the minutes start again then, and the app is asked once more.
+- An app that keeps the Mac awake counts as used at the time it is looked at. So it is not quit in the minute in which the music stops, and nothing is polled.
+- After a pause all minutes start again. Else every app would go at the moment the pause ends.
+- A name that is wrong throws at `start()`; one that is only not installed is named in the console.
+- No `commandLayer`: `bindings` and `showMessage` are enough. `apps` is not a simple property, so it stays in `init.js`.
+Not tried in Hammerspoon.
