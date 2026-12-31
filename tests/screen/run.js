@@ -11,7 +11,7 @@ const os = require("node:os")
 const path = require("node:path")
 const { execFileSync } = require("node:child_process")
 
-const LONGEST = 45_000
+const LONGEST = 60_000
 
 // Hammerspoon keeps the files it has loaded by their path, so each run gets a new one.
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "richchooser-"))

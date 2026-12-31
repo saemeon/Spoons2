@@ -1,5 +1,5 @@
 // Runs inside Hammerspoon 2. Started by run.js, which copies it next to the Spoon.
-/* global hs */
+/* global hs, HSImage, HSRect */
 
 "use strict"
 
@@ -15,6 +15,8 @@ const checks = []
 const times = {}
 let events = []
 let chooser = null
+let first = null
+let asked = 0
 
 const expect = (name, got, wanted) => checks.push({ name, got, wanted, ok: JSON.stringify(got) === JSON.stringify(wanted) })
 const now = () => hs.timer.absoluteTime() / 1e6
@@ -29,10 +31,11 @@ const backdrop = hs.canvas.create(area).levelValue(1).clickActivating(false)
 backdrop.replaceElements([
     { type: "rectangle", action: "fill", fillColor: "#8FA3B8" },
     {
-        type: "text", text: `RichChooser test: please leave the keyboard and the mouse for 20 seconds, starting in ${NOTICE}`,
+        type: "text", text: `RichChooser test: please leave the keyboard and the mouse for 30 seconds, starting in ${NOTICE}`,
         textSize: 18, textColor: "#FFFFFF", textAlignment: "center", frame: { x: 0, y: 20, w: area.w, h: 40 },
     },
 ])
+const other = hs.chooser.create()
 const mouseBefore = hs.mouse.absolutePosition()
 const front = () => hs.application.frontmost()?.name
 const frontBefore = front()
@@ -87,9 +90,9 @@ const plan = [
 
     [0, () => { hs.mouse.setAbsolutePosition(middle, rowAt(3)); hs.eventtap.scrollWheel(0, -8, middle, rowAt(3)) }],
     [0.5, () => { expect("the wheel leaves the highlight", selected(), "beta"); picture("3-scrolled") }],
-    // 80 points down, so the row that was sixth is fourth now.
+    // Page down and page up left the list 40 points down, and the wheel added 80: three rows.
     [0.4, () => click(middle, rowAt(3))],
-    [0.4, () => expect("a click after scrolling picks the row under the mouse", [chooser.isVisible, events], [false, [["pick", "zeta"]]])],
+    [0.4, () => expect("a click after scrolling picks the row under the mouse", [chooser.isVisible, events], [false, [["pick", "row 6"]]])],
 
     [0, () => open({})],
     [0.4, () => click(middle, rowAt(1))],
@@ -101,14 +104,35 @@ const plan = [
 
     [0, () => open({}, "ze")],
     [0.4, () => { expect("opens with a text", [chooser.text, selected()], ["ze", "zeta"]); picture("4-given-text"); key("t") }],
-    [0.4, () => { times["typing into a given text gives"] = JSON.stringify(chooser.text); key("escape") }],
+    [0.4, () => { expect("typing goes on behind a given text", chooser.text, "zet"); key("escape") }],
     [0.3, () => expect("escape dismisses", [chooser.isVisible, events], [false, [["dismiss"]]])],
 
     [0, () => open({})],
-    [0.4, () => click(area.x + 20, area.y + 20)],
-    [0.3, () => expect("a click elsewhere dismisses", [chooser.isVisible, events], [false, [["dismiss"]]])],
+    // The backdrop does not take the keyboard, so a click on it would prove nothing.
+    [0.4, () => { other.frame = new HSRect(area.x + 20, area.y + 80, 300, 0); other.show() }],
+    [0.3, () => { expect("another window that takes the keyboard dismisses", [chooser.isVisible, events], [false, [["dismiss"]]]); other.hide() }],
+
+    [0, () => { open({}); chooser.setText("ze") }],
+    [0.3, () => key("t")],
+    [0.3, () => expect("typing goes on behind a text set right after opening", chooser.text, "zet")],
+
+    [0, () => { open({ hint: () => "zeta" }, "ze"); first = chooser; chooser = spoon.create(plain).show("ga") }],
+    [0.3, () => { expect("a second one dismisses the first", [first.isVisible, chooser.isVisible, events], [false, true, [["dismiss"]]]); key("tab") }],
+    [0.3, () => expect("and takes tab from it", chooser.text, "gamma")],
+
+    [0, () => { asked = 0; open({ rows: (text) => { asked++; return new Promise((done) => { hs.timer.doAfter(text ? 0.5 : 0, () => done(plain.rows(""))) }) } }) }],
+    [0.3, () => { expect("opens when the rows come late", [chooser.isVisible, selected(), asked], [true, "alpha", 1]); key("down"); key("down") }],
+    [0.2, () => { expect("moves in rows that came late", selected(), "gamma"); key("r") }],
+    [0.2, () => { expect("the highlight stays while rows are on their way", [chooser.text, selected()], ["r", "gamma"]); key("return") }],
+    [0.3, () => expect("and return picks it", events, [["pick", "gamma"]])],
 
     [0, () => {
+        const icon = HSImage.fromSymbol("star")
+        open({ rows: () => [{ label: "two\nlines", icon }, { label: "no such app", icon: { app: "none.such" } }, { label: "👩‍👩‍👧 family", positions: [0], icon: { file: "/Applications" } }] })
+    }],
+    [0.4, () => { expect("takes odd rows", chooser.selected?.label, "two\nlines"); picture("11-odd-rows") }],
+
+    [0.5, () => {
         const thousands = Array.from({ length: 5000 }, (_, index) => ({ label: `file ${index}`, description: "folder" }))
         time("open, 5000 rows", () => open({ rows: () => thousands }))
         time("new rows, 5000", () => chooser.refresh())
@@ -123,15 +147,24 @@ const plan = [
     }],
 
     [0, () => { chooser = spoon.demo("vscode", { screen: () => screen, appearance: "light" }).setText("files se") }],
-    [0.4, () => { picture("5-vscode-light"); chooser.setText("a text that is much longer than the field, to see that the completion and the tint go away and nothing else breaks") }],
-    [0.5, () => picture("6-long-text")],
+    [0.4, () => picture("5-vscode-light")],
+    // A picture is taken by another program, so it needs some time before the next change.
+    [0.5, () => chooser.setText("a text that is much longer than the field, to see that the completion and the tint go away and nothing else breaks")],
+    [0.3, () => picture("6-long-text")],
     [0.4, () => { chooser.hide(); chooser = spoon.demo("raycast", { screen: () => screen, appearance: "dark" }).setText("files s") }],
-    [0.5, () => picture("7-raycast-dark")],
-    [0.4, () => { chooser.hide(); expect("the app in front stayed there", front(), frontBefore) }],
+    [0.4, () => picture("7-raycast-dark")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("vscode", { screen: () => screen, appearance: "dark" }).setText("s") }],
+    [0.4, () => picture("8-vscode-dark")],
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("raycast", { screen: () => screen, appearance: "light" }) }],
+    [0.4, () => { picture("9-raycast-light") }],
+    [0.5, () => { chooser.setText("files s") }],
+    [0.3, () => picture("10-raycast-light-text")],
+    [0.5, () => { chooser.hide(); expect("the app in front stayed there", front(), frontBefore) }],
 ]
 
 function finish() {
     chooser?.hide()
+    other.hide()
     backdrop.destroy()
     hs.mouse.setAbsolutePosition(mouseBefore.x, mouseBefore.y)
     hs.fs.write(`${__dirname}/result.json`, JSON.stringify({ checks, times }))
