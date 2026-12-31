@@ -12,7 +12,7 @@ They are building blocks for your own config and for other Spoons: lists and key
 
 The three looks of RichChooser, with made-up rows.
 
-![The elements of CanvasElements, in light and dark: boxes, lines of text, icons, key caps and a sign built from layers](pictures/canvaselements.png)
+![The elements of CanvasElements, in light and dark: texts, icons, key caps, bars, boxes, rows, columns and a sign built from layers](pictures/canvaselements.png)
 
 The elements of CanvasElements, in light and dark.
 
