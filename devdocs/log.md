@@ -13,7 +13,11 @@ One of the clicks closed the chooser instead of picking. It did not happen again
 
 ## [2026-12-31] done | Effects 0.1.0
 All six effects of CommandLayer (`host/services/effects.js` at 8db1ff6) are generic, so all moved into `Effects.spoon2`. Its commands, their titles and the question for the emoji stay there. One script compared elements and changes with the original: the same for confetti, thunder and fireworks with three seeds each, and for snow, rain and emoji with four constant numbers (they draw their random numbers in another order now).
-New: the timers are stopped with the canvas, `stop()`, a screen of choice, a setting for the emoji and hotkey actions. Not seen on screen: only tested against a fake `hs`.
+New: the timers are stopped with the canvas, `stop()`, a screen of choice, a setting for the emoji and hotkey actions. At this point only tested against a fake `hs`.
 
 ## [2026-12-31] decision | Thunder does not overlap with itself
 Its strikes are more than a second apart, as fast flashing can harm. Two storms at once would flash faster, so a second `play("thunder")` is ignored while one plays. The other effects can overlap.
+
+## [2026-12-31] finding | Effects on the MacBook's screen: emoji stalls
+Hammerspoon 2.0.1, each effect played through `play(name, { screen })` while the keyboard was on the other screen. A timer of 20 ms showed how long Hammerspoon was held up; that is not the frame rate. Longest delay, and delays over 50 ms: confetti 37 ms, 0; snow 37 ms, 0; rain 39 ms, 0; fireworks 70 ms, 1; thunder 51 ms, 1; emoji 120 and 132 ms, 44 and 43 in two runs of 4.7 s. The elements and changes are the same as in CommandLayer, so it should stall there too (not measured). That the moving texts are the cause is a guess.
+macOS's list of windows had none of Hammerspoon's left after each effect, nor after `stop()` with four playing (longest delay then 204 ms).

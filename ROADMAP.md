@@ -45,7 +45,9 @@ done when: the owner has seen each effect on screen and says what to change (own
 - [x] confetti, fireworks, snow, rain, thunder and emoji, taken from CommandLayer
 - [ ] each effect looks as in CommandLayer and runs smoothly
 - [ ] two effects at once run smoothly, and clicks go through to the app below
-- [ ] `stop()` and a reload of the config in the middle of an effect leave nothing on the screen
+- [x] `stop()` in the middle of four effects leaves no window
+- [ ] a reload of the config in the middle of an effect leaves nothing on the screen
+- [ ] emoji without stalls: 70 texts that move hold Hammerspoon up; try pictures of the signs in place of texts
 - [ ] an effect on a second screen, with `screen`, fills that screen
 
 #### CommandLayer plays its effects with Effects
