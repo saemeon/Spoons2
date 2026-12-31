@@ -74,4 +74,44 @@ const jump = (phase) => {
     }
 }
 
-module.exports = { run, disco, kick, spin, jump }
+/** Steps on the spot with the knees high, and swings the arms. @type {Gesture} */
+const step = (phase) => {
+    const high = Math.sin(turn(phase))
+    /** @returns {import("./arms.js").Leg} */
+    const leg = (share) => [70 * share, -18 * share, FLAT - 20 * share]
+    return {
+        far: [5 + 45 * high, 14 + 75 * Math.max(0, high)], near: [-3 - 45 * high, 10 + 75 * Math.max(0, -high)],
+        legs: { far: leg(Math.max(0, -high)), near: leg(Math.max(0, high)) },
+    }
+}
+
+/** Both arms up, from the front to the back and again, and the body with them. @type {Gesture} */
+const sway = (phase) => {
+    const up = Math.min(1, 3 * swell(phase))
+    const side = Math.sin(2 * turn(phase))
+    const knees = bent(0.35 * (1 - Math.cos(4 * turn(phase))) / 2)
+    return {
+        far: [mix(5, 172 + 24 * side, up), mix(14, 176 + 30 * side, up)], near: [mix(-3, 166 + 24 * side, up), mix(10, 170 + 30 * side, up)],
+        legs: { far: knees, near: knees }, lean: -9 * side,
+    }
+}
+
+/** Throws a fist up, and goes down on the knees. @type {Gesture} */
+const pump = (phase) => {
+    const up = swell(phase)
+    const knees = bent(0.45 * up)
+    return { far: [-20 * up, mix(14, 60, up)], near: [mix(-3, 150, up), mix(10, 172, up)], legs: { far: knees, near: knees } }
+}
+
+/** Low on the knees, the arms go against the legs from side to side. @type {Gesture} */
+const twist = (phase) => {
+    const low = Math.min(1, 4 * swell(phase))
+    const side = Math.sin(turn(phase))
+    const [knee, shin] = bent(0.7 * low)
+    return {
+        far: [40 * side, mix(14, 80, low)], near: [-40 * side, mix(10, 70, low)],
+        legs: { far: [knee - 12 * side, shin - 12 * side, FLAT], near: [knee + 12 * side, shin + 12 * side, FLAT] }, lean: 5 * side,
+    }
+}
+
+module.exports = { run, disco, kick, spin, jump, step, sway, pump, twist }

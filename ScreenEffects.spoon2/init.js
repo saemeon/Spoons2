@@ -1,6 +1,6 @@
 /**
  * Plays a short effect over the screen: confetti, fireworks, snow, rain, thunder,
- * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, a present, or a banner with your text that
+ * falling emoji, a flock of birds, galloping horses, a beaver, people who walk by, a disco, a present, or a banner with your text that
  * people carry or a plane pulls. An effect takes no clicks and no
  * keys, so you can go on working under it. It removes itself when it is over: the animals after
  * they have crossed the screen, and the others after 3 to 10 seconds.
@@ -26,12 +26,15 @@
 const { effects: known } = require("./lib/effects.js")
 const { scene } = require("./lib/scene.js")
 const player = require("./lib/player.js")
+const { tapping } = require("./lib/beat.js")
 
 // The effects that must not overlap with themselves.
 const ALONE = ["thunder"]
 
 /** @type {Set<{ names: string[], stop: () => void }>} */
 const playing = new Set()
+
+const tapped = tapping()
 
 const effects = module.exports = {
     /**
@@ -57,6 +60,13 @@ const effects = module.exports = {
      * @type {string}
      */
     gift: "🎁🌹🎈🎂",
+
+    /**
+     * The tempo of `disco` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
+     * `tap()` sets it.
+     * @type {number}
+     */
+    bpm: 120,
 
     // `icon`, an SF Symbol, and `keywords`, other words that find the action, are for a launcher.
     bindings: {
@@ -115,6 +125,16 @@ const effects = module.exports = {
             pressed: () => play("runners"), message: "Runners",
             icon: { symbol: "figure.run" }, keywords: ["people", "run", "race", "hurry"],
         },
+        /** Lets a DJ, a crowd and a star in a white suit dance under a disco ball. */
+        disco: {
+            pressed: () => play("disco"), message: "Disco",
+            icon: { symbol: "music.note" }, keywords: ["dance", "party", "music", "ball", "lights", "dj"],
+        },
+        /** One beat of the song that you hear: press it eight times, and the disco starts in time with it. */
+        tap: {
+            pressed: () => tap(), message: "Tap the Beat",
+            icon: { symbol: "metronome" }, keywords: ["disco", "tempo", "bpm", "music"],
+        },
         /** Lets people run in, dance in a row and run on. */
         dancers: {
             pressed: () => play("dancers"), message: "Dancers",
@@ -152,7 +172,7 @@ const effects = module.exports = {
         },
     },
 
-    play, stop, shutdown,
+    play, tap, stop, shutdown,
 }
 
 /**
@@ -168,16 +188,16 @@ const effects = module.exports = {
  * in place of some of each, `style`, how people look: `"drawn"`, or `"paper"` for ones that
  * are cut out of paper, or the birds: `"drawn"`, `"paper"`, `"parrot"`, `"gull"`, `"swan"` or
  * `"goose"`, `colors`, those of the banner: `"party"`, `"pastel"`, `"gold"` or `"forest"`,
- * `band`, whether
+ * `bpm`, the tempo of `"disco"` and `"dancers"` in beats per minute, `band`, whether
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
  * `screen` only.
- * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"runners"`, `"dancers"`, `"protest"`, `"chase"`, `"gift"`, `"zoo"`, `"rocket"` or `"banner"`, or a list
- * @param {{ text?: string, type?: string, band?: boolean, style?: string, colors?: string, screen?: HSScreen }} [options] What is shown, and where
+ * @param {string | { name: string, at?: number, when?: "middle" | "end", text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number }[]} what `"confetti"`, `"fireworks"`, `"snow"`, `"rain"`, `"thunder"`, `"emoji"`, `"birds"`, `"horses"`, `"beaver"`, `"people"`, `"runners"`, `"disco"`, `"dancers"`, `"protest"`, `"chase"`, `"gift"`, `"zoo"`, `"rocket"` or `"banner"`, or a list
+ * @param {{ text?: string, type?: string, band?: boolean, style?: string, colors?: string, bpm?: number, screen?: HSScreen }} [options] What is shown, and where
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 function play(what, options = {}) {
-    const wanted = typeof what === "string" ? [{ name: what, text: options.text, type: options.type, band: options.band, style: options.style, colors: options.colors }] : what
+    const wanted = typeof what === "string" ? [{ name: what, text: options.text, type: options.type, band: options.band, style: options.style, colors: options.colors, bpm: options.bpm }] : what
     for (const { name } of wanted) {
         if (!Object.hasOwn(known, name)) {
             throw new Error(`ScreenEffects: there is no effect "${name}", only ${Object.keys(known).join(", ")}`)
@@ -190,8 +210,8 @@ function play(what, options = {}) {
 
     const { x, y, w, h } = screen.fullFrame
     const allowed = wanted.filter(({ name }, index) => !ALONE.includes(name) || !(isPlaying(name) || wanted.slice(0, index).some((each) => each.name === name)))
-    const act = scene(allowed.map(({ name, at, when, text, type, band, style, colors }) => {
-        const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type, band, style, colors })
+    const act = scene(allowed.map(({ name, at, when, text, type, band, style, colors, bpm }) => {
+        const cast = known[name]({ w, h }, Math.random, { text: text ?? effects[name], type, band, style, colors, bpm: bpm ?? effects.bpm })
         return { ...cast, at, when }
     }), { w, h })
     if (!act.elements.length) return effects
@@ -199,6 +219,18 @@ function play(what, options = {}) {
     const run = { names: allowed.map(({ name }) => name), stop: player.play(act, { x, y, w, h }, () => playing.delete(run)) }
     playing.add(run)
     return effects
+}
+
+/**
+ * Takes one beat of the song that you hear. After eight of them in time it sets `bpm`, and starts a
+ * disco on that beat. After a pause of 1.6 seconds it begins to count anew.
+ * @returns {typeof effects} The Spoon, so calls can be chained
+ */
+function tap() {
+    const bpm = tapped(hs.timer.secondsSinceEpoch())
+    if (bpm === null) return effects
+    effects.bpm = bpm
+    return play("disco")
 }
 
 function isPlaying(name) {

@@ -13,6 +13,7 @@ const { flock } = require("../../ScreenEffects.spoon2/lib/actors/flock.js")
 const { human, acting, BODIES } = require("../../ScreenEffects.spoon2/lib/kinds/human/human.js")
 const { stoop } = require("../../ScreenEffects.spoon2/lib/kinds/human/arms.js")
 const { birdOf, LOOKS } = require("../../ScreenEffects.spoon2/lib/kinds/bird.js")
+const { decks } = require("../../ScreenEffects.spoon2/lib/kinds/decks.js")
 const moves = require("../../ScreenEffects.spoon2/lib/kinds/human/moves.js")
 const { sign, clothPole, trumpet, trombone, drum, placard, megaphone, flag, shield, HOLD } = require("../../ScreenEffects.spoon2/lib/kinds/things.js")
 const { cloth } = require("../../ScreenEffects.spoon2/lib/kinds/cloth.js")
@@ -326,7 +327,7 @@ describe("the kinds of actors", () => {
             assert.equal(textOf(thing), "A")
             return [y, thing.w * scale, thing.h * scale, thing.layers.at(-1).size * scale].map((length) => length * size)
         })
-        assert.equal(signs.length, 5)
+        assert.equal(signs.length, 7)
         for (const sign of signs) near(sign, [-208, 84, 78, 59])
     })
     it("human: a child is smaller than the others, with a larger head for its size", () => {
@@ -357,7 +358,7 @@ describe("the kinds of actors", () => {
     }
     it("human: a move works for each body, and has the lower foot on the ground but for a jump", () => {
         // How high the lower foot is: a jump is 34 high in its middle, a run 7, and a kick 4.
-        const heights = { run: [[0, 7], [0.25, 0]], disco: [[0, 0], [0.25, 0], [0.5, 0]], kick: [[0, 0], [0.25, 4]], spin: [[0, 0], [0.5, 0]], jump: [[0, 0], [0.15, 0], [0.575, 34]] }
+        const heights = { run: [[0, 7], [0.25, 0]], disco: [[0, 0], [0.25, 0], [0.5, 0]], kick: [[0, 0], [0.25, 4]], spin: [[0, 0], [0.5, 0]], jump: [[0, 0], [0.15, 0], [0.575, 34]], step: [[0, 0], [0.25, 0]], sway: [[0, 0], [0.4, 0]], pump: [[0, 0], [0.5, 0]], twist: [[0, 0], [0.25, 0]] }
         assert.deepEqual(Object.keys(heights), Object.keys(moves))
         for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) for (const [move, places] of Object.entries(heights)) for (const [phase, height] of places) {
             const { farLeg, nearLeg } = moving(body, move, phase)
@@ -386,11 +387,32 @@ describe("the kinds of actors", () => {
     })
     it("human: dances from one move to the next without a jump", () => {
         const { torso, head } = moving("man", "spin", 0)
-        for (const move of ["disco", "kick", "jump"]) for (const phase of [0, 1]) {
+        for (const move of ["disco", "kick", "jump", "step", "sway", "pump", "twist"]) for (const phase of [0, 1]) {
             const other = moving("man", move, phase)
             for (const [limb, points] of Object.entries({ torso, head })) {
                 for (const [index, [x, y]] of points.entries()) assert.ok(Math.hypot(other[limb][index][0] - x, other[limb][index][1] - y) < 6, `${move} ${limb}`)
             }
+        }
+    })
+    it("human: pumps a fist over the head, and steps with one knee up and then the other", () => {
+        const top = (limb) => Math.min(...limb.map(([, y]) => y))
+        assert.ok(top(moving("man", "pump", 0.5).nearArm) < -88 && top(moving("man", "pump", 0).nearArm) > -80)
+        const [near, far] = [0.25, 0.75].map((phase) => moving("man", "step", phase))
+        const foot = (limb) => Math.max(...limb.map(([, y]) => y))
+        // The upper leg of 20 is 70 degrees up, which is 13 higher. The foot points down again by 2 of it.
+        assert.ok(foot(near.nearLeg) < -10 && Math.abs(foot(near.farLeg)) < 1e-9, `${foot(near.nearLeg)}`)
+        assert.ok(foot(far.farLeg) < -10 && Math.abs(foot(far.nearLeg)) < 1e-9, `${foot(far.farLeg)}`)
+    })
+    it("human: a DJ wears headphones on the ear, and the loudspeakers go with each beat", () => {
+        for (const [body, ear] of /** @type {const} */ ([["man", [0, -89]], ["paper", [-3, -101]]])) {
+            const { animations } = acting(always(0), { body, has: decks, does: { play: { stands: true, seconds: 1, speed: 0, lasts: 1, next: ["play"] } } })
+            const at = (phase) => frameAt(animations.play.frames, phase)
+            const { cup } = at(0)
+            const down = 39 * (1 - BODIES[body].legs)
+            near([0, 1].map((axis) => cup.reduce((sum, point) => sum + point[axis], 0) / cup.length), [ear[0], ear[1] + down])
+            const wide = (phase) => { const [left, right] = extent(at(phase).low0)[0]; return right - left }
+            // 11 and 2.5 more to each side on the beat, which is at 0 and in the middle of the round
+            near([0, 0.25, 0.5, 0.75].map(wide), [27, 22, 27, 22])
         }
     })
     it("human: a paper one leans from side to side when it walks, but not when it holds something", () => {

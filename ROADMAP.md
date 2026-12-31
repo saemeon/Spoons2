@@ -177,11 +177,12 @@ done when: the owner has seen the first animals and says which come next (owner)
 
 #### A disco that dances to the beat
 done when: the owner has seen dancers and lights in the beat of a song and says what to change (owner)
-- [ ] dance moves as a general set of movements, like walking: any person can do any of them, and a dance is a list of moves
-- [ ] more moves
-- [ ] `bpm`: a move takes a number of beats, so that all fits a song
-- [ ] a disco ball and coloured lights, as an effect of its own that plays together with the dancers
-- [ ] the beat from what is playing. Known so far: `hs` 2.0.1 gives no sound of the output, and the script interface of Spotify gives the name and the position of a song, but no tempo. Its web service seems to give the tempo no longer to new apps (read on its forum, not tried). Ways that are left: tap the beat on a key, ask another service for the tempo of a song, or a small helper that listens to the output
+- [x] dance moves as a general set of movements, like walking: any person can do any of them, and a dance is a list of moves
+- [x] more moves: step, sway, pump and twist
+- [x] `bpm`: a move takes a number of beats, so that all fits a song
+- [x] a disco: a ball with coloured lights, a DJ, a crowd, and a star in a white suit
+- [x] tap the beat on a key: `tap()`
+- [ ] the beat from what is playing. Known so far: `hs` 2.0.1 gives no sound of the output, and the script interface of Spotify gives the name and the position of a song, but no tempo. Its web service seems to give the tempo no longer to new apps (read on its forum, not tried). Ways that are left: ask another service for the tempo of a song, or a small helper that listens to the output
 
 #### CommandLayer plays its effects with ScreenEffects
 done when: the owner says yes or no to this proposal (owner)

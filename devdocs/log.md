@@ -494,3 +494,12 @@ Owner: "ok use CanvasElements". It says what is inside, in Hammerspoon's own wor
 
 ## [2026-12-31] done | `line` is out of the core
 RichChooser 0.15.0 uses `text` and `row`, so nothing used `line` any more. The versions of the Spoons stay: only an unused function is gone from their copies.
+
+## [2026-12-31] done | A disco on the beat, 0.12.0
+Owner: "make the dancers a general class also, so that we also extend dance moves", "sync it to the audio output [...] beats per minute", "a disco ball and disco lights", "maybe also a dj, a crowd, disco stu". The star is our own figure in that spirit, not a copy of the character.
+- A dance is a list of moves and a gesture itself (`lib/kinds/human/dance.js`), so anyone can dance. Before, each move was a state, and a state ends up to a tick late: that adds up. Now one state lasts the whole dance.
+- `lib/beat.js` has the tempo; `lib/actors/dancer.js` lets someone come, dance and leave, and all begin on the same beat. The dance begins 0.1 seconds early, since a tick is seen later than it is worked out.
+- The light never flashes: only colours and places change quickly, not how bright much of the screen is.
+- `tap()` takes eight taps, sets `bpm` to a whole number, and starts the disco on the eighth.
+On the MacBook's screen, one run, longest delay: disco 29 ms, disco of paper people 41 ms. Not tried: tapping along to music.
+Owner, asked how the tempo should be found for now: "ok tab for bpm is nice".

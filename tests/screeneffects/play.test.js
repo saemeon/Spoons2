@@ -62,7 +62,7 @@ describe("playing an effect", () => {
             assert.equal(world.open().length, 0, name)
             assert.equal(world.waiting(), 0, name)
         }
-        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(18).fill(1))
+        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(19).fill(1))
     })
     it("plays two at once, and each ends at its own time", () => {
         evenly(() => effects.play("confetti").play("confetti").play("rain"))
@@ -230,14 +230,14 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 0)
     })
     it("names the effects when it does not know one", () => {
-        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver, people, runners, dancers, protest, chase, gift, zoo, rocket, banner/)
+        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver, people, runners, disco, dancers, protest, chase, gift, zoo, rocket, banner/)
         assert.throws(() => effects.play("toString"), /no effect/)
         assert.throws(() => effects.play([{ name: "snow" }, { name: "hail" }]), /no effect "hail"/)
         assert.equal(world.canvases.length, 0)
     })
     it("gives each action a title of its own, for a launcher", () => {
         const titles = Object.values(effects.bindings).map(({ message }) => message)
-        assert.equal(new Set(titles).size, 18)
+        assert.equal(new Set(titles).size, 20)
         assert.ok(titles.every((title) => /^[A-Z]/.test(title)), titles.join())
         assert.equal(effects.bindings.emoji.message, "Emoji Rain")
     })
@@ -251,9 +251,28 @@ describe("playing an effect", () => {
         const found = (word) => actions.filter(([, { keywords }]) => keywords.includes(word)).map(([name]) => name)
         assert.deepEqual(["hooray", "new year", "christmas", "storm", "hearts"].map(found), [["confetti"], ["fireworks"], ["snow"], ["thunder"], ["emoji"]])
     })
+    it("sets the tempo with eight taps, and starts a disco with the last one", () => {
+        effects.bpm = 100
+        const tap = () => effects.bindings.tap.pressed()
+        for (let count = 0; count < 7; count++) {
+            tap()
+            world.advance(0.5)
+        }
+        assert.deepEqual([effects.bpm, world.canvases.length], [100, 0])
+        tap()
+        assert.deepEqual([effects.bpm, world.open().length], [120, 1])
+        // It takes the setting, and an option goes before it.
+        assert.throws(() => effects.play("disco", { bpm: 400 }), /400 is not a tempo, only 40 to 220/)
+        effects.bpm = 10
+        assert.throws(() => effects.play("dancers"), /10 is not a tempo/)
+        effects.play("dancers", { bpm: 90 })
+        assert.equal(world.open().length, 2)
+        effects.bpm = 120
+    })
     it("has a hotkey action for each effect", () => {
-        assert.deepEqual(Object.keys(effects.bindings), Object.keys(known))
-        for (const { pressed } of Object.values(effects.bindings)) pressed()
-        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "segments", "segments", "image", "segments", "segments", "oval", "segments"])
+        const names = Object.keys(effects.bindings).filter((name) => name !== "tap")
+        assert.deepEqual(names, Object.keys(known))
+        for (const name of names) effects.bindings[name].pressed()
+        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "rectangle", "segments", "segments", "image", "segments", "segments", "oval", "segments"])
     })
 })

@@ -2,7 +2,8 @@ declare const _exports: {
     human: typeof human;
     acting: typeof acting;
     bodyOf: typeof bodyOf;
-    BODIES: Record<"child" | "man" | "paper" | "smallPaper" | "woman", import("./bodies.js").Body>;
+    starOf: typeof starOf;
+    BODIES: Record<"child" | "man" | "paper" | "paperStar" | "smallPaper" | "star" | "woman", import("./bodies.js").Body>;
 };
 export = _exports;
 import { BODIES, STYLES, HAIR, TALL, SHAPES } from "./bodies.js";
@@ -46,6 +47,8 @@ declare function human(random: () => number, { body, uses, waves, speed }: {
 }): import("../../actors/actor.js").Kind & {
     size: number;
 };
+/** The star of a disco in a style. */
+declare const starOf: (style?: string) => "child" | "man" | "paper" | "paperStar" | "smallPaper" | "star" | "woman";
 /**
  * Any body of a style.
  * @param {() => number} random
@@ -54,4 +57,4 @@ declare function human(random: () => number, { body, uses, waves, speed }: {
  */
 declare function bodyOf(random: () => number, style?: string, { isAdult }?: {
     isAdult?: boolean;
-}): "child" | "man" | "paper" | "smallPaper" | "woman";
+}): "child" | "man" | "paper" | "paperStar" | "smallPaper" | "star" | "woman";

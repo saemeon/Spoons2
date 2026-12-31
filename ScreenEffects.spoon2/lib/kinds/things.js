@@ -13,8 +13,8 @@ const { arm } = require("./human/arms.js")
 
 /**
  * What a thing needs to know of the one who uses it: the size, and where the shoulders and the
- * mouth are.
- * @typedef {{ size: number, far: Corner, near: Corner, mouth: Corner }} Pose
+ * mouth and an ear are.
+ * @typedef {{ size: number, far: Corner, near: Corner, mouth: Corner, ear: Corner }} Pose
  *
  * `limbs` are for someone of a size. `use` gives the arms that hold it, and the points of its limbs, at a phase of a double step. The
  * limbs lie between the head and the near arm.

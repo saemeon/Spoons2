@@ -8,6 +8,7 @@ export type Options = {
     band?: boolean;
     style?: string;
     colors?: string;
+    bpm: number;
 };
 export type Effect = (size: {
     w: number;

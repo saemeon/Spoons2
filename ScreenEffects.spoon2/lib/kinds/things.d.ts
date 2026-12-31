@@ -25,6 +25,7 @@ export type Pose = {
     far: Corner;
     near: Corner;
     mouth: Corner;
+    ear: Corner;
 };
 export type Thing = {
     limbs: (size: number) => import("../sprites/sprite.js").Limb[];
