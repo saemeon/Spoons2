@@ -19,6 +19,8 @@ function releaseIn(film, from, to) {
 module.exports = {
     createRadarr: arr({
         name: "Radarr", lookup: "/movie/lookup", include: "includeMovie=true&includeUnknownMovieItems=true", newest: "movieMetadata.digitalRelease", days: 60, hidesSome: true,
+        add: "/movie", episodes: {}, id: ({ tmdbId }) => tmdbId,
+        added: (tmdbId, searchNow) => ({ tmdbId, minimumAvailability: "released", addOptions: { searchForMovie: searchNow } }),
         path, term: ({ tmdbId }) => `tmdb:${tmdbId}`,
         found: ({ hasFile = false }) => ({ hasFile }),
         download: ([{ movie, title }]) => ({ title: movie?.title ?? title ?? "", detail: movie?.year ? String(movie.year) : "", path: path(movie ?? {}) }),

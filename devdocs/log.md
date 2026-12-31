@@ -378,3 +378,12 @@ On the MacBook's screen, two runs each, longest delay: confetti 29 and 30 ms, fi
 ## [2026-12-31] done | Fireworks that are not too clean
 Owner: "the firework, I think there we need some randomness [...] that the things also be go in curves [...] it looks too perfect or too clean now." Each spark has its own direction, reach, bend and end. The air slows it down, it sinks, and its tail lies on the way it has come. The kinds come in another order each time, and the starts, places and sizes differ more. Heart, star and ring differ little, so that they can still be read (`wild` in `STYLES`).
 A canvas blends in straight lines, so a way is cut into up to ten pieces, at the same seconds for all sparks of a burst. With ten points in each tail, two runs on the MacBook's screen had no delay over 50 ms, and seven later ones had 4 to 9 (58 to 71 ms), mostly in the finale. So a short tail has only two or three `bends` now: four runs with 36 to 49 ms and none over 50 ms. That is near the limit.
+
+## [2026-12-31] done | MediaStack 0.2.0 adds titles to Radarr and Sonarr
+Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and `add(title, options)`, and in the launcher a pick of a new title asks for quality, folder and "search now" in one form. The last answers come first the next time, since the launcher's form cannot preselect.
+- Added to the agreed question: which episodes of a series (all, future, first or newest season). Without it "search now" fetches every season.
+- "Search now" is off until it was chosen once.
+- An added title is monitored. A film counts as available from its release on, not in cinemas. A series has season folders and the type "standard"; anime and daily series are changed in Sonarr.
+- Read in the source of both: they fetch the details of a title themselves, so its number, name, quality and folder are enough, and they answer 400 with a list of errors when they turn one down. That its text is in `errorMessage` was not seen in the source; without it the message has the error number only.
+- An added title can take long, so it has 30 seconds. After silence the message says to look before adding again.
+Tried in a copy of Command Layer 0.119.0, with its form and without. Not tried: Hammerspoon and a real server.

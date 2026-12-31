@@ -30,16 +30,26 @@ declare function createService({ name, keyName, headers }: {
     /**
      * Asks the service.
      * @param {string} path Begins with a slash
-     * @param {Record<string, string>} [form] Sent as a POST
+     * @param {{ form?: Record<string, string>, json?: object, seconds?: number }} [more] `form` or `json` is
+     *   sent as a POST, `seconds` is for one that takes longer than others
      * @returns {Promise<string>} The text of the answer
      */
-    request(path: string, form?: Record<string, string>): Promise<string>;
+    request(path: string, { form, json, seconds }?: {
+        form?: Record<string, string>;
+        json?: object;
+        seconds?: number;
+    }): Promise<string>;
     /**
      * The same for an answer in JSON.
      * @param {string} path
      * @param {(content: any) => any} pick Gives the part that is wanted, or undefined when this is not the service
+     * @param {{ form?: Record<string, string>, json?: object, seconds?: number }} [more] As for `request`
      */
-    read(path: string, pick: (content: any) => any): Promise<any>;
+    read(path: string, pick: (content: any) => any, more?: {
+        form?: Record<string, string>;
+        json?: object;
+        seconds?: number;
+    }): Promise<any>;
     /** What every service gives its caller. */
     shared: {
         isOn: () => boolean;

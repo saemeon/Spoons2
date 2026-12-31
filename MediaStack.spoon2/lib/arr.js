@@ -1,5 +1,5 @@
 // What Radarr and Sonarr share. They have the same API but for the names of a few things: `radarr.js`
-// and `sonarr.js` say how a film and an episode are read. Nothing is changed on the server.
+// and `sonarr.js` say how a film and an episode are read. The one thing that changes the server is `add`.
 
 "use strict"
 
@@ -8,6 +8,8 @@ const { createService } = require("./service.js")
 const DAY = 24 * 60 * 60 * 1000
 // The server gives 10 without a size.
 const ALL = 1000
+// The server fetches the details of a new title from the internet before it answers.
+const ADD_SECONDS = 30
 
 /** Seconds from "1.02:03:04" or "02:03:04", or null. */
 function secondsOf(time) {
@@ -43,6 +45,10 @@ function reason({ errorMessage, statusMessages = [], trackedDownloadStatus: leve
  * @param {(entry: any) => any} app.found A title of the search
  * @param {(entry: any) => string} app.path Its page in the app
  * @param {(entry: any) => string} app.term What the app's search finds exactly this title with
+ * @param {string} app.add The path a new title is sent to
+ * @param {Record<string, string>} app.episodes Which episodes can be wanted, in our words and the server's; empty for films
+ * @param {(entry: any) => number} app.id What the title has in the database that both sides know
+ * @param {(id: number, searchNow: boolean, episodes: string) => object} app.added What a new title needs beside its name, quality and folder
  * @param {(entries: any[]) => { title: string, detail: string, path: string }} app.download The rows of one download
  * @param {(entry: any, from: number, to: number) => any} app.release One that comes or is missing
  */
@@ -65,8 +71,33 @@ const arr = (app) => (options) => {
         async search(text) {
             return (await list(`${app.lookup}?term=${encodeURIComponent(text)}`)).map((entry) => {
                 const inLibrary = entry.id > 0
-                return { title: entry.title ?? "", year: entry.year || null, imdbId: entry.imdbId ?? "", inLibrary, ...app.found(entry), page: inLibrary ? at(app.path(entry)) : searchPage(app.term(entry)) }
+                return { id: app.id(entry), title: entry.title ?? "", year: entry.year || null, imdbId: entry.imdbId ?? "", inLibrary, ...app.found(entry), page: inLibrary ? at(app.path(entry)) : searchPage(app.term(entry)) }
             })
+        },
+
+        async choices() {
+            const [qualities, folders] = await Promise.all([list("/qualityprofile"), list("/rootfolder")])
+            return {
+                qualities: qualities.map(({ id, name }) => ({ id, name })),
+                folders: folders.filter(({ accessible }) => accessible !== false).map(({ path, freeSpace }) => ({ path, free: freeSpace ?? null })),
+                episodes: Object.keys(app.episodes),
+            }
+        },
+
+        async add({ id, title }, { quality, folder, searchNow = false, episodes = "all" }) {
+            if (!(id > 0) || !title) throw new Error("[MediaStack] add: a title of the search is needed")
+            if (!quality || !folder) throw new Error("[MediaStack] add: a quality and a folder are needed, see choices()")
+            const wanted = app.episodes[episodes]
+            if (!wanted && Object.keys(app.episodes).length) throw new Error(`[MediaStack] add: there is no choice "${episodes}" of episodes`)
+            const json = { title, qualityProfileId: quality, rootFolderPath: folder, monitored: true, ...app.added(id, searchNow, wanted) }
+            try {
+                const entry = await service.read(`/api/v3${app.add}`, (content) => content.id > 0 ? content : undefined, { json, seconds: Math.max(options.timeout, ADD_SECONDS) })
+                return { title: entry.title ?? title, page: at(app.path(entry)) }
+            } catch (error) {
+                // The server may have done it and only been slow to say so.
+                if (error.code === "silent") error.message += `. Look in ${app.name} whether “${title}” is there before you add it again`
+                throw error
+            }
         },
 
         async queue() {

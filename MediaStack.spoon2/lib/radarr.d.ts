@@ -5,6 +5,23 @@ declare const _exports: {
         removeKey(): boolean;
         searchPage: (text: any) => string;
         search(text: any): Promise<any>;
+        choices(): Promise<{
+            qualities: any;
+            folders: any;
+            episodes: string[];
+        }>;
+        add({ id, title }: {
+            id: any;
+            title: any;
+        }, { quality, folder, searchNow, episodes }: {
+            episodes?: string | undefined;
+            folder: any;
+            quality: any;
+            searchNow?: boolean | undefined;
+        }): Promise<{
+            title: any;
+            page: string;
+        }>;
         queue(): Promise<{
             title: string;
             detail: string;

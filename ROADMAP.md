@@ -225,11 +225,12 @@ done when: each service was tried on the owner's own server, with the owner's ye
 - [ ] qBittorrent: the list, and one pause and one resume
 - [ ] Radarr and Sonarr: the search, the downloads, what comes, what is missing, the version
 - [x] Command Layer takes a list in `commandLayer` (its 0.117.0)
-- [ ] Command Layer drops its plugins plex, qbittorrent, radarr and sonarr
+- [x] Command Layer drops its plugins plex, qbittorrent, radarr and sonarr (its 0.118.0)
 
 #### MediaStack changes something
 done when: each of these asks first and works on a real server
-- [ ] add a title: one question with title, quality profile, folder and "search now"; the last choice is remembered
+- [x] add a title to Radarr and Sonarr, with made-up servers (0.2.0)
+- [ ] add one film and one series on the owner's servers, with the owner's yes
 - [ ] search now for a missing film, episode or season
 - [ ] remove a download from the queue, with or without blocking the release
 - [ ] add a magnet link to qBittorrent

@@ -13,16 +13,16 @@ const { imdbTitle } = require("../../MediaStack.spoon2/lib/commandlayer/arr.js")
 
 /** @type {ReturnType<typeof install>} */
 let world
-let settings, alerts, opened, copied, asked, answer
+let settings, alerts, opened, copied, asked, answer, hasForms
 
 const load = () => Object.fromEntries(spoon.commandLayer.map((make) => {
     let name = ""
     const plugin = make({
-        setting: (key) => settings[name]?.[key] ?? "", alert: (text) => alerts.push(text), invalidate: () => {}, host: { clipboard: { write: (text) => copied.push(text) } },
+        setting: (key) => settings[name]?.[key] ?? "", alert: (text) => alerts.push(text), invalidate: () => {}, getCommands: () => hasForms ? [{ id: "form.open" }] : [], host: { clipboard: { write: (text) => copied.push(text) } },
         executeCommand: async (id, args) => {
             if (id === "browser.open") { opened.push(args.page.url); return undefined }
             asked.push(args)
-            return answer?.(args.options)
+            return answer?.(id === "form.open" ? args.fields : args.options)
         },
     })
     name = plugin.name
@@ -38,6 +38,7 @@ beforeEach(() => {
     opened = []
     copied = []
     asked = []
+    hasForms = true
     answer = null
     plugins = load()
 })
@@ -148,9 +149,52 @@ describe("radarr and sonarr in the launcher", () => {
 
     it("marks what is there, and ends with the search in the browser", async () => {
         const found = await titles("radarr", "long pier ")
-        assert.deepEqual(found.map(({ label, description }) => [label, description]), [["The Long Pier", "2010 · In Radarr · Available"], ["The Longer Pier", "Add it in Radarr"], ["Search Radarr for “long pier”", "In the browser"]])
-        assert.deepEqual((await titles("sonarr", "house")).map(({ description }) => description), ["2004 · In Sonarr", "2004 · Add it in Sonarr", "In the browser"])
+        assert.deepEqual(found.map(({ label, description }) => [label, description]), [["The Long Pier", "2010 · In Radarr · Available"], ["The Longer Pier", "Add it to Radarr…"], ["Search Radarr for “long pier”", "In the browser"]])
+        assert.deepEqual((await titles("sonarr", "house")).map(({ description }) => description), ["2004 · In Sonarr", "2004 · Add it to Sonarr…", "In the browser"])
         assert.deepEqual(await titles("radarr", "l"), [])
+    })
+    // Answers a form with the choice at the given place of each field.
+    const pick = (...places) => (fields) => Object.fromEntries(fields.map(({ name, options }, index) => [name, options[places[index]].value]))
+    const sent = () => world.calls.filter(({ json }) => json).map(({ json }) => json)
+
+    it("asks how to add a new title, and offers the last answers first", async () => {
+        const [there, film] = await titles("radarr", "long pier")
+        assert.deepEqual([there.command, there.isNew, film.command, film.isNew], ["browser.open", false, "radarr.add", true])
+        answer = pick(1, 1, 1)
+        await run("radarr", "radarr.add", { title: film })
+        assert.equal(asked[0].title, "Add “The Longer Pier” to Radarr")
+        const labels = (form) => form.fields.map(({ options }) => options.map(({ label }) => label))
+        assert.deepEqual(labels(asked[0]), [["Any", "HD"], ["/media/a · 2.5 TB free", "/media/b"], ["No, wait for new releases", "Yes"]])
+        const [{ qualityProfileId, rootFolderPath, addOptions }] = sent()
+        assert.deepEqual([qualityProfileId, rootFolderPath, addOptions], [4, "/media/b", { searchForMovie: true }])
+        assert.deepEqual(alerts, ["The Longer Pier is in Radarr now, which searches for it"])
+        await run("radarr", "radarr.add", { title: film })
+        assert.deepEqual(labels(asked[1]), [["HD", "Any"], ["/media/b", "/media/a · 2.5 TB free"], ["Yes", "No, wait for new releases"]])
+    })
+    it("adds nothing when the question is left, and remembers nothing when the server refuses", async () => {
+        const [, film] = await titles("radarr", "long pier")
+        await run("radarr", "radarr.add", { title: film })
+        assert.deepEqual([asked.length, sent().length, alerts], [1, 0, []])
+        answer = pick(0, 0, 0)
+        world.servers[ADDRESS.radarr].refuses = "/api/v3/movie"
+        await run("radarr", "radarr.add", { title: film })
+        assert.deepEqual([world.kept, alerts], [{}, ["Radarr answered with the error 500"]])
+    })
+    it("asks one after the other when forms are off, and which episodes of a series", async () => {
+        hasForms = false
+        const [, boats] = await titles("sonarr", "boats")
+        answer = (options) => options[0].value
+        await run("sonarr", "sonarr.add", { title: boats })
+        assert.deepEqual(asked.map(({ placeholder }) => placeholder.split(": ")[1]), ["Quality", "Folder", "Which episodes", "Search for it now"])
+        assert.deepEqual([sent()[0].addOptions, alerts], [{ monitor: "all", searchForMissingEpisodes: false }, ["Paper Boats is in Sonarr now"]])
+        answer = (options) => options.length === 4 ? undefined : options[0].value
+        await run("sonarr", "sonarr.add", { title: boats })
+        assert.equal(sent().length, 1)
+    })
+    it("says what the server's settings lack", async () => {
+        world.servers[ADDRESS.radarr].answers["/api/v3/rootfolder"] = []
+        await run("radarr", "radarr.add", { title: { mediaId: 5, label: "x" } })
+        assert.deepEqual([alerts, asked.length], [["Radarr needs a root folder in its settings first"], 0])
     })
     it("still offers the search in the browser without a key", async () => {
         world.keys = {}

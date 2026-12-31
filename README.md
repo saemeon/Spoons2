@@ -50,7 +50,7 @@ The tooling comes from [Spoons2Template](https://github.com/Hammerspoon/Spoons2T
 | --- | --- | --- |
 | [CanvasElements](#canvaselements) | 0.2.0 | Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns. |
 | [KeyPanel](#keypanel) | 0.4.1 | A panel of tiles, each picked with one key, to build menus and key guides with. |
-| [MediaStack](#mediastack) | 0.1.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
+| [MediaStack](#mediastack) | 0.2.0 | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. |
 | [RichChooser](#richchooser) | 0.10.0 | A list with a search field to build launchers with: sections, key hints, buttons, completions and a menu of actions. |
 | [ScreenEffects](#screeneffects) | 0.8.0 | Confetti, fireworks, weather, animals or a banner with your text, over the screen. |
 | [VoiceInput](#voiceinput) | 0.1.0 | Listens to speech in one or more languages and gives back the text, on this Mac. |
@@ -127,8 +127,8 @@ Asks the servers of a home media stack: what [Plex](https://www.plex.tv) has and
 [Sonarr](https://sonarr.tv) know, wait for and miss.
 
 It is a building block for a config or another Spoon. It shows nothing but the question for a key,
-takes no keys of the keyboard and asks a server only when you call it. The one thing it changes on
-a server is a torrent that you pause or resume. For the launcher
+takes no keys of the keyboard and asks a server only when you call it. It changes something on
+a server only with `pause`, `resume` and `add`. For the launcher
 [Command Layer](https://github.com/saemeon/CommandLayer.spoon2) it brings four plugins.
 
 Give the address of the services you have; the others are off. Then call `askKey()` once for each

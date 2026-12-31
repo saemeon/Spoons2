@@ -35,7 +35,7 @@ describe("a request", { skip: missing.length ? `needs ${missing.join(", ")}` : f
             asked.on("data", (data) => { body += data })
             asked.on("end", () => {
                 if (asked.url === "/away") answer.writeHead(302, { Location: "/" })
-                answer.end(JSON.stringify({ method: asked.method, url: asked.url, key: asked.headers["x-key"], body, text: "é😀".repeat(50_000) }))
+                answer.end(JSON.stringify({ method: asked.method, url: asked.url, key: asked.headers["x-key"], type: asked.headers["content-type"], body, text: "é😀".repeat(50_000) }))
             })
         })
         await new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(undefined)))
@@ -54,6 +54,12 @@ describe("a request", { skip: missing.length ? `needs ${missing.join(", ")}` : f
         const answer = await request(address, { form: { hashes: "a&b c" }, seconds: 5 })
         const { method, body } = JSON.parse(answer?.body ?? "")
         assert.deepEqual([method, new URLSearchParams(body).get("hashes")], ["POST", "a&b c"])
+    })
+    it("sends JSON as it is, also with quotes, line ends, other letters and an @", async () => {
+        const json = { title: 'Say "Hé" \\ 😀\nTwice', path: "@/etc/hosts" }
+        const answer = await request(address, { json, seconds: 5 })
+        const { method, type, body } = JSON.parse(answer?.body ?? "")
+        assert.deepEqual([method, type, JSON.parse(body)], ["POST", "application/json", json])
     })
     it("follows no answer to another place, where the key would go too", async () => {
         assert.equal((await request(`${address}/away`, { seconds: 5 }))?.status, 302)

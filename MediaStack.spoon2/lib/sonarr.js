@@ -18,6 +18,8 @@ function episodesOf(episodes) {
 module.exports = {
     createSonarr: arr({
         name: "Sonarr", lookup: "/series/lookup", include: "includeSeries=true&includeEpisode=true&includeUnknownSeriesItems=true", newest: "episodes.airDateUtc", days: 14,
+        add: "/series", episodes: { all: "all", future: "future", firstSeason: "firstSeason", lastSeason: "lastSeason" }, id: ({ tvdbId }) => tvdbId,
+        added: (tvdbId, searchNow, monitor) => ({ tvdbId, seasonFolder: true, addOptions: { monitor, searchForMissingEpisodes: searchNow } }),
         path, term: ({ tvdbId }) => `tvdb:${tvdbId}`,
         // The search does not say which episodes are there.
         found: () => ({}),
