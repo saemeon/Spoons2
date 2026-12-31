@@ -61,6 +61,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 ## Tests
 - `tests/richchooser/`: against `fake-hs.js`, which follows `HSChooser.swift` of Hammerspoon 2.0.1. When the app does something else than the stand-in, correct the stand-in first and see a test fail.
 - `tests/screen/`: `npm run test:screen`, in the running app.
+- `tests/price/`: `npm run price`, what each part of a panel costs, for about 45 seconds on the screen. It takes no keyboard. What is measured is in `variants.js`.
 - `tests/trial/`: `node tests/trial/run.js` draws a sign of ScreenEffects as an object and measures how it moves, for about 40 seconds. It takes no keyboard. Part of the trial in `design-core.md`.
 
 ## The menu of actions

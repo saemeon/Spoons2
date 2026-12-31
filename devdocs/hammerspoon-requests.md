@@ -1,6 +1,6 @@
 # Requests to Hammerspoon 2, drafts
 
-Not posted. Both were checked against the source of 2.0.1 (093a2f57). A search of the issues and pull requests for the shadow, clear windows and scroll distance found only #261, which made the shadow what it is now (2026-12-31).
+Not posted. All were checked against the source of 2.0.1 (093a2f57). A search of the issues and pull requests, not yet done for the third, for the shadow, clear windows and scroll distance found only #261, which made the shadow what it is now (2026-12-31).
 
 ## 1. hs.chooser: a switch for the window's shadow
 
@@ -17,5 +17,13 @@ Not posted. Both were checked against the source of 2.0.1 (093a2f57). A search o
 > `scrollingDeltaY` reads `scrollWheelEventDeltaAxis1`, which counts whole lines. On a trackpad a slow movement can give 0 for many events (1134 of 1944 in one try of 24 seconds), so a script cannot scroll smoothly.
 >
 > Core Graphics also has `scrollWheelEventPointDeltaAxis1` and `scrollWheelEventIsContinuous`. Could the event get, for example, `scrollingPointDeltaX`, `scrollingPointDeltaY` and `isContinuous`? The present properties would stay as they are.
+
+## 3. hs.canvas: keep the picture of a text that did not change
+
+**Title:** `hs.canvas: text elements are rasterized again at every redraw`
+
+> `CanvasElementDrawing.drawText` makes a new `NSImage` for each text element, and a change of one element redraws all of them. In a list of ten rows with about 40 texts, one redraw took about 28 ms of processor time here, of which about 0.4 ms went to each text; image elements were nearly free. (Measured with 2.0.1 on a busy Mac, so as an order of size.)
+>
+> Could the picture of a text be kept while its string, attributes, size and scale stay the same?
 
 "I would be happy to open a pull request" is a promise in the owner's name: leave it out if it is not meant.

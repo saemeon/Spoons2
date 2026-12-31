@@ -58,6 +58,8 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [ ] the dark rim around the typed text in light mode: it goes when Hammerspoon has a switch for the shadow; the request is drafted in `devdocs/hammerspoon-requests.md`
 - [x] steps 1 and 2 of the review of the core: a mark is made once, and the header is made of slots; see "Review" in `devdocs/design-core.md`
 - [x] `text` and `row` of `drawing/` in place of `label` and `beside`
+- [ ] typing: a key with matched letters in ten rows takes 40 to 50 ms of processor time by the rule of the prices, and the text field and its caret run on the same thread. Try to draw texts from remembered images in `lib/host/surface.js`, as icons are; measure the price, how sharp they are, and the time from key to picture
+- [ ] see the looks `alfred` and `plain` on the screen, and take the picture of `standard` for the README again, without the stars
 - [ ] step 3 of the review: what `layers/index.js` has in common with KeyPanel, and which helpers of `drawing/` are public
 
 #### CommandLayer draws with RichChooser

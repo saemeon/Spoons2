@@ -393,3 +393,18 @@ Owner: "Build both steps." `line` is now `text`, which is as wide as it needs; `
 
 ## [2026-12-31] done | RichChooser 0.13.2 draws with `text` and `row` of the shared core
 `label`, `beside` and our `SPARE` are gone, and `line` has no user left, so it can leave `drawing/elements.js`. The branch of the core (`claude/richchooser-0e8faa`) is merged into this one for that. 8000 random panels are drawn as by 0.13.1.
+
+## [2026-12-31] finding | Texts are what a panel costs
+`npm run price` (new; 45 s on the screen, no keyboard) draws a small panel and one thing more at a time, and takes Hammerspoon's processor time. One run of two rounds, on a Mac with a load of 26 to 33, so compare the numbers rather than trust each.
+- A rule fits all 23 panels within 3 ms: 6.8 ms, and 0.39 for each text and 0.12 for each other element. Our own JavaScript is 0.2 to 0.5 ms of it, handing over 0.4 to 1.2.
+- The reason, read in the source of 2.0.1: `CanvasElementDrawing.drawText` makes a new `NSImage` of each text at every redraw, and each change redraws all elements. Icons cost next to nothing, since we keep their images.
+- Three matched letters in each row cost most: 17 ms, five times the texts.
+- Opening, median of 9: `hs.chooser` alone 2.2 ms, a small look 14.6, `large` 17.1, `standard` 18.
+Processor time on all threads, without the window server. How long the main thread is held up was not measured.
+
+## [2026-12-31] done | RichChooser 0.14.0: the looks `alfred` and `plain`, and prices in the documentation
+- `plain` is the least there is; more goes on top of it. `alfred` is from memory of that launcher, not from its files: Alfred is not installed here and a search found no numbers. Nothing in it is code but the choice of a colour for the highlighted row.
+- The demo has no logo any more: the stars were made up by us and belong to no look.
+- The placeholder begins 2 points later, since the caret stood on its first letter.
+- The caret itself is that of macOS: its colour, its height and its blinking come from Hammerspoon's text field and cannot be set.
+Not seen on the screen.

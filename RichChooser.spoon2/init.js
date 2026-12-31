@@ -31,7 +31,8 @@ const { looks } = require("./lib/looks.js")
 module.exports = {
     /**
      * The looks, by name: `standard`, `compact` with small rows and a frame around the search
-     * field, and `large` with rows of two lines. Add your own; it can name another one in
+     * field, `large` with rows of two lines, `alfred` in the manner of that launcher, and `plain`, which has
+     * only labels and a highlight. Add your own; it can name another one in
      * `extends`, and then gives only what differs:
      *
      * ```js
@@ -100,6 +101,25 @@ module.exports = {
      * header: { slots: [{ lines: [[{ text: "title", size: "titleSize" }]], align: "center" }] },
      * field: { slots: [{ image: "logo", size: 20, gap: 10 }, { input: true }, { buttons: "buttons" }] }
      * ```
+     *
+     * **What it costs.** The panel is drawn anew at each key, each step of the highlight or the wheel, and when the
+     * mouse gets to another row. Hammerspoon makes a new picture of each text every time, so the number of texts on
+     * the screen decides. One draw takes about 7 ms of processor time, 0.4 ms for each text and 0.1 ms for all else,
+     * measured on an Apple M-series Mac that was busy with other things: take it as a comparison. With ten rows:
+     *
+     * - a panel with labels, as in `plain`: 12 ms
+     * - free, within what one can measure: icons, a shadow, a gradient, a divider, a scroll bar, and a layer that has
+     *   nothing to draw
+     * - a title, a placeholder or a heading: less than 0.5 ms each
+     * - a footer with a text and two buttons: 2 ms
+     * - in each row: a description or a text at the right 5 ms, a badge 5 ms, two key caps 7 ms
+     * - `matched: true` with three letters found in each row: 17 ms, since each part of a label is a text of its own
+     * - everything in use: `large` 22 ms, `standard` 29 ms, `compact` 44 ms with its 19 rows. `alfred` should take 27, by
+     *   the number of its texts
+     *
+     * So the cheapest is `plain`, and more goes on top of it: `{ extends: "plain", row: { slots: [...] } }`. A smaller
+     * `listHeight` shows fewer rows and saves with every part of them. Opening takes 15 to 18 ms, of which
+     * Hammerspoon's own chooser needs 2. A closed chooser costs nothing. `npm run price` in the repository measures all this.
      *
      * Sizes and colours in a row are values, or names of those in the look. **`menu`** in a look has what is
      * different in the menu of actions.

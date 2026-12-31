@@ -16,6 +16,9 @@ const SECTION = { text: "section", when: "starts", size: "sectionSize", color: "
 const HOVER = { when: "hovered", fill: "hover", radius: "rowRadius" }
 const SELECTION = { when: "selected", fill: "selection", radius: "rowRadius" }
 
+/** A mark in two colours, for a highlight that is a strong colour itself. */
+const onSelection = (mark, color, selected) => [{ ...mark, color, when: (_row, place) => !place.selected }, { ...mark, color: selected, when: "selected" }]
+
 const DIVIDER = { when: "divides", line: "line" }
 
 // Colours of texts and lines. The others are areas, and can be a list for a gradient.
@@ -85,6 +88,37 @@ const BASE = {
 /** @type {Record<string, any>} */
 const looks = {
     standard: {},
+    // The least there is: a panel, a label for each row and the highlight.
+    plain: {
+        headerHeight: 0, footerHeight: 0, headingHeight: 0,
+        layers: ["panel", "placeholder", "empty", "rows", "scrollbar"],
+        row: { behind: [SELECTION], slots: [{ lines: [[{ ...LABEL, matched: false }]] }] },
+    },
+    // In the manner of Alfred: a large field, rows of two lines, a highlight in a strong colour.
+    alfred: {
+        width: 620, radius: 14, inset: 10, fieldHeight: 66, fieldSize: 28, fieldPadding: 20,
+        listHeight: 448, listPadding: 8, rowHeight: 48, rowRadius: 8, rowPadding: 10,
+        iconSize: 32, labelSize: 16, labelWeight: "regular", descriptionSize: 11, headerHeight: 0, footerHeight: 0, headingHeight: 0,
+        keycap: { size: 14, height: 18, gap: 1, padding: 0, color: "dim", fill: null },
+        layers: ["panel", "fieldSlots", "chips", "placeholder", "hint", "empty", "rows", "scrollbar"],
+        row: {
+            behind: [HOVER, SELECTION],
+            slots: [
+                { ...ICON, gap: 12 },
+                { lines: [onSelection({ ...LABEL, matched: false }, "text", "selectedText"), onSelection(DESCRIPTION, "dim", "selectedDim")] },
+                { first: [KEYS, ...onSelection(ACCESSORY, "dim", "selectedDim")], gap: 10 },
+            ],
+        },
+        colors: {
+            dark: { background: "#2B2B30", border: "#4A4A52", accent: "#A98BE0", match: "#C2A8F0", selection: "#6A4FA3", selectedText: "#FFFFFF", selectedDim: "#DCD0F2", dim: "#A2A2AA" },
+            light: { background: "#F3F3F5", border: "#C8C8CE", accent: "#6A4FA3", match: "#6A4FA3", selection: "#6A4FA3", selectedText: "#FFFFFF", selectedDim: "#E3D9F5" },
+        },
+        menu: {
+            keycap: { size: 11, padding: 5, fill: "keycap", color: "text" },
+            row: { slots: [{ ...ICON, when: (row) => Boolean(row.icon) }, { lines: [[{ ...LABEL, matched: false }]] }, { ...KEYS, gap: 10 }] },
+            colors: { dark: { selection: "#FFFFFF1C" }, light: { selection: "#6A4FA326" } },
+        },
+    },
     // Rows of two lines, a large icon, no header and no footer.
     large: {
         radius: 22, fieldHeight: 61, fieldSize: 24, fieldPadding: 22, listHeight: 420, listPadding: 8,

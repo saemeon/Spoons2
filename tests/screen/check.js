@@ -225,6 +225,12 @@ parts.looks = [
     [0.4, () => { picture("9-standard-light") }],
     [0.5, () => { chooser.setText("files s") }],
     [0.3, () => picture("10-standard-light-text")],
+    ...["dark", "light"].flatMap((appearance) => /** @type {[number, () => void][]} */ ([
+        [0.5, () => { chooser.hide(); chooser = spoon.demo("alfred", { screen: () => screen, appearance }).setText("s") }],
+        [0.4, () => picture(`25-alfred-${appearance}`)],
+    ])),
+    [0.5, () => { chooser.hide(); chooser = spoon.demo("plain", { screen: () => screen, appearance: "dark" }) }],
+    [0.4, () => picture("26-plain-dark")],
     [0.5, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "dark" }).setText("s") }],
     [0.4, () => picture("12-large-dark")],
     [0.5, () => { chooser.hide(); chooser = spoon.demo("large", { screen: () => screen, appearance: "light" }) }],
