@@ -70,3 +70,22 @@ Found by a reading agent. Pages of OpenGameArt and Kenney refused it, so what is
 ## [2026-12-31] done | ScreenEffects 0.4.0: humans, and things that they use
 Owner: women and children too, musicians in front of the banner, and general humans for whom carrying something is only one thing they do; instruments and signs are things that a human uses. So `kinds/human/` has bodies and gestures, and `kinds/things.js` has the things: each knows how it looks and how it is held. New: the effect `people`, and `band` for the banner (on, unless it is `false`).
 Longest delay on the MacBook's screen, one run each: birds 36 ms, 16 people with signs and band 50 ms, people 38 ms, none over 50 ms. The engine tests and all others of ScreenEffects also pass with Yuka in place of our engine.
+
+## [2026-12-31] finding | Pictures move without stalls, texts do not
+70 emoji on the MacBook's screen, one run each of 4.8 s: as texts 149 ms longest delay and 56 over 50 ms, moved by a matrix in place of a frame 157 ms and 51, as pictures 25 ms and none. So the guess of the log's first entry on this was right, and the player now draws each emoji once and moves its picture.
+Pictures from files that change their frame ten times in 0.8 s: 27 ms, none over 50 ms.
+
+## [2026-12-31] done | ScreenEffects 0.5.0: messages, meetings, a protest, a chase
+- Actors `tell` others something and say what they do `on` a message, as data. The beaver startles the birds, and the first of the protesters makes all march on.
+- A `Meeting` is a rule: when one thing comes within a distance of another, both get a message (owner's idea; Yuka calls it a trigger). It makes tomatoes burst and stones bounce, and the cat run faster.
+- `when: "middle"` or `"end"` lets an effect wait for the one before. Birds avoid the mouse.
+- Cat & Dog by pzUH was downloaded from OpenGameArt (`CatnDog.zip`, 9.7 MB, CC0, sha256 e60f863e…). The Spoon has 16 of its pictures, made smaller: 180 KB.
+Checked in Hammerspoon 2.0.1: a click on a canvas under two effects arrives there; a reload of the config in the middle of a protest leaves no window; the canvas has exactly the frame of the screen it was given. 100 faults put in on purpose were all found by the tests. Longest delays, one run each: emoji 26 ms, chase 29 ms, birds with the beaver 34 ms, none over 50 ms; the protest with its bursts 51 ms, one over 50 ms (144 ms and 15 while the test suite ran beside it).
+The owner saw the burst of a tomato come in from the top left: it had waited there, hidden, and was blended to the hit. What is hidden now waits where it will be shown; a test checks that for the whole protest.
+
+## [2026-12-31] finding | Delayed messages of Yuka 0.7.8 get lost
+Two messages with 0.1 and 1 second: "soon" came twice and "late" never. `dispatchDelayedMessages` takes the last one off its list, whichever is due. The protest needs such messages, so the switch in `lib/engine/README.md` now has an `EntityManager` that repairs it. With it, all 266 tests of ScreenEffects that apply pass with Yuka.
+What our own use has shown of our engine: a delayed message can come when things have changed (a tomato was thrown at police who had just left), so the one who gets it has to check. And a state that lasts must say what a second message of the same kind does (the shields came down too early).
+
+## [2026-12-31] decision | The engine stays as it is; new things are data on top of it
+Owner: only what stays inside the scope of the engine, more data and not more logic. A new actor, thing, missile, slogan or meeting is an entry in `lib/kinds/` or an effect. What needs new logic is an idea in ROADMAP.md first.

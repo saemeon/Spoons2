@@ -1,5 +1,5 @@
 // People with slogans come from one side and police with shields from the other. They stop, the
-// people shout, and some throw tomatoes and stones, which bounce off the shields. Then the police
+// people shout, and some throw tomatoes and stones, which burst on the shields or bounce off. Then the police
 // go back, and the people march on.
 
 "use strict"
@@ -7,7 +7,10 @@
 const { many, choose, signs } = require("../shapes.js")
 const { worldOn } = require("../scene.js")
 const { crossing } = require("../actors/crossing.js")
-const { Missile } = require("../actors/missile.js")
+const { Missile, HITS } = require("../actors/missile.js")
+const { Meeting } = require("../actors/meeting.js")
+const { Burst } = require("../actors/burst.js")
+const { MISSILES } = require("../kinds/missiles.js")
 const { acting, BODIES } = require("../kinds/human/human.js")
 const { cheer, toss, rest } = require("../kinds/human/arms.js")
 const { placard, megaphone, flag, shield } = require("../kinds/things.js")
@@ -94,8 +97,15 @@ function protest(size, random, { text }) {
     })
 
     const throwers = [people[1], people[slogans.length ? 4 : 2]]
-    const missiles = throwers.flatMap((thrower) => many(5, (turn) => new Missile(turn % 2 ? "🪨" : "🍅", thrower, police, turn, random)))
-    return { actors: [...police, ...people, ...missiles] }
+    const thrown = throwers.map((thrower) => {
+        // One throws again only when the last burst is over, so they can share it.
+        const kinds = [MISSILES.tomato, MISSILES.stone]
+        const bursts = kinds.map(({ burst }) => new Burst(burst, facing, random))
+        return { missiles: many(5, (turn) => new Missile(kinds[turn % 2], thrower, police, bursts[turn % 2], turn, random)), bursts }
+    })
+    const missiles = thrown.flatMap((each) => each.missiles)
+    const bursts = thrown.flatMap((each) => each.bursts)
+    return { actors: [...police, ...people, ...missiles, ...bursts], others: [new Meeting(missiles, police.slice(0, 1), HITS)] }
 }
 
 module.exports = protest

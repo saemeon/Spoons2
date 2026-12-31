@@ -44,19 +44,19 @@ done when: each is proposed or dropped (owner)
 done when: the owner has seen each effect on screen and says what to change (owner)
 - [x] confetti, fireworks, snow, rain, thunder and emoji, taken from CommandLayer
 - [ ] each effect looks as in CommandLayer and runs smoothly
-- [ ] two effects at once run smoothly, and clicks go through to the app below
+- [x] two effects at once run smoothly, and clicks go through to what is below
 - [x] `stop()` in the middle of four effects leaves no window
-- [ ] a reload of the config in the middle of an effect leaves nothing on the screen
-- [ ] emoji without stalls: 70 texts that move hold Hammerspoon up; try pictures of the signs in place of texts
-- [ ] an effect on a second screen, with `screen`, fills that screen
+- [x] a reload of the config in the middle of an effect leaves nothing on the screen
+- [x] emoji without stalls, as pictures in place of texts
+- [x] an effect on a second screen, with `screen`, fills that screen
 
 #### An engine for moving actors
 done when: the owner has seen birds, horses and the beaver and says what to change (owner)
 - [x] our own engine in two dimensions with the names and structure of Yuka, behind one file, so that Yuka can take its place (`ScreenEffects.spoon2/lib/engine/README.md`)
 - [x] sprites, actors and scenes on top of it, a fixed time step
 - [x] a flock whose birds react to each other, horses, a beaver that shows its face when it slaps its tail
-- [ ] the mouse: birds fly away from the pointer
-- [ ] the beaver startles the birds: the first use of messages between actors
+- [x] the mouse: birds fly away from the pointer
+- [x] the beaver startles the birds, with a message between actors
 
 #### People with a banner
 done when: `play("banner", { text: "Happy Birthday" })` can be read on screen in each type (owner)
@@ -66,25 +66,19 @@ done when: `play("banner", { text: "Happy Birthday" })` can be read on screen in
 #### Humans
 done when: the owner has seen people, the banner with its band, and says what to change (owner)
 - [x] women, men and children who walk, wave, or use a thing: a sign, a pole, a drum, a trombone, a trumpet
-- [ ] things that leave the hand: put down, handed over, thrown
-- [ ] idea of the owner: a demonstration in cartoon style, with slogans on signs, police with shields, and some who throw stones; needs things that fly on their own, and messages for who gets hit or ducks
+- [x] emoji as things to hold and to throw
+- [x] a demonstration with slogans, police with shields, tomatoes that burst and stones that bounce off
+- [ ] idea: things that are put down, picked up or handed over
+- [ ] idea of the owner: people like paper cut-outs, with large round heads, as another body
 
 #### Effects together
 done when: one call plays several effects, each at its time (owner)
 - [x] a list in place of a name, with the time at which each one starts; thunder still never overlaps with itself
-- [ ] a start that waits for something, such as confetti when the banner is in the middle
+- [x] a start that waits: until the effect before is in the middle, or is over
 
 #### Actors from free sets of pictures
-A proposal, not decided. done when: the owner says yes to a set, or no (owner)
-- [ ] a sprite made of pictures: its frames switch and do not blend
-- [ ] measure how smoothly `hs.canvas` switches pictures
-- [ ] open one pack of each candidate and check its size, frames and licence (`devdocs/log.md`, 2026-12-31)
-
-- Q: Do we want actors from sets of pictures beside our own drawings?
-  - why: they bring many actors at once, but in another style, and most sets need credits
-  - answer so far: test GameArt2D; "would be nice if it worked" (owner, 2026-12-31)
-  - options: only our own drawings | LPC, pixel art with people, horses, birds, cats and dogs | GameArt2D, smooth game characters
-  - proposed: only our own drawings for now, as pixel art does not fit them; try one GameArt2D pack if more actors are wanted
+done when: the owner has seen the cat and the dog and says whether more of that kind should come (owner)
+- [x] a sprite made of pictures, and a dog that chases a cat (Cat & Dog by pzUH, CC0)
 
 #### CommandLayer plays its effects with ScreenEffects
 A proposal, not decided. done when: the owner says yes or no (owner)

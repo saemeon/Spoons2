@@ -1,4 +1,5 @@
 export { Sprite };
+export { HIDDEN };
 export type Limb = {
     name: string;
     shade?: number;
@@ -21,6 +22,22 @@ export type Look = {
     tilts?: boolean;
     animations: Record<string, Animation>;
 };
+/**
+ * A limb is an outline with a colour, drawn in the order of the list. The colour is that of the
+ * sprite, or its own `color`, or one of a list of them, made darker by `shade` (0 is black). Its
+ * corners are round, unless it is `sharp`. A limb with a `text` shows that around its one point,
+ * in a box of `width`; it is never mirrored, unless it is an `emoji`.
+ * @typedef {{ name: string, shade?: number, color?: string | string[], sharp?: boolean, text?: string, textSize?: number, width?: number, emoji?: boolean }} Limb
+ *
+ * `duration` is how many seconds one round takes. An animation that `keepsPhase` begins where the
+ * last one was, and not at its first frame, so that a walk goes on.
+ * @typedef {{ frames: import("./animation.js").Frames, duration: import("../shapes.js").Range, keepsPhase?: boolean }} Animation
+ *
+ * A look is drawn around 0, 0 and turned to the right. One that `tilts` points its nose up when it
+ * climbs.
+ * @typedef {{ limbs: Limb[], size: import("../shapes.js").Range, colors: string[], tilts?: boolean, animations: Record<string, Animation> }} Look
+ */
+declare const HIDDEN = 0.001;
 declare class Sprite {
     look: Look;
     facing: -1 | 1;

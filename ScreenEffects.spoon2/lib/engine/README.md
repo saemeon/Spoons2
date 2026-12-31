@@ -18,7 +18,29 @@ class Vehicle extends YUKA.Vehicle {
     }
 }
 
-module.exports = { ...YUKA, Vector: YUKA.Vector3, Vehicle }
+// Yuka 0.7.8 loses delayed messages: when one is due, it takes the last one off its list, whichever
+// that is. It also writes a warning for each message that nobody needs.
+class EntityManager extends YUKA.EntityManager {
+    constructor() {
+        super()
+        const waiting = []
+        this._messageDispatcher = {
+            dispatch(sender, receiver, message, delay, data) {
+                const telegram = { sender, receiver, message, delay, data }
+                if (delay > 0) waiting.push(telegram)
+                else receiver.handleMessage(telegram)
+            },
+            dispatchDelayedMessages(delta) {
+                for (const telegram of waiting) telegram.delay -= delta
+                const due = waiting.filter(({ delay }) => delay <= 0)
+                waiting.splice(0, waiting.length, ...waiting.filter(({ delay }) => delay > 0))
+                for (const telegram of due) telegram.receiver.handleMessage(telegram)
+            },
+        }
+    }
+}
+
+module.exports = { ...YUKA, Vector: YUKA.Vector3, Vehicle, EntityManager }
 ```
 
 Then run `npm test`. The tests in `tests/screeneffects/engine.test.js` check what the rest of the Spoon needs from an engine, so they hold for both. Both passed in full with Yuka 0.7.8 on 2026-12-31.
@@ -29,6 +51,7 @@ Then run `npm test`. The tests in `tests/screeneffects/engine.test.js` check wha
 - Only what the effects need is here. Yuka also has more steering behaviours, path finding, perception, goals and fuzzy logic.
 - An unknown state gives an error that names it.
 - `set()` takes two numbers here and three in Yuka, so the rest of the Spoon uses `copy()`.
+- Delayed messages all arrive, once each. In Yuka 0.7.8, some get lost and others come twice (tried on 2026-12-31).
 - A message that nobody handles is ignored; Yuka writes a warning.
 
 A new steering behaviour should have the name, the options and the formula that it has in Yuka.

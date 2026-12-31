@@ -3,7 +3,11 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { scene, worldOn, TICK, LIMIT } = require("../../ScreenEffects.spoon2/lib/scene.js")
-const { Vector } = require("../../ScreenEffects.spoon2/lib/engine/index.js")
+const { Vector, EntityManager } = require("../../ScreenEffects.spoon2/lib/engine/index.js")
+const { Burst } = require("../../ScreenEffects.spoon2/lib/actors/burst.js")
+const { Meeting } = require("../../ScreenEffects.spoon2/lib/actors/meeting.js")
+const { Missile, HITS } = require("../../ScreenEffects.spoon2/lib/actors/missile.js")
+const { MISSILES } = require("../../ScreenEffects.spoon2/lib/kinds/missiles.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
 const { effects } = require("../../ScreenEffects.spoon2/lib/effects.js")
 const { SIZE, always, near, inSight } = require("./help.js")
@@ -116,9 +120,10 @@ describe("the effects with actors", () => {
             for (let seed = 1; seed <= 6; seed++) {
                 const cast = effects[title.split(" ")[0]](SCREEN, seeded(seed), option)
                 const act = scene([cast], SCREEN)
-                /** Whether a limb can be seen. A cloth is as long as its outline. */
+                /** Whether a limb can be seen. A cloth is as long as its outline, and some things are hidden. */
                 const outlines = act.elements.map(({ coordinates }) => coordinates)
                 const isSeen = ({ transformation: { m11, tX } }, index) => {
+                    if (Math.abs(m11) < 0.01) return false
                     const xs = (outlines[index] ?? [{ x: 0 }]).map(({ x }) => tX + m11 * x)
                     return Math.max(...xs) > 0 && Math.min(...xs) < SCREEN.w
                 }
@@ -133,9 +138,9 @@ describe("the effects with actors", () => {
                     }
                 }
                 assert.ok(isInMiddle, "never came")
-                // What was thrown lies there until the end.
-                const lying = cast.actors.filter((one) => "thrower" in one).length
-                assert.ok(![...last].some(([index, values]) => index < act.elements.length - lying && isSeen(values, index)), "ends in sight")
+                // What was thrown lies there until the end, or is too small to be seen.
+                const thrown = cast.actors.filter((one) => !("mind" in one)).reduce((sum, { sprite }) => sum + sprite.elements().length, 0)
+                assert.ok(![...last].some(([index, values]) => index < act.elements.length - thrown && isSeen(values, index)), "ends in sight")
                 assert.ok(steps.at(-1).now < LIMIT, "stayed until the limit")
             }
         })
@@ -171,6 +176,40 @@ describe("birds that are frightened", () => {
     })
 })
 
+describe("a meeting", () => {
+    it("tells both when they come near, and again only after they have parted", () => {
+        const got = []
+        const [one, other] = [walker(0), walker(200, -1)]
+        for (const [name, each] of Object.entries({ one, other })) each.handleMessage = ({ message }) => got.push(`${name} ${message}`)
+        // 20 ahead of the other one, which looks to the left: at 180, 40
+        const meeting = new Meeting([one], [other], { message: "hello", within: 50, at: { x: 20, y: -10 } })
+        new EntityManager().add(one).add(other).add(meeting)
+        const counts = [129, 131, 180, 260, 180].map((x) => {
+            one.position.copy(new Vector(x, 40))
+            meeting.update()
+            return got.length
+        })
+        assert.deepEqual(counts, [0, 2, 2, 2, 4])
+        assert.deepEqual(got.slice(0, 2).sort(), ["one hello", "other hello"])
+    })
+    it("makes the cat faster when the dog has nearly caught it", () => {
+        for (let seed = 1; seed <= 6; seed++) {
+            const { actors, others } = effects.chase(SCREEN, seeded(seed), { text: "" })
+            const [dog, cat] = actors
+            let [sprints, least] = [0, Infinity]
+            let was = false
+            const act = scene([{ actors, others }], SCREEN)
+            for (let tick = 1; act.next(tick * TICK + 1e-6).again !== null; tick++) {
+                const is = cat.mind.in("sprint")
+                if (is && !was) sprints += 1
+                was = is
+                least = Math.min(least, dog.position.distanceTo(cat.position))
+            }
+            assert.ok(sprints >= 1 && least > 70, `${sprints} sprints, ${least} apart`)
+        }
+    })
+})
+
 describe("a protest", () => {
     /** Plays one, and gives what each step shows. */
     const watch = (look, text = "Yes!|More cake") => {
@@ -178,7 +217,7 @@ describe("a protest", () => {
         const act = scene([cast], SCREEN)
         const missiles = cast.actors.filter((one) => "thrower" in one)
         const police = missiles[0].targets
-        const people = cast.actors.filter((one) => !missiles.includes(one) && !police.includes(one))
+        const people = cast.actors.filter((one) => "mind" in one && !police.includes(one))
         for (let tick = 1, again = 0; again !== null; tick++) {
             again = act.next(tick * TICK + 1e-6).again
             look({ people, police, missiles, now: tick * TICK })
@@ -201,35 +240,86 @@ describe("a protest", () => {
         const side = (all) => new Set(all.map(({ position }) => position.x > 900))
         assert.equal(side([...people, ...police]).size, 1)
     })
-    it("lets things fly to the police, who raise their shields in time, and then lie on the ground", () => {
-        let [hits, misses] = [0, 0]
+    it("lets things fly to the police, who raise their shields in time", () => {
+        const found = { hits: 0, mostInAir: 0 }
         const before = new Map()
-        let mostInAir = 0
         const { missiles } = watch(({ police, missiles }) => {
             // The two who throw have one in the air each, at most.
-            mostInAir = Math.max(mostInAir, missiles.filter(({ state }) => state === "flies").length)
+            found.mostInAir = Math.max(found.mostInAir, missiles.filter(({ state }) => state === "flies").length)
             for (const one of missiles) {
-                const facing = Math.sign(police[0].position.x - one.thrower.position.x)
-                if (before.get(one) === "flies" && one.state === "falls" && facing * one.velocity.x > 0) {
-                    // They are gone, so it flies on.
-                    misses += 1
-                    assert.ok(Math.abs(one.position.x - police[0].position.x) > 76)
-                } else if (before.get(one) === "flies" && one.state === "falls") {
-                    hits += 1
-                    assert.ok(police.every(({ mind }) => mind.in("raise")))
-                    // It bounces within a tick, so it is near the place of the hit: 38 before the feet, 95 up.
-                    assert.ok(Math.abs(Math.abs(one.position.x - police[0].position.x) - 38) < 30)
-                    assert.ok(Math.abs(police[0].position.y - 95 - one.position.y) < 30)
+                const away = Math.abs(one.position.x - police[0].position.x)
+                if (before.get(one) === "flies" && one.state !== "flies") {
+                    if (one.position.y === 1100 - 8 - 8) {
+                        // It hits the ground only when they have left.
+                        assert.ok(police[0].mind.in("leave"))
+                    } else {
+                        found.hits += 1
+                        assert.equal(one.state, one.kind.shatters ? "shattered" : "falls")
+                        assert.ok(police.every(({ mind }) => mind.in("raise")))
+                        // The hit is within 36 of a place 38 before the feet and 95 up.
+                        // A stone may have bounced for a tick already.
+                        assert.ok(Math.hypot(away - 38, police[0].position.y - 95 - one.position.y) < 36 + 20)
+                    }
                 }
                 before.set(one, one.state)
             }
         })
-        assert.ok(hits >= 4, `${hits}`)
-        assert.equal(mostInAir, 2)
-        const down = missiles.filter(({ state }) => state === "lies")
-        assert.equal(down.length, hits + misses)
-        assert.ok(misses > 0)
-        assert.ok(down.every(({ position }) => position.y === 1100 - 8 - 8))
+        assert.ok(found.hits >= 4 && found.mostInAir === 2, JSON.stringify(found))
+        // In the end the stones lie on the ground, and nothing is left of the tomatoes.
+        const [stones, tomatoes] = [false, true].map((shatters) => missiles.filter(({ kind, state }) => kind.shatters === shatters && state !== "waits"))
+        assert.ok(stones.length && stones.every(({ state, position }) => state === "lies" && position.y === 1100 - 8 - 8))
+        assert.ok(tomatoes.length && tomatoes.every(({ state, sprite }) => state === "shattered" && sprite.size < 0.01))
+    })
+    it("lets a thing fall to the ground when its target has left", () => {
+        for (const kind of [MISSILES.tomato, MISSILES.stone]) {
+            const [thrower, target] = [walker(300), walker(700, -1)]
+            const burst = new Burst(kind.burst, 1, always(0.5))
+            const missile = new Missile(kind, thrower, [target], burst, 0, always(0.5))
+            const manager = new EntityManager().add(burst).add(missile).add(new Meeting([missile], [target], HITS))
+            missile.handleMessage({ sender: thrower, message: "throw" })
+            manager.update(1)
+            target.position.copy(new Vector(1200, 50))
+            manager.update(0.2)
+            assert.deepEqual([missile.state, burst.isGone()], ["flies", true])
+            manager.update(0.5)
+            near(missile.position.y, 50 - 8)
+            assert.deepEqual([missile.state, burst.isGone()], kind.shatters ? ["shattered", false] : ["lies", true])
+        }
+    })
+    it("shows what was hidden in its place, and does not blend it there from afar", () => {
+        const cast = effects.protest(SCREEN, seeded(4), { text: "Yes!" })
+        const act = scene([cast], SCREEN)
+        const before = act.elements.map(({ transformation }) => transformation)
+        let appeared = 0
+        for (let tick = 1, again = 0; again !== null; tick++) {
+            const step = act.next(tick * TICK + 1e-6)
+            again = step.again
+            for (const [index, { transformation }] of step.changes.flatMap(({ attributes }) => [...attributes])) {
+                const last = before[index]
+                before[index] = transformation
+                if (Math.abs(last.m11) > 0.01 || Math.abs(transformation.m11) < 0.01) continue
+                appeared += 1
+                const way = Math.hypot(transformation.tX - last.tX, transformation.tY - last.tY)
+                assert.ok(way < 60, `${act.elements[index].type} ${index} comes from ${way} away`)
+            }
+        }
+        assert.ok(appeared > 10, `${appeared}`)
+    })
+    it("shows a burst where something hits, for a moment, and again at the next hit", () => {
+        const manager = new EntityManager()
+        const [burst, thing] = [new Burst(MISSILES.tomato.burst, 1, always(0.5)), walker(300)]
+        manager.add(burst).add(thing)
+        const isSeen = () => burst.sprite.size === 1
+        assert.deepEqual([isSeen(), burst.isGone()], [false, true])
+        for (let count = 0; count < 2; count++) {
+            thing.sendMessage(burst, "hit")
+            near([burst.position.x, burst.position.y, burst.sprite.phase], [thing.position.x, 50, 0])
+            manager.update(0.5)
+            assert.deepEqual([isSeen(), burst.isGone()], [true, false])
+            // It takes 0.7 seconds.
+            manager.update(0.25)
+            assert.deepEqual([isSeen(), burst.isGone()], [false, true])
+        }
     })
 })
 

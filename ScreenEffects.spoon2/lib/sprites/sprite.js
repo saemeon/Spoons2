@@ -23,6 +23,9 @@ const { pick, choose } = require("../shapes.js")
  * @typedef {{ limbs: Limb[], size: import("../shapes.js").Range, colors: string[], tilts?: boolean, animations: Record<string, Animation> }} Look
  */
 
+// The size of a sprite that is not to be seen. At 0, its matrix could not be blended back.
+const HIDDEN = 0.001
+
 /** A colour made darker: 1 leaves it, 0 is black. */
 function shaded(hex, share) {
     const channel = (from) => Math.round(parseInt(hex.slice(from, from + 2), 16) * share).toString(16).padStart(2, "0")
@@ -123,3 +126,4 @@ class Sprite {
 }
 
 exports.Sprite = Sprite
+exports.HIDDEN = HIDDEN
