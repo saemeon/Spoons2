@@ -178,3 +178,35 @@ The format lacks for these: a faint image (`imageAlpha`), and a text that is cut
 - A shadow costs no more than what one run varies. The 30 signs stall without a shadow too. A guess: it is their moving texts, as ScreenEffects found with emoji. To be tried with signs drawn once as pictures.
 - The 207 ms with one sign came once; its cause is not known.
 - The two ways to fade look as described above.
+
+## Review, 2026-12-31
+Asked by the owner after the slots were built: does the core work, and which hacks exist because it is not right?
+
+**It works.** The slots of the footer and the field needed no change in `drawing/`, and 8000 random panels are drawn as before. One draw takes 0.14 ms outside Hammerspoon. So nothing below is about speed.
+
+**Because a part of the design is missing**
+
+| | What | Where | What would be right |
+| --- | --- | --- | --- |
+| 1 | A mark builds its object to say its width, throws it away, and builds it again to draw it: 46 key caps for 23 on the screen. With slots beside the field, their objects are built five times | `layers/marks.js`, `field.js` | A mark gives an object, once. `drawing/` has objects that know their size already; marks came before them |
+| 2 | Three places keep a text from losing its last letter: `+ 1` twice, and a frame that begins at the row | `marks.js`, `composed.js`, `slots.js` | One element that measures its text, with the spare point in it. `line` only takes a size |
+| 3 | The header is not made of slots. So `hasLogo` searches the look for a logo that is somewhere else | `geometry.js`, `panel.js` | The header as slots, with a middle that is centred |
+| 4 | `nameOf` and most of `drawOne` are the same in RichChooser and KeyPanel | both `layers/index.js` | In the core, by its own rule: a second Spoon needs it |
+| 5 | RichChooser uses `box`, `inset`, `fill`, `lineHeight` and `oneLine` of `shapes.js`, which `index.js` calls inner helpers | nine of its files in `layers/` | Name them as public, or draw plain areas with `framed` |
+
+**Looks odd, but is fine**
+- A floating footer is asked about in several places of `geometry.js`, mostly through `cover`. Parts as data (option C) would not make it less.
+- A button marks its first element as the area to click. Only RichChooser clicks on objects; KeyPanel finds tiles by their place.
+- The copies in each Spoon: the price of Spoons that are installed alone.
+
+**Hacks because of `hs.chooser`, not the core.** All but the last two are in `host/field.js`: the room of the magnifying glass read off pictures, the 1 point of the line below, a posted right arrow, the highlight put back at every change, an empty row that cannot be picked. The last two: no buttons at the left of the text and 16 points of room at its right (`field.js`, `rowcheck.js`), and event taps for the arrow keys at the ends (`host/keys.js`).
+
+**If Hammerspoon had a text field in `hs.canvas`**: `host/field.js` would be written anew behind the same functions (`place`, `setRows`, `setText`, `highlight`, `pick`, `show`, `hide`), and the hacks above would go. New code would be needed for the arrow keys, Return, Escape and closing on a click elsewhere, which `hs.chooser` does now. Not checked: whether such a field could take the keyboard without activating Hammerspoon, and work with input methods. Without both it would be worse than now.
+
+| Step | What | Effort | Risk |
+| --- | --- | --- | --- |
+| 1 | A mark gives an object, once (rows 1 and 2) | medium: `marks.js`, `slots.js`, `composed.js` | low: the comparison of 8000 panels shows any change |
+| 2 | The header as slots (row 3) | small | low |
+| 3 | The shared part of `compose`, and which helpers are public (rows 4 and 5) | small | low, but it touches `drawing/` and KeyPanel |
+
+Proposed: 1 and 2. Step 3 belongs to whoever works on `drawing/`.

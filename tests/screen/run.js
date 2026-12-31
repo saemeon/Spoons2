@@ -3,7 +3,8 @@
 // and the mouse for some seconds, and says so on the screen first.
 //
 // Usage: npm run test:screen [-- <part> ... <folder for the pictures>]
-// The parts are typing, list, buttons, menu, opening, speed, looks, settings, objects and slots. Without one, all are run.
+// The parts are typing, list, buttons, menu, opening, speed, looks, settings, objects, slots and scroll. Without one,
+// all are run but scroll, in which a person scrolls for 24 seconds and compares three speeds.
 // It stops at the first check that fails.
 
 "use strict"
@@ -14,7 +15,7 @@ const path = require("node:path")
 const { execFileSync } = require("node:child_process")
 
 const LONGEST = 60_000
-const PARTS = ["typing", "list", "buttons", "menu", "opening", "speed", "looks", "settings", "objects", "slots"]
+const PARTS = ["typing", "list", "buttons", "menu", "opening", "speed", "looks", "settings", "objects", "slots", "scroll"]
 
 const given = process.argv.slice(2)
 const folder = given.find((one) => one.includes("/"))
@@ -51,7 +52,7 @@ function report({ checks, times, steps: [step, all], left }) {
     for (const { name, ok, got, wanted } of checks) {
         console.log(ok ? `ok    ${name}` : `FAIL  ${name}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(wanted)}`)
     }
-    for (const [name, ms] of Object.entries(times)) console.log(`time  ${name}: ${ms} ms`)
+    for (const [name, ms] of Object.entries(times)) console.log(name.includes("events") || name.includes("without") ? `count ${name}: ${ms}` : `time  ${name}: ${ms} ms`)
     const failed = checks.filter((one) => !one.ok).length
     console.log(`${checks.length - failed} passed, ${failed} failed`)
     if (failed) {

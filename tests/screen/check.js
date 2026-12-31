@@ -286,11 +286,36 @@ parts.slots = [
     [0.3, () => expect("a click on the floating footer picks no row under it", [chooser.isVisible, events], [true, []])],
 ]
 
+// For the owner's own fingers: the same list at three speeds. It counts what the trackpad sends.
+const wheel = { events: 0, without: 0, lines: {} }
+/** @type {any} */
+let counter = null
+const SPEEDS = [10, 20, 30]
+parts.scroll = [
+    [0, () => {
+        counter = hs.eventtap.addWatcher([hs.eventtap.eventTypes.scrollWheel], ({ scrollingDeltaY: lines }) => {
+            wheel.events++
+            if (!lines) wheel.without++
+            wheel.lines[Math.abs(lines)] = (wheel.lines[Math.abs(lines)] ?? 0) + 1
+            return true
+        }, true)
+        counter?.start()
+    }],
+    ...SPEEDS.map((scrollSpeed, index) => /** @type {[number, () => void]} */ ([index ? 8 : 0, () => {
+        chooser?.hide()
+        const rows = Array.from({ length: 100 }, (_, place) => `row ${place + 1}`)
+        chooser = spoon.create({ appearance: "dark", screen: () => screen, rows, scrollSpeed, title: `Please scroll here, slowly and fast: ${index + 1} of 3, scrollSpeed ${scrollSpeed}` }).show()
+    }])),
+    [8, () => { if (counter) hs.eventtap.removeWatcher(counter); Object.assign(times, { "scroll events": wheel.events, "of these without a line": wheel.without, "events by lines": JSON.stringify(wheel.lines) }) }],
+]
+// It needs a person, so it is only run by its name.
+const BY_NAME = ["scroll"]
+
 /** @type {string[]} */
 const chosen = require(`${__dirname}/parts.json`)
 const plan = [
     /** @type {[number, () => void]} */ ([NOTICE, () => {}]),
-    ...(chosen.length ? chosen : Object.keys(parts)).flatMap((name) => parts[name]),
+    ...(chosen.length ? chosen : Object.keys(parts).filter((name) => !BY_NAME.includes(name))).flatMap((name) => parts[name]),
     /** @type {[number, () => void]} */ ([0.5, () => { chooser?.hide(); expect("the app in front stayed there", front(), frontBefore) }]),
 ]
 

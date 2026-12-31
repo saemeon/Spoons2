@@ -28,9 +28,10 @@ const styleOf = (style, look) => ({
 const CLEAR = "#00000000"
 
 /** A box of the look with a height. Its corners are never rounder than half of that. */
-const boxOf = ({ fill, border, borderWidth, radius }, height, look) => ({
-    fill: fill ? colorOf(fill, look) : CLEAR, radius: Math.min(radius, height / 2), ...border ? { border: colorOf(border, look), borderWidth } : {},
-})
+function boxOf(style, height, look) {
+    const { fill, border, borderWidth, radius } = styleOf(style, look)
+    return { fill: fill ?? CLEAR, radius: Math.min(radius, height / 2), ...border ? { border, borderWidth } : {} }
+}
 
 // The most that a button gets by itself, however high its line is.
 const HIGHEST = 32

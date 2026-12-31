@@ -323,3 +323,9 @@ Step 2 of `design-core.md`. Rows, footer and field share `layers/slots.js`. New 
 - Buttons can only be at the right of the text: the native field begins about 45 points before its text and would lie over them. At the right it ends where the first button begins. Its place is worked out once, at opening, so these buttons do not change with the row.
 - 8000 random panels in the three looks are drawn as by 0.10.1, but for one thing: a footer text that is too long and has no buttons beside it is cut 6 points earlier. The frame around the footer's text is as wide as the text now.
 - Unit tests: 158 of RichChooser, 7 of them new. Six mistakes put in on purpose were each found by a test or by the comparison, two of them only after those were made stricter.
+
+## [2026-12-31] decision | Typing while the menu is open stays as it is
+It closes the menu and goes on in the search field. Proposed in the roadmap; the owner told us to do all open points. Filtering the actions would need the native field for a second text.
+
+## [2026-12-31] finding | Review of the core
+It works; five smells in our code, none of them a bug, and seven hacks that `hs.chooser` needs. The list and the proposed steps are in `design-core.md`, "Review". Nothing of it is built.

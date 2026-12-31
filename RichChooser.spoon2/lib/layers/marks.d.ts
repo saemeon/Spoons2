@@ -11,12 +11,7 @@ declare const sizeOf: (size: any, look: any) => any;
 /** A colour of the look by its name, or a colour as it is. */
 declare const colorOf: (color: any, look: any) => any;
 /** A box of the look with a height. Its corners are never rounder than half of that. */
-declare const boxOf: ({ fill, border, borderWidth, radius }: {
-    border: any;
-    borderWidth: any;
-    fill: any;
-    radius: any;
-}, height: any, look: any) => {
+declare function boxOf(style: any, height: any, look: any): {
     fill: any;
     radius: number;
     border?: any;

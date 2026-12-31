@@ -53,19 +53,17 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [ ] ScreenEffects draws with the shared core, one object at a time; first try signs that are drawn once as pictures, since 30 moving signs stall
 - [x] the footer and the line of the search field as slots, round buttons with icons, and a footer that floats; see "Step 2" in `devdocs/design-core.md`
 - [x] a menu of actions for the highlighted row on ⌘K
-- Q: What does typing do while the menu is open?
-  - why: it closes the menu and goes on in the search field now; in Raycast it filters the actions
-  - options: keep it | filter the actions, which needs the field for a second text
-  - proposed: keep it, as long as the menus are short
+- [x] typing while the menu is open closes it and goes on in the search field
 - Q: Does scrolling feel right on a trackpad?
   - why: an event gives whole lines, and we take a line for 10 points; slow movements can give no line at all
-  - options: keep 10 | another number | ask Hammerspoon for the exact distance
-  - proposed: try numbers with `scrollSpeed`, then name one for the default
+  - options: keep 10 | another number; the exact distance needs Hammerspoon, see "Requests to Hammerspoon"
+  - proposed: scroll in `npm run test:screen -- scroll` at 10, 20 and 30, then name one for the default
 - [x] Return without rows leaves it open, unless `stayOpenWhenEmpty` is false
-- Q: Is a dark rim around the typed text acceptable in light mode?
-  - why: macOS draws the shadow of a clear window around its letters, and Hammerspoon has no switch for it
-  - options: accept it for now | ask Hammerspoon for a switch | draw the text ourselves, which hides what an input method composes
-  - proposed: ask Hammerspoon for a switch
+- [ ] the dark rim around the typed text in light mode: it goes when Hammerspoon has a switch for the shadow; the request is drafted in `devdocs/hammerspoon-requests.md`
+- Q: Which steps of the review of the core are built?
+  - why: nothing is broken, but some code is there twice or works around something; see "Review" in `devdocs/design-core.md`
+  - options: 1 and 2 | 1 to 3 | none now
+  - proposed: 1 and 2, before anything else is built on the marks
 
 #### CommandLayer draws with RichChooser
 done when: a presenter in CommandLayer draws its lists with RichChooser, and the setting switches back
@@ -73,6 +71,7 @@ done when: a presenter in CommandLayer draws its lists with RichChooser, and the
 
 #### Requests to Hammerspoon
 done when: each is proposed or dropped (owner)
+- [ ] drafted in `devdocs/hammerspoon-requests.md`, not posted: a switch for the shadow of `hs.chooser`, and the exact distance of a scroll event
 - [ ] a chooser without its shadow, its line below the field and its magnifying glass, or better: a text field in `hs.canvas`
 - [ ] scroll events in `hs.canvas`, and the exact distance in the scroll events of `hs.eventtap`
 - [ ] the documentation of `scrollWheel()`: negative scrolls down, not positive
