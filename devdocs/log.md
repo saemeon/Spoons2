@@ -379,6 +379,16 @@ On the MacBook's screen, two runs each, longest delay: confetti 29 and 30 ms, fi
 Owner: "the firework, I think there we need some randomness [...] that the things also be go in curves [...] it looks too perfect or too clean now." Each spark has its own direction, reach, bend and end. The air slows it down, it sinks, and its tail lies on the way it has come. The kinds come in another order each time, and the starts, places and sizes differ more. Heart, star and ring differ little, so that they can still be read (`wild` in `STYLES`).
 A canvas blends in straight lines, so a way is cut into up to ten pieces, at the same seconds for all sparks of a burst. With ten points in each tail, two runs on the MacBook's screen had no delay over 50 ms, and seven later ones had 4 to 9 (58 to 71 ms), mostly in the finale. So a short tail has only two or three `bends` now: four runs with 36 to 49 ms and none over 50 ms. That is near the limit.
 
+## [2026-12-31] done | Confetti that falls in one go
+Owner: "the confetti falling down look very strange. they somehow jump left-right-left". Each piece made five wide swings, and stood still at the end of each. Now it is thrown, slowed by the air and sinks, as the sparks of the fireworks do (`lib/flight.js`), with a sway of at most 0.9 % of the width. A place every 0.1 seconds, for all pieces at the same time.
+
+## [2026-12-31] done | A zoo, 0.9.0
+Elephants that trumpet, a rabbit that hops and sits up, penguins that drop on their belly and slide, and fish that swim through the air. `play("zoo")` brings some of each, `type` many of one. All four are only data in `lib/kinds/`; the actors and the engine are as before. An animation that is shown once, such as to lie down, lasts a little longer than its state, since a state ends at the first tick after its time.
+On the MacBook's screen, longest delay: zoo 45 ms, elephants 39 ms, penguins 48 ms, fish 35 ms, confetti 32 and 29 ms.
+
+## [2026-12-31] finding | Effects stutter while something else in Hammerspoon is busy
+Some runs had delays of 100 to 500 ms for a few seconds, also at the end of the confetti, when hardly anything is left to draw. Without an effect there was none in 75 seconds. In the one run that was compared with the system's log, they began in the second in which a text field became active in Hammerspoon, as when a launcher opens. The RichChooser session then said that its test on screen had run at the same time as the effects. So that test is the likely cause; the times of the two were not compared. Compare the log (`log show`, process `Hammerspoon 2`) before blaming an effect.
+
 ## [2026-12-31] done | MediaStack 0.2.0 adds titles to Radarr and Sonarr
 Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and `add(title, options)`, and in the launcher a pick of a new title asks for quality, folder and "search now" in one form. The last answers come first the next time, since the launcher's form cannot preselect.
 - Added to the agreed question: which episodes of a series (all, future, first or newest season). Without it "search now" fetches every season.
@@ -387,3 +397,4 @@ Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and 
 - Read in the source of both: they fetch the details of a title themselves, so its number, name, quality and folder are enough, and they answer 400 with a list of errors when they turn one down. That its text is in `errorMessage` was not seen in the source; without it the message has the error number only.
 - An added title can take long, so it has 30 seconds. After silence the message says to look before adding again.
 Tried in a copy of Command Layer 0.119.0, with its form and without. Not tried: Hammerspoon and a real server.
+||||||| 3290558

@@ -3,6 +3,7 @@ declare const _exports: {
     sharp: typeof sharp;
     end: typeof end;
     bones: typeof bones;
+    oval: typeof oval;
     radians: typeof radians;
 };
 export = _exports;
@@ -48,3 +49,11 @@ declare function bones([x, y]: Corner, width: number, bones: number[][]): Corner
  * @returns {Corner}
  */
 declare function end(from: Corner, bones: [number, number, number][]): Corner;
+/**
+ * An oval, for `smooth`, such as an eye.
+ * @param {Corner} middle
+ * @param {number} across From its middle to its side
+ * @param {number} up From its middle to its top
+ * @returns {Corner[]}
+ */
+declare function oval([x, y]: Corner, across: number, up: number): Corner[];

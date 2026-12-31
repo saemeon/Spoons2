@@ -10,28 +10,32 @@ const { seeded } = require("./box.js")
 const places = ({ element, steps }) => [element.transformation, ...steps.map(({ to }) => to.transformation)].map(({ tX, tY }) => [tX, tY])
 
 describe("confetti", () => {
-    it("flies from the lower corners up, in turns from the left and the right, and sinks to and fro", () => {
+    it("is thrown up from the lower corners, in turns, and sinks with a sway", () => {
         const [left, right] = confetti(SIZE, always(0.5))
-        // Up to 0.3 of the width from its side and 0.3 of the height, and 80 below the screen in five
-        // swings of 86. To each side of its way it goes 18.
-        near(places(left), [[0, 580], [318, 150], [282, 236], [318, 322], [282, 408], [318, 494], [282, 580]])
-        near(places(right), [[1000, 580], [718, 150], [682, 236], [718, 322], [682, 408], [718, 494], [682, 580]])
+        near([places(left)[0], places(right)[0]], [[0, 580], [1000, 580]])
+        // After a second it has flown 0.9698 of 325 across and of 467.5 up, and sunk for 0.7229 seconds
+        // at 165 a second. The sway of 5.5 is at -0.3817 of it.
+        const { tX, tY, m11, m22 } = left.steps[9].to.transformation
+        assert.ok(Math.abs(tX - 313.15) < 0.01 && Math.abs(tY - 245.9) < 0.01, `${tX} ${tY}`)
+        // Upside down, and nearly seen from its edge: the cosine of 4.75
+        assert.ok(Math.abs(m11 + 1) < 1e-6 && Math.abs(m22 - 0.0376) < 1e-3, `${m11} ${m22}`)
+        // The other one from the other side, with the same sway of 2.04 to the left
+        assert.ok(Math.abs(places(right)[10][0] - (1000 - 315.19 - 2.04)) < 0.02, `${places(right)[10][0]}`)
     })
-    it("drifts away little by little while it sinks", () => {
-        const [piece] = confetti(SIZE, always(0.75))
-        // From 425 by 25 to the right in five swings, and 18 to each side of its way
-        near(places(piece).slice(1).map(([x]) => x), [443, 412, 453, 422, 463, 432])
+    it("falls steadily: it neither jumps to a side nor stops on its way", () => {
+        for (const piece of confetti(SIZE, seeded(3))) {
+            const late = places(piece).slice(20)
+            for (let index = 2; index < late.length; index++) {
+                const [before, last] = [late[index - 1][1] - late[index - 2][1], late[index][1] - late[index - 1][1]]
+                assert.ok(Math.abs(last / before - 1) < 0.05, `${before} ${last}`)
+                assert.ok(Math.abs(late[index][0] - late[index - 1][0]) < 5, "jumps")
+            }
+        }
     })
-    it("turns over in each swing, and leans to the side to which it goes", () => {
-        const [{ steps }] = confetti(SIZE, always(0.5))
-        const [cos, sin] = [Math.cos(35 * Math.PI / 180), Math.sin(35 * Math.PI / 180)]
-        const turned = steps.slice(0, 3).map(({ to: { transformation: { m11, m12, m21, m22 } } }) => [m11, m12, m21, m22])
-        near(turned, [[cos, sin, -sin, cos], [cos, -sin, -sin, -cos], [cos, sin, -sin, cos]])
-    })
-    it("begins each swing where the last one ends, with few changes for all pieces", () => {
+    it("goes on before the last blend is over, with few changes for all pieces", () => {
         const parts = confetti(SIZE, seeded(3))
-        for (const { steps } of parts) near(steps.slice(1).map(({ at }) => at), steps.slice(0, -1).map(({ at, seconds }) => at + seconds))
-        assert.ok(changes(parts).length <= 36, `${changes(parts).length}`)
+        for (const { steps } of parts) steps.slice(1).forEach(({ at }, index) => assert.ok(at > steps[index].at && at < steps[index].at + steps[index].seconds))
+        assert.ok(changes(parts).length <= 60, `${changes(parts).length}`)
     })
     it("has paper, dots, triangles, stars and streamers, and all colours from both sides", () => {
         const parts = confetti(SIZE, seeded(3))

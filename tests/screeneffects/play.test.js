@@ -45,8 +45,8 @@ describe("playing an effect", () => {
     })
     it("starts each change at its time", () => {
         evenly(() => effects.play("confetti").play("snow"))
-        world.advance(1.9)
-        near(world.animations, [{ at: 0, duration: 0.75, curve: "easeOut" }, { at: 0, duration: 8, curve: "linear" }, { at: 0.75, duration: 0.6, curve: "easeInOut" }, { at: 1.35, duration: 0.6, curve: "easeInOut" }])
+        world.advance(0.15)
+        near(world.animations, [{ at: 0, duration: 0.13, curve: "linear" }, { at: 0, duration: 8, curve: "linear" }, { at: 0.1, duration: 0.13, curve: "linear" }])
     })
     it("has one timer for each effect, as many timers hold Hammerspoon up", () => {
         effects.play("fireworks").play("birds")
@@ -62,17 +62,18 @@ describe("playing an effect", () => {
             assert.equal(world.open().length, 0, name)
             assert.equal(world.waiting(), 0, name)
         }
-        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(14).fill(1))
+        assert.deepEqual(world.canvases.map(({ destroyed }) => destroyed), Array(15).fill(1))
     })
     it("plays two at once, and each ends at its own time", () => {
         evenly(() => effects.play("confetti").play("confetti").play("rain"))
         assert.equal(world.open().length, 3)
-        // Rain takes 3.5 seconds, this confetti 0.75 + 5 x 0.6; both get 0.1 more
-        world.advance(3.55)
+        // Rain takes 3.5 seconds. This confetti is back after 3.12, so its last blend is from 3.1 to
+        // 3.23. Both get 0.1 more.
+        world.advance(3.25)
         assert.equal(world.open().length, 3)
-        world.advance(0.1)
-        assert.equal(world.open().length, 2)
-        world.advance(0.25)
+        world.advance(0.15)
+        assert.equal(world.open().length, 1)
+        world.advance(0.3)
         assert.equal(world.open().length, 0)
     })
     it("plays thunder once at a time, so that lightning never flashes fast", () => {
@@ -85,8 +86,8 @@ describe("playing an effect", () => {
     it("plays a scene on one canvas, each effect at its time", () => {
         evenly(() => effects.play([{ name: "snow" }, { name: "confetti", at: 3 }]))
         assert.equal(world.canvases.length, 1)
-        world.advance(4)
-        near(world.animations, [{ at: 0, duration: 8, curve: "linear" }, { at: 3, duration: 0.75, curve: "easeOut" }, { at: 3.75, duration: 0.6, curve: "easeInOut" }])
+        world.advance(3.15)
+        near(world.animations, [{ at: 0, duration: 8, curve: "linear" }, { at: 3, duration: 0.13, curve: "linear" }, { at: 3.1, duration: 0.13, curve: "linear" }])
     })
     it("draws each emoji once, and lets its picture fall in place of the text", () => {
         effects.play("emoji", { text: "🍕🍦" })
@@ -136,12 +137,12 @@ describe("playing an effect", () => {
         assert.throws(() => effects.play([{ name: "snow" }, { name: "rain", when: "later" }]), /"later" is not a time to wait for, only middle, end/)
     })
     it("lets an effect wait in a scene", () => {
-        evenly(() => effects.play([{ name: "confetti" }, { name: "confetti", when: "end", at: 1 }]))
+        effects.play([{ name: "rain" }, { name: "rain", when: "end", at: 1 }])
         world.advance(5)
-        // This confetti is over after 3.85 seconds, and has six steps.
+        // Rain is over after 3.6 seconds.
         const times = world.animations.map(({ at }) => at)
-        assert.equal(times.length, 7)
-        assert.ok([0, 0.75, 1.35, 1.95, 2.55, 3.15, 4.85].every((time, index) => Math.abs(times[index] - time) < 0.01), `${times}`)
+        assert.equal(times.length, 2)
+        assert.ok([0, 4.6].every((time, index) => Math.abs(times[index] - time) < 0.01), `${times}`)
     })
     it("plays thunder once in a scene, and not in one while it plays", () => {
         const skies = () => world.canvases.at(-1).elements.length
@@ -229,14 +230,14 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 0)
     })
     it("names the effects when it does not know one", () => {
-        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver, people, protest, chase, gift, banner/)
+        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, beaver, people, protest, chase, gift, zoo, banner/)
         assert.throws(() => effects.play("toString"), /no effect/)
         assert.throws(() => effects.play([{ name: "snow" }, { name: "hail" }]), /no effect "hail"/)
         assert.equal(world.canvases.length, 0)
     })
     it("gives each action a title of its own, for a launcher", () => {
         const titles = Object.values(effects.bindings).map(({ message }) => message)
-        assert.equal(new Set(titles).size, 14)
+        assert.equal(new Set(titles).size, 15)
         assert.ok(titles.every((title) => /^[A-Z]/.test(title)), titles.join())
         assert.equal(effects.bindings.emoji.message, "Emoji Rain")
     })
@@ -253,6 +254,6 @@ describe("playing an effect", () => {
     it("has a hotkey action for each effect", () => {
         assert.deepEqual(Object.keys(effects.bindings), Object.keys(known))
         for (const { pressed } of Object.values(effects.bindings)) pressed()
-        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "image", "segments", "segments"])
+        assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "image", "segments", "segments", "segments"])
     })
 })

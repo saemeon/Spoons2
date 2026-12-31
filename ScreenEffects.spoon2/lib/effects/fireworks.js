@@ -6,6 +6,7 @@
 
 const { COLORS, many, between, choose, around, color } = require("../shapes.js")
 const { directions } = require("../sparks.js")
+const { flown, sunk } = require("../flight.js")
 
 /**
  * A burst: when, where, in which shape and colours, and how far its sparks fly.
@@ -21,7 +22,6 @@ const KINDS = ["ball", "palm", "ring", "split", "heart", "star"]   // in any ord
 const FINALE = ["willow", "split", "ball", "willow"]
 const CLIMB = 0.75    // seconds from the start of a rocket to its burst
 const FLIGHT = 0.65   // seconds until the sparks of `split` burst again
-const DRAG = 3.5      // how fast the air slows a spark down: after 0.65 seconds it has flown 0.9 of its way
 const END = 9.2
 
 // The seconds after a burst at which its sparks take a new direction. They are the same for all, so
@@ -121,11 +121,11 @@ function wayOf({ place, reach }, { x, y }, { sink, wild }, h, random) {
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
     const [ahead, down] = [x * cos - y * sin, x * sin + y * cos]
     return (seconds) => {
-        const share = 1 - Math.exp(-DRAG * seconds)
-        const [out, aside] = [far * share, far * share * bend * seconds]
+        const out = far * flown(seconds)
+        const aside = out * bend * seconds
         return {
             x: place.x + ahead * out - down * aside,
-            y: place.y + down * out + ahead * aside + sink * h * (seconds - share / DRAG),
+            y: place.y + down * out + ahead * aside + sink * h * sunk(seconds),
         }
     }
 }

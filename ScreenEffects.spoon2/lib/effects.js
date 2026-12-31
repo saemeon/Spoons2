@@ -35,6 +35,7 @@ const effects = {
     protest: require("./effects/protest.js"),
     chase: require("./effects/chase.js"),
     gift: require("./effects/gift.js"),
+    zoo: require("./effects/zoo.js"),
     banner: require("./effects/banner.js"),
 }
 

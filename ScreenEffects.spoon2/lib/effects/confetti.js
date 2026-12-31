@@ -1,21 +1,20 @@
-// Pieces of paper of several shapes fly from the lower corners up. Then they sink as leaves do: to
-// and fro, and over from one side to the other. A few long streamers are among them.
+// Pieces of paper of several shapes are thrown up from the lower corners. The air slows them down, and
+// they sink, sway a little and turn over. A few long streamers are among them.
 
 "use strict"
 
 const { COLORS, many, between, choose, box } = require("../shapes.js")
 const { flat } = require("../drawing/objects.js")
+const { flown, sunk } = require("../flight.js")
 const { smooth, radians } = require("../sprites/outline.js")
 
 /** @typedef {import("../drawing/objects.js").Thing} Thing */
 
 const COUNT = 170
-const SWINGS = 5
-// Seconds on the way up, and of one swing. The pieces of a pace move together, so that few changes
-// are needed, but no two paces turn over at the same time.
-const PACES = many(6, (index) => ({ up: 0.6 + 0.05 * index, swing: 0.48 + 0.04 * index }))
-// How far a piece goes to each side of its way, as a share of the width
-const SWAY = 0.018
+// Seconds between two places of a piece. All pieces move at the same times, so that few changes are
+// needed. A blend takes a little longer, so that nothing stands still when a change is late.
+const TICK = 0.1
+const BLEND = 1.3 * TICK
 // So far below the screen is the end, for the longest streamer too.
 const BELOW = 80
 
@@ -37,10 +36,31 @@ const SHAPES = {
 // Of each ten pieces
 const MIX = ["paper", "dot", "paper", "triangle", "paper", "star", "dot", "paper", "streamer", "paper"]
 
-/** The matrix of a piece at a place, turned by some degrees. `side` is 1 for its front and -1 for its back. */
+/** The matrix of a piece at a place, turned by some degrees. `side` is 1 for its front, -1 for its back, and 0 from the edge. */
 function lying({ x, y }, degrees, side) {
     const [cos, sin] = [Math.cos(radians(degrees)), Math.sin(radians(degrees))]
     return { m11: cos, m12: sin, m21: -sin * side, m22: cos * side, tX: x, tY: y }
+}
+
+/**
+ * How one piece lies some seconds after the start: it is thrown, slows down, and sinks with a soft
+ * sway while it turns over.
+ * @returns {(seconds: number) => ReturnType<typeof lying>}
+ */
+function wayOf({ w, h }, random, start) {
+    const across = w * between(random, 0.05, 0.6)
+    const way = { x: start.x ? -across : across, y: h * between(random, -0.15, 0.6) - start.y }
+    const sink = h * between(random, 0.26, 0.4)
+    const drift = w * between(random, -0.01, 0.01)
+    const sway = w * between(random, 0.002, 0.009)
+    // Radians a second, and where in its turn it begins
+    const [swing, begin] = [between(random, 2, 3.5), between(random, 0, 2 * Math.PI)]
+    const [roll, side] = [between(random, 3, 6.5), between(random, 0, 2 * Math.PI)]
+    const [degrees, spin] = [between(random, 0, 360), between(random, -70, 70)]
+    return (seconds) => lying({
+        x: start.x + way.x * flown(seconds) + drift * seconds + sway * flown(seconds) * Math.sin(begin + swing * seconds),
+        y: start.y + way.y * flown(seconds) + sink * sunk(seconds),
+    }, degrees + spin * seconds, Math.cos(side + roll * seconds))
 }
 
 /**
@@ -48,31 +68,19 @@ function lying({ x, y }, degrees, side) {
  * @param {() => number} random
  * @returns {import("../timeline.js").Part[]}
  */
-function confetti({ w, h }, random) {
+function confetti(size, random) {
     return many(COUNT, (index) => {
-        const fromLeft = index % 2 === 0
-        const across = w * between(random, 0.05, 0.55)
-        const top = { x: fromLeft ? across : w - across, y: h * between(random, 0.05, 0.55) }
         const layer = SHAPES[MIX[Math.floor(index / 2) % MIX.length]](between(random, 9, 15), between(random, 12, 20))
-        const fill = choose(random, COLORS)
-        const tilt = between(random, 15, 55) * (random() < 0.5 ? -1 : 1)
-        const drift = w * between(random, -0.05, 0.05)
-        const { up, swing: seconds } = choose(random, PACES)
-
-        // Each swing goes to the other side of its way, and turns the piece over.
-        const swing = (count) => {
-            const share = count / SWINGS
-            const side = count % 2 ? -1 : 1
-            const place = { x: top.x + drift * share + side * w * SWAY, y: top.y + (h + BELOW - top.y) * share }
-            return { at: up + (count - 1) * seconds, seconds, to: { transformation: lying(place, side * tilt, side) } }
+        const way = wayOf(size, random, { x: index % 2 ? size.w : 0, y: size.h + BELOW })
+        const steps = []
+        let matrix = way(0)
+        const element = flat({ w: 0, h: 0, layers: [{ ...layer, fill: choose(random, COLORS) }] }, matrix)[0]
+        // Until it is out of sight again
+        for (let tick = 1; tick === 1 || matrix.tY < size.h + BELOW; tick++) {
+            matrix = way(tick * TICK)
+            steps.push({ at: (tick - 1) * TICK, seconds: BLEND, curve: /** @type {const} */ ("linear"), to: { transformation: matrix } })
         }
-        return {
-            element: flat({ w: 0, h: 0, layers: [{ ...layer, fill }] }, lying({ x: fromLeft ? 0 : w, y: h + BELOW }, 0, -1))[0],
-            steps: [
-                { at: 0, seconds: up, curve: "easeOut", to: { transformation: lying({ x: top.x + w * SWAY, y: top.y }, tilt, 1) } },
-                ...many(SWINGS, (index) => swing(index + 1)),
-            ],
-        }
+        return { element, steps }
     })
 }
 
