@@ -709,3 +709,8 @@ Owner: "I think we shouldn't have like look theme. Maybe they should be kind of 
 The owner saw the fourteen tricks of 0.19.0 on screen: they look good, and the balloons called for a Fruit Ninja. `fruit` throws fruit up, and a quick move of the mouse through one cuts it along that move. It needs no click, so clicks still go to what is below. The mouse is read 15 times a second, so the way between two places counts, not the places.
 
 Checked: 645 tests of ScreenEffects; 5 of 6 faults put in on purpose were found, and the last only changes how the drops shrink. Three runs on the MacBook's screen: longest delays 72, 37 and 50 ms. Only the first had any over 50 ms: three in a row, near the end.
+
+## [2026-12-31] done | A surprise and a score for the fruit in ScreenEffects, 0.21.0
+Asked by the owner as the last things before this version stays. `surprise` is a name that stands for any effect, also in a scene, in `clock` and in a link. It is never the same twice in a row, and it gets no options, since most effects refuse a `type` that is not theirs. The fruit ends with a sign such as "18 of 20", which does not come when none was cut.
+
+Checked: 5 of 5 faults put in on purpose were found. On the MacBook's screen with a mouse that a script moved: the sign can be read, longest delay 34 ms.

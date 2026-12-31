@@ -238,6 +238,31 @@ describe("playing an effect", () => {
         assert.deepEqual(caps(world.screen(1000, 50, 400, 300)), [100])
         assert.deepEqual(caps(world.screen(0, 0, 400, 300)), [])
     })
+    it("plays any effect as a surprise, but not the same twice in a row, also in a scene and from a link", () => {
+        const { random } = Math
+        const kinds = () => world.canvases.at(-1).elements.length
+        try {
+            // Always the first one: confetti, then the first of the others, fireworks, then confetti again
+            Math.random = always(0)
+            effects.play("confetti")
+            const confetti = kinds()
+            effects.play("fireworks")
+            const fireworks = kinds()
+            assert.notEqual(confetti, fireworks)
+            // What was played before in this file is not known, so the first one is left out.
+            effects.play("surprise")
+            const seen = [1, 2, 3].map(() => { effects.bindings.surprise.pressed(); return kinds() })
+            assert.equal(seen[0], seen[2])
+            assert.deepEqual([...seen.slice(0, 2)].sort(), [confetti, fireworks].sort())
+            // Options that fit only some effects are left out.
+            Math.random = seeded(1)
+            for (let count = 0; count < 60; count++) effects.play("surprise", { type: "none", style: "none" }).stop()
+            Math.random = always(0)
+            effects.play("confetti")
+            effects.play([{ name: "surprise" }, { name: "surprise", at: 1 }])
+            assert.equal(kinds(), confetti + fireworks)
+        } finally { Math.random = random }
+    })
     it("ends everything at once with stop() and shutdown()", () => {
         for (const end of [effects.stop, effects.shutdown]) {
             effects.play("confetti").play("fireworks")
@@ -272,7 +297,7 @@ describe("playing an effect", () => {
         assert.equal(world.canvases.length, 0)
     })
     it("names the effects when it does not know one", () => {
-        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, horserace, dograce, beaver, people, runners, disco, concert, dancers, protest, chase, gift, zoo, rocket, balloons, hearts, fruit, blizzard, cat, rooftops, insects, spider, glass, termites, beer, mower, toasters, lasers, spotlight, banner/)
+        assert.throws(() => effects.play("hail"), /no effect "hail", only confetti, fireworks, snow, rain, thunder, emoji, birds, horses, horserace, dograce, beaver, people, runners, disco, concert, dancers, protest, chase, gift, zoo, rocket, balloons, hearts, fruit, blizzard, cat, rooftops, insects, spider, glass, termites, beer, mower, toasters, lasers, spotlight, banner, surprise/)
         assert.throws(() => effects.play("toString"), /no effect/)
         assert.throws(() => effects.play([{ name: "snow" }, { name: "hail" }]), /no effect "hail"/)
         assert.equal(world.canvases.length, 0)
@@ -287,7 +312,7 @@ describe("playing an effect", () => {
     })
     it("gives each action a title of its own, for a launcher", () => {
         const titles = Object.values(effects.bindings).map(({ message }) => message)
-        assert.equal(new Set(titles).size, 40)
+        assert.equal(new Set(titles).size, 41)
         assert.ok(titles.every((title) => /^[A-Z]/.test(title)), titles.join())
         assert.equal(effects.bindings.emoji.message, "Emoji Rain")
     })
@@ -320,7 +345,7 @@ describe("playing an effect", () => {
         effects.bpm = 120
     })
     it("has a hotkey action for each effect", () => {
-        const names = Object.keys(effects.bindings).filter((name) => !["tap", "listen", "listenConcert"].includes(name))
+        const names = Object.keys(effects.bindings).filter((name) => !["tap", "listen", "listenConcert", "surprise"].includes(name))
         assert.deepEqual(names, Object.keys(known))
         for (const name of names) effects.bindings[name].pressed()
         assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "segments", "segments", "rectangle", "rectangle", "segments", "segments", "image", "segments", "segments", "oval", "segments", "segments", "segments", "oval", "segments", "segments", "segments", "segments", "segments", "segments", "segments", "rectangle", "segments", "rectangle", "oval", "segments"])

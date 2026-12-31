@@ -5,6 +5,7 @@
 const { Vector, MovingEntity } = require("../engine/index.js")
 const { many, between, choose, color } = require("../shapes.js")
 const { smooth } = require("../sprites/outline.js")
+const { board } = require("../sprites/things.js")
 const { worldOn } = require("../scene.js")
 const { FRUIT, whole, cut } = require("../kinds/fruit.js")
 
@@ -21,6 +22,9 @@ const DROPS = 9
 const LARGE = 1.35
 const DRIES = 0.7
 const TINY = 0.001
+// Seconds that the sign with the score is there, and that it takes to come and to go
+const SHOWS = 3
+const COMES = 0.25
 // Under the lower edge by so much, nothing of one can be seen.
 const UNDER = 110
 
@@ -168,13 +172,62 @@ class Fruit extends MovingEntity {
     }
 }
 
+/** @param {string} text */
+const sign = (text) => board(text, { w: 460, h: 130, radius: 30, ground: "#ffffff", rim: "#ec4a48", width: 8, size: 64, ink: "#2b2d35" })
+
+/** A sign that tells at the end how many were cut. It does not come when none was. */
+class Score extends MovingEntity {
+    /**
+     * @param {Fruit[]} all
+     * @param {{ w: number, h: number }} world
+     */
+    constructor(all, { w, h }) {
+        super()
+        this.all = all
+        this.time = 0
+        this.isDone = false
+        this.text = ""
+        this.position.copy(new Vector(w / 2, h * 0.4))
+        const { w: wide, h: high } = sign("")
+        /** @type {any} */
+        this.sprite = {
+            elements: () => [{ thing: sign(""), frame: { x: -wide / 2, y: -high / 2, w: wide, h: high }, ...turned(this.position, 0, TINY, 1) }],
+            draw: (_position, _velocity, scale) => {
+                const size = Math.max(TINY, Math.min(1, this.time / COMES, (SHOWS - this.time) / COMES))
+                // The new text goes with it only once, as it is drawn as a picture.
+                const isNew = this.time > 0 && !this.text
+                if (isNew) this.text = this._words()
+                return [{ ...isNew ? { thing: sign(this.text) } : {}, ...turned(this.position, 0, size, scale) }]
+            },
+        }
+    }
+
+    _words() {
+        const cuts = this.all.filter(({ halves }) => halves).length
+        return cuts === this.all.length ? `All ${cuts}!` : `${cuts} of ${this.all.length}`
+    }
+
+    /** @param {number} delta */
+    update(delta) {
+        if (!this.all.every((one) => one.isGone())) return this
+        if (this.all.some(({ halves }) => halves)) this.time += delta
+        this.isDone = this.time === 0 || this.time > SHOWS + 0.1
+        return this
+    }
+
+    isGone() {
+        return this.isDone
+    }
+}
+
 /**
  * @param {{ w: number, h: number }} size
  * @param {() => number} random
  * @returns {import("../scene.js").Cast}
  */
 function fruit(size, random) {
-    const { w, h } = worldOn(size)
+    const world = worldOn(size)
+    const { w, h } = world
     // Far away until the scene knows where the mouse is
     const pointer = new Vector(-1e6, -1e6)
     const blade = new Blade(pointer)
@@ -185,7 +238,7 @@ function fruit(size, random) {
         }, blade, random)
     })).flat()
     // Drawn on top. So it moves last too, and the fruit knows it as it was a tick ago.
-    return { actors: [...all, blade], pointer }
+    return { actors: [...all, new Score(all, world), blade], pointer }
 }
 
 module.exports = fruit

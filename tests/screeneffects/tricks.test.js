@@ -6,7 +6,7 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { scene, LIMIT, TICK } = require("../../ScreenEffects.spoon2/lib/scene.js")
 const { effects } = require("../../ScreenEffects.spoon2/lib/effects.js")
-const { near } = require("./help.js")
+const { near, textOf } = require("./help.js")
 const { seeded } = require("./box.js")
 
 // As wide as the world, so that a point of the world is a point on the screen.
@@ -240,12 +240,34 @@ describe("fruit", () => {
         // No middle gets higher than 220, and the largest is 64 * 1.35 = 86 around it.
         const one = cast("fruit", 2)
         run(one, undefined, (now) => ({ x: Math.round(now / TICK) % 2 * 1500, y: 100 }))
-        assert.ok(one.actors.slice(0, -1).every(({ halves }) => halves === null))
+        assert.ok(one.actors.slice(0, -2).every(({ halves }) => halves === null))
+    })
+    it("tells at the end how many were cut, and nothing when none was", () => {
+        /** The texts of the sign while it can be seen, and what was cut. `isIn` says whether the mouse is quick at a time. */
+        const play = (isIn) => {
+            const one = cast("fruit", 2)
+            const score = one.actors.length - 2
+            const sign = one.actors.slice(0, score).reduce((sum, { sprite }) => sum + sprite.elements().length, 0)
+            const texts = new Map()
+            run(one, (all) => { if (all[sign].transformation.m11 > 0.01) texts.set(textOf(all[sign].thing), (texts.get(textOf(all[sign].thing)) ?? 0) + TICK) }, (now) => isIn(now) ? { x: Math.round(now / TICK) % 2 * 1799, y: 700 } : AWAY)
+            const fruit = one.actors.slice(0, score)
+            return { texts: [...texts], cuts: fruit.filter(({ halves }) => halves).length, count: fruit.length }
+        }
+        assert.deepEqual(play(() => false).texts, [])
+        const some = play((now) => now < 6)
+        assert.ok(some.cuts > 0 && some.cuts < some.count)
+        const [[text, seconds], ...more] = some.texts
+        assert.deepEqual([text, more], [`${some.cuts} of ${some.count}`, []])
+        assert.ok(Math.abs(seconds - 3) < 0.2, `${seconds}`)
+        // The mouse goes over the whole width at 700, and all get higher than that.
+        const all = play(() => true)
+        assert.equal(all.cuts, all.count)
+        assert.equal(all.texts[0][0], `All ${all.count}!`)
     })
     it("goes up into the screen, and comes down again on it", () => {
         for (const seed of [1, 2, 3, 4]) {
             const one = cast("fruit", seed)
-            const all = one.actors.slice(0, -1)
+            const all = one.actors.slice(0, -2)
             assert.ok(all.length >= 9 && all.length <= 36)
             const highest = all.map(() => Infinity)
             run(one, () => all.forEach((each, index) => {

@@ -13,7 +13,7 @@
  * - **Nonsense:** a stone that breaks the screen, termites that eat it, beer that fills it, flying toasters, a
  *   rocket, lasers, a spotlight that follows the mouse, and fruit that you slice with it
  *
- * An effect plays on a hotkey, from a launcher or from your code. Several can play at once, a scene
+ * An effect plays on a hotkey, from a launcher or from your code, and `surprise` plays any one of them. Several can play at once, a scene
  * plays some of them at their times, and `start()` plays them at times of the day or when a link is opened.
  * `stop()` ends all at once. The documentation has a table of all 37 effects with their options.
  *
@@ -31,7 +31,7 @@
  * | `fireworks` | ten rockets burst over a dark sky | |
  * | `balloons` | balloons rise, and one that the mouse touches bursts | |
  * | `hearts` | hearts rise and beat | |
- * | `fruit` | fruit flies up from below, and a quick move of the mouse through one cuts it in two | |
+ * | `fruit` | fruit flies up from below, and a quick move of the mouse through one cuts it in two; a sign tells how many you got | |
  * | `emoji` | emoji fall | `text`: which ones |
  * | `gift` | someone gives a present to someone else | `text`: which emoji, `type`: `"hand"`, or `"found"` for one that lies there, `style` |
  * | `banner` | people carry a text, behind a band | `text`, `type`: `"signs"`, `"cloth"`, `"bunting"` or `"plane"`, `colors`: `"party"`, `"pastel"`, `"gold"` or `"forest"`, `band`: `false` for no music, `style` |
@@ -60,6 +60,9 @@
  *
  * `style` is how people look: `"drawn"`, or `"paper"` for ones that are cut out of paper. `screen`, an
  * `HSScreen`, is where any effect plays, in place of the screen with the keyboard focus.
+ *
+ * The name `surprise` stands for any one of them, never the same twice in a row. It takes no options but
+ * `screen`, and it can also stand in a scene, in `clock` and in a link.
  *
  * ### Dancing to your music
  *
@@ -109,6 +112,7 @@ const player = require("./lib/player.js")
 const { tapping, beatOf } = require("./lib/beat.js")
 const { beatIn } = require("./lib/tempo.js")
 const { moments } = require("./lib/moments.js")
+const { surprises } = require("./lib/surprise.js")
 const ear = require("./lib/host/ear.js")
 const windows = require("./lib/host/windows.js")
 
@@ -119,6 +123,10 @@ const ALONE = ["thunder"]
 const playing = new Set()
 
 const tapped = tapping()
+
+// In place of the name of an effect, this one stands for any of them.
+const SURPRISE = "surprise"
+const surprise = surprises(Object.keys(known), () => Math.random())
 
 // How long the music is heard, and how long before a beat the disco has to be started to be drawn on it.
 const LISTEN = 9
@@ -393,6 +401,11 @@ const effects = module.exports = {
             pressed: () => play("spotlight"), message: "Spotlight",
             icon: { symbol: "flashlight.on.fill" }, keywords: ["light", "pointer", "dark"],
         },
+        /** Plays any one of the effects, never the same twice in a row. */
+        surprise: {
+            pressed: () => play("surprise"), message: "Surprise Me",
+            icon: { symbol: "dice" }, keywords: ["random", "any", "shuffle"],
+        },
         /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
         banner: {
             pressed: () => play("banner"), message: "Banner",
@@ -422,8 +435,10 @@ const effects = module.exports = {
  * @returns {typeof effects} The Spoon, so calls can be chained
  */
 function play(what, options = {}) {
-    const wanted = typeof what === "string" ? [{ name: what, text: options.text, type: options.type, band: options.band, style: options.style, colors: options.colors, bpm: options.bpm }] : what
-    check(wanted)
+    const asked = typeof what === "string" ? [{ name: what, text: options.text, type: options.type, band: options.band, style: options.style, colors: options.colors, bpm: options.bpm }] : what
+    check(asked)
+    // What a surprise shows is not known, so it gets no options.
+    const wanted = asked.map((entry) => entry.name === SURPRISE ? { name: surprise(), at: entry.at, when: entry.when } : entry)
     const screen = options.screen ?? hs.screen.main()
     if (!screen) return effects
 
@@ -443,8 +458,8 @@ function play(what, options = {}) {
 /** @param {Entry[]} wanted */
 function check(wanted) {
     for (const { name } of wanted) {
-        if (!Object.hasOwn(known, name)) {
-            throw new Error(`ScreenEffects: there is no effect "${name}", only ${Object.keys(known).join(", ")}`)
+        if (name !== SURPRISE && !Object.hasOwn(known, name)) {
+            throw new Error(`ScreenEffects: there is no effect "${name}", only ${[...Object.keys(known), SURPRISE].join(", ")}`)
         }
     }
     const unknown = wanted.find(({ when }) => when !== undefined && when !== "middle" && when !== "end")

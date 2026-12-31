@@ -186,7 +186,8 @@ done when: the owner has seen each one and says what to change (owner)
 - [x] the documentation has a table of all effects with their options, and the README a picture
 - [x] each of them seen and right (owner)
 - [x] fruit that a quick move of the mouse cuts
-- [ ] the fruit: seen and right (owner)
+- [x] a sign with the score of the fruit, and `surprise`, which plays any effect
+- [ ] the fruit and its score: seen and right (owner)
 
 #### A disco that dances to the beat
 done when: the owner has seen dancers and lights in the beat of a song and says what to change (owner)
