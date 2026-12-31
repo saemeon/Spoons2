@@ -158,6 +158,7 @@ done when: the owner has seen birds, horses and the beaver and says what to chan
 done when: `play("banner", { text: "Happy Birthday" })` can be read on screen in each type (owner)
 - [x] a person that walks, and texts that read from the left, also when they walk to the left
 - [x] types: a letter for each walker, a cloth between two people, a cloth that a plane pulls
+- [x] nicer banners: a border, a fringe and tails on the cloth, signs as if made by hand, a string of flags (`bunting`), four sets of colours (`colors`)
 
 #### Humans
 done when: the owner has seen people, the banner with its band, and says what to change (owner)
@@ -166,7 +167,6 @@ done when: the owner has seen people, the banner with its band, and says what to
 - [x] a demonstration with slogans, police with shields, tomatoes that burst and stones that bounce off
 - [x] things that are handed over, put down and picked up: `gift`, with a small set of things (`lib/kinds/props.js`)
 - [x] people like paper cut-outs, with large round heads: `style: "paper"`
-- [ ] banners that look nicer (owner)
 - [ ] signs, flags and the megaphone as things of their own, like a present, so that they can be dropped and passed on; instruments and shields stay with the one who uses them (log 2026-12-31) (owner: yes or no)
 
 #### Effects together

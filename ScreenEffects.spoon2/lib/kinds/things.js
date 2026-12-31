@@ -3,7 +3,7 @@
 
 "use strict"
 
-const { bones } = require("../sprites/outline.js")
+const { bones, board } = require("../sprites/outline.js")
 const { signs } = require("../shapes.js")
 const { arm } = require("./human/arms.js")
 
@@ -42,19 +42,24 @@ function pole(pose, top) {
 }
 
 /**
- * A sign that is held up, with a letter on it.
+ * A sign that is held up, with a letter on it. It has a rim, and `tilt` is how many degrees it is
+ * turned, as if made by hand.
  * @param {string} letter
+ * @param {{ ground: string, ink: string, rim: string, tilt?: number }} look
  * @returns {Thing}
  */
-const sign = (letter) => ({
+const sign = (letter, { ground, ink, rim, tilt = 0 }) => ({
     limbs: (size) => [
         { name: "pole", color: "#8a6238", sharp: true },
-        { name: "board", color: "#fffaf0", sharp: true },
-        { name: "letter", text: letter, textSize: SIGN.letter / size, width: SIGN.w / size, color: ["#c0392b", "#1f618d", "#1e8449", "#7d3c98", "#b9770e"] },
+        { name: "rim", color: rim, sharp: true },
+        { name: "board", color: ground, sharp: true },
+        { name: "letter", text: letter, textSize: SIGN.letter / size, width: SIGN.w / size, color: ink },
     ],
     use(phase, pose) {
         const y = -SIGN.height / pose.size
-        return { ...AROUND, frame: { pole: pole(pose, y), board: box(ahead(pose), y, SIGN.w / pose.size, SIGN.h / pose.size), letter: [[ahead(pose), y]] } }
+        /** @type {(less: number) => Corner[]} */
+        const inner = (less) => board([ahead(pose), y], (SIGN.w - less) / pose.size, (SIGN.h - less) / pose.size, (14 - less / 2) / pose.size, tilt)
+        return { ...AROUND, frame: { pole: pole(pose, y), rim: inner(0), board: inner(8), letter: [[ahead(pose), y, tilt]] } }
     },
 })
 
@@ -135,7 +140,7 @@ const placard = (text, height, beat = 0) => {
         ],
         use(phase, pose) {
             const y = -(height + beat * Math.sin(2 * turn(phase))) / pose.size
-            return { ...AROUND, frame: { pole: pole(pose, y), board: box(ahead(pose), y, width / pose.size, 46 / pose.size), slogan: [[ahead(pose), y]] } }
+            return { ...AROUND, frame: { pole: pole(pose, y), board: board([ahead(pose), y], width / pose.size, 46 / pose.size, 9 / pose.size), slogan: [[ahead(pose), y]] } }
         },
     }
 }
@@ -171,9 +176,9 @@ const shield = (isRaised) => ({
         const [away, y, lean] = isRaised ? [26, -74, 9] : [23, -52, 1]
         const x = near[0] + away
         /** @type {(half: number, from: number, to: number) => Corner[]} */
-        const board = (half, from, to) => [[x - half - lean * from / 30, y + from], [x + half - lean * from / 30, y + from], [x + half - lean * to / 30, y + to], [x - half - lean * to / 30, y + to]]
+        const plate = (half, from, to) => [[x - half - lean * from / 30, y + from], [x + half - lean * from / 30, y + from], [x + half - lean * to / 30, y + to], [x - half - lean * to / 30, y + to]]
         const [upper, lower] = isRaised ? [100, 105] : [30, 80]
-        return { far: [upper, lower], near: [upper - 8, lower - 4], frame: { shield: board(5, -33, 33), stripe: board(4, -6, 4) } }
+        return { far: [upper, lower], near: [upper - 8, lower - 4], frame: { shield: plate(5, -33, 33), stripe: plate(4, -6, 4) } }
     },
 })
 

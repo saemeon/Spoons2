@@ -5,7 +5,7 @@ const assert = require("node:assert/strict")
 const { Vector, EntityManager } = require("../../ScreenEffects.spoon2/lib/engine/index.js")
 const { PictureSprite } = require("../../ScreenEffects.spoon2/lib/sprites/picture-sprite.js")
 const { frameAt } = require("../../ScreenEffects.spoon2/lib/sprites/animation.js")
-const { smooth, bones } = require("../../ScreenEffects.spoon2/lib/sprites/outline.js")
+const { smooth, bones, board } = require("../../ScreenEffects.spoon2/lib/sprites/outline.js")
 const { Sprite } = require("../../ScreenEffects.spoon2/lib/sprites/sprite.js")
 const { Actor } = require("../../ScreenEffects.spoon2/lib/actors/actor.js")
 const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js")
@@ -14,10 +14,13 @@ const { human, acting, BODIES } = require("../../ScreenEffects.spoon2/lib/kinds/
 const { stoop } = require("../../ScreenEffects.spoon2/lib/kinds/human/arms.js")
 const { sign, clothPole, trumpet, trombone, drum, placard, megaphone, flag, shield, HOLD } = require("../../ScreenEffects.spoon2/lib/kinds/things.js")
 const { cloth } = require("../../ScreenEffects.spoon2/lib/kinds/cloth.js")
+const { bunting } = require("../../ScreenEffects.spoon2/lib/kinds/bunting.js")
+const { paletteOf, PALETTES } = require("../../ScreenEffects.spoon2/lib/kinds/palettes.js")
 const { plane } = require("../../ScreenEffects.spoon2/lib/kinds/plane.js")
 const { always, near } = require("./help.js")
 const { BOX, KIND, seeded } = require("./box.js")
 
+const LOOK = { ground: "#ffffff", ink: "#000000", rim: "#ff0000", tilt: 0 }
 const STILL = { x: 0, y: 0 }
 
 describe("an animation", () => {
@@ -98,6 +101,10 @@ describe("a sprite", () => {
         const at = (facing) => sprite(look, facing).draw({ x: 500, y: 300 }, STILL, 2)[0]
         near(at(1), { transformation: { m11: 2, m12: 0, m21: 0, m22: 2, tX: 1030, tY: 400 } })
         near(at(-1), { transformation: { m11: 2, m12: 0, m21: 0, m22: 2, tX: 970, tY: 400 } })
+        // Turned by 90 degrees: what was to the right is below, and, on the way to the left, above.
+        const turned = (facing) => sprite({ ...look, animations: { walk: { frames: [{ sign: [[15, -100, 90]] }], duration: 1 } } }, facing).draw({ x: 500, y: 300 }, STILL, 2)[0].transformation
+        near([turned(1).m11, turned(1).m12, turned(1).m21, turned(1).m22], [0, 2, -2, 0])
+        near([turned(-1).m11, turned(-1).m12, turned(-1).m21, turned(-1).m22], [0, -2, 2, 0])
         const [{ text, frame }] = sprite(look).elements()
         near([text, frame], ["R", { x: -30, y: -24, w: 60, h: 52 }])
     })
@@ -196,9 +203,9 @@ describe("a flock", () => {
 describe("the kinds of actors", () => {
     const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
     const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
-    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), cloth: cloth(1, "Hi", 100, 1), plane: plane(1, 1) }
+    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
 
-    for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A"), clothPole, trumpet, trombone, drum, placard: placard("Yes", 200), megaphone, flag, shield: shield(false), "raised shield": shield(true) })) {
+    for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A", LOOK), clothPole, trumpet, trombone, drum, placard: placard("Yes", 200), megaphone, flag, shield: shield(false), "raised shield": shield(true) })) {
         for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
             // One in a dress and one in trousers
             for (const [index, number] of [0, 0.9].entries()) kinds[`${body} ${index + 1} with ${name}`] = human(always(number), { body, uses, waves: !uses, speed: 1 })
@@ -224,11 +231,12 @@ describe("the kinds of actors", () => {
 
     it("human: has a sign at the same height and as large, letter and all, whoever holds it", () => {
         const signs = /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES)).map((body) => {
-            const { size, limbs, animations } = human(always(0), { body, uses: sign("A"), speed: 1 })
-            const { board, letter: [[x, y]] } = frameAt(animations.walk.frames, 0.2)
+            const { size, limbs, animations } = human(always(0), { body, uses: sign("A", LOOK), speed: 1 })
+            const { rim, letter: [[x, y]] } = frameAt(animations.walk.frames, 0.2)
+            const extent = (axis) => Math.max(...rim.map((corner) => corner[axis])) - Math.min(...rim.map((corner) => corner[axis]))
             assert.equal(x, HOLD + (BODIES[body].shoulders ?? 0))
             const { textSize } = limbs.find(({ text }) => text === "A")
-            return [y, board[1][0] - board[0][0], board[2][1] - board[1][1], textSize].map((length) => length * size)
+            return [y, extent(0), extent(1), textSize].map((length) => length * size)
         })
         assert.equal(signs.length, 5)
         for (const sign of signs) near(sign, [-208, 84, 78, 59])
@@ -275,6 +283,53 @@ describe("the kinds of actors", () => {
         one.play("walk")
         one.play("wave")
         assert.equal(one.phase, 0.3)
+    })
+    it("a board: is as wide and high as told, and turns around its middle", () => {
+        const extent = (points) => [0, 1].map((axis) => [Math.min(...points.map((corner) => corner[axis])), Math.max(...points.map((corner) => corner[axis]))])
+        near(extent(board([10, 20], 40, 30, 5)), [[-10, 30], [5, 35]])
+        near(extent(board([10, 20], 40, 30, 5, 90)), [[-5, 25], [0, 40]])
+        // The corners are cut off by the round.
+        assert.ok(board([0, 0], 40, 30, 5).every(([x, y]) => Math.hypot(x, y) < 24))
+    })
+    it("human: has a sign whose board and rim are turned like its letter", () => {
+        const { animations } = human(always(0), { body: "man", uses: sign("A", { ...LOOK, tilt: 5 }), speed: 1 })
+        const { rim, board: inner, letter: [[, , degrees]] } = frameAt(animations.walk.frames, 0.2)
+        assert.equal(degrees, 5)
+        // The lower edge goes from the end of the first corner to the start of the second.
+        for (const outline of [rim, inner]) {
+            const [[x, y], [otherX, otherY]] = [outline[3], outline[4]]
+            near(Math.atan2(y - otherY, x - otherX) * 180 / Math.PI, 5)
+        }
+    })
+    it("bunting: hangs down in the middle, with each letter on its flag", () => {
+        const { animations, limbs } = bunting(1, ["H", " ", "i"], 1, paletteOf())
+        assert.deepEqual(limbs.flatMap(({ text }) => text ?? []), ["H", "i"])
+        for (const phase of PHASES) {
+            const frame = frameAt(animations.swing.frames, phase)
+            const down = [0, 1, 2, 3, 4].map((index) => frame[`flag${index}`].slice(0, 2).reduce((sum, [, y]) => sum + y / 2, 0))
+            assert.ok(down[0] < down[1] && down[1] < down[2] && down[2] > down[3] && down[3] > down[4], down.join())
+            const [[x, y]] = frame.letter1
+            const [left, right, tip] = frame.flag1
+            assert.ok(x > left[0] && x < right[0] && y > left[1] && y < tip[1])
+        }
+    })
+    it("cloth: has a fringe between people, and two tails behind a plane", () => {
+        const names = (isFlying) => cloth(1, "Hi", 100, 1, paletteOf(), isFlying).limbs.map(({ name }) => name)
+        assert.deepEqual([names(false).includes("fringe"), names(true).includes("fringe")], [true, false])
+        const back = (isFlying) => Math.min(...frameAt(cloth(1, "Hi", 100, 1, paletteOf(), isFlying).animations.wave.frames, 0.3).cloth.map(([x]) => x))
+        near([back(false), back(true)], [-50, -90])
+    })
+    it("the palettes: each text can be read on each of its grounds", () => {
+        // The contrast after WCAG 2, which asks for 3 for large texts
+        const light = (hex) => [1, 3, 5].map((from) => parseInt(hex.slice(from, from + 2), 16) / 255)
+            .map((share) => share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4)
+            .reduce((sum, share, index) => sum + share * [0.2126, 0.7152, 0.0722][index], 0)
+        for (const [name, { grounds, ink }] of Object.entries(PALETTES)) {
+            for (const ground of grounds) {
+                const [low, high] = [light(ground), light(ink)].sort((a, b) => a - b)
+                assert.ok((high + 0.05) / (low + 0.05) >= 3, `${name}: ${ink} on ${ground}`)
+            }
+        }
     })
     it("beaver: shows its face each time it slaps its tail", () => {
         const { animations, states } = kinds.beaver

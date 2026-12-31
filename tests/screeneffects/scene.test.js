@@ -115,7 +115,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, horses: {}, beaver: {}, people: {}, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, horses: {}, beaver: {}, people: {}, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -430,6 +430,28 @@ describe("a banner", () => {
             near(found.map(({ x }) => x - found[0].x), [0, 96, 192])
         }
     })
+    it("has a string of flags between two people, which reads from the left on both ways", () => {
+        for (const random of [always(0), always(0.9)]) {
+            const cast = banner("Hi you", "bunting", random)
+            const [string, left, right] = cast.actors
+            const found = texts({ actors: [string] })
+            assert.deepEqual(found.map(({ text }) => text), ["H", "i", "y", "o", "u"])
+            // 6 signs and a flag at each end, 54 each, and 20 more
+            const half = (8 * 54 + 20) / 2
+            const pole = (one) => one.position.x + one.sprite.facing * 15 * one.sprite.size
+            near([pole(left), pole(right)], [string.position.x - half, string.position.x + half])
+        }
+    })
+    it("has signs that are turned a little, each its own way, with the letter", () => {
+        const { actors } = banner("Birthday", "signs", seeded(3))
+        const turns = actors.map(({ position, velocity, sprite }) => {
+            const index = sprite.look.limbs.findIndex(({ text }) => text !== undefined)
+            const { m11, m12 } = sprite.draw(position, velocity, 1)[index].transformation
+            return Math.atan2(m12, m11) * 180 / Math.PI
+        })
+        assert.ok(turns.every((turn) => Math.abs(turn) <= 5), turns.join())
+        assert.ok(Math.min(...turns) < -1 && Math.max(...turns) > 1, turns.join())
+    })
     it("takes an emoji of several characters as one letter", () => {
         assert.deepEqual(texts(banner("👩‍👩‍👧!")).map(({ text }) => text), ["👩‍👩‍👧", "!"])
     })
@@ -454,7 +476,7 @@ describe("a banner", () => {
     it("has a band ahead of the people, but not with a plane", () => {
         const plays = ({ sprite }) => sprite.look.limbs.some(({ name }) => ["drum", "slide", "trumpet"].includes(name))
         for (const [random, facing] of [[always(0), 1], [always(0.9), -1]]) {
-            for (const type of ["signs", "cloth"]) {
+            for (const type of ["signs", "cloth", "bunting"]) {
                 const { actors } = banner("Hi you", type, random, true)
                 const last = Math.max(...actors.filter((one) => !plays(one)).map(({ position }) => facing * position.x))
                 const band = actors.filter(plays).map(({ position }) => facing * position.x)
@@ -470,7 +492,8 @@ describe("a banner", () => {
         assert.equal(new Set(actors.map(({ sprite }) => sprite.size)).size, 3)
     })
     it("refuses a type it does not know and a text that is too long, and has nobody for an empty one", () => {
-        assert.throws(() => banner("Hi", "balloon"), /no banner "balloon", only signs, cloth, plane/)
+        assert.throws(() => banner("Hi", "balloon"), /no banner "balloon", only signs, cloth, bunting, plane/)
+        assert.throws(() => effects.banner(SCREEN, always(0), { text: "Hi", colors: "mud" }), /no colours "mud", only party, pastel, gold, forest/)
         assert.throws(() => banner("x".repeat(61)), /at most 60 letters/)
         assert.deepEqual(banner("  "), {})
     })

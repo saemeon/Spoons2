@@ -289,3 +289,9 @@ Owner: "Yes. I think I want a spoon. It's just, I mean, it doesn't cost anything
 - It passes on the 14 names of `drawing/index.js` and adds `show`, `textWidth` and `demo`. No new elements.
 - A canvas cuts off what goes over its edge, so `show` leaves room for edges and shadows. A blur of 10 reaches about 15 points: the app draws it with a standard deviation of half the number (`CanvasElementDrawing.swift`).
 - The examples in its documentation are run by the tests, against a stand-in for Hammerspoon.
+
+## [2026-12-31] done | ScreenEffects 0.7.0: nicer banners
+- Cloth: a border and a fringe, and two tails behind a plane. Signs: round corners, a rim, turned up to 5 degrees each its own way. New type `bunting`: a string of flags with a letter on each.
+- `colors`: `party`, `pastel`, `gold` or `forest`, from `lib/kinds/palettes.js`. A test asks for a contrast of 3 between a text and what it stands on.
+- The engine did not change. The sprite can now turn a text: its point may have a third number, the degrees.
+Checked: 380 tests of ScreenEffects pass with Yuka in place of our engine too, and the tests find 137 faults put in on purpose. Longest delays on the MacBook's screen, one run each: signs 48 ms, cloth 29 ms, bunting 33 ms, bunting with 58 letters 31 ms, none over 50 ms.

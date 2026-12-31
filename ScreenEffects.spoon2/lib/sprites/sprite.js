@@ -4,14 +4,15 @@
 "use strict"
 
 const { frameAt } = require("./animation.js")
-const { smooth, sharp } = require("./outline.js")
+const { smooth, sharp, radians } = require("./outline.js")
 const { pick, choose } = require("../shapes.js")
 
 /**
  * A limb is an outline with a colour, drawn in the order of the list. The colour is that of the
  * sprite, or its own `color`, or one of a list of them, made darker by `shade` (0 is black). Its
  * corners are round, unless it is `sharp`. A limb with a `text` shows that around its one point,
- * in a box of `width`; it is never mirrored, unless it is an `emoji`.
+ * in a box of `width`; it is never mirrored, unless it is an `emoji`. The point can have a third
+ * number, how many degrees the text is turned, to the right in the look.
  * @typedef {{ name: string, shade?: number, color?: string | string[], sharp?: boolean, text?: string, textSize?: number, width?: number, emoji?: boolean }} Limb
  *
  * `duration` is how many seconds one round takes. An animation that `keepsPhase` begins where the
@@ -130,9 +131,10 @@ class Sprite {
 
     /** The matrix of a text at its point of the sprite. With `facing` 1, it can be read. */
     _textMatrix(point, position, scale, facing) {
-        const [x, y] = point
+        const [x, y, degrees = 0] = point
         const size = this.size * scale
-        return { m11: size * facing, m12: 0, m21: 0, m22: size, tX: position.x * scale + this.facing * x * size, tY: position.y * scale + y * size }
+        const [cos, sin] = [Math.cos(radians(degrees)) * size, Math.sin(this.facing * radians(degrees)) * size]
+        return { m11: cos * facing, m12: sin * facing, m21: -sin, m22: cos, tX: position.x * scale + this.facing * x * size, tY: position.y * scale + y * size }
     }
 }
 

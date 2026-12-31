@@ -170,6 +170,15 @@ describe("playing an effect", () => {
         effects.play("banner", { text: "Hi you", style: "paper" })
         assert.equal(cheeks(), 5 + 3)
     })
+    it("shows the banner in the given colours", () => {
+        const isGold = () => world.canvases.at(-1).elements.some(({ textColor }) => textColor === "#f2c14e")
+        effects.play("banner")
+        assert.equal(isGold(), false)
+        effects.play("banner", { colors: "gold" })
+        assert.equal(isGold(), true)
+        effects.play([{ name: "banner", colors: "gold" }])
+        assert.equal(isGold(), true)
+    })
     it("leaves out the band when told so", () => {
         const count = () => world.canvases.at(-1).elements.filter(({ fillColor }) => fillColor === "#b03a2e").length
         effects.play("banner")

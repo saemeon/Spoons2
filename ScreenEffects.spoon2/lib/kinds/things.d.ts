@@ -35,11 +35,18 @@ export type Thing = {
     };
 };
 /**
- * A sign that is held up, with a letter on it.
+ * A sign that is held up, with a letter on it. It has a rim, and `tilt` is how many degrees it is
+ * turned, as if made by hand.
  * @param {string} letter
+ * @param {{ ground: string, ink: string, rim: string, tilt?: number }} look
  * @returns {Thing}
  */
-declare const sign: (letter: string) => Thing;
+declare const sign: (letter: string, { ground, ink, rim, tilt }: {
+    ground: string;
+    ink: string;
+    rim: string;
+    tilt?: number;
+}) => Thing;
 /**
  * A broad sign with a slogan, which goes up and down while one shouts.
  * @param {string} text
