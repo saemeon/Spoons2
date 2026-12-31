@@ -715,6 +715,13 @@ Asked by the owner as the last things before this version stays. `surprise` is a
 
 Checked: 5 of 5 faults put in on purpose were found. On the MacBook's screen with a mouse that a script moved: the sign can be read, longest delay 34 ms.
 
+## [2026-12-31] decision | A shorter README: a table, and each Spoon closed below it
+Owner: "the readme is way too long", and it was "really hard to read", with previews, a list and a section for each Spoon.
+- The table stays, as in the template and in other collections: it is what one scans. Below it each Spoon is a `<details>`, with its pictures, its text and its first example. The other examples are in the documentation.
+- The heading is inside `<summary>`, so links such as `#richchooser`, which Command Layer uses, still work.
+- Order and pictures are in `tools/readme.json`. What is for developers moved to `CONTRIBUTING.md`.
+- `tools/generate-readme.js` differs from the template's now, so a change of it there has to be merged by hand.
+
 ## [2026-12-31] decision | KeyPanel 0.5.0: a layout and a theme, with the themes of RichChooser
 Asked by the owner, who said yes to "a layout, and the same themes as RichChooser". `tiles` and `guide` are the layouts, as they were; they never had colours of their own. The themes, the reader of those for VS Code and the rules of `extends` moved from RichChooser to `drawing/`.
 - The default is Amber, as in RichChooser. The grey from before is near to Graphite, but the highlighted tile has a blue outline there, where it was grey.
