@@ -5,6 +5,8 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of RichChooser](#first-version-of-richchooser) (owner)
 ## Todo
 - [ ] [CommandLayer draws with RichChooser](#commandlayer-draws-with-richchooser)
+- [ ] [WiiM on a real speaker](#wiim-on-a-real-speaker) (owner)
+- [ ] [Both callers use WiiM](#both-callers-use-wiim)
 ## Review
 ## Ideas
 - Looks for Alfred and Spotlight: rows with two lines, a detail pane.
@@ -36,3 +38,21 @@ done when: each is proposed or dropped (owner)
 - [ ] a chooser without its shadow, its line below the field and its magnifying glass, or better: a text field in `hs.canvas`
 - [ ] scroll events in `hs.canvas`
 - [ ] several styles in one text of `hs.canvas`
+
+### WiiM
+
+#### WiiM on a real speaker
+done when: each line was tried on a speaker, with the owner's yes, since a command can change what plays (owner)
+- [ ] it is found with Bonjour, and the state is right for Wi-Fi, HDMI and Line In
+- [ ] a volume key that repeats feels as quick as today: the first step reads five answers, not one
+- [ ] what a speaker answers to a command it does not know, and to `restart()`
+- [ ] how long a speaker that is off takes to be told so
+
+#### Both callers use WiiM
+done when: the speaker code exists once (proposal, not decided)
+- [ ] CommandLayer's plugin `wiim` ships a copy and keeps its panel, commands, settings and context keys. Its parsing, requests, state and `host/services/network.js` go: nothing else uses that file
+- [ ] the private media control keeps its keys, their target and the volume on screen, drawn from `onState`. Its search, requests, parsing and adding up of steps go
+- Q: Do the plugin's commands take the Spoon's words for repeat and output?
+  - why: a key of a person's own may hold the speaker's number today, such as `-1` for Repeat All
+  - options: words, and the old numbers are translated in the plugin | words only | numbers, translated to words in the plugin
+  - proposed: words, and the old numbers are translated in the plugin
