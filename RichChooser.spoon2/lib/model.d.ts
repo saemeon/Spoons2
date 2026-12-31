@@ -15,20 +15,22 @@ declare function rest(text: string, completion: unknown): string;
 declare const identity: (row: any) => any;
 /**
  * @param {any} look
- * @param {{ text?: string, title?: string, logo?: any, placeholder?: string, empty?: string }} [start]
+ * @param {{ text?: string, title?: string, logo?: any, placeholder?: string, empty?: string, fieldButtons?: any[] }} [start]
  */
-declare function createModel(look: any, { text, title, logo, placeholder, empty }?: {
+declare function createModel(look: any, { text, title, logo, placeholder, empty, fieldButtons }?: {
     text?: string;
     title?: string;
     logo?: any;
     placeholder?: string;
     empty?: string;
+    fieldButtons?: any[];
 }): {
     state: {
         text: string;
         title: string;
         logo: any;
         placeholder: string;
+        fieldButtons: any[];
         empty: string;
         /** @type {any[]} */
         rows: any[];

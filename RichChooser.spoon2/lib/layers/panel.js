@@ -3,8 +3,9 @@
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
-const { framed, icon, line } = require("../drawing/elements.js")
+const { framed, text } = require("../drawing/elements.js")
 const { box, fill } = require("../drawing/shapes.js")
+const { drawSlots, edges } = require("./slots.js")
 const { typeface } = require("./texts.js")
 
 function panel({ geometry, look }) {
@@ -15,16 +16,12 @@ function panel({ geometry, look }) {
     }), geometry.panel)
 }
 
-function title({ geometry: { header }, state, look }) {
-    return header && state.title ? flat(line(state.title, header, { size: look.labelSize - 1, color: look.colors.text, align: "center", font: typeface(look) }), header) : []
-}
-
-/** The logo in the header, above the beginning of the field's text. */
-function logo({ geometry: { header }, state, look, image }) {
-    const drawn = header && state.logo ? image(state.logo) : null
-    if (!drawn) return []
-    const size = look.logoSize
-    return flat(icon(drawn, { w: size, h: size }), { x: header.x + look.fieldPadding, y: header.y + (header.h - size) / 2 })
+/** The logo and the title. The logo is above the beginning of the field's text. */
+function header(context) {
+    const { geometry: { header: frame }, state, look } = context
+    if (!frame) return []
+    const { slots } = look.header
+    return drawSlots(slots, { row: { title: state.title, logo: state.logo }, frame }, context, edges(slots, frame, look, look.fieldPadding - look.inset), "header")
 }
 
 /** The line between the field and the list. */
@@ -34,7 +31,7 @@ function divider({ geometry: { field, list, message }, look }) {
 
 /** The message in place of an empty list. */
 function empty({ geometry: { message }, state, look }) {
-    return message ? flat(line(state.empty, message, { size: look.labelSize, color: look.colors.dim, align: "center", font: typeface(look) }), message) : []
+    return message ? flat(text(state.empty, { w: message.w, height: message.h, size: look.labelSize, color: look.colors.dim, align: "center", font: typeface(look) }), message) : []
 }
 
-module.exports = { panel, title, logo, divider, empty }
+module.exports = { panel, header, divider, empty }

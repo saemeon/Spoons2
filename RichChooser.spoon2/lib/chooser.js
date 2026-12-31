@@ -6,7 +6,7 @@
 const geometry = require("./geometry.js")
 const { check } = require("./options.js")
 const { clean } = require("./rows.js")
-const { compose } = require("./layers/index.js")
+const { compose, placeText } = require("./layers/index.js")
 const { createGuard } = require("./drawing/report.js")
 const { BUTTON, createMenu, withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
@@ -47,6 +47,8 @@ function create(options) {
     // Counts the questions for rows, so that an answer to an older one is dropped.
     let asked = 0
     let telling = false
+    // Set while a typed letter is dealt with: the search field shows it before the panel is drawn.
+    let typing = false
     // The rows in the list. They outlive the closing, which comes before the pick.
     /** @type {any[]} */
     let rows = []
@@ -57,9 +59,12 @@ function create(options) {
 
     const field = createField({
         onText(text) {
-            open?.model.setText(text)
-            closeMenu()
-            ask()
+            typing = true
+            try {
+                open?.model.setText(text)
+                closeMenu()
+                ask()
+            } finally { typing = false }
         },
         onHighlight(index) {
             if (menu) {
@@ -72,7 +77,7 @@ function create(options) {
             else call("onPick", rows[index], guard("modifiers", heldModifiers, []))
         },
         onDismiss: () => call("onDismiss"),
-    }, options.stayOpenWhenEmpty)
+    }, options.stayOpenWhenEmpty ?? true)
 
     // --- Rows
 
@@ -150,6 +155,9 @@ function create(options) {
 
     // --- Drawing
 
+    /** What the layers need of Hammerspoon. */
+    const toolsFor = (surface) => ({ width: surface.width, image: (icon) => guard("icon", () => imageOf(icon), null) })
+
     /** After the highlighted row is another one. */
     function changed() {
         draw()
@@ -169,14 +177,14 @@ function create(options) {
         // One of these may have closed it.
         if (!open) return
         keys?.setTab(model.state.hint !== "")
-        guard("footer", () => setShortcuts(model.state.footer?.buttons ?? [], actions))
+        guard("footer", () => setShortcuts([...model.state.footer?.buttons ?? [], ...model.state.fieldButtons], actions))
         setEnds()
         open.places = model.places
-        const tools = { width: surface.width, image: (icon) => guard("icon", () => imageOf(icon), null) }
+        const tools = toolsFor(surface)
         const drawn = compose({ geometry: open.places, state: model.state, look, ...tools }, guard)
         open.buttons = drawn.buttons
         const onTop = menu ? compose({ geometry: menu.placeIn(open.places), state: menu.model.state, look: menu.look, ...tools }, guard).elements : []
-        surface.draw([...drawn.elements, ...onTop])
+        surface.draw([...drawn.elements, ...onTop], typing)
     }
 
     // --- Mouse
@@ -288,12 +296,12 @@ function create(options) {
 
     function start(text) {
         menu = null
-        const screen = (call("screen") ?? hs.screen.main())?.frame
+        const { frame: screen, mode } = call("screen") ?? hs.screen.main() ?? {}
         if (!screen) throw new Error("RichChooser: there is no screen")
         const look = geometry.fit(lookFor(options.appearance ?? systemAppearance()), screen)
-        const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results" })
+        const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results", fieldButtons: options.fieldButtons ?? [] })
         const frame = geometry.placeOn(look, screen)
-        open = { look, model, surface: createSurface(frame, onMouse), buttons: [], pressed: null }
+        open = { look, model, surface: createSurface(frame, onMouse, mode?.scale === 2), buttons: [], pressed: null }
         open.keys = takeKeys({ onPage: movePage, onTab: takeHint, onEscape: closeMenu, onWrap: wrapTo })
         open.shortcuts = takeShortcuts((run) => { if (open) run() })
         open.wheel = watchWheel(onWheel, options.scrollSpeed ?? undefined)
@@ -304,7 +312,7 @@ function create(options) {
         // The answer is late, so the panel opens without rows.
         if (!open.places) draw()
         if (!open) return
-        const { field: place } = model.places
+        const place = placeText({ geometry: model.places, state: model.state, look, ...toolsFor(open.surface) }, guard)
         field.place({ ...place, x: frame.x + place.x, y: frame.y + place.y }, look)
         open.surface.show()
         field.show(text)

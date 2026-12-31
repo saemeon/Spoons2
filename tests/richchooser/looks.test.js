@@ -51,6 +51,20 @@ describe("looks", () => {
         ]
         for (const [row, message] of wrong) assert.throws(() => resolve({ row }, "dark"), message)
     })
+    it("name a mistake in the footer, the field and a button", () => {
+        const input = { input: true }
+        const wrong = [
+            [{ footer: { slots: [{ buttons: "buttons" }] } }, /"footer" of a look: exactly one slot must have "lines"/],
+            [{ footer: { slots: [{ lines: [[{ buttons: "buttons" }]] }] } }, /"footer" of a look: a mark needs one of: text, image, keys, badge$/],
+            [{ footer: { floating: "yes" } }, /"footer.floating" of a look must be true or false/],
+            [{ field: { slots: [{ buttons: "buttons" }, input] } }, /"field" of a look: buttons can only be at the right/],
+            [{ field: { slots: [{ lines: [[]] }] } }, /exactly one slot must have "input"/],
+            [{ row: { slots: [{ lines: [[]] }, { buttons: "buttons" }] } }, /"row" of a look: a mark needs one of/],
+            [{ button: { size: "big" } }, /"button.size"/],
+            [{ button: { hover: 3 } }, /"button.hover"/],
+        ]
+        for (const [look, message] of wrong) assert.throws(() => resolve(look, "dark"), message)
+    })
     it("name what has the wrong type", () => {
         assert.throws(() => resolve({ rowHeight: "24" }, "dark"), /"rowHeight" of a look must be a number/)
         assert.throws(() => resolve({ width: NaN }, "dark"), /"width"/)
