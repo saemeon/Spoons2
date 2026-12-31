@@ -184,7 +184,7 @@ done when: the owner has seen the cat and the dog and says whether more of that 
 done when: the owner has seen the first animals and says which come next (owner)
 - [x] our own animals, each only data, that move in clearly different ways: first an elephant, a rabbit, a penguin and a fish
 - [x] own moving versions of typical emoji: a rocket that takes off, people who run, and people who dance in a row; all others stay pictures of the sign
-- [ ] what an actor does and how it looks stay apart, as with humans (`drawn`, `paper`), so that a new movement works for each look; the same for birds
+- [x] what an actor does and how it looks stay apart, as with humans (`drawn`, `paper`), so that a new movement works for each look; the same for birds
 
 #### CommandLayer plays its effects with ScreenEffects
 done when: the owner says yes or no to this proposal (owner)

@@ -115,7 +115,7 @@ describe("a scene", () => {
 })
 
 describe("the effects with actors", () => {
-    const options = { birds: {}, horses: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: {}, "dancers of paper": { style: "paper" }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
+    const options = { birds: {}, "birds of paper": { style: "paper" }, "birds parrots": { style: "parrot" }, "birds gulls": { style: "gull" }, horses: {}, beaver: {}, people: {}, runners: {}, "runners of paper": { style: "paper" }, dancers: {}, "dancers of paper": { style: "paper" }, chase: {}, protest: { text: "Yes!|More cake" }, "protest of paper": { text: "Yes!", style: "paper" }, "gift hand": { text: "🎁" }, "gift found": { text: "🎁", type: "found" }, zoo: {}, "zoo of elephants": { type: "elephant" }, "zoo of fish": { type: "fish" }, "zoo of penguins": { type: "penguin" }, "zoo of rabbits": { type: "rabbit" }, "banner signs": { text: "Happy Birthday" }, "banner cloth": { text: "Happy Birthday", type: "cloth" }, "banner bunting": { text: "Happy Birthday", type: "bunting" }, "banner plane": { text: "Happy Birthday to you all", type: "plane" } }
 
     for (const [title, option] of Object.entries(options)) {
         it(`${title}: come from out of sight, cross the screen, and leave before the limit`, () => {
@@ -190,6 +190,13 @@ describe("the effects with actors", () => {
         assert.ok(now < 15, `${now}`)
         // The smoke begins when the fire does: 2.4 seconds to rise and 1 to wait.
         assert.ok(Math.abs(Math.min(...parts.map(({ steps }) => steps[0].at)) - 3.4) < 1e-9)
+    })
+    it("birds: come in the number that suits their look", () => {
+        const counts = (style) => Array.from({ length: 30 }, (_, seed) => effects.birds(SCREEN, seeded(seed + 1), { style }).actors.length)
+        for (const [style, low, high] of /** @type {const} */ ([[undefined, 25, 39], ["paper", 18, 25], ["parrot", 12, 17], ["gull", 12, 17]])) {
+            const all = counts(style)
+            assert.ok(Math.min(...all) >= low && Math.max(...all) <= high && new Set(all).size > 2, `${style}: ${all}`)
+        }
     })
     it("birds: keep together, but not in one place", () => {
         for (let seed = 1; seed <= 6; seed++) {

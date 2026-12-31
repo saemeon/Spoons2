@@ -12,6 +12,7 @@ const { crossing } = require("../../ScreenEffects.spoon2/lib/actors/crossing.js"
 const { flock } = require("../../ScreenEffects.spoon2/lib/actors/flock.js")
 const { human, acting, BODIES } = require("../../ScreenEffects.spoon2/lib/kinds/human/human.js")
 const { stoop } = require("../../ScreenEffects.spoon2/lib/kinds/human/arms.js")
+const { birdOf, LOOKS } = require("../../ScreenEffects.spoon2/lib/kinds/bird.js")
 const moves = require("../../ScreenEffects.spoon2/lib/kinds/human/moves.js")
 const { sign, clothPole, trumpet, trombone, drum, placard, megaphone, flag, shield, HOLD } = require("../../ScreenEffects.spoon2/lib/kinds/things.js")
 const { cloth } = require("../../ScreenEffects.spoon2/lib/kinds/cloth.js")
@@ -221,7 +222,7 @@ describe("a flock", () => {
 describe("the kinds of actors", () => {
     const PHASES = Array.from({ length: 16 }, (_, index) => index / 16)
     const load = (name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`)
-    const kinds = { bird: load("bird"), horse: load("horse"), beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rocket: load("rocket").rocket, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
+    const kinds = { bird: birdOf(), "bird of paper": birdOf("paper"), parrot: birdOf("parrot"), gull: birdOf("gull"), horse: load("horse"), beaver: load("beaver"), elephant: load("elephant").elephant, calf: load("elephant").calf, rocket: load("rocket").rocket, rabbit: load("rabbit"), penguin: load("penguin"), fish: load("fish"), cloth: cloth(1, "Hi", 100, 1, paletteOf()), "cloth that flies": cloth(1, "Hi", 100, 1, paletteOf(), true), bunting: bunting(1, ["H", " ", "i"], 1, paletteOf()), plane: plane(1, 1) }
 
     for (const [name, uses] of Object.entries({ nothing: undefined, sign: sign("A", LOOK), clothPole, trumpet, trombone, drum, placard: placard("Yes", 200), megaphone, flag, shield: shield(false), "raised shield": shield(true) })) {
         for (const body of /** @type {(keyof typeof BODIES)[]} */ (Object.keys(BODIES))) {
@@ -249,6 +250,34 @@ describe("the kinds of actors", () => {
 
     const extent = (points) => [0, 1].map((axis) => points.map((point) => point[axis])).map((all) => [Math.min(...all), Math.max(...all)])
 
+    it("bird: flies the same way in each look, and beats its wings as fast as the look says", () => {
+        const small = birdOf()
+        for (const [style, { beat }] of Object.entries(LOOKS)) {
+            const { states, animations } = birdOf(style)
+            assert.deepEqual(states, small.states, style)
+            near(animations.flap.duration, [0.32 * beat, 0.46 * beat])
+            near(animations.flutter.duration, [0.2 * beat, 0.26 * beat])
+        }
+        assert.throws(() => birdOf("duck"), /there are no birds "duck", only drawn, paper, parrot, gull/)
+    })
+    it("bird: lifts its wings and brings them down in each look, and only they move", () => {
+        for (const style of Object.keys(LOOKS)) {
+            const { limbs, animations } = birdOf(style)
+            const [up, down] = [0, 0.5].map((phase) => frameAt(animations.flap.frames, phase))
+            for (const { name } of limbs) {
+                // The highest and the lowest point: the wing is 64 degrees up, and 40 down.
+                const [[high], [, low]] = [extent(up[name])[1], extent(down[name])[1]]
+                if (/Wing|Feathers|band|Tip/.test(name)) assert.ok(high < -15 && low > 7, `${style} ${name}: ${high} ${low}`)
+                else assert.equal(up[name], down[name], `${style} ${name}`)
+            }
+        }
+    })
+    it("bird: bends its wings, whose tips lag behind", () => {
+        // Both times the wing is 12 degrees up. On the way down its tip is still at 47.60 degrees, and on
+        // the way up at -23.60: 3 + 13 sin 12 + 19 sin 47.60 up, and 3 + 2.70 - 7.61.
+        const tip = (phase) => frameAt(birdOf().animations.flap.frames, phase).nearWing[3][1]
+        assert.ok(Math.abs(tip(0.25) + 19.73) < 0.02 && Math.abs(tip(0.75) - 1.9) < 0.02, `${tip(0.25)} ${tip(0.75)}`)
+    })
     it("animals: have their feet on the ground, but for a rabbit that hops", () => {
         const lowest = ({ limbs, animations }, name) => PHASES.map((phase) => Math.max(...limbs.map((limb) => extent(frameAt(animations[name].frames, phase)[limb.name])[1][1])))
         for (const [name, animation] of [["elephant", "walk"], ["elephant", "trumpet"], ["penguin", "waddle"], ["penguin", "slide"], ["rabbit", "sit"]]) {

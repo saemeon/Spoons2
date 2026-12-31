@@ -402,3 +402,7 @@ Owner: "start on 0.2, adding titles to Radarr and Sonarr". New: `choices()` and 
 - Read in the source of both: they fetch the details of a title themselves, so its number, name, quality and folder are enough, and they answer 400 with a list of errors when they turn one down. That its text is in `errorMessage` was not seen in the source; without it the message has the error number only.
 - An added title can take long, so it has 30 seconds. After silence the message says to look before adding again.
 Tried in a copy of Command Layer 0.119.0, with its form and without. Not tried: Hammerspoon and a real server.
+
+## [2026-12-31] done | Birds with four looks, 0.11.0
+Owner: "maybe humans should kind of have a core and then an optic, so their behavior would be shared. maybe also possible for birds". `lib/kinds/bird.js` has how birds fly once, and a table of looks: `drawn` as before, `paper` (folded cranes), `parrot` and `gull`. A look is data: limbs, colours, size, how fast the wings beat, how many are in a flock, and the points for a lift of the wings. The option is `style`, as for people; an unknown one throws an error.
+On the MacBook's screen, one run, longest delay: paper 36 ms, parrots 35 ms, gulls 30 ms.

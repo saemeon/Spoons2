@@ -15,7 +15,7 @@ const COUNT = 8
 const line = (points) => points.map(({ x, y }, index) => `${index ? "L" : "M"}${x} ${y}`).join("") + "Z"
 const curve = (points) => points.map(({ x, y, c1x, c1y, c2x, c2y }, index) => index ? `C${c1x} ${c1y} ${c2x} ${c2y} ${x} ${y}` : `M${x} ${y}`).join("") + "Z"
 
-const animals = ["bird", "horse", "beaver"].map((name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`))
+const animals = [require("../../ScreenEffects.spoon2/lib/kinds/bird.js").birdOf(), ...["horse", "beaver"].map((name) => require(`../../ScreenEffects.spoon2/lib/kinds/${name}.js`))]
 const humans = [["man"], ["woman"], ["child", sign("B", { ground: "#1c7ed6", ink: "#ffffff", rim: "#ffd43b" })], ["woman", clothPole], ["man", trumpet], ["child", trumpet], ["woman", trombone], ["man", drum], ["child", drum]]
     .map(([body, uses], index) => human(() => index * 0.37 % 1, { body, uses, waves: !uses, speed: 1 }))
 // With "humans", only those

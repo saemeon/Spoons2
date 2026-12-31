@@ -3796,7 +3796,7 @@ declare const effects: {
  * settings, `type`, how the banner comes: `"signs"`, `"cloth"`, `"bunting"` or `"plane"`, or how the gift gets to
  * the other one: `"hand"` or `"found"`, or which animals of the zoo come: `"elephant"`, `"fish"`, `"penguin"` or `"rabbit"`
  * in place of some of each, `style`, how people look: `"drawn"`, or `"paper"` for ones that
- * are cut out of paper, `colors`, those of the banner: `"party"`, `"pastel"`, `"gold"` or `"forest"`,
+ * are cut out of paper, or the birds: `"drawn"`, `"paper"`, `"parrot"` or `"gull"`, `colors`, those of the banner: `"party"`, `"pastel"`, `"gold"` or `"forest"`,
  * `band`, whether
  * musicians walk in front of the people with the banner (they do unless it is `false`), and
  * `screen`, the `HSScreen` to play on, in place of the one with the keyboard focus. A scene takes
