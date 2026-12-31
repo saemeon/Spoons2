@@ -22,6 +22,7 @@ const TYPES = {
     actions: ["function"],
     actionsButton: ["object"],
     screen: ["function"],
+    over: ["object"],
     wrap: ["boolean"],
     stayOpenWhenEmpty: ["boolean"],
     scrollSpeed: ["number"],

@@ -9,7 +9,7 @@ Spoons for [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2): buildin
 📖 **[Read the documentation for all of these Spoons](https://saemeon.github.io/Spoons2/)**: every setting, hotkey action and method, with examples.
 
 <details>
-<summary><h3><a id="richchooser"></a>RichChooser <sub>0.22.1</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
+<summary><h3><a id="richchooser"></a>RichChooser <sub>0.23.0</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
 
 A list with a search field, to build a launcher, a picker or a command palette with. You give the rows for a
 text and say what happens with the one that is picked; the chooser draws them and takes the keys and the mouse.

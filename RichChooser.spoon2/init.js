@@ -155,6 +155,9 @@ module.exports = {
      *   `{ x: 16, y: 16 }` looks good, and with `{ x: 0, y: 0 }` it stays inside. It never leaves the screen at the
      *   right, and goes no further than `margin` has room in the other directions
      *
+     * - `over`: what a chooser with the option `over` has besides, such as its search field. There `fieldAtEnd` puts the field
+     *   below the rows, which works in each layout: the field then stays where it is, and the panel gets lower from above
+     *
      * ```js
      * // Always in the corner, for one chooser
      * spoon.create({ layout: { extends: "spacious", menu: { place: "corner", shift: { x: 16, y: 16 } } }, ... })
@@ -240,6 +243,8 @@ module.exports = {
  *   a click elsewhere closes it. The `keys` of an action run it without the menu too
  * - `actionsButton`: `{ label, keys }` in place of "Actions" and ⌘K. An empty list is no key
  * - `screen()`: the `HSScreen` to open on
+ * - `over`: a chooser that is open. This one opens over it as a small panel, where the menu of actions would be, with a
+ *   search field of its own; `menu` in the layout has its look. The other one stays behind it, only drawn, and goes away with it
  *
  * **How it behaves:**
  * - `wrap`: with true, the arrow keys go on from the last row to the first, and back. Needs the
@@ -264,6 +269,17 @@ module.exports = {
  * - `setText(text)` puts a text in the field, as if it was typed
  * - `select(index)` highlights a row
  * - `text`, `selected` (the highlighted row, or null) and `isVisible` tell how it is now
+ *
+ * A second list for a row, with a search. Escape goes back to the first one:
+ *
+ * ```js
+ * const list = spoon.create({ rows: ["Rome", "Oslo"], onPick: (row) => hs.alert.show(row.label) })
+ * const more = spoon.create({
+ *     over: list, placeholder: "What to do",
+ *     rows: (text) => ["Copy", "Share", "Delete"].filter((one) => one.toLowerCase().includes(text.toLowerCase())),
+ *     onDismiss: () => list.show(),
+ * })
+ * ```
  *
  * An unknown option throws. A callback or layer that throws later is named in the console, and the
  * rest goes on.

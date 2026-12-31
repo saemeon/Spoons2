@@ -1,5 +1,6 @@
 declare const _exports: {
     resolve: typeof resolve;
+    overOf: typeof overOf;
 };
 export = _exports;
 /**
@@ -17,3 +18,7 @@ declare function resolve({ layout, theme, layers }: {
     extensions: () => string[];
     read: (path: string) => string | null;
 }): any;
+/** The look of a chooser that is opened over another one: the menu's, with a search field. */
+declare const overOf: ({ menu }: {
+    menu: any;
+}) => any;

@@ -7,6 +7,7 @@ declare const _exports: {
     canvasSize: typeof canvasSize;
     placeOn: typeof placeOn;
     placeMenu: typeof placeMenu;
+    placeOver: typeof placeOver;
     fit: typeof fit;
     pageSize: typeof pageSize;
     at: typeof at;
@@ -157,6 +158,19 @@ declare function placeMenu({ panel, field, footer, rows }: ReturnType<typeof mea
     x: number;
     y: number;
 };
+/**
+ * Where the canvas goes of a chooser that is opened over another one: its panel begins where the menu of
+ * actions would, and its lower edge stays there when the rows get fewer.
+ * @param {{ places: ReturnType<typeof measure>, look: any, frame: Frame }} below The other one, and its canvas on the screen
+ * @param {any} look
+ * @param {number} height Of the panel as it opens
+ * @returns {Frame}
+ */
+declare function placeOver({ places, look: other, frame }: {
+    places: ReturnType<typeof measure>;
+    look: any;
+    frame: Frame;
+}, look: any, height: number): Frame;
 /**
  * How many rows Page Up and Page Down move by.
  * @param {any} look

@@ -11,7 +11,7 @@ const { BASE, layouts } = require("./layouts.js")
 // Colours of texts and lines. The others are areas, and can be a list for a gradient.
 const PLAIN = ["border", "shadow", "text", "dim", "hint", "accent", "match"]
 // Settings that are objects. One that is given changes only what it names.
-const OBJECTS = ["keycap", "badge", "button", "row", "header", "footer", "field", "shift"]
+const OBJECTS = ["keycap", "badge", "button", "row", "header", "footer", "field", "shift", "over"]
 const PLACES = ["corner", "row"]
 const DESIGNS = ["default", "monospaced", "rounded", "serif"]
 
@@ -80,7 +80,12 @@ function resolve({ layout, theme, layers }, appearance, files) {
     check(look.menu)
     checkPlace(look.menu)
     look.layers = [...look.layers, ...layers ?? []]
+    look.menu.over = { ...look.menu.over, layers: [...look.menu.over.layers, ...layers ?? []] }
+    check(overOf(look))
     return look
 }
 
-module.exports = { resolve }
+/** The look of a chooser that is opened over another one: the menu's, with a search field. */
+const overOf = ({ menu }) => ({ ...menu, ...menu.over })
+
+module.exports = { resolve, overOf }

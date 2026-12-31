@@ -86,12 +86,13 @@ function fakeCanvas(frame, world) {
         // A picture tells what is on it.
         imageFromCanvas() { world.pictures++; return world.blind ? null : { of: canvas.elements, size: canvas.size } },
         minimumTextSize: (font, text) => { world.measured++; return { w: text.length * 10, h: font.textSize } },
-        mouseCallback(run) { world.mouse = (message, x, y) => run(canvas, message, "_canvas", x, y); return canvas },
+        mouseCallback(run) { world.mouse = canvas.mouse = (message, x, y) => run(canvas, message, "_canvas", x, y); return canvas },
         replaceElements(elements) { canvas.elements = elements; world.draws++; return canvas },
         appendElements(elements) { return canvas.replaceElements([...canvas.elements, ...elements]) },
         show() { canvas.shown = true; return canvas },
         destroy() { world.canvases.delete(canvas) },
         frame: () => frame,
+        setFrame(to) { frame = to; return canvas },
     }
     for (const name of ["levelValue", "behaviorList", "clickActivating", "canvasMouseEvents"]) canvas[name] = () => canvas
     world.canvases.add(canvas)

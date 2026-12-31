@@ -15,6 +15,7 @@ declare const _exports: {
         fieldSize: number;
         fieldPadding: number;
         fieldRadius: number;
+        fieldAtEnd: boolean;
         listHeight: number;
         listPadding: number;
         rowHeight: number;
@@ -194,6 +195,13 @@ declare const _exports: {
                     lines?: undefined;
                     gap: number;
                 })[];
+            };
+            over: {
+                fieldAtEnd: boolean;
+                fieldHeight: number;
+                fieldSize: number;
+                fieldPadding: number;
+                layers: string[];
             };
         };
     };

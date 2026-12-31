@@ -21,6 +21,8 @@ const BASE = {
     top: 0.2,
     width: 680, margin: 48, radius: 12, borderWidth: 1, shadow: 26, shadowDrop: 9, inset: 8,
     headerHeight: 28, logoSize: 16, titleSize: 13, fieldHeight: 54, fieldSize: 18, fieldPadding: 20, fieldRadius: 3,
+    // Below the rows. The panel then grows upwards, and the field stays where it is.
+    fieldAtEnd: false,
     listHeight: 400, listPadding: 6, rowHeight: 40, rowRadius: 8, rowPadding: 10,
     headingHeight: 28, sectionSize: 11,
     iconSize: 20, labelSize: 14, labelWeight: "medium", descriptionSize: 12.5, footerHeight: 40,
@@ -63,6 +65,11 @@ const BASE = {
             behind: [HOVER, SELECTION, DIVIDER],
             slots: [{ ...ICON, when: (row) => Boolean(row.icon) }, { lines: [[LABEL]] }, { ...KEYS, gap: 10 }],
         },
+        // A chooser that is opened over another one looks like the menu, and has a search field.
+        over: {
+            fieldAtEnd: true, fieldHeight: 38, fieldSize: 13, fieldPadding: 14,
+            layers: ["panel", "chips", "placeholder", "hint", "divider", "empty", "headings", "rows", "scrollbar"],
+        },
     },
 }
 
@@ -102,7 +109,7 @@ const layouts = {
         width: 600, radius: 8, inset: 6, fieldHeight: 38, fieldSize: 13, fieldPadding: 14,
         listHeight: 440, listPadding: 4, rowHeight: 24, rowRadius: 3, rowPadding: 8,
         headingHeight: 0, titleSize: 12, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,
-        menu: { shift: { x: 26 }, width: 260, radius: 6, rowHeight: 24, rowRadius: 3, listPadding: 4 },
+        menu: { shift: { x: 26 }, width: 260, radius: 6, rowHeight: 24, rowRadius: 3, listPadding: 4, over: { fieldHeight: 30, fieldPadding: 12 } },
         layers: [
             "panel", "header", "fieldBox", "fieldSlots", "chips", "placeholder", "hint", "empty",
             "rows", "scrollbar", "footer",

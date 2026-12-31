@@ -46,15 +46,16 @@ function stack(rows, look) {
  * @param {ReturnType<typeof stack>} [all] The stacked rows, when they are known already
  */
 function measure(state, look, all = stack(state.rows, look)) {
-    const { x, y: top } = state.origin ?? { x: look.margin, y: look.margin }
+    const { x, y: top } = state.origin ?? { x: look.margin, y: look.fieldAtEnd ? canvasSize(look).h - look.margin - heightOf(state, look, all) : look.margin }
     const w = look.width
     let y = top
     const take = (h) => { const frame = { x, y, w, h }; y += h; return frame }
     const header = hasContent(look.header.slots, state) ? take(look.headerHeight) : null
-    const field = take(look.fieldHeight)
+    const above = look.fieldAtEnd ? null : take(look.fieldHeight)
     const message = !state.rows.length && state.empty ? take(least(look)) : null
     const list = take(listHeight(all, look))
     const footer = !state.footer ? null : look.footer.floating ? floatAt(x, y, look) : take(look.footerHeight)
+    const field = above ?? take(look.fieldHeight)
     const scroll = clampScroll(state.scroll, all.height, list.h)
     const shown = (item) => item.y + item.h > scroll && item.y < scroll + list.h
     const place = (item) => ({ x: x + look.inset, y: list.y + item.y - scroll, w: w - 2 * look.inset, h: item.h })
@@ -67,6 +68,13 @@ function measure(state, look, all = stack(state.rows, look)) {
         })),
         headings: all.headings.filter(shown).map((item) => ({ text: item.text, frame: place(item) })),
     }
+}
+
+/** The height of the whole panel. */
+function heightOf(state, look, all) {
+    const header = hasContent(look.header.slots, state) ? look.headerHeight : 0
+    const footer = state.footer && !look.footer.floating ? look.footerHeight : 0
+    return header + look.fieldHeight + (!state.rows.length && state.empty ? least(look) : listHeight(all, look)) + footer
 }
 
 /** The frame of a footer that floats over the end of a panel. */
@@ -172,6 +180,21 @@ function placeMenu({ panel, field, footer, rows }, look, height) {
 }
 
 /**
+ * Where the canvas goes of a chooser that is opened over another one: its panel begins where the menu of
+ * actions would, and its lower edge stays there when the rows get fewer.
+ * @param {{ places: ReturnType<typeof measure>, look: any, frame: Frame }} below The other one, and its canvas on the screen
+ * @param {any} look
+ * @param {number} height Of the panel as it opens
+ * @returns {Frame}
+ */
+function placeOver({ places, look: other, frame }, look, height) {
+    const at = placeMenu(places, { ...other, menu: look }, height)
+    const size = canvasSize(look)
+    const inCanvas = look.fieldAtEnd ? size.h - look.margin - height : look.margin
+    return { x: frame.x + at.x - look.margin, y: frame.y + at.y - inCanvas, ...size }
+}
+
+/**
  * How many rows Page Up and Page Down move by.
  * @param {any} look
  * @returns {number}
@@ -194,4 +217,4 @@ function at(geometry, buttons, x, y) {
     return row ? { row: row.index } : {}
 }
 
-module.exports = { measure, reveal, stack, listHeight, clampScroll, canvasSize, placeOn, placeMenu, fit, pageSize, at, inside }
+module.exports = { measure, reveal, stack, listHeight, clampScroll, canvasSize, placeOn, placeMenu, placeOver, fit, pageSize, at, inside }

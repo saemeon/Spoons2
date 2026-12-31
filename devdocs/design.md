@@ -77,3 +77,6 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 
 ## The menu of actions
 While it is open, the native field has the menu's rows in place of those of the list. So the arrow keys, Return, the page keys and a click work in it without code of their own. Only Escape is taken as a hotkey, since the native field would close. When the menu closes, the field gets the rows of the list back. The text is never changed.
+
+## A chooser over another one
+With the option `over`, a chooser puts the other one to rest (`rest` in `chooser.js`): that one gives back its keys and its native field, and keeps only its canvas. The look is that of the menu with `menu.over` put over it (`overOf` in `looks.js`), and the place that of the menu (`placeOver` in `geometry.js`). It is a whole chooser with a native field of its own; closing it takes the other one away.

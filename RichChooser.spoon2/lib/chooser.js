@@ -11,7 +11,7 @@ const { createGuard } = require("./drawing/report.js")
 const { BUTTON, createMenu, withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
 const { parse } = require("./shortcut.js")
-const { resolve } = require("./looks.js")
+const { resolve, overOf } = require("./looks.js")
 const themeFiles = require("./drawing/host/themes.js")
 const { createField } = require("./host/field.js")
 const { createSurface } = require("./host/surface.js")
@@ -27,6 +27,12 @@ const { imageOf } = require("./drawing/host/icons.js")
 const opened = new Set()
 
 /**
+ * What puts a chooser to rest behind another one, for those that `create()` gave out.
+ * @type {WeakMap<object, (onClick: () => void) => { places: any, look: any, frame: any, drop: () => void } | null>}
+ */
+const restOf = new WeakMap()
+
+/**
  * Makes a chooser. It takes the options of the Spoon's `create()`.
  * @param {Record<string, any>} options
  */
@@ -35,6 +41,7 @@ function create(options) {
     const lookFor = (appearance) => resolve(options, appearance, themeFiles)
     // A mistake in the layout or the theme shows now, not when it is opened.
     lookFor(options.appearance ?? "light")
+    if (options.over && !restOf.has(options.over)) throw new Error('RichChooser: the option "over" must be a chooser that create() returned')
 
     const { guard, report, reset } = createGuard("RichChooser")
     const call = (name, ...values) => guard(name, () => options[name]?.(...values))
@@ -56,6 +63,12 @@ function create(options) {
     // list, so that the arrow keys, Return and a click work in it. It outlives the closing too.
     /** @type {ReturnType<typeof createMenu> | null} */
     let menu = null
+    // The panel, while another chooser is over this one: it is only drawn.
+    /** @type {{ surface: ReturnType<typeof createSurface>, onClick: () => void } | null} */
+    let resting = null
+    // The chooser that this one is over.
+    /** @type {ReturnType<typeof rest>} */
+    let below = null
 
     const field = createField({
         onText(text) {
@@ -218,6 +231,7 @@ function create(options) {
     const target = ({ button, row, outside }) => button ?? outside ?? (row === undefined ? null : (menu?.actions ?? rows)[row])
 
     function onMouse(message, x, y) {
+        if (resting && message === "mouseUp") resting.onClick()
         if (!open) return
         const hit = at(x, y)
         if (message === "mouseExit") {
@@ -306,10 +320,10 @@ function create(options) {
         menu = null
         const { frame: screen, mode } = call("screen") ?? hs.screen.main() ?? {}
         if (!screen) throw new Error("RichChooser: there is no screen")
-        const look = geometry.fit(lookFor(options.appearance ?? systemAppearance()), screen)
+        const fitted = geometry.fit(lookFor(options.appearance ?? systemAppearance()), screen)
+        const look = below ? overOf(fitted) : fitted
         const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results", fieldButtons: options.fieldButtons ?? [] })
-        const frame = geometry.placeOn(look, screen)
-        open = { look, model, surface: createSurface(frame, onMouse, mode?.scale === 2), buttons: [], pressed: null }
+        open = { look, model, surface: createSurface(geometry.placeOn(look, screen), onMouse, mode?.scale === 2), buttons: [], pressed: null }
         open.keys = takeKeys({ onPage: movePage, onTab: takeHint, onEscape: closeMenu, onWrap: wrapTo })
         open.shortcuts = takeShortcuts((run) => { if (open) run() })
         open.wheel = watchWheel(onWheel, options.scrollSpeed ?? undefined)
@@ -320,22 +334,49 @@ function create(options) {
         // The answer is late, so the panel opens without rows.
         if (!open.places) draw()
         if (!open) return
+        // Its place depends on how many rows there are.
+        if (below) open.surface.move(geometry.placeOver(below, look, model.places.panel.h))
+        const { frame } = open.surface
         const place = placeText({ geometry: model.places, state: model.state, look, ...toolsFor(open.surface) }, guard)
         field.place({ ...place, x: frame.x + place.x, y: frame.y + place.y }, look)
         open.surface.show()
         field.show(text)
     }
 
-    /** Gives back all that was taken. Can be called twice. */
-    function release() {
+    /** Gives back all that was taken but the panel, which it returns. */
+    function letGo() {
         const was = open
         open = null
         asked++
         was?.wheel?.release()
         was?.keys?.release()
         was?.shortcuts?.release()
-        was?.surface.destroy()
         opened.delete(handle)
+        return was
+    }
+
+    /** Gives back all that was taken, with the chooser behind it. Can be called twice. */
+    function release() {
+        letGo()?.surface.destroy()
+        resting?.surface.destroy()
+        resting = null
+        below?.drop()
+        below = null
+    }
+
+    /**
+     * Leaves the panel on the screen behind another chooser, and gives back all else.
+     * @param {() => void} onClick Runs for a click on the panel
+     * @returns {{ places: any, look: any, frame: any, drop: () => void } | null} Where it is, and what takes it away; null when it is not open
+     */
+    function rest(onClick) {
+        closeMenu()
+        const was = letGo()
+        if (!was) return null
+        field.hide()
+        const { places, look, surface } = was
+        resting = { surface, onClick }
+        return { places, look, frame: surface.frame, drop: release }
     }
 
     const handle = {
@@ -357,6 +398,7 @@ function create(options) {
          */
         show(text = "") {
             if (open) return chooser
+            below = (options.over && restOf.get(options.over)?.(() => handle.dismiss())) ?? null
             // Another one would lose the keyboard anyway, but only after we failed to get Tab.
             for (const other of [...opened]) other.dismiss()
             reset()
@@ -385,6 +427,7 @@ function create(options) {
         get selected() { return open?.model.row ?? null },
         get isVisible() { return open !== null },
     }
+    restOf.set(chooser, rest)
     return chooser
 }
 

@@ -105,8 +105,14 @@ function createSurface(frame, onMouse, sharp = false) {
     }
 
     return {
-        frame,
+        get frame() { return frame },
         width,
+
+        /** Puts it somewhere else on the screen. */
+        move(to) {
+            frame = to
+            canvas.setFrame(to)
+        },
 
         /**
          * Draws the panel.

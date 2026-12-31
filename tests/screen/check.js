@@ -131,6 +131,30 @@ parts.menu = [
     [0.3, () => expect("escape without the menu dismisses", [chooser.isVisible, events], [false, [["dismiss"]]])],
 ]
 
+// A small chooser over the list, for the row that is highlighted.
+const openOver = () => {
+    const list = chooser
+    const words = ["copy", "cut", "move", "open", "share"]
+    chooser = spoon.create({
+        appearance: "dark", screen: () => screen, over: list, placeholder: "Do", rows: (text) => words.filter((one) => one.includes(text)),
+        onPick: (row) => events.push(["small", row.label]), onDismiss: () => { events.push(["small left"]); chooser = list; list.show("a") },
+    }).show()
+}
+parts.over = [
+    [0, () => open({}, "a")],
+    [0.3, () => key("down")],
+    [0.3, () => time("open a small one over it", openOver)],
+    [0.4, () => { expect("the small one has the keyboard, and nobody is told", [chooser.isVisible, selected(), events], [true, "copy", []]); key("c") }],
+    [0.3, () => key("down")],
+    [0.3, () => { expect("typing and the arrow keys go to the small one", [chooser.text, selected()], ["c", "cut"]); key("escape") }],
+    [0.4, () => { expect("escape leaves it, and the list can open again", [chooser.isVisible, chooser.text, events], [true, "a", [["small left"]]]); openOver() }],
+    [0.4, () => click(middle - 200, rowAt(4))],
+    [0.4, () => { expect("a click on the list leaves it too", [chooser.isVisible, chooser.text, events.length], [true, "a", 2]); openOver() }],
+    [0.4, () => key("down")],
+    [0.3, () => key("return")],
+    [0.4, () => expect("return picks, and both are closed", [chooser.isVisible, events.at(-1)], [false, ["small", "cut"]])],
+]
+
 parts.opening = [
     [0, () => open({}, "ze")],
     [0.4, () => { expect("opens with a text", [chooser.text, selected()], ["ze", "zeta"]); picture("4-given-text"); key("t") }],

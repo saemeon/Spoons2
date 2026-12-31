@@ -26,7 +26,7 @@ function header(context) {
 
 /** The line between the field and the list. */
 function divider({ geometry: { field, list, message }, look }) {
-    return list.h || message ? [fill(box(field.x, field.y + field.h - 1, field.w, 1), look.colors.line)] : []
+    return list.h || message ? [fill(box(field.x, look.fieldAtEnd ? field.y : field.y + field.h - 1, field.w, 1), look.colors.line)] : []
 }
 
 /** The message in place of an empty list. */

@@ -14,13 +14,15 @@ declare function createSurface(frame: {
     w: number;
     h: number;
 }, onMouse: (message: string, x: number, y: number) => void, sharp?: boolean): {
-    frame: {
+    readonly frame: {
         x: number;
         y: number;
         w: number;
         h: number;
     };
     width: (text: any, font: any) => any;
+    /** Puts it somewhere else on the screen. */
+    move(to: any): void;
     /**
      * Draws the panel.
      * @param {any[]} elements

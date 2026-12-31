@@ -754,3 +754,9 @@ Owner: `1:30` stays a minute and a half, and the work after a break waits until 
 ## [2026-12-31] finding | How awesome-hs2 finds a Spoon
 Read in its `CONTRIBUTING.md`, `catalog.py` and `manifests.py`. A search on the 1st and the 15th of each month takes public repositories with the topic `hammerspoon2-spoon` or `hammerspoon2`. A Spoon is `*.spoon2` at the top or in `Spoons/`, with an `init.js` and a `spoon.json` that has `name`, `author`, `version` and `description` as texts. A person then lists it with a category, when it is useful outside its author's own configuration. The text in the list is the `description`.
 - All ten Spoons here fit, and the repository has the topic. `npm run lint` refuses a Spoon without one of the four fields.
+
+## [2026-12-31] decision | RichChooser 0.23.0: a chooser over another one
+Asked by the owner, for the actions of a row in the launcher: a small panel with a search field at its bottom. The option `over` opens a chooser over another one, which stays drawn and gives back the keyboard and its keys. It has the look of the menu of actions, and `menu.over` in a layout says what differs.
+- The menu of actions got no search field of its own: RichChooser filters nothing, so the one who gives the rows has to know the text, and a second chooser has all of that already.
+- `fieldAtEnd` puts the field below the rows, in any layout. The panel then gets lower from above, so that the field stays where it is.
+- The other chooser goes away with this one, also for Escape. Opening it again takes 6 to 11 ms, so there is no second way to bring it back.

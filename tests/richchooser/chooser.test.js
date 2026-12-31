@@ -455,6 +455,76 @@ describe("the menu of actions", () => {
     })
 })
 
+describe("a chooser over another one", () => {
+    const LETTERS = ["copy", "cut", "move"]
+    /** Opens a chooser on "row 1" and a small one over it. */
+    function openBoth(more = {}) {
+        const told = []
+        const list = create({ rows: many(9), onPick: () => told.push("list"), onDismiss: () => told.push("list left") }).show("a")
+        world.native.press("down")
+        const [behind] = world.canvases
+        const small = create({
+            over: list, placeholder: "Do", rows: (text) => LETTERS.filter((one) => one.includes(text)).map((label) => ({ label })),
+            onPick: (row) => told.push(row.label), onDismiss: () => told.push("left"), ...more,
+        }).show()
+        const front = [...world.canvases].at(-1)
+        const drawn = (canvas) => canvas.elements.filter((one) => one.type === "text").map((one) => one.text)
+        const panel = () => front.elements[0].frame
+        return { told, list, small, behind, front, drawn, panel }
+    }
+
+    it("leaves the other one on the screen, without its keys, and has the keyboard", () => {
+        const { told, list, small, behind, front, drawn } = openBoth()
+        assert.deepEqual([world.canvases.size, drawn(behind).includes("row 1"), drawn(front)], [2, true, ["Do", "copy", "cut", "move"]])
+        assert.deepEqual([list.isVisible, small.isVisible, told, world.errors], [false, true, [], []])
+        world.native.type("c")
+        assert.deepEqual([drawn(front).includes("move"), drawn(behind).includes("row 2")], [false, true])
+        world.native.press("down")
+        world.native.press("return")
+        assert.deepEqual([told, world.taken], [["cut"], [0, 0, 0]])
+    })
+    it("begins at the highlighted row, at the right, and keeps its field at the same place below the rows", () => {
+        const { front, panel } = openBoth()
+        const { x, y } = front.frame()
+        // Row 1 is from 148 to 188 on a canvas that begins at 160 less its margin of 48.
+        assert.equal(y + panel().y, 160 - 48 + 148)
+        // The other panel is 680 wide in the middle of 1000. The small one is 20 over its edge, as the menu is.
+        assert.equal(x + panel().x + panel().w, 860)
+        const field = world.native.frame.y
+        const end = panel().y + panel().h
+        world.native.type("m")
+        assert.ok(panel().h < 100)
+        assert.deepEqual([panel().y + panel().h, world.native.frame.y], [end, field])
+        assert.ok(field > y + panel().y + 30, "below the one row")
+    })
+    it("goes away with the other one, for escape and for a click on that one", () => {
+        for (const leave of [() => world.native.press("escape"), ({ behind }) => { behind.mouse("mouseDown", 60, 60); behind.mouse("mouseUp", 60, 60) }]) {
+            const both = openBoth()
+            leave(both)
+            assert.deepEqual([both.told, world.taken], [["left"], [0, 0, 0]])
+        }
+    })
+    it("lets the other one open again when it is left", () => {
+        /** @type {any} */
+        let list
+        const both = openBoth({ onDismiss: () => list.show("a") })
+        list = both.list
+        world.native.press("escape")
+        assert.deepEqual([list.isVisible, world.canvases.size], [true, 1])
+        list.hide()
+        assert.deepEqual(world.taken, [0, 0, 0])
+    })
+    it("closes with shutdown(), and opens in its usual place when the other one is closed", () => {
+        openBoth()
+        spoon.shutdown()
+        assert.deepEqual(world.taken, [0, 0, 0])
+        const closed = create({ rows: many(1) })
+        create({ over: closed, rows: many(2) }).show()
+        assert.deepEqual([world.canvases.size, world.native.frame.y], [1, 160])
+        assert.throws(() => create({ over: {} }), /"over" must be a chooser/)
+    })
+})
+
 describe("options for the behaviour", () => {
     it("wrap the highlight at both ends, also in the menu, and take the arrow keys only there", () => {
         const chooser = create({ rows: many(3), wrap: true, actions: () => ["x", "y"] }).show()
