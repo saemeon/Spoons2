@@ -81,6 +81,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] sharp icons of apps in the grid, also at 120 points, in 0.24.1
 - [ ] the keys in the grid in the app: the four arrow keys held down, and ⌘K over it
 - [ ] the same opened with a text, `demo({ layout: "grid" }).setText("s")`: the next letter is added, and the highlight stays on the first tile
+- [ ] the time limit of `npm run test:screen`: a full run took 61 seconds and `LONGEST` in `tests/screen/run.js` is 60, so it said "No result"; also correct "about 35 seconds" in `CLAUDE.md`
 
 #### CommandLayer draws with RichChooser
 done when: a presenter in CommandLayer draws its lists with RichChooser, and the setting switches back
