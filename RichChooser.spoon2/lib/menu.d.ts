@@ -83,10 +83,10 @@ declare function createMenu(look: any, actions: any[], row: any): {
                 index: number;
                 row: any;
                 frame: {
-                    x: any;
                     y: number;
-                    w: number;
                     h: any;
+                    x: any;
+                    w: any;
                 };
                 starts: boolean;
                 selected: boolean;
@@ -95,16 +95,18 @@ declare function createMenu(look: any, actions: any[], row: any): {
             headings: {
                 text: string;
                 frame: {
-                    x: any;
                     y: number;
-                    w: number;
                     h: any;
+                    x: any;
+                    w: any;
                 };
             }[];
         };
         setText(value: any): void;
         setRows(rows: any[], keep?: boolean): void;
         clamp: (index: any) => number;
+        step: (arrow: any, wrap?: boolean) => number;
+        page(direction: any): number;
         highlight(index: any): boolean;
         scrollBy(points: any): boolean;
         hover({ row, button }: {
@@ -163,10 +165,10 @@ declare function createMenu(look: any, actions: any[], row: any): {
             index: number;
             row: any;
             frame: {
-                x: any;
                 y: number;
-                w: number;
                 h: any;
+                x: any;
+                w: any;
             };
             starts: boolean;
             selected: boolean;
@@ -175,10 +177,10 @@ declare function createMenu(look: any, actions: any[], row: any): {
         headings: {
             text: string;
             frame: {
-                x: any;
                 y: number;
-                w: number;
                 h: any;
+                x: any;
+                w: any;
             };
         }[];
     };

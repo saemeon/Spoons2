@@ -8,7 +8,7 @@ Status: the owner chose option B on 2026-12-31. KeyPanel 0.1.0 is built with the
 A key panel shows a short, fixed list as tiles. Each tile has a key, and one press picks it. The app in front keeps the keyboard focus. The Key Guide is the same panel with another look.
 
 It is not for:
-- **typing or searching.** That is RichChooser. A grid of tiles *with* a text field, such as an emoji picker, also belongs there (it is an idea in `ROADMAP.md`).
+- **typing or searching.** That is RichChooser. A grid of tiles *with* a text field, such as an emoji picker, also belongs there (its layout `grid`).
 - **knowing what comes next.** Whoever uses the panel gives the next rows. It keeps no levels and knows no key sequences.
 - **running commands, or binding the key that opens it.**
 

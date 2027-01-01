@@ -81,6 +81,16 @@ function createModel(look, { text = "", title = "", logo = null, placeholder = "
         /** The nearest place in the list. */
         clamp: (index) => Math.max(0, Math.min(state.rows.length - 1, index)),
 
+        /** The row that an arrow key goes to. */
+        step: (arrow, wrap = false) => geometry.step(stacked, state.selected, arrow, wrap),
+
+        /** The row that is a page further. */
+        page(direction) {
+            let index = state.selected
+            for (let line = geometry.pageSize(look); line > 0; line--) index = geometry.step(stacked, index, direction > 0 ? "down" : "up")
+            return index
+        },
+
         /**
          * Highlights a row and brings it in sight.
          * @returns {boolean} Whether that changed anything

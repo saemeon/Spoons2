@@ -9,7 +9,7 @@ Spoons for [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2): buildin
 📖 **[Read the documentation for all of these Spoons](https://saemeon.github.io/Spoons2/)**: every setting, hotkey action and method, with examples.
 
 <details>
-<summary><h3><a id="richchooser"></a>RichChooser <sub>0.23.0</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
+<summary><h3><a id="richchooser"></a>RichChooser <sub>0.24.0</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
 
 A list with a search field, to build a launcher, a picker or a command palette with. You give the rows for a
 text and say what happens with the one that is picked; the chooser draws them and takes the keys and the mouse.
@@ -17,13 +17,13 @@ text and say what happens with the one that is picked; the chooser draws them an
 - **Rows** with an icon, a description, key caps, matched letters and sections
 - **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
 - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
-- **Five layouts**: `standard`, `large`, `compact`, `spacious` and `plain`. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of
+- **Six layouts**: `standard`, `large`, `compact`, `spacious`, `plain` and `grid`, which shows tiles in place of a list. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of
 - **Themes** for the colours, light and dark: `Amber`, `Violet` and `Graphite`, those of VS Code on your Mac, or your own. Each goes with each layout
 - **A picture** of any layout and theme without opening it, for a preview in your settings
 
 It filters and ranks nothing: which rows fit a text is up to you. The search field is Hammerspoon's own
-Chooser, so typing, accents, input methods and the arrow keys work as there. The mouse wheel, the page keys and `wrap` need the
-Accessibility permission; typing, the arrow keys and picking work without it. VoiceOver cannot read the rows yet.
+Chooser, so typing, accents, input methods and the arrow keys work as there. The mouse wheel, the page keys, `wrap` and the arrow keys of a grid need the
+Accessibility permission; typing, the arrow keys in a list and picking work without it. VoiceOver cannot read the rows yet.
 
 | `compact` in Dark Modern of VS Code | `spacious` in Violet |
 | --- | --- |

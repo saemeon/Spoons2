@@ -9,6 +9,7 @@ declare const _exports: {
     placeMenu: typeof placeMenu;
     placeOver: typeof placeOver;
     fit: typeof fit;
+    step: typeof step;
     pageSize: typeof pageSize;
     at: typeof at;
     inside: typeof inside;
@@ -23,11 +24,14 @@ export type Frame = {
 /** @typedef {{ x: number, y: number, w: number, h: number }} Frame */
 declare const inside: (frame: any, x: any, y: any) => boolean;
 /**
- * Stacks the rows and their headings, from 0 down, as if the list had no end.
+ * Stacks the rows and their headings, from 0 down, as if the list had no end. With `columns` in the look they
+ * are tiles side by side. A section begins a new line of them, and a row that cannot be picked has a line of
+ * its own: it is a message, and would be cut in a tile.
  * @param {any[]} rows
  * @param {any} look
- * @returns {{ rows: { y: number, h: number, top: number, starts: boolean }[], headings: { y: number, h: number, text: string }[], height: number }}
- *   `top` is where a row's heading begins, or the row itself without one; `starts` marks the first row of a section
+ * @returns {{ rows: { y: number, h: number, top: number, starts: boolean, line: number, column: number, tile: boolean }[], headings: { y: number, h: number, text: string }[], height: number }}
+ *   `top` is where the heading above a row's line begins, or the line itself without one; `starts` marks the first row
+ *   of a section; `tile` is false for a row as wide as the list
  */
 declare function stack(rows: any[], look: any): {
     rows: {
@@ -35,6 +39,9 @@ declare function stack(rows: any[], look: any): {
         h: number;
         top: number;
         starts: boolean;
+        line: number;
+        column: number;
+        tile: boolean;
     }[];
     headings: {
         y: number;
@@ -92,10 +99,10 @@ declare function measure(state: any, look: any, all?: ReturnType<typeof stack>):
         index: number;
         row: any;
         frame: {
-            x: any;
             y: number;
-            w: number;
             h: any;
+            x: any;
+            w: any;
         };
         starts: boolean;
         selected: boolean;
@@ -104,10 +111,10 @@ declare function measure(state: any, look: any, all?: ReturnType<typeof stack>):
     headings: {
         text: string;
         frame: {
-            x: any;
             y: number;
-            w: number;
             h: any;
+            x: any;
+            w: any;
         };
     }[];
 };
@@ -172,7 +179,17 @@ declare function placeOver({ places, look: other, frame }: {
     frame: Frame;
 }, look: any, height: number): Frame;
 /**
- * How many rows Page Up and Page Down move by.
+ * The row that an arrow key goes to: up and down to the one above or below, or the last of that line when
+ * it is shorter; left and right to the one before or behind, also in another line.
+ * @param {ReturnType<typeof stack>} all
+ * @param {number} index
+ * @param {"up" | "down" | "left" | "right"} arrow
+ * @param {boolean} [wrap] Whether it goes on at the other end. Otherwise it stays
+ * @returns {number}
+ */
+declare function step({ rows }: ReturnType<typeof stack>, index: number, arrow: "up" | "down" | "left" | "right", wrap?: boolean): number;
+/**
+ * How many lines Page Up and Page Down move by.
  * @param {any} look
  * @returns {number}
  */

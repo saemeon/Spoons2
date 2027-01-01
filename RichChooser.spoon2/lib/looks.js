@@ -51,6 +51,7 @@ function check(look) {
     if (!DESIGNS.includes(look.textDesign)) throw new Error(`RichChooser: "textDesign" of a layout must be one of: ${DESIGNS.join(", ")}`)
     if (look.top >= 1) throw new Error('RichChooser: "top" of a layout must be less than 1, as a part of the screen')
     if (!(look.rowHeight > 0)) throw new Error('RichChooser: "rowHeight" of a layout must be more than 0')
+    if (!Number.isInteger(look.columns) || look.columns < 1) throw new Error('RichChooser: "columns" of a layout must be a whole number, 1 or more')
     if (!Array.isArray(look.layers)) throw new Error('RichChooser: "layers" of a layout must be a list')
     checkRow(look)
     checkSlots(look.header.slots, look, "header")

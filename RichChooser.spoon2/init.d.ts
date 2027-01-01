@@ -5,13 +5,13 @@
  * - **Rows** with an icon, a description, key caps, matched letters and sections
  * - **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
  * - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
- * - **Five layouts**: `standard`, `large`, `compact`, `spacious` and `plain`. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of
+ * - **Six layouts**: `standard`, `large`, `compact`, `spacious`, `plain` and `grid`, which shows tiles in place of a list. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of
  * - **Themes** for the colours, light and dark: `Amber`, `Violet` and `Graphite`, those of VS Code on your Mac, or your own. Each goes with each layout
  * - **A picture** of any layout and theme without opening it, for a preview in your settings
  *
  * It filters and ranks nothing: which rows fit a text is up to you. The search field is Hammerspoon's own
- * Chooser, so typing, accents, input methods and the arrow keys work as there. The mouse wheel, the page keys and `wrap` need the
- * Accessibility permission; typing, the arrow keys and picking work without it. VoiceOver cannot read the rows yet.
+ * Chooser, so typing, accents, input methods and the arrow keys work as there. The mouse wheel, the page keys, `wrap` and the arrow keys of a grid need the
+ * Accessibility permission; typing, the arrow keys in a list and picking work without it. VoiceOver cannot read the rows yet.
  *
  * @example
  * hs.spoons.use("RichChooser", {
@@ -55,8 +55,8 @@ declare const _exports: {
     /**
      * The layouts, by name: sizes, and what the panel is made of, without colours. `standard` has a header, a footer and
      * a line for each row, `compact` small rows and a frame around the search field, `large` rows of two lines with
-     * large icons, `spacious` a large field and no headings, and `plain` only labels and a highlight. Add your own; it
-     * can name another one in `extends`, and then gives only what differs:
+     * large icons, `spacious` a large field and no headings, `plain` only labels and a highlight, and `grid` tiles with
+     * a large icon and the label below it. Add your own; it can name another one in `extends`, and then gives only what differs:
      *
      * ```js
      * spoon.layouts.mine = { extends: "standard", width: 560, rowHeight: 36 }
@@ -79,6 +79,23 @@ declare const _exports: {
      * - a button: `button`, with `{ size, height, padding, gap, space, radius, iconSize, color, fill, hover, border, borderWidth }`.
      *   `space` is the room between two buttons, and a `height` of 0 is what the line has room for. With only an
      *   icon and `radius: 99` it is round
+     *
+     * **`columns`** is how many rows are side by side. With more than one the list is a grid of tiles, each `rowHeight` high:
+     *
+     * ```js
+     * // Pictures, such as screenshots
+     * spoon.create({ layout: { extends: "grid", columns: 4, iconSize: 120, rowHeight: 168 }, ... })
+     * ```
+     *
+     * - The up and down arrows go to the tile above or below, and to the last one of a line that is shorter. The left and right
+     *   arrows go to the tile before or behind, also in another line, and no longer move the caret in the search field. At the
+     *   ends the highlight stays, or goes on at the other end with `wrap`. Without the Accessibility permission, up and
+     *   down go by one tile, and left and right move the caret
+     * - A section begins a new line of tiles. A row with `enabled: false` has a line of its own, as wide as the list, so
+     *   that a message such as "Searching…" can be read
+     * - The layer `picked` draws a check mark in the corner of each row with `picked: true`, in the style of `badge`. Only
+     *   `grid` has it; any other layout can name it in `layers`
+     * - The menu of actions, and a chooser with `over`, have one column
      *
      * **`top`** is the part of the screen above the panel, such as 0.2.
      *
@@ -179,7 +196,7 @@ declare const _exports: {
     /**
      * The built-in layers, by name. A layer is a function that takes a context and returns the
      * elements of an `hs.canvas`. They are `panel`, `header`, `fieldBox`, `fieldSlots`, `chips`, `placeholder`,
-     * `hint`, `divider`, `empty`, `headings`, `rows`, `scrollbar` and `footer`.
+     * `hint`, `divider`, `empty`, `headings`, `rows`, `picked`, `scrollbar` and `footer`.
      *
      * **What a layer of your own gets**, in one object:
      * - `geometry`: the frames of `panel`, `header`, `field`, `list` and `footer` on the canvas, and `rows`, those in sight,
@@ -206,7 +223,7 @@ import chooserModule = require("./lib/chooser.js");
 /**
  * Makes a chooser. It is not shown yet.
  *
- * **A row** is `{ label, description, icon, section, keys, accessory, positions, enabled, id }`, or
+ * **A row** is `{ label, description, icon, section, keys, accessory, positions, enabled, picked, id }`, or
  * only a text. `label` is needed; fields of your own are handed back to you. `icon` is an
  * `HSImage`, `{ app: bundleID }`, `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`.
  * A symbol has the colour of the text beside it; an `HSImage` of one is light or dark as macOS is.
@@ -215,6 +232,7 @@ import chooserModule = require("./lib/chooser.js");
  * - `section` begins a section where it differs from that of the row before, so keep the rows of one together
  * - `positions` are the places of the matched letters in `label`, from 0
  * - `enabled: false` makes a row grey, and it cannot be picked
+ * - `picked: true` puts a check mark on a tile of the layout `grid`, for rows that are chosen already
  * - `id` tells rows with the same label apart when `refresh()` keeps the highlighted one
  *
  * **What it shows:**

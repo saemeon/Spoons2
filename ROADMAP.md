@@ -25,7 +25,6 @@ Small, reusable Spoons for Hammerspoon 2.
   - Medium: a colour picker, which copies the colour under the pointer in the form you use.
   - Decided against: a hyper key. Keep Awake as a Spoon of its own: not now.
 - A detail pane.
-- A grid of tiles.
 - Voice as a second source of the text, with the unfinished part in grey.
 - Glass behind the panel: `hs.canvas` has none.
 - MediaStack: Prowlarr, Bazarr and Overseerr. A notice when a film or episode is ready; slower downloads while someone watches Plex; a warning when a service reports a problem.
@@ -77,6 +76,9 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [ ] the picture of `large` in the README, taken again in Graphite (it takes the keyboard for some seconds)
 - [x] the same in KeyPanel: a layout and a theme, with the same themes from the shared core
 - [x] take the picture of `standard` for the README again, in the new colours
+- [x] a grid of tiles: the layout `grid` with `columns`, in 0.24.0
+- [ ] see the grid in the app, with `demo({ layout: "grid" })` and with many icons: the sizes, the check mark on and off the highlight, the four arrow keys held down, and ⌘K over it
+- [ ] the same opened with a text, `demo({ layout: "grid" }).setText("s")`: the next letter is added, and the highlight stays on the first tile
 
 #### CommandLayer draws with RichChooser
 done when: a presenter in CommandLayer draws its lists with RichChooser, and the setting switches back

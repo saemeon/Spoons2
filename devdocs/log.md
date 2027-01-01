@@ -760,3 +760,11 @@ Asked by the owner, for the actions of a row in the launcher: a small panel with
 - The menu of actions got no search field of its own: RichChooser filters nothing, so the one who gives the rows has to know the text, and a second chooser has all of that already.
 - `fieldAtEnd` puts the field below the rows, in any layout. The panel then gets lower from above, so that the field stays where it is.
 - The other chooser goes away with this one, also for Escape. Opening it again takes 6 to 11 ms, so there is no second way to bring it back.
+
+## [2027-01-01] decision | RichChooser 0.24.0: a grid of tiles
+Asked by the owner, for icons and screenshots in the launcher: "keep it dry and stupid". The layout `grid` is a list with `columns: 6`; the rows, the marks and the field are those of a list.
+- Up and down go by a line, to its last tile when it is shorter; the column is not remembered. Left and right go by one tile, also to another line. At the ends the highlight stays, as in a list, or goes round with `wrap`.
+- All four arrow keys go through the event tap, which needs the Accessibility permission. Without it, up and down go by one tile.
+- A row with `enabled: false` has a line of its own: in the launcher such rows are messages, often longer than a tile.
+- `picked: true` is a check mark drawn by the layer `picked` as a `badge`, so themes and layouts have a say in it.
+- The layouts of before draw the same: 360 combinations of layout, theme, appearance, menu and highlighted row gave equal elements, places and pages with the old and the new code. Nothing was seen on screen.

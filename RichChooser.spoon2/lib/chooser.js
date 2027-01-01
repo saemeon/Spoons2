@@ -199,7 +199,7 @@ function create(options) {
         keys?.setTab(model.state.hint !== "")
         // An input method has uses of its own for keys such as F6 while a letter is unfinished.
         guard("footer", () => model.state.composing ? setShortcuts([], []) : setShortcuts([...model.state.footer?.buttons ?? [], ...model.state.fieldButtons], actions))
-        setEnds()
+        keys?.setArrows(arrowsNow())
         open.places = model.places
         const tools = toolsFor(surface, look)
         const drawn = compose({ geometry: open.places, state: model.state, look, ...tools }, guard)
@@ -265,22 +265,22 @@ function create(options) {
 
     function movePage(direction) {
         const list = front()
-        if (!list) return
-        const { model, look } = list
-        field.highlight(model.clamp(model.state.selected + direction * geometry.pageSize(look)))
+        if (list) field.highlight(list.model.page(direction))
     }
 
-    /** From the last row on to the first, and back. */
-    function wrapTo(direction) {
+    function moveBy(arrow) {
         const list = front()
-        if (list) field.highlight(direction > 0 ? 0 : list.model.state.rows.length - 1)
+        if (list) field.highlight(list.model.step(arrow, options.wrap))
     }
 
-    function setEnds() {
-        const state = front()?.model.state
-        if (!options.wrap || !state) return
-        const many = state.rows.length > 1 && !open?.model.state.composing
-        open?.keys?.setEnds(many && state.selected === 0, many && state.selected === state.rows.length - 1)
+    /** The native field moves by one row with up and down. So a grid needs all arrow keys, and a list those that wrap. */
+    function arrowsNow() {
+        const list = front()
+        if (!list || open?.model.state.composing) return []
+        const { rows: { length }, selected } = list.model.state
+        if (length < 2) return []
+        if (list.look.columns > 1) return ["up", "down", "left", "right"]
+        return options.wrap ? [...selected === 0 ? ["up"] : [], ...selected === length - 1 ? ["down"] : []] : []
     }
 
     /** Takes the keys of buttons and actions. Of two with the same keys the first one gets them. */
@@ -324,7 +324,7 @@ function create(options) {
         const look = below ? overOf(fitted) : fitted
         const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results", fieldButtons: options.fieldButtons ?? [] })
         open = { look, model, surface: createSurface(geometry.placeOn(look, screen), onMouse, mode?.scale === 2), buttons: [], pressed: null }
-        open.keys = takeKeys({ onPage: movePage, onTab: takeHint, onEscape: closeMenu, onWrap: wrapTo })
+        open.keys = takeKeys({ onPage: movePage, onTab: takeHint, onEscape: closeMenu, onArrow: moveBy })
         open.shortcuts = takeShortcuts((run) => { if (open) run() })
         open.wheel = watchWheel(onWheel, options.scrollSpeed ?? undefined)
         // The rows come before the place: once the field has a window, each change lays it out.

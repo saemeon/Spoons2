@@ -95,10 +95,10 @@ declare function createModel(look: any, { text, title, logo, placeholder, empty,
             index: number;
             row: any;
             frame: {
-                x: any;
                 y: number;
-                w: number;
                 h: any;
+                x: any;
+                w: any;
             };
             starts: boolean;
             selected: boolean;
@@ -107,10 +107,10 @@ declare function createModel(look: any, { text, title, logo, placeholder, empty,
         headings: {
             text: string;
             frame: {
-                x: any;
                 y: number;
-                w: number;
                 h: any;
+                x: any;
+                w: any;
             };
         }[];
     };
@@ -123,6 +123,10 @@ declare function createModel(look: any, { text, title, logo, placeholder, empty,
     setRows(rows: any[], keep?: boolean): void;
     /** The nearest place in the list. */
     clamp: (index: any) => number;
+    /** The row that an arrow key goes to. */
+    step: (arrow: any, wrap?: boolean) => number;
+    /** The row that is a page further. */
+    page(direction: any): number;
     /**
      * Highlights a row and brings it in sight.
      * @returns {boolean} Whether that changed anything

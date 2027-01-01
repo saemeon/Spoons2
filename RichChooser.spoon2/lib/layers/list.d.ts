@@ -2,6 +2,7 @@ declare const _exports: {
     onRows: typeof onRows;
     layers: {
         headings: any;
+        picked: any;
         scrollbar: any;
     };
 };

@@ -21,6 +21,7 @@ declare const _exports: {
         rowHeight: number;
         rowRadius: number;
         rowPadding: number;
+        columns: number;
         headingHeight: number;
         sectionSize: number;
         iconSize: number;
@@ -156,6 +157,7 @@ declare const _exports: {
             shadow: number;
             shadowDrop: number;
             inset: number;
+            columns: number;
             headerHeight: number;
             fieldHeight: number;
             footerHeight: number;

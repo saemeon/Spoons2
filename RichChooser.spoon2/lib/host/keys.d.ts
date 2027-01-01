@@ -6,13 +6,13 @@ declare const _exports: {
 export = _exports;
 /**
  * Takes the keys until `release()`.
- * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void, onEscape: () => void, onWrap: (direction: -1 | 1) => void }} events
+ * @param {{ onPage: (direction: -1 | 1) => void, onTab: () => void, onEscape: () => void, onArrow: (arrow: "up" | "down" | "left" | "right") => void }} events
  */
-declare function takeKeys({ onPage, onTab, onEscape, onWrap }: {
+declare function takeKeys({ onPage, onTab, onEscape, onArrow }: {
     onPage: (direction: -1 | 1) => void;
     onTab: () => void;
     onEscape: () => void;
-    onWrap: (direction: -1 | 1) => void;
+    onArrow: (arrow: "up" | "down" | "left" | "right") => void;
 }): {
     /**
      * Tab is only ours while there is a completion to take. When somebody else has it, it is asked for
@@ -21,8 +21,8 @@ declare function takeKeys({ onPage, onTab, onEscape, onWrap }: {
     setTab(on: any): void;
     /** Escape is only ours while the menu is open. Otherwise it closes the native field. */
     setEscape(on: any): void;
-    /** The arrow keys are only ours at the ends of the list, where the native field does nothing. */
-    setEnds: (first: any, last: any) => void;
+    /** The arrow keys that are ours, by their names: only those with which the native field would do something else. */
+    setArrows: (wanted: any) => void;
     /** The page keys are ours, but not while a list of candidates of an input method needs them. */
     setPages: (on: any) => void;
     release(): void;

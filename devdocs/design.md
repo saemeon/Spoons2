@@ -42,6 +42,8 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | The list jumps, or the highlighted row is out of sight | `model.js`, `geometry.js` (`reveal`) |
 | A rectangle has the wrong place or size | `geometry.js` (`measure`), then the look |
 | A size or an order is wrong | `layouts.js` |
+| A tile of a grid is at the wrong place | `geometry.js` (`stack` for its line and column, `across` for its width) |
+| An arrow key goes to the wrong tile | `geometry.js` (`step`); which arrow keys are ours: `chooser.js` (`arrowsNow`) |
 | A colour is wrong | `drawing/themes.js` |
 | A layout gets the wrong theme, or a mistake in one is not named | `looks.js` |
 | The highlighted row has the wrong text colours | `selectedText`, `selectedDim` and `selectedMatch` of the theme; `onHighlight()` in `layers/rows.js` |
@@ -77,6 +79,9 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 
 ## The menu of actions
 While it is open, the native field has the menu's rows in place of those of the list. So the arrow keys, Return, the page keys and a click work in it without code of their own. Only Escape is taken as a hotkey, since the native field would close. When the menu closes, the field gets the rows of the list back. The text is never changed.
+
+## A grid
+A grid is a list with `columns` in its layout, and has no drawing of its own: `stack` in `geometry.js` gives each row a line and a column, and the rest sees only frames. The native field knows nothing of it and moves by one row, so the four arrow keys are taken with the event tap while there is more than one tile. They are given back in the menu and while a letter is unfinished. The right arrow that `host/field.js` posts goes straight to our process, and so should pass by the tap (documentation of `post()`; not seen on screen).
 
 ## A chooser over another one
 With the option `over`, a chooser puts the other one to rest (`rest` in `chooser.js`): that one gives back its keys and its native field, and keeps only its canvas. The look is that of the menu with `menu.over` put over it (`overOf` in `looks.js`), and the place that of the menu (`placeOver` in `geometry.js`). It is a whole chooser with a native field of its own; closing it takes the other one away.

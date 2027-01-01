@@ -24,6 +24,8 @@ const BASE = {
     // Below the rows. The panel then grows upwards, and the field stays where it is.
     fieldAtEnd: false,
     listHeight: 400, listPadding: 6, rowHeight: 40, rowRadius: 8, rowPadding: 10,
+    // The rows side by side. More than one makes a grid of tiles.
+    columns: 1,
     headingHeight: 28, sectionSize: 11,
     iconSize: 20, labelSize: 14, labelWeight: "medium", descriptionSize: 12.5, footerHeight: 40,
     textDesign: "default",
@@ -57,7 +59,7 @@ const BASE = {
         // Its place in the panel, and how far it is moved from there: 20 points of it are over the right
         // edge of the panel. The inset comes on top, since it begins inside.
         place: "row", shift: { x: 28, y: 0 },
-        width: 300, radius: 10, shadow: 18, shadowDrop: 6, inset: 5,
+        width: 300, radius: 10, shadow: 18, shadowDrop: 6, inset: 5, columns: 1,
         headerHeight: 0, fieldHeight: 0, footerHeight: 0, headingHeight: 0,
         listHeight: 270, listPadding: 5, rowHeight: 32, rowRadius: 6, rowPadding: 9, iconSize: 16, labelSize: 13,
         layers: ["panel", "headings", "rows", "scrollbar"],
@@ -118,6 +120,15 @@ const layouts = {
             behind: [HOVER, SELECTION, DIVIDER],
             slots: [{ lines: [[LABEL, { ...DESCRIPTION, gap: 8 }]] }, { first: [SECTION, KEYS, ACCESSORY], gap: 10 }],
         },
+    },
+    // Tiles side by side, each with a large icon and the label below it.
+    grid: {
+        columns: 6, listHeight: 440, rowHeight: 112, rowPadding: 6, rowRadius: 10, iconSize: 64, labelSize: 12,
+        layers: [
+            "panel", "header", "fieldSlots", "chips", "placeholder", "hint", "divider", "empty",
+            "headings", "rows", "picked", "scrollbar", "footer",
+        ],
+        row: { slots: [{ lines: [[{ image: "icon", size: "iconSize", when: (row) => Boolean(row.icon) }], [LABEL]], align: "center" }] },
     },
 }
 

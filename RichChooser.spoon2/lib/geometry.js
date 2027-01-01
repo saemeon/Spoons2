@@ -16,11 +16,14 @@ const cover = ({ footer, footerHeight, inset }) => footer.floating && footerHeig
 const least = (look) => look.rowHeight + 2 * look.listPadding + cover(look)
 
 /**
- * Stacks the rows and their headings, from 0 down, as if the list had no end.
+ * Stacks the rows and their headings, from 0 down, as if the list had no end. With `columns` in the look they
+ * are tiles side by side. A section begins a new line of them, and a row that cannot be picked has a line of
+ * its own: it is a message, and would be cut in a tile.
  * @param {any[]} rows
  * @param {any} look
- * @returns {{ rows: { y: number, h: number, top: number, starts: boolean }[], headings: { y: number, h: number, text: string }[], height: number }}
- *   `top` is where a row's heading begins, or the row itself without one; `starts` marks the first row of a section
+ * @returns {{ rows: { y: number, h: number, top: number, starts: boolean, line: number, column: number, tile: boolean }[], headings: { y: number, h: number, text: string }[], height: number }}
+ *   `top` is where the heading above a row's line begins, or the line itself without one; `starts` marks the first row
+ *   of a section; `tile` is false for a row as wide as the list
  */
 function stack(rows, look) {
     const placed = []
@@ -28,12 +31,18 @@ function stack(rows, look) {
     let y = look.listPadding
     rows.forEach((row, index) => {
         const starts = Boolean(row.section) && row.section !== rows[index - 1]?.section
+        const tile = look.columns > 1 && row.enabled !== false
+        const before = placed[index - 1]
+        if (tile && before?.tile && !starts && before.column + 1 < look.columns) {
+            placed.push({ ...before, starts, column: before.column + 1 })
+            return
+        }
         const top = y
         if (starts && look.headingHeight) {
             headings.push({ y, h: look.headingHeight, text: row.section })
             y += look.headingHeight
         }
-        placed.push({ y, h: look.rowHeight, top, starts })
+        placed.push({ y, h: look.rowHeight, top, starts, line: before ? before.line + 1 : 0, column: 0, tile })
         y += look.rowHeight
     })
     return { rows: placed, headings, height: rows.length ? y + look.listPadding + cover(look) : 0 }
@@ -58,7 +67,7 @@ function measure(state, look, all = stack(state.rows, look)) {
     const field = above ?? take(look.fieldHeight)
     const scroll = clampScroll(state.scroll, all.height, list.h)
     const shown = (item) => item.y + item.h > scroll && item.y < scroll + list.h
-    const place = (item) => ({ x: x + look.inset, y: list.y + item.y - scroll, w: w - 2 * look.inset, h: item.h })
+    const place = (item) => ({ ...across(item, x + look.inset, w - 2 * look.inset, look), y: list.y + item.y - scroll, h: item.h })
     return {
         header, field, message, list, footer, scroll,
         panel: { x, y: top, w, h: y - top },
@@ -68,6 +77,13 @@ function measure(state, look, all = stack(state.rows, look)) {
         })),
         headings: all.headings.filter(shown).map((item) => ({ text: item.text, frame: place(item) })),
     }
+}
+
+/** Where an item begins in the width of the list, and how wide it is. Tiles are on whole points, or their texts would be blurred. */
+function across({ tile, column }, x, w, { columns }) {
+    if (!tile) return { x, w }
+    const edge = (number) => Math.round(w * number / columns)
+    return { x: x + edge(column), w: edge(column + 1) - edge(column) }
 }
 
 /** The height of the whole panel. */
@@ -194,8 +210,30 @@ function placeOver({ places, look: other, frame }, look, height) {
     return { x: frame.x + at.x - look.margin, y: frame.y + at.y - inCanvas, ...size }
 }
 
+/** What each arrow key moves by. */
+const ARROWS = { up: { lines: -1 }, down: { lines: 1 }, left: { rows: -1 }, right: { rows: 1 } }
+
 /**
- * How many rows Page Up and Page Down move by.
+ * The row that an arrow key goes to: up and down to the one above or below, or the last of that line when
+ * it is shorter; left and right to the one before or behind, also in another line.
+ * @param {ReturnType<typeof stack>} all
+ * @param {number} index
+ * @param {"up" | "down" | "left" | "right"} arrow
+ * @param {boolean} [wrap] Whether it goes on at the other end. Otherwise it stays
+ * @returns {number}
+ */
+function step({ rows }, index, arrow, wrap = false) {
+    const from = rows[index]
+    if (!from) return index
+    const end = (to, count) => wrap ? (to + count) % count : Math.max(0, Math.min(count - 1, to))
+    const by = ARROWS[arrow]
+    if ("rows" in by) return end(index + by.rows, rows.length)
+    const line = end(from.line + by.lines, rows[rows.length - 1].line + 1)
+    return rows.findLastIndex((row) => row.line === line && row.column <= from.column)
+}
+
+/**
+ * How many lines Page Up and Page Down move by.
  * @param {any} look
  * @returns {number}
  */
@@ -217,4 +255,4 @@ function at(geometry, buttons, x, y) {
     return row ? { row: row.index } : {}
 }
 
-module.exports = { measure, reveal, stack, listHeight, clampScroll, canvasSize, placeOn, placeMenu, placeOver, fit, pageSize, at, inside }
+module.exports = { measure, reveal, stack, listHeight, clampScroll, canvasSize, placeOn, placeMenu, placeOver, fit, step, pageSize, at, inside }
