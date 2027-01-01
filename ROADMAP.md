@@ -17,6 +17,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - [ ] [First version of Timers](#first-version-of-timers) (owner)
 - [ ] [First version of KeyboardLock](#first-version-of-keyboardlock) (owner)
 - [ ] [First version of AutoQuit](#first-version-of-autoquit) (owner)
+- [ ] [Dictation with VoiceInput](#dictation-with-voiceinput) (owner)
 
 ## Review
 - [ ] [CommandLayer draws with KeyPanel](#commandlayer-draws-with-keypanel)
@@ -28,6 +29,7 @@ Small, reusable Spoons for Hammerspoon 2.
 - Voice as a second source of the text, with the unfinished part in grey.
 - Glass behind the panel: `hs.canvas` has none.
 - MediaStack: Prowlarr, Bazarr and Overseerr. A notice when a film or episode is ready; slower downloads while someone watches Plex; a warning when a service reports a problem.
+- VoiceInput: another recogniser, Parakeet or Whisper, if real German is understood badly; first compare them on the same recordings. Spoken corrections ("to Tuesday, no, to Wednesday"), which Apple's model often leaves as they are.
 - KeyPanel, from hs_menu-gt: `rows` as a function that is asked at each opening; a second action for a held key; capital letters, `space` and signs as keys.
 
 ## Topics
@@ -134,7 +136,7 @@ done when: the owner has dictated with own words, clean-up and muting, and says 
 - [x] `words`, `replace`, `cleanUp` and `mute`, tried with sound files and computer voices
 - [ ] try with a real voice, in English and German: do the names come right, does the clean-up keep the meaning
 - [ ] the sound goes off and comes back, also with headphones
-- [ ] CommandLayer's Dictate passes the options on, and keeps the history
+- [x] CommandLayer's Dictate passes the options on (its commit dd73d12). A history of dictations is an idea in its roadmap
 
 ### ScreenEffects
 
