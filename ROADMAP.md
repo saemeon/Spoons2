@@ -77,7 +77,9 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] the same in KeyPanel: a layout and a theme, with the same themes from the shared core
 - [x] take the picture of `standard` for the README again, in the new colours
 - [x] a grid of tiles: the layout `grid` with `columns`, in 0.24.0
-- [ ] see the grid in the app, with `demo({ layout: "grid" })` and with many icons: the sizes, the check mark on and off the highlight, the four arrow keys held down, and ⌘K over it
+- [x] see the grid in the app with many icons: the sizes, the check mark on and off the highlight
+- [ ] the icons of apps are blurred in the grid, clearly at 120 points: `enlarge` in `drawing/host/icons.js` may help, as it does for symbols
+- [ ] the keys in the grid in the app: the four arrow keys held down, and ⌘K over it
 - [ ] the same opened with a text, `demo({ layout: "grid" }).setText("s")`: the next letter is added, and the highlight stays on the first tile
 
 #### CommandLayer draws with RichChooser

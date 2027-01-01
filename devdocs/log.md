@@ -767,5 +767,6 @@ Asked by the owner, for icons and screenshots in the launcher: "keep it dry and 
 - All four arrow keys go through the event tap, which needs the Accessibility permission. Without it, up and down go by one tile.
 - A row with `enabled: false` has a line of its own: in the launcher such rows are messages, often longer than a tile.
 - `picked: true` is a check mark drawn by the layer `picked` as a `badge`, so themes and layouts have a say in it.
-- The layouts of before draw the same: 360 combinations of layout, theme, appearance, menu and highlighted row gave equal elements, places and pages with the old and the new code. `npm run test:screen`: 63 of 63, on the lists only; the grid itself was not seen on screen.
+- The layouts of before draw the same: 360 combinations of layout, theme, appearance, menu and highlighted row gave equal elements, places and pages with the old and the new code. `npm run test:screen`: 63 of 63, on the lists only.
+- The grid was seen in the app with sixteen apps, dark with 6 columns and light with 4 of 120 points: places, highlight, check marks, cut labels and matched letters are right. The icons of apps are blurred. No key was pressed in it.
 - That run took 61 seconds and the runner waits 60, so it said "No result" although `result.json` in its folder was complete.
