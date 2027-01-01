@@ -5,7 +5,7 @@
 /**
  * One line of the program as a message, or null when it is none.
  * @param {string} line
- * @returns {{ kind: "listening" } | { kind: "live", text: string } | { kind: "result", text: string, guesses: string[] } | { kind: "error", message: string } | null}
+ * @returns {{ kind: "listening" } | { kind: "live", text: string } | { kind: "result", text: string, guesses: string[], language: string } | { kind: "error", message: string } | null}
  */
 function readLine(line) {
     let said
@@ -16,7 +16,7 @@ function readLine(line) {
     }
     if (said?.listening) return { kind: "listening" }
     if (typeof said?.live === "string") return { kind: "live", text: said.live.trim() }
-    if (typeof said?.text === "string") return { kind: "result", text: said.text.trim(), guesses: said.guesses ?? [] }
+    if (typeof said?.text === "string") return { kind: "result", text: said.text.trim(), guesses: said.guesses ?? [], language: said.language ?? "" }
     if (typeof said?.error === "string") return { kind: "error", message: said.error }
     return null
 }

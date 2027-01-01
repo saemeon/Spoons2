@@ -5,8 +5,12 @@
  * draw your own.
  *
  * It is a building block for a config or another Spoon: what the text means is up to you. The app
- * in front stays in front. Your voice stays on this Mac: the Spoon stores no sound and opens no
- * connection, and Apple says that the recognisers it uses send no sound to its servers.
+ * in front stays in front. Your voice stays on this Mac: the Spoon stores no sound and no text and opens
+ * no connection, and Apple says that the recognisers it uses send no sound to its servers.
+ *
+ * For dictation it can know your names and terms, write fixed words for others, clean up the text
+ * with Apple's language model on this Mac, and mute the sound while you speak. All of that is off
+ * until you ask for it.
  *
  * It needs macOS 26, and once the Xcode command line tools (`xcode-select --install`): the part
  * that listens is a small Swift program, which `build()` makes on your Mac in some seconds.
@@ -23,6 +27,27 @@
  *
  * A language needs its model on your Mac. macOS has it when the language is one of Dictation in
  * System Settings, Keyboard. For a language that is missing, `onError` names those that are there.
+ *
+ * ### Dictation
+ *
+ * ```js
+ * spoon.listen({
+ *     languages: ["en_US"],
+ *     words: ["Zotero", "Typst"],
+ *     replace: { "new line": "\n", "cordo": "Quarto" },
+ *     cleanUp: true,
+ *     mute: true,
+ *     onResult: ({ text, problem }) => {
+ *         hs.pasteboard.writeString(text)
+ *         if (problem) hs.ui.alert(problem).show()
+ *     },
+ * })
+ * ```
+ *
+ * `cleanUp: true` needs macOS 27 with Apple Intelligence, and its terms accepted once with
+ * `sudo fm license`. It takes about a second. The model can change a word now and then, so the
+ * text as it was heard is in `heard`. When the model gives no answer, or one that has lost or
+ * added too much, you get the text with only the filler words taken out, and `problem` says why.
  *
  * @example
  * hs.spoons.use("VoiceInput", {
@@ -84,12 +109,23 @@ declare function build(): Promise<void>;
  *   take: `"Amber"`, `"Violet"`, `"Graphite"`, the name or the path of a theme for VS Code on your Mac,
  *   `{ dark, light }` with one for each, or an object with `extends` and `colors`
  *
+ * **What it does for dictation:**
+ * - `words`: names and terms it should know, such as `["Zotero"]`, 100 at most. Short ones of one or
+ *   two words work best
+ * - `replace`: what is heard and what is written for it, such as `{ "cordo": "Quarto" }`. It looks for
+ *   whole words, and capitals do not matter
+ * - `cleanUp`: `true` takes out filler words, and corrects spelling and punctuation with Apple's model.
+ *   A text of more than 2,000 characters only loses its filler words. Or a function
+ *   `(text, { language })` of your own, which returns the text or a promise of it
+ * - `mute`: `true` mutes the sound of the Mac while the microphone is on
+ *
  * **What it calls:**
  * - `onText(text)`, with all that was heard so far, each time that changes
  *
  * and then one of these, once:
- * - `onResult({ text, guesses })`. `guesses` are other readings, best first. The text is empty when
- *   nothing was heard
+ * - `onResult({ text, heard, guesses, language, problem })`. `heard` is the text before `replace` and
+ *   `cleanUp`, `guesses` are other readings, best first, and `language` is the one it was surest of.
+ *   `problem` is there only when the clean-up did not work. The text is empty when nothing was heard
  * - `onError(message)`
  * - `onCancel()`, after escape, `cancel()` or another `listen()`
  *

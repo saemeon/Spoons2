@@ -33,12 +33,20 @@ struct Understood {
 
 /// What both recognisers understood in one language.
 struct Reading {
+    let language: String
     let dictation: Understood
     let speech: Understood?
+    /// Own words of the person, which only the dictation knows.
+    let words: [String]
 
-    /// The newer recogniser is better at whole sentences, so its text comes first.
+    /// How many of the own words a text has, spelt as the person spells them.
+    private func known(_ text: String) -> Int { words.filter { text.contains($0) }.count }
+
+    /// The newer recogniser is better at whole sentences, so its text comes first, unless the
+    /// dictation heard more of the own words.
     var text: String {
-        [speech?.text, dictation.text].compactMap { $0 }.first { !$0.isEmpty } ?? ""
+        if known(dictation.text) > known(speech?.text ?? "") { return dictation.text }
+        return [speech?.text, dictation.text].compactMap { $0 }.first { !$0.isEmpty } ?? ""
     }
 
     /// The readings of both, best first and each once.

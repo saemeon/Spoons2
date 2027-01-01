@@ -3,14 +3,17 @@
 //
 //     listener en_US de_CH            the microphone
 //     listener --file a.wav en_US     a sound file, for tests
+//     listener --word Zotero en_US    with a name it should know; once for each
 //
-// Each line it prints is JSON: {"listening":true}, {"live":"…"}, then {"text":"…","guesses":["…"]}
-// or {"error":"…"}. The guesses are other readings of what was said, best first.
+// Each line it prints is JSON: {"listening":true}, {"live":"…"}, then
+// {"text":"…","guesses":["…"],"language":"en_US"} or {"error":"…"}. The guesses are other readings of what was said, best first.
 import AVFoundation
 import Speech
 
 /// The recognisers of one language. Not every language has the newer one.
 struct Listener {
+    let language: String
+    let words: [String]
     let dictation: Ear
     let speech: Ear?
 
@@ -20,7 +23,7 @@ struct Listener {
     }
 
     func finish() async throws -> Reading {
-        Reading(dictation: try await dictation.finish(), speech: try await speech?.finish())
+        Reading(language: language, dictation: try await dictation.finish(), speech: try await speech?.finish(), words: words)
     }
 }
 
@@ -43,29 +46,34 @@ func commonFormat(_ languages: [String], _ newer: [String]) async -> AVAudioForm
     return modules.isEmpty ? nil : await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: modules)
 }
 
-func makeListeners(_ languages: [String], _ newer: [String], _ format: AVAudioFormat) async throws -> [Listener] {
+func makeListeners(_ languages: [String], _ newer: [String], _ words: [String], _ format: AVAudioFormat) async throws -> [Listener] {
     let heard = Heard()
     var listeners: [Listener] = []
     for (index, language) in languages.enumerated() {
         let locale = Locale(identifier: language)
-        let dictation = try await Ear.dictation(index, locale, format, heard)
+        let dictation = try await Ear.dictation(index, locale, format, words, heard)
         let speech = newer.contains(language) ? try await Ear.speech(locale, format) : nil
-        listeners.append(Listener(dictation: dictation, speech: speech))
+        listeners.append(Listener(language: language, words: words, dictation: dictation, speech: speech))
     }
     return listeners
 }
 
 func listen() async throws {
-    var languages = Array(CommandLine.arguments.dropFirst())
+    var languages: [String] = []
+    var words: [String] = []
     var file: AVAudioFile?
-    if languages.count > 1, languages[0] == "--file" {
-        file = try AVAudioFile(forReading: URL(fileURLWithPath: languages[1]))
-        languages.removeFirst(2)
+    var arguments = CommandLine.arguments.dropFirst().makeIterator()
+    while let argument = arguments.next() {
+        switch argument {
+        case "--file": file = try AVAudioFile(forReading: URL(fileURLWithPath: arguments.next() ?? ""))
+        case "--word": if let word = arguments.next() { words.append(word) }
+        default: languages.append(argument)
+        }
     }
     await checkLanguages(languages)
     let newer = await SpeechTranscriber.installedLocales.map(\.identifier)
     guard let format = await commonFormat(languages, newer) else { fail("No language to listen for") }
-    let listeners = try await makeListeners(languages, newer, format)
+    let listeners = try await makeListeners(languages, newer, words, format)
 
     let hear = { (buffer: AVAudioPCMBuffer) in
         for listener in listeners { listener.hear(buffer) }
@@ -83,7 +91,7 @@ func listen() async throws {
         if let known = best, next.dictation.sureness <= known.dictation.sureness { continue }
         best = next
     }
-    tell(["text": best?.text ?? "", "guesses": best?.guesses ?? []])
+    tell(["text": best?.text ?? "", "guesses": best?.guesses ?? [], "language": best?.language ?? ""])
 }
 
 @main struct Program {

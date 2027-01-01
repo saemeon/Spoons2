@@ -39,13 +39,13 @@ async function build() {
 
 /**
  * Runs it.
- * @param {string[]} languages
+ * @param {{ languages: string[], words: string[] }} what
  * @param {{ onOutput: (piece: string) => void, onEnd: (reason?: string) => void }} calls
  * @returns {{ finish: () => void, stop: () => void }} `finish` lets it tell the text, `stop` does not
  */
-function run(languages, { onOutput, onEnd }) {
+function run({ languages, words }, { onOutput, onEnd }) {
     const ended = (_code, _why, error) => onEnd(error)
-    const task = hs.task.create(path(), languages, ended, null, (stream, piece) => {
+    const task = hs.task.create(path(), [...words.flatMap((word) => ["--word", word]), ...languages], ended, null, (stream, piece) => {
         if (stream === "stdout") onOutput(piece)
     })
     task.start()

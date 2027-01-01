@@ -9,6 +9,10 @@ const OPTIONS = {
     longest: ["number"],
     display: ["boolean", "function"],
     theme: ["string", "object"],
+    words: ["array"],
+    replace: ["object"],
+    cleanUp: ["boolean", "function"],
+    mute: ["boolean"],
     escape: ["boolean"],
     onText: ["function"],
     onResult: ["function"],
@@ -16,7 +20,15 @@ const OPTIONS = {
     onCancel: ["function"],
 }
 
-const DEFAULTS = { languages: ["en_US"], silence: 1.2, longest: 30, display: true, theme: "Amber", escape: true }
+const DEFAULTS = {
+    languages: ["en_US"], silence: 1.2, longest: 30, display: true, theme: "Amber", escape: true,
+    words: [], replace: {}, cleanUp: false, mute: false,
+}
+
+/** Apple's limit for the words that a recogniser is told. */
+const MOST_WORDS = 100
+
+const isText = (value) => typeof value === "string" && value.trim() !== ""
 
 const typeOf = (value) => Array.isArray(value) ? "array" : typeof value
 
@@ -34,12 +46,17 @@ function readOptions(given) {
         if (!allowed.includes(typeOf(value))) throw new Error(`VoiceInput: the option "${name}" must be: ${allowed.join(" or ")}`)
         options[name] = value
     }
-    const { languages, silence, longest } = options
+    const { languages, silence, longest, words, replace } = options
     if (!languages.length || !languages.every((one) => typeof one === "string")) {
         throw new Error('VoiceInput: the option "languages" must be a list such as ["en_US"]')
     }
     if (typeof silence === "number" && !(silence >= 0)) throw new Error('VoiceInput: the option "silence" must be 0 or more')
     if (!(longest > 0)) throw new Error('VoiceInput: the option "longest" must be more than 0')
+    if (!words.every(isText)) throw new Error('VoiceInput: the option "words" must be a list such as ["Zotero"]')
+    if (words.length > MOST_WORDS) throw new Error(`VoiceInput: the option "words" takes ${MOST_WORDS} at most, and there are ${words.length}`)
+    if (!Object.entries(replace).every(([heard, written]) => isText(heard) && typeof written === "string")) {
+        throw new Error('VoiceInput: the option "replace" must have what is heard and what is written, such as { "cordo": "Quarto" }')
+    }
     return options
 }
 

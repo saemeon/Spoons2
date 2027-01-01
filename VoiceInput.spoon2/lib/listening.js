@@ -3,12 +3,16 @@
 "use strict"
 
 const program = require("./host/program.js")
+const model = require("./host/model.js")
 const { takeEscape } = require("./host/escape.js")
+const { mute } = require("./host/sound.js")
+const { cleanUp } = require("./cleanup.js")
 const { colorsFor, createDisplay } = require("./display.js")
 const { createReader } = require("./messages.js")
 const { createPause } = require("./pause.js")
 const { createGuard } = require("./drawing/report.js")
 const { readOptions } = require("./options.js")
+const { createReplacer } = require("./replace.js")
 
 /** How often it looks whether the person has stopped speaking, in seconds. */
 const EVERY = 0.2
@@ -39,6 +43,7 @@ function listen(given) {
     const options = readOptions(given)
     if (!program.isBuilt()) throw new Error("VoiceInput: the listener is not built yet. Call build() first")
     const makeDisplay = displayFor(options)
+    const replace = createReplacer(options.replace)
     current?.cancel()
     // Its onCancel may have started another one.
     current?.stop()
@@ -51,16 +56,24 @@ function listen(given) {
     const state = { phase: "starting", text: "" }
 
     /** What is taken while it listens, and given back in `release`. */
-    const held = { display: null, escape: null, timer: null, running: null }
+    const held = { display: null, escape: null, timer: null, running: null, sound: null, model: null }
+    /** Whether the program gave its text. What follows is the clean-up, without the microphone. */
+    let isHeard = false
 
     const show = () => guard("display", () => held.display?.show({ ...state }))
+
+    function releaseEar() {
+        held.timer?.stop()
+        held.running?.stop()
+        guard("mute", () => held.sound?.release())
+    }
 
     function release() {
         state.phase = "over"
         if (current === handle) current = null
-        held.timer?.stop()
+        releaseEar()
         held.escape?.release()
-        held.running?.stop()
+        held.model?.stop()
         guard("display", () => held.display?.remove())
     }
 
@@ -78,6 +91,38 @@ function listen(given) {
         show()
     }
 
+    // --- What becomes of the text
+
+    /** Cleans it up, with the person's own function or Apple's model. */
+    async function cleaned(text, language) {
+        if (typeof options.cleanUp !== "function") {
+            return cleanUp(text, language, (question) => {
+                held.model = model.ask(question)
+                return held.model.answer
+            })
+        }
+        try {
+            const own = await options.cleanUp(text, { language })
+            return typeof own === "string" ? { text: own } : { text, problem: "cleanUp gave no text" }
+        } catch (error) {
+            return { text, problem: error instanceof Error ? error.message : String(error) }
+        }
+    }
+
+    async function onHeard({ text: heard, guesses, language }) {
+        isHeard = true
+        const result = { text: replace(heard), heard, guesses: [...new Set(guesses.map(replace))], language }
+        if (!options.cleanUp || !heard) return end("onResult", result)
+        releaseEar()
+        state.phase = "finishing"
+        state.text = result.text
+        show()
+        const { text, problem } = await cleaned(result.text, language)
+        // The model can write a word its own way again. A pair such as "Zotero" → "Zotero 7" would grow.
+        const isStable = replace(result.text) === result.text
+        return end("onResult", { ...result, text: isStable ? replace(text) : text, ...problem ? { problem } : {} })
+    }
+
     // --- What the program tells
 
     function onLive(text) {
@@ -89,13 +134,13 @@ function listen(given) {
     }
 
     function onMessage(message) {
-        if (state.phase === "over") return
+        if (state.phase === "over" || isHeard) return
         if (message.kind === "listening") {
             if (state.phase === "starting") state.phase = "listening"
             show()
         }
         if (message.kind === "live") onLive(message.text)
-        if (message.kind === "result") end("onResult", { text: message.text, guesses: message.guesses })
+        if (message.kind === "result") void onHeard(message)
         if (message.kind === "error") end("onError", message.message)
     }
 
@@ -125,12 +170,13 @@ function listen(given) {
     try {
         held.display = guard("display", makeDisplay)
         show()
+        if (options.mute) held.sound = guard("mute", mute)
         if (options.escape) held.escape = takeEscape(handle.cancel)
         // Before the program: one that cannot start says so at once, and then all is given back.
         held.timer = hs.timer.doEvery(EVERY, look)
-        held.running = program.run(options.languages, {
+        held.running = program.run({ languages: options.languages, words: options.words }, {
             onOutput: (piece) => read(piece).forEach(onMessage),
-            onEnd: (reason) => end("onError", reason ?? "The listener stopped"),
+            onEnd: (reason) => { if (!isHeard) end("onError", reason ?? "The listener stopped") },
         })
     } catch (error) {
         release()

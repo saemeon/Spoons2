@@ -302,7 +302,7 @@ hs.spoons.use("Timers", {
 </details>
 
 <details>
-<summary><h3><a id="voiceinput"></a>VoiceInput <sub>0.2.1</sub></h3><br>Listens to speech in one or more languages and gives back the text, on this Mac.</summary>
+<summary><h3><a id="voiceinput"></a>VoiceInput <sub>0.3.0</sub></h3><br>Listens to speech in one or more languages and gives back the text, on this Mac.</summary>
 
 Listens to one sentence and gives back its text, with other readings of what was said. It can
 listen for several languages at once, and keeps the one that it is surest of. A small display at
@@ -310,8 +310,12 @@ the lower edge of the screen shows what it hears, in the theme that you choose; 
 draw your own.
 
 It is a building block for a config or another Spoon: what the text means is up to you. The app
-in front stays in front. Your voice stays on this Mac: the Spoon stores no sound and opens no
-connection, and Apple says that the recognisers it uses send no sound to its servers.
+in front stays in front. Your voice stays on this Mac: the Spoon stores no sound and no text and opens
+no connection, and Apple says that the recognisers it uses send no sound to its servers.
+
+For dictation it can know your names and terms, write fixed words for others, clean up the text
+with Apple's language model on this Mac, and mute the sound while you speak. All of that is off
+until you ask for it.
 
 It needs macOS 26, and once the Xcode command line tools (`xcode-select --install`): the part
 that listens is a small Swift program, which `build()` makes on your Mac in some seconds.

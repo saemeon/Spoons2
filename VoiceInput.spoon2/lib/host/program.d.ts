@@ -9,11 +9,14 @@ declare const isBuilt: () => boolean;
 declare function build(): Promise<void>;
 /**
  * Runs it.
- * @param {string[]} languages
+ * @param {{ languages: string[], words: string[] }} what
  * @param {{ onOutput: (piece: string) => void, onEnd: (reason?: string) => void }} calls
  * @returns {{ finish: () => void, stop: () => void }} `finish` lets it tell the text, `stop` does not
  */
-declare function run(languages: string[], { onOutput, onEnd }: {
+declare function run({ languages, words }: {
+    languages: string[];
+    words: string[];
+}, { onOutput, onEnd }: {
     onOutput: (piece: string) => void;
     onEnd: (reason?: string) => void;
 }): {

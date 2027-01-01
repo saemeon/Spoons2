@@ -35,9 +35,9 @@ describe("listening", () => {
         assert.deepEqual([world.shows, listening.text], [["open Safari", RED], "open Safari"])
         listening.finish()
         assert.deepEqual([task.inputClosed, task.terminated, world.shows, listening.isListening], [true, false, ["open Safari", GREY], true])
-        task.tell({ text: "Open Safari.", guesses: ["Open Safari.", "Open safari"] })
+        task.tell({ text: "Open Safari.", guesses: ["Open Safari.", "Open safari"], language: "en_US" })
         task.end()
-        assert.deepEqual(log, [["text", "open"], ["text", "open Safari"], ["result", { text: "Open Safari.", guesses: ["Open Safari.", "Open safari"] }]])
+        assert.deepEqual(log, [["text", "open"], ["text", "open Safari"], ["result", { text: "Open Safari.", heard: "Open Safari.", guesses: ["Open Safari.", "Open safari"], language: "en_US" }]])
         assert.deepEqual([world.taken, listening.isListening], [NOTHING, false])
     })
 
@@ -70,7 +70,7 @@ describe("listening", () => {
         const { log, task } = start()
         task.err("a warning without an end")
         task.tell({ text: "yes" })
-        assert.deepEqual(log, [["result", { text: "yes", guesses: [] }]])
+        assert.deepEqual(log, [["result", { text: "yes", heard: "yes", guesses: [], language: "" }]])
     })
 
     it("tells when the program cannot start, and keeps nothing", () => {
@@ -184,7 +184,7 @@ describe("the display and escape", () => {
         const fails = () => { throw new Error("broken") }
         const { log, task } = start({ display: () => ({ show: fails, remove: fails }), onText: fails })
         task.tell({ live: "a" }, { live: "b" }, { text: "b" })
-        assert.deepEqual(log, [["result", { text: "b", guesses: [] }]])
+        assert.deepEqual(log, [["result", { text: "b", heard: "b", guesses: [], language: "" }]])
         assert.deepEqual(world.errors, ["[VoiceInput] display: broken", "[VoiceInput] onText: broken"])
     })
 
@@ -194,6 +194,120 @@ describe("the display and escape", () => {
         const { log, task } = start()
         task.tell({ text: "yes" })
         assert.deepEqual([log.length, world.errors], [1, []])
+    })
+})
+
+describe("dictation", () => {
+    const settle = () => new Promise((resolve) => setImmediate(resolve))
+    const SAID = { text: "um I wrote it in tarot and it is good", guesses: ["I wrote it in tarot", "I wrote it in Zotero"], language: "en_US" }
+
+    it("tells the program the words", () => {
+        const { task } = start({ words: ["Zotero", "New York"], languages: ["en_US", "de_CH"] })
+        assert.deepEqual(task.args, ["--word", "Zotero", "--word", "New York", "en_US", "de_CH"])
+    })
+
+    it("writes the fixed words, also in the other readings, each once", () => {
+        const { log, task } = start({ replace: { tarot: "Zotero" } })
+        task.tell(SAID)
+        assert.deepEqual(log, [["result", { text: "um I wrote it in Zotero and it is good", heard: SAID.text, guesses: ["I wrote it in Zotero"], language: "en_US" }]])
+    })
+
+    it("cleans up with the model, without the microphone and with the display", async () => {
+        const { log, listening, task } = start({ cleanUp: true, replace: { tarot: "Zotero" }, mute: true })
+        task.tell({ listening: true }, SAID)
+        task.end()
+        const model = world.task
+        assert.notEqual(model, task)
+        assert.deepEqual([task.terminated, world.output.muted, listening.isListening, world.shows[1], log], [true, false, true, GREY, []])
+        assert.match(model.input, /\nI wrote it in Zotero and it is good\n/)
+        assert.equal(model.args.some((arg) => arg.includes("Zotero")), false)
+        assert.equal(model.inputClosed, true)
+        // A minute of nothing does not end it as a listening would, but 20 seconds are the most.
+        world.wait(10)
+        model.answer("I wrote it in Tarot, and it is good – süss.")
+        await settle()
+        assert.deepEqual([log[0][1].text, log[0][1].heard, "problem" in log[0][1]], ["I wrote it in Zotero, and it is good – süss.", SAID.text, false])
+        assert.deepEqual([world.taken, listening.isListening, log.length], [NOTHING, false, 1])
+    })
+
+    it("gives the text without filler words when the model fails, is slow or is not there", async () => {
+        const plain = "I wrote it in tarot and it is good"
+        const problemAfter = async (act, options) => {
+            const { log, task } = start({ cleanUp: true, ...options })
+            task.tell(SAID)
+            act(world.task)
+            await settle()
+            assert.deepEqual([log.length, log[0][1].text, world.taken], [1, plain, NOTHING])
+            return log[0][1].problem
+        }
+        assert.match(await problemAfter((model) => { model.err("You must agree to the license"); model.end(1) }), /sudo fm license/)
+        assert.match(await problemAfter((model) => { model.end(1) }), /gave no answer/)
+        assert.match(await problemAfter(() => { world.wait(20) }), /took too long/)
+        world.remove()
+        world = install({ model: false })
+        assert.match(await problemAfter(() => {}), /comes with macOS 27/)
+    })
+
+    it("can be cancelled while it cleans up", async () => {
+        const { log, task } = start({ cleanUp: true })
+        task.tell(SAID)
+        const model = world.task
+        world.escape.pressed()
+        await settle()
+        assert.deepEqual([log, model.terminated, world.taken], [[["cancel"]], true, NOTHING])
+    })
+
+    it("takes a function of your own, and keeps the text when that fails", async () => {
+        const given = []
+        const own = start({ cleanUp: async (text, { language }) => { given.push(text, language); return "mine" } })
+        own.task.tell(SAID)
+        await settle()
+        assert.deepEqual([given, own.log[0][1].text, own.log[0][1].heard], [[SAID.text, "en_US"], "mine", SAID.text])
+        for (const [cleanUp, problem] of [[() => { throw new Error("broken") }, "broken"], [() => 5, "cleanUp gave no text"]]) {
+            const { log, task } = start({ cleanUp })
+            task.tell(SAID)
+            await settle()
+            assert.deepEqual([log[0][1].text, log[0][1].problem], [SAID.text, problem])
+        }
+    })
+
+    it("does not replace twice when that would grow the text", async () => {
+        const { log, task } = start({ cleanUp: (text) => text, replace: { tarot: "tarot cards" } })
+        task.tell(SAID)
+        await settle()
+        assert.equal(log[0][1].text, "um I wrote it in tarot cards and it is good")
+    })
+
+    it("does not clean up when nothing was heard", () => {
+        const { log, task } = start({ cleanUp: true })
+        task.tell({ text: "" })
+        assert.deepEqual([log[0][1].text, world.tasks.length], ["", 1])
+    })
+
+    it("mutes only while it listens, and leaves a muted or missing device alone", () => {
+        start()
+        assert.equal(world.output.muted, false)
+        const { listening } = start({ mute: true })
+        assert.equal(world.output.muted, true)
+        listening.cancel()
+        assert.equal(world.output.muted, false)
+        start({ mute: true })
+        spoon.shutdown()
+        assert.equal(world.output.muted, false)
+        world.output.muted = true
+        start({ mute: true }).listening.cancel()
+        assert.equal(world.output.muted, true)
+        world.output = null
+        start({ mute: true }).listening.cancel()
+        assert.deepEqual(world.errors, [])
+    })
+
+    it("keeps the sound off from one listening to the next, and gives it back after the last", () => {
+        start({ mute: true })
+        const second = start({ mute: true })
+        assert.equal(world.output.muted, true)
+        second.listening.cancel()
+        assert.equal(world.output.muted, false)
     })
 })
 

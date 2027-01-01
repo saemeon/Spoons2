@@ -7,8 +7,13 @@ struct Ear {
     let input: AsyncStream<AnalyzerInput>.Continuation
     let result: Task<Understood, Error>
 
-    init(_ module: any SpeechModule, _ format: AVAudioFormat, _ result: Task<Understood, Error>) async throws {
+    init(_ module: any SpeechModule, _ format: AVAudioFormat, words: [String] = [], _ result: Task<Understood, Error>) async throws {
         analyzer = SpeechAnalyzer(modules: [module])
+        if !words.isEmpty {
+            let context = AnalysisContext()
+            context.contextualStrings[.general] = words
+            try await analyzer.setContext(context)
+        }
         let (stream, continuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
         input = continuation
         self.result = result
@@ -16,8 +21,8 @@ struct Ear {
         try await analyzer.start(inputSequence: stream)
     }
 
-    /// The recogniser of macOS's dictation, which knows most languages.
-    static func dictation(_ index: Int, _ locale: Locale, _ format: AVAudioFormat, _ heard: Heard) async throws -> Ear {
+    /// The recogniser of macOS's dictation, which knows most languages. Only this one takes own words.
+    static func dictation(_ index: Int, _ locale: Locale, _ format: AVAudioFormat, _ words: [String], _ heard: Heard) async throws -> Ear {
         let preset = DictationTranscriber.Preset.progressiveShortDictation
         let module = DictationTranscriber(
             locale: locale,
@@ -25,7 +30,7 @@ struct Ear {
             transcriptionOptions: preset.transcriptionOptions,
             reportingOptions: preset.reportingOptions.union([.alternativeTranscriptions]),
             attributeOptions: preset.attributeOptions.union([.transcriptionConfidence]))
-        return try await Ear(module, format, Task {
+        return try await Ear(module, format, words: words, Task {
             var all = Understood()
             for try await part in module.results {
                 await heard.set(index, all.text + String(part.text.characters))

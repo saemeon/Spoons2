@@ -12,6 +12,7 @@ declare function createReader(): (piece: any) => ({
     kind: "result";
     text: string;
     guesses: string[];
+    language: string;
 } | {
     kind: "error";
     message: string;

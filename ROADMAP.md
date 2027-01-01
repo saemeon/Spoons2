@@ -129,6 +129,13 @@ done when: the owner has spoken to the demo and says what to change (owner)
 - [x] the display has the panel and the themes of the other Spoons
 - [ ] how the display looks on the screen
 
+#### Dictation with VoiceInput
+done when: the owner has dictated with own words, clean-up and muting, and says what to change (owner)
+- [x] `words`, `replace`, `cleanUp` and `mute`, tried with sound files and computer voices
+- [ ] try with a real voice, in English and German: do the names come right, does the clean-up keep the meaning
+- [ ] the sound goes off and comes back, also with headphones
+- [ ] CommandLayer's Dictate passes the options on, and keeps the history
+
 ### ScreenEffects
 
 #### First version of ScreenEffects

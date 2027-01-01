@@ -19,18 +19,22 @@ function fakeCanvas(frame, world) {
 
 function fakeTask(world, [path, args, onEnd, , onOutput]) {
     const task = {
-        path, args, isRunning: false, inputClosed: false, terminated: false,
+        path, args, isRunning: false, inputClosed: false, terminated: false, input: "",
         start() {
             if (world.launchFails) onEnd(-1, "launchFailed", "no such file")
             else task.isRunning = true
         },
+        sendInput(text) { task.input += text },
         closeInput() { task.inputClosed = true },
+        terminateProcessGroup() { task.terminate() },
         terminate() { task.terminated = true; task.isRunning = false },
         /** What the program prints, as it is. */
         out(text) { onOutput("stdout", text) },
         err(text) { onOutput("stderr", text) },
         tell(...lines) { for (const line of lines) task.out(`${JSON.stringify(line)}\n`) },
-        end() { task.isRunning = false; onEnd(0, "exit") },
+        end(code = 0) { task.isRunning = false; onEnd(code, "exit") },
+        /** Answers as the language model does, in base64. */
+        answer(text) { task.out(`${Buffer.from(text).toString("base64")}\n`); task.end() },
     }
     world.tasks.push(task)
     return task
@@ -38,12 +42,12 @@ function fakeTask(world, [path, args, onEnd, , onOutput]) {
 
 /**
  * Puts the stand-in in place.
- * @param {{ built?: boolean, screen?: boolean }} [options]
+ * @param {{ built?: boolean, screen?: boolean, model?: boolean }} [options]
  * @returns What the tests look at and act with
  */
-function install({ built = true, screen = true } = {}) {
+function install({ built = true, screen = true, model = true } = {}) {
     const world = {
-        built, launchFails: false, now: 0, canvases: new Set(), timers: new Set(), tasks: [], builds: [], alerts: [], errors: [], escape: null, style: "light",
+        built, launchFails: false, now: 0, canvases: new Set(), timers: new Set(), tasks: [], builds: [], alerts: [], errors: [], escape: null, output: { muted: false }, style: "light",
         get canvas() { return [...world.canvases].at(-1) },
         get task() { return world.tasks.at(-1) },
         /** What the display shows: its text, and the colour of its dot. */
@@ -63,9 +67,10 @@ function install({ built = true, screen = true } = {}) {
     console.error = (message) => world.errors.push(message)
     Date.now = () => world.now
     globalThis.hs = {
+        audiodevice: { defaultOutputDevice: () => world.output },
         canvas: { create: (frame) => fakeCanvas(frame, world) },
-        fs: { read: (path) => fs.readFileSync(path, "utf8"), exists: (path) => { world.asked = path; return world.built }, homeDirectory: () => "/home", isDirectory: () => false, isFile: () => false },
-        hashing: { sha256: (text) => crypto.createHash("sha256").update(text).digest("hex") },
+        fs: { read: (path) => fs.readFileSync(path, "utf8"), exists: (path) => { if (path === "/usr/bin/fm") return model; world.asked = path; return world.built }, homeDirectory: () => "/home", isDirectory: () => false, isFile: () => false },
+        hashing: { sha256: (text) => crypto.createHash("sha256").update(text).digest("hex"), base64Decode: (text) => Buffer.from(text, "base64").toString("utf8") },
         hostinfo: { interfaceStyle: () => world.style },
         hotkey: {
             create: (_, name, pressed) => {
@@ -79,6 +84,10 @@ function install({ built = true, screen = true } = {}) {
             runAsync: (path, args) => new Promise((resolve, reject) => { world.builds.push({ path, args, done() { world.built = true; resolve({}) }, fail: reject }) }),
         },
         timer: {
+            doAfter(seconds, run) {
+                const timer = globalThis.hs.timer.doEvery(seconds, () => { timer.stop(); run() })
+                return timer
+            },
             doEvery(seconds, run) {
                 const timer = { run, every: seconds * 1000, next: world.now + seconds * 1000, stop() { world.timers.delete(timer) } }
                 world.timers.add(timer)

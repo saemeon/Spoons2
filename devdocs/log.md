@@ -775,3 +775,18 @@ Asked by the owner, for icons and screenshots in the launcher: "keep it dry and 
 macOS gives the icon of an app with 32 points, and a canvas stretches what it gets. `imageOf` takes the size that an icon is drawn with, and makes a large copy of 128 points for one above 32.
 - Seen in the app at 64 and 120 points: sharp, and the colours at three places differ by 1 of 255 at most, although the copy is no longer HDR. That was with a copy for every icon; the limit of 32 came after it, and tests show that the grid still gets the copies.
 - A copy takes about 8 ms (median of 47 apps, measured outside Hammerspoon), once for each icon. So lists, whose icons have 32 points or less, go on without it, and so do the other Spoons.
+
+## [2027-01-01] decision | VoiceInput 0.3.0: own words, clean-up and muting for dictation
+Owner: "Build all three". The options are `words`, `replace`, `cleanUp` and `mute`, all off by default. `onResult` also gives `heard`, `language` and, when the clean-up did not work, `problem`.
+- A history is not in the Spoon: whoever listens gets both texts and can keep them. So the Spoon still stores nothing.
+- Muting, not pausing: pausing what plays needs a private interface of macOS.
+- The model is never told the own words. In a try it put one of them where it did not belong.
+- `words` does not change which recogniser is used, only which text is taken. So sentences without such a name keep the better text of the newer one.
+
+## [2027-01-01] finding | What own words and the clean-up do, with computer voices
+One run each, sound files made with `say`, invented sentences.
+- Only DictationTranscriber uses `contextualStrings`, as Apple's page says: 10 of 14 names in place of 3. In SpeechTranscriber it changed nothing. No clear slowdown.
+- Without the name of the language, Apple's model answered 2 of 6 German texts in English; with it, none.
+- "Keep the speaker's own words and their order" in the instruction brought the new words in eight texts from 10 to 4. A stricter sentence was no better (8).
+- It often leaves a spoken correction as it is ("to Tuesday no wait to Wednesday").
+- A sentence took 1.6 to 2 seconds from the start of a sound file to the cleaned text.
