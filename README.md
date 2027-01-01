@@ -29,6 +29,10 @@ Accessibility permission; typing, the arrow keys in a list and picking work with
 | --- | --- |
 | <img src="pictures/richchooser-compact.png" alt="RichChooser with the layout compact: narrow rows with lines between the sections" width="420"> | <img src="pictures/richchooser-spacious.png" alt="RichChooser with the layout spacious: a large search field and a violet highlight" width="420"> |
 
+| `grid` in Amber |
+| --- |
+| <img src="pictures/richchooser-grid.png" alt="RichChooser with the layout grid: tiles with an icon and its name, six in a row, below the search field" width="420"> |
+
 ```js
 hs.spoons.use("RichChooser", {
     source: "saemeon/Spoons2",

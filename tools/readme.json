@@ -13,6 +13,9 @@
             [
                 { "file": "pictures/richchooser-compact.png", "alt": "RichChooser with the layout compact: narrow rows with lines between the sections", "caption": "`compact` in Dark Modern of VS Code", "width": 420 },
                 { "file": "pictures/richchooser-spacious.png", "alt": "RichChooser with the layout spacious: a large search field and a violet highlight", "caption": "`spacious` in Violet", "width": 420 }
+            ],
+            [
+                { "file": "pictures/richchooser-grid.png", "alt": "RichChooser with the layout grid: tiles with an icon and its name, six in a row, below the search field", "caption": "`grid` in Amber", "width": 420 }
             ]
         ],
         "ScreenEffects": [
