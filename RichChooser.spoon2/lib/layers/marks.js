@@ -66,7 +66,7 @@ const kinds = {
             w: size, h: lineHeight(size),
             draw(frame) {
                 const given = valueOf(mark.image, row)
-                const drawn = given ? image(given, look.colors.text) : null
+                const drawn = given ? image(given, look.colors.text, size) : null
                 return drawn ? pieceOf(icon(drawn, { w: size, h: size }, row.enabled === false ? FAINT : 1)).draw(frame) : []
             },
         }

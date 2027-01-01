@@ -78,7 +78,7 @@ done when: the owner has used the demo in both looks and says what to change (ow
 - [x] take the picture of `standard` for the README again, in the new colours
 - [x] a grid of tiles: the layout `grid` with `columns`, in 0.24.0
 - [x] see the grid in the app with many icons: the sizes, the check mark on and off the highlight
-- [ ] the icons of apps are blurred in the grid, clearly at 120 points: `enlarge` in `drawing/host/icons.js` may help, as it does for symbols
+- [x] sharp icons of apps in the grid, also at 120 points, in 0.24.1
 - [ ] the keys in the grid in the app: the four arrow keys held down, and ⌘K over it
 - [ ] the same opened with a text, `demo({ layout: "grid" }).setText("s")`: the next letter is added, and the highlight stays on the first tile
 

@@ -221,6 +221,18 @@ describe("icons", () => {
         assert.equal(imageOf({ app: "none.such" }), null)
         assert.throws(() => imageOf({ nope: 1 }), /needs app, file, path or symbol/)
     })
+    it("are large copies for an app and a file that is drawn larger than macOS gives it, and only then", () => {
+        // The fake icon is 32 x 16.
+        for (const icon of [{ app: "a.large.one" }, { file: "/a/large/one" }]) {
+            const { copied, size: { w, h } } = imageOf(icon, "#FFFFFF", 33)
+            assert.deepEqual([copied, w, h], [true, 128, 64])
+            assert.equal(imageOf(icon, "#FFFFFF", 33), imageOf(icon, "#FFFFFF", 64))
+            assert.deepEqual([32, undefined].map((points) => imageOf(icon, "#FFFFFF", points).copied), [undefined, undefined])
+        }
+        const own = new globalThis.HSImage()
+        assert.equal(imageOf(own, "#FFFFFF", 64), own)
+        assert.equal(imageOf({ path: "/a/picture.png" }, "#FFFFFF", 64).copied, undefined)
+    })
     it("are not remembered without end", () => {
         const first = imageOf({ file: "/first" })
         for (let n = 0; n < 1000; n++) imageOf({ file: `/${n}` })

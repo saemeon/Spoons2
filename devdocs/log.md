@@ -770,3 +770,8 @@ Asked by the owner, for icons and screenshots in the launcher: "keep it dry and 
 - The layouts of before draw the same: 360 combinations of layout, theme, appearance, menu and highlighted row gave equal elements, places and pages with the old and the new code. `npm run test:screen`: 63 of 63, on the lists only.
 - The grid was seen in the app with sixteen apps, dark with 6 columns and light with 4 of 120 points: places, highlight, check marks, cut labels and matched letters are right. The icons of apps are blurred. No key was pressed in it.
 - That run took 61 seconds and the runner waits 60, so it said "No result" although `result.json` in its folder was complete.
+
+## [2027-01-01] done | RichChooser 0.24.1: sharp icons of apps in the grid
+macOS gives the icon of an app with 32 points, and a canvas stretches what it gets. `imageOf` takes the size that an icon is drawn with, and makes a large copy of 128 points for one above 32.
+- Seen in the app at 64 and 120 points: sharp, and the colours at three places differ by 1 of 255 at most, although the copy is no longer HDR. That was with a copy for every icon; the limit of 32 came after it, and tests show that the grid still gets the copies.
+- A copy takes about 8 ms (median of 47 apps, measured outside Hammerspoon), once for each icon. So lists, whose icons have 32 points or less, go on without it, and so do the other Spoons.

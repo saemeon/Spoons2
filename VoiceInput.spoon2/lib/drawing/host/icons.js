@@ -9,6 +9,9 @@ const REMEMBERED = 500
 // Points of the longer side of an image that is drawn anew: more than an icon is drawn with, for a sharp screen.
 const SIDE = 128
 
+// Points of the icon of an app or a file, as macOS gives it.
+const GIVEN = 32
+
 /** @type {Map<string, any>} */
 const images = new Map()
 
@@ -65,12 +68,16 @@ function tint(image, name, color) {
  * The image of an icon, or null when there is none.
  * @param {any} icon An `HSImage`, `{ app: bundleID }`, `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`
  * @param {string} [color] The colour of a symbol. Without one it is black or white, as macOS is light or dark
+ * @param {number} [size] How large it is drawn, in points. The icon of an app or a file is then sharp above 32 too
  */
-function imageOf(icon, color) {
+function imageOf(icon, color, size = 0) {
     if (icon instanceof HSImage) return icon
-    const key = JSON.stringify(icon)
+    // Only when it is needed: a large copy takes some milliseconds.
+    const large = size > GIVEN && Boolean(icon.app || icon.file)
+    const key = `${large} ${JSON.stringify(icon)}`
     if (!images.has(key)) {
-        const image = load(icon) ?? null
+        const found = load(icon) ?? null
+        const image = found && large ? enlarge(found) : found
         if (images.size >= REMEMBERED) images.clear()
         images.set(key, image)
     }

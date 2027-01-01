@@ -39,6 +39,7 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
 | The caret is at the wrong place, or the next key replaces the text | `host/field.js` (`caretToEnd`) |
 | The grey text stays under an unfinished letter, or an input method does not get a key | `host/field.js` (`lookForLetters`), `chooser.js` (`onCompose`) |
 | A symbol has the wrong colour or cannot be seen | `layers/marks.js` (which colour), `drawing/host/icons.js` (`tint`) |
+| The icon of an app is blurred | `imageOf` in `drawing/host/icons.js`, which needs the size it is drawn with |
 | The list jumps, or the highlighted row is out of sight | `model.js`, `geometry.js` (`reveal`) |
 | A rectangle has the wrong place or size | `geometry.js` (`measure`), then the look |
 | A size or an order is wrong | `layouts.js` |

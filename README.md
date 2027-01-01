@@ -9,7 +9,7 @@ Spoons for [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2): buildin
 📖 **[Read the documentation for all of these Spoons](https://saemeon.github.io/Spoons2/)**: every setting, hotkey action and method, with examples.
 
 <details>
-<summary><h3><a id="richchooser"></a>RichChooser <sub>0.24.0</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
+<summary><h3><a id="richchooser"></a>RichChooser <sub>0.24.1</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
 
 A list with a search field, to build a launcher, a picker or a command palette with. You give the rows for a
 text and say what happens with the one that is picked; the chooser draws them and takes the keys and the mouse.
@@ -54,7 +54,7 @@ hs.spoons.use("RichChooser", {
 | <img src="pictures/richchooser-standard.png" alt="RichChooser with the layout standard: a dark panel with sections, icons and a footer" width="420"> | <img src="pictures/richchooser-large.png" alt="RichChooser with the layout large: large rows and a menu of actions" width="420"> |
 
 <details>
-<summary><h3><a id="keypanel"></a>KeyPanel <sub>0.5.0</sub></h3><br>A panel of tiles, each picked with one key, to build menus and key guides with.</summary>
+<summary><h3><a id="keypanel"></a>KeyPanel <sub>0.5.1</sub></h3><br>A panel of tiles, each picked with one key, to build menus and key guides with.</summary>
 
 A menu that you pick from with one key. A hotkey of yours opens a panel of tiles, each with an icon,
 a name and its key. Press the key, or click the tile, and your function gets the row.
@@ -104,7 +104,7 @@ The layout `tiles` in Amber, a menu. An arrow leads to more tiles:
 <img src="pictures/keypanel-tiles.png" alt="KeyPanel with the layout tiles: a dark panel of six tiles, each with an icon, a name and its key" width="596">
 
 <details>
-<summary><h3><a id="screeneffects"></a>ScreenEffects <sub>0.21.1</sub></h3><br>37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.</summary>
+<summary><h3><a id="screeneffects"></a>ScreenEffects <sub>0.21.2</sub></h3><br>37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.</summary>
 
 Plays short effects over the whole screen, for fun or to celebrate something. You go on working under
 them: an effect takes no clicks and no keys, and it goes away by itself.
@@ -176,7 +176,7 @@ hs.spoons.use("AutoQuit", {
 </details>
 
 <details>
-<summary><h3><a id="canvaselements"></a>CanvasElements <sub>0.2.2</sub></h3><br>Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns.</summary>
+<summary><h3><a id="canvaselements"></a>CanvasElements <sub>0.2.3</sub></h3><br>Texts, icons, key caps, bars and boxes to draw on the screen with, in rows and columns.</summary>
 
 Boxes, texts, icons, key caps and bars to draw on the screen with. Put them side by side or one
 below the other, draw a box around them, and show the result. Each knows its size, so you count no
@@ -302,7 +302,7 @@ hs.spoons.use("Timers", {
 </details>
 
 <details>
-<summary><h3><a id="voiceinput"></a>VoiceInput <sub>0.2.0</sub></h3><br>Listens to speech in one or more languages and gives back the text, on this Mac.</summary>
+<summary><h3><a id="voiceinput"></a>VoiceInput <sub>0.2.1</sub></h3><br>Listens to speech in one or more languages and gives back the text, on this Mac.</summary>
 
 Listens to one sentence and gives back its text, with other readings of what was said. It can
 listen for several languages at once, and keeps the one that it is surest of. A small display at

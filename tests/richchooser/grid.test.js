@@ -173,6 +173,13 @@ describe("a chooser with a grid", () => {
         world.click(56 + 221 + 5, 102 + 6 + 112 + 5)
         assert.deepEqual(picked, ["row 4"])
     })
+    it("draw the icon of an app from a large copy, which a list with its small icons does not need", () => {
+        const copied = (layout) => {
+            spoon.create({ layout, rows: [{ label: "a", icon: { app: "an.app" } }] }).show()
+            return world.canvas.elements.find(({ type }) => type === "image").image.copied
+        }
+        assert.deepEqual(["grid", "large"].map(copied), [true, undefined])
+    })
     it("gives the arrow keys back while a letter is unfinished, in the menu, and with nothing to go to", () => {
         const chooser = spoon.create({ ...options, rows: (text) => text ? many(1) : many(8), actions: () => ["x", "y"] }).show()
         assert.deepEqual(taken(), ARROWS)

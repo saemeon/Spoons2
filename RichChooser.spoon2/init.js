@@ -214,7 +214,7 @@ module.exports = {
      * - `state`: `text`, `rows`, `selected` (its place in the list), `title`, `logo`, `footer` and more, to read only
      * - `look`: the sizes of the layout, and the `colors` of the theme for the appearance now
      * - `width(text, { textSize })`: the width of a text on one line
-     * - `image(icon, color)`: the image of an icon, a symbol in the colour
+     * - `image(icon, color, size)`: the image of an icon, sharp at that size, a symbol in the colour
      *
      * An element with a `button`, a name of yours, can be clicked: `onButton` gets the name. For something on
      * some rows only, `onRows()` is shorter.

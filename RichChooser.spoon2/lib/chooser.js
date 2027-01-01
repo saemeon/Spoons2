@@ -176,7 +176,7 @@ function create(options) {
     // --- Drawing
 
     /** What the layers need of Hammerspoon. */
-    const toolsFor = (surface, look) => ({ width: surface.width, image: (icon, color = look.colors.text) => guard("icon", () => imageOf(icon, color), null) })
+    const toolsFor = (surface, look) => ({ width: surface.width, image: (icon, color = look.colors.text, size) => guard("icon", () => imageOf(icon, color, size), null) })
 
     /** After the highlighted row is another one. */
     function changed() {
