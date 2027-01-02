@@ -7,6 +7,8 @@ const { onRows, layers: inList } = require("./list.js")
 const { rows } = require("./rows.js")
 const { layers: inField, lineOf } = require("./field.js")
 const { nameOf, layerOf, elementsOf } = require("../drawing/layers.js")
+const { flat } = require("../drawing/objects.js")
+const { text: textOf } = require("../drawing/elements.js")
 const { oneLine } = require("../drawing/shapes.js")
 
 /**
@@ -41,6 +43,13 @@ function prepare(given, guard) {
 /** Where the text of the search field goes, for the native field. */
 const placeText = (given, guard) => prepare(given, guard).fieldLine().text
 
+/** The text of the search field, for when no native field shows it. */
+function typed(given, guard) {
+    const { state: { text }, look } = given
+    const field = placeText(given, guard)
+    return text ? flat(textOf(text, { w: field.w, height: field.h, size: look.fieldSize, color: look.colors.text }), field) : []
+}
+
 /**
  * Draws all layers of a look, one above the other. A layer that fails is left out.
  * @param {Context} given
@@ -68,4 +77,4 @@ function compose(given, guard) {
     return { elements, buttons }
 }
 
-module.exports = { layers, compose, placeText, onRows }
+module.exports = { layers, compose, placeText, typed, onRows }

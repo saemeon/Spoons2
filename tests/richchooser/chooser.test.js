@@ -488,6 +488,15 @@ describe("a chooser over another one", () => {
         world.native.press("return")
         assert.deepEqual([told, world.taken], [["cut"], [0, 0, 0]])
     })
+    it("draws the text of the other one, which has no native field any more", () => {
+        const empty = create({ rows: many(9), placeholder: "Find" }).show()
+        const placeholder = world.canvas.elements.find((one) => one.text === "Find")
+        empty.hide()
+        const { behind, drawn } = openBoth()
+        const text = behind.elements.filter((one) => one.text === "a")
+        assert.deepEqual([text.length, text[0]?.frame], [1, placeholder.frame])
+        assert.ok(drawn(behind).includes("row 1"))
+    })
     it("begins at the highlighted row, at the right, and keeps its field at the same place below the rows", () => {
         const { front, panel } = openBoth()
         const { x, y } = front.frame()

@@ -2,6 +2,7 @@ declare const _exports: {
     layers: Record<string, any>;
     compose: typeof compose;
     placeText: typeof placeText;
+    typed: typeof typed;
     onRows: (where: (row: any, index: number) => boolean, draw: (place: any, context: any) => any[]) => any;
 };
 export = _exports;
@@ -40,6 +41,8 @@ export type Context = {
 };
 /** Where the text of the search field goes, for the native field. */
 declare const placeText: (given: any, guard: any) => any;
+/** The text of the search field, for when no native field shows it. */
+declare function typed(given: any, guard: any): any[];
 /**
  * Draws all layers of a look, one above the other. A layer that fails is left out.
  * @param {Context} given

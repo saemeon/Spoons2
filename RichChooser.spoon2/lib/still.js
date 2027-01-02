@@ -5,9 +5,7 @@
 
 const { check } = require("./options.js")
 const { clean } = require("./rows.js")
-const { compose, placeText } = require("./layers/index.js")
-const { flat } = require("./drawing/objects.js")
-const { text: textOf } = require("./drawing/elements.js")
+const { compose, placeText, typed } = require("./layers/index.js")
 const { withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
 const { resolve } = require("./looks.js")
@@ -47,11 +45,9 @@ function still({ text = "", selected, ...options }, { appearance, files, guards:
     const { places: geometry, state } = model
     const context = { geometry, state, look, width, image: (icon, color = look.colors.text) => guard("icon", () => image(icon, color), null) }
     const { elements } = compose(context, guard)
-    // There is no native field that shows the text.
     const field = placeText(context, guard)
-    const typed = text ? flat(textOf(text, { w: field.w, height: field.h, size: look.fieldSize, color: look.colors.text }), field) : []
     const { w, h } = geometry.panel
-    return { elements: [...elements, ...typed], look, field, size: { w: Math.ceil(w) + 2 * edge, h: Math.ceil(h) + 2 * edge } }
+    return { elements: [...elements, ...typed(context, guard)], look, field, size: { w: Math.ceil(w) + 2 * edge, h: Math.ceil(h) + 2 * edge } }
 }
 
 module.exports = { still }

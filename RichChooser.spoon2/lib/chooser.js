@@ -6,7 +6,7 @@
 const geometry = require("./geometry.js")
 const { check: checkOptions } = require("./options.js")
 const { clean } = require("./rows.js")
-const { compose, placeText } = require("./layers/index.js")
+const { compose, placeText, typed } = require("./layers/index.js")
 const { createGuard } = require("./drawing/report.js")
 const { BUTTON, createMenu, withButton } = require("./menu.js")
 const { createModel } = require("./model.js")
@@ -48,7 +48,7 @@ function create(options) {
 
     /**
      * Everything that exists only while it is open.
-     * @type {{ look: any, model: ReturnType<typeof createModel>, surface: ReturnType<typeof createSurface>, keys?: ReturnType<typeof takeKeys>, shortcuts?: ReturnType<typeof takeShortcuts>, wheel?: ReturnType<typeof watchWheel>, places?: any, buttons: any[], pressed: any } | null}
+     * @type {{ look: any, model: ReturnType<typeof createModel>, surface: ReturnType<typeof createSurface>, keys?: ReturnType<typeof takeKeys>, shortcuts?: ReturnType<typeof takeShortcuts>, wheel?: ReturnType<typeof watchWheel>, places?: any, drawn?: any, buttons: any[], pressed: any } | null}
      */
     let open = null
     // Counts the questions for rows, so that an answer to an older one is dropped.
@@ -238,6 +238,7 @@ function create(options) {
         const drawn = compose({ geometry: open.places, state: model.state, look, ...tools }, guard)
         open.buttons = drawn.buttons
         const onTop = menu ? compose({ geometry: menu.placeIn(open.places), state: menu.model.state, look: menu.look, ...tools }, guard).elements : []
+        open.drawn = drawn.elements
         surface.draw([...drawn.elements, ...onTop], typing)
     }
 
@@ -414,7 +415,9 @@ function create(options) {
         const was = letGo()
         if (!was) return null
         field.hide()
-        const { places, look, surface } = was
+        const { places, look, surface, model, drawn } = was
+        // The native field took its text with it.
+        surface.draw([...drawn, ...typed({ geometry: places, state: model.state, look, ...toolsFor(surface, look) }, guard)])
         resting = { surface, onClick }
         return { places, look, frame: surface.frame, drop: release }
     }

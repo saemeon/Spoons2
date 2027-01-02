@@ -1,7 +1,7 @@
 {
     "name": "RichChooser",
     "author": "Simon Niederberger",
-    "version": "0.30.0",
+    "version": "0.30.1",
     "description": "A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.",
     "minimumHSVersion": "2.0.1"
 }
