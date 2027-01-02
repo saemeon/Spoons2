@@ -838,5 +838,8 @@ They were in `pictures/screeneffects/`, where only the README could show them. `
 ## [2027-01-02] done | RichChooser 0.30.0: svg() without a caret
 For the gallery of themes in the settings window of CommandLayer: with 20 and more SVGs on one page, as many carets would blink. `caret: false` leaves it out.
 
-## [2027-01-02] done | RichChooser 0.30.1: a chooser behind another one still shows its text
+## [2027-01-02] done | RichChooser 0.31.0: svg() draws a panel over a list
+For the README of CommandLayer and its examples, where `cmd+k` opens the commands on a row over the list. `over` in `svg()` has the options of the list below, as there is no chooser that is open. It is placed as on the screen, by `placeMenu()`.
+
+## [2027-01-02] done | RichChooser 0.31.1: a chooser behind another one still shows its text
 Owner, on the commands of a row in the launcher: "right arrow somehow hides the text". The native field shows the text and was put away with the keyboard, so the panel behind had an empty field. `rest()` now draws the text once, as `svg()` does.

@@ -72,6 +72,19 @@ describe("an SVG", () => {
         assert.deepEqual([count(text, "data:image/png;base64,AAAA"), count(text, "<use ")], [1, 2])
         assert.deepEqual(asked.at(-1), ["star", resolve({}, "light").colors.text])
     })
+    it("draws a panel over the list below it, at the row it is for and past its right edge", () => {
+        const given = { layout: PLAIN, appearance: "dark" }
+        const below = { text: "no", rows: ["Notes", "North"], selected: 1 }
+        const both = draw({ ...given, rows: ["Open", "Copy"], over: below })
+        assert.ok(["Notes", "North", "Open", "Copy", ">no<"].every((text) => both.includes(text)))
+        // Its right edge is 28 points past that of the list, which is 302 wide, less the inset of 8 and the line of 1 that is counted already.
+        assert.match(both, /viewBox="0 0 322 /)
+        const at = (text) => both.indexOf(`>${text}<`)
+        assert.ok(at("Notes") < at("Open"), "the panel is drawn after the list")
+        assert.ok(!draw({ ...given, rows: ["Open"] }).includes("Notes"))
+        assert.throws(() => draw({ ...given, rows: ["Open"], over: "a" }), /"over" must be: object/)
+        assert.throws(() => draw({ ...given, rows: ["Open"], over: { rowz: [] } }), /no option "rowz"/)
+    })
     it("has a caret that blinks, or none", () => {
         const carets = (more) => count(draw({ rows: ["a"], appearance: "dark", ...more }), 'class="caret"')
         assert.deepEqual([carets({}), carets({ caret: false })], [1, 0])

@@ -380,6 +380,7 @@ declare function themes(): {
  * - `text`: what is typed in the search field
  * - `realIcons`: with true, the icons of macOS in place of plain ones. Each has up to 100 KB, and those of apps belong to their makers, so this is for a preview on your Mac
  * - `shadow`: with true, the shadow of the panel, and the room that it needs
+ * - `over`: the options of a list below this one, which is then the small panel over it. They are put over those of this one
  * - `caret`: with false, no caret blinks in the search field, such as for a page with many of them
  * - `steps`: a list of options that are put over the others, shown one after the other without end, each for its `seconds`, or 1. `press` is the key that is pressed next, such as `↩`, and stands below the panel. Who has less motion set in macOS sees the last one
  * - `selected`: the index of the highlighted row
