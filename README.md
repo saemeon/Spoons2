@@ -6,6 +6,8 @@ Spoons for [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2): buildin
 
 ## The Spoons
 
+📖 **[Read the documentation for all of these Spoons](https://saemeon.github.io/Spoons2/)**: every setting, hotkey action and method, with examples.
+
 <details>
 <summary><h3><a id="richchooser"></a>RichChooser <sub>0.30.0</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
 
@@ -35,6 +37,7 @@ Accessibility permission; typing, the arrow keys in a list and picking work with
 
 ```js
 hs.spoons.use("RichChooser", {
+    source: "saemeon/Spoons2",
     fn: (spoon) => {
         const fruits = ["Apple", "Banana", "Cherry"]
         const chooser = spoon.create({
@@ -48,7 +51,7 @@ hs.spoons.use("RichChooser", {
 })
 ```
 
-[Source](RichChooser.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Documentation](https://saemeon.github.io/Spoons2/RichChooser.html) · [Source](RichChooser.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -83,6 +86,7 @@ The layout `guide` in Violet, for the keys that can come next. A pin keeps the p
 
 ```js
 hs.spoons.use("KeyPanel", {
+    source: "saemeon/Spoons2",
     fn: (spoon) => {
         const panel = spoon.create({
             title: "Open",
@@ -97,7 +101,7 @@ hs.spoons.use("KeyPanel", {
 })
 ```
 
-[Source](KeyPanel.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Documentation](https://saemeon.github.io/Spoons2/KeyPanel.html) · [Source](KeyPanel.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -140,12 +144,13 @@ music. The sound is not kept.
 
 ```js
 hs.spoons.use("ScreenEffects", {
+    source: "saemeon/Spoons2",
     config: { emoji: "🎉🥳" },
     hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"], listen: [["cmd", "alt", "ctrl"], "d"] },
 })
 ```
 
-[Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Documentation](https://saemeon.github.io/Spoons2/ScreenEffects.html) · [Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -166,12 +171,13 @@ It needs no permission.
 
 ```js
 hs.spoons.use("AutoQuit", {
+    source: "saemeon/Spoons2",
     config: { apps: { "com.apple.Preview": 30, "com.apple.Dictionary": 10 } },
     start: true,
 })
 ```
 
-[Source](AutoQuit.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Documentation](https://saemeon.github.io/Spoons2/AutoQuit.html) · [Source](AutoQuit.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -189,6 +195,7 @@ The Spoon is young: a new version may rename a function or a setting.
 
 ```js
 hs.spoons.use("CanvasElements", {
+    source: "saemeon/Spoons2",
     fn: ({ text, keycap, row, framed, show }) => {
         const card = framed(row([
             text("Search with", { size: 15, color: "#FFFFFF" }),
@@ -200,7 +207,7 @@ hs.spoons.use("CanvasElements", {
 })
 ```
 
-[Source](CanvasElements.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Documentation](https://saemeon.github.io/Spoons2/CanvasElements.html) · [Source](CanvasElements.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -215,11 +222,12 @@ It needs the Accessibility permission. Every keyboard is blocked, not only the b
 
 ```js
 hs.spoons.use("KeyboardLock", {
+    source: "saemeon/Spoons2",
     hotkeys: { lock: [["cmd", "alt", "ctrl"], "k"] },
 })
 ```
 
-[Source](KeyboardLock.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Documentation](https://saemeon.github.io/Spoons2/KeyboardLock.html) · [Source](KeyboardLock.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -242,6 +250,7 @@ your config. Every Spoon you load can read what Hammerspoon has there.
 
 ```js
 hs.spoons.use("MediaStack", {
+    source: "saemeon/Spoons2",
     fn: (spoon) => {
         const media = spoon.create({
             plex: "http://10.0.0.1:32400",
@@ -267,7 +276,7 @@ hs.spoons.use("MediaStack", {
 })
 ```
 
-[Source](MediaStack.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Documentation](https://saemeon.github.io/Spoons2/MediaStack.html) · [Source](MediaStack.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -284,6 +293,7 @@ settings; the sound plays without it.
 
 ```js
 hs.spoons.use("Timers", {
+    source: "saemeon/Spoons2",
     config: { sound: "Glass" },
     hotkeys: {
         start: [["cmd", "alt"], "t"],
@@ -293,7 +303,7 @@ hs.spoons.use("Timers", {
 })
 ```
 
-[Source](Timers.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Documentation](https://saemeon.github.io/Spoons2/Timers.html) · [Source](Timers.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -318,6 +328,7 @@ that listens is a small Swift program, which `build()` makes on your Mac in some
 
 ```js
 hs.spoons.use("VoiceInput", {
+    source: "saemeon/Spoons2",
     fn: async (spoon) => {
         await spoon.build()
         // Hold the keys, speak, and let them go.
@@ -335,7 +346,7 @@ hs.spoons.use("VoiceInput", {
 })
 ```
 
-[Source](VoiceInput.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Documentation](https://saemeon.github.io/Spoons2/VoiceInput.html) · [Source](VoiceInput.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -352,6 +363,7 @@ Hammerspoon may use the local network. It uses
 
 ```js
 hs.spoons.use("WiiM", {
+    source: "saemeon/Spoons2",
     fn: (spoon) => {
         const wiim = spoon.create({
             onState: (speaker, change) => {
@@ -366,7 +378,7 @@ hs.spoons.use("WiiM", {
 })
 ```
 
-[Source](WiiM.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Documentation](https://saemeon.github.io/Spoons2/WiiM.html) · [Source](WiiM.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
