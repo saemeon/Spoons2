@@ -6,7 +6,7 @@ export = _exports;
 /** The width of a text on one line. A letter that is not in the table, such as an emoji, counts as wide as it is high. */
 declare const width: (text: any, font: any) => number;
 /**
- * `steps` are options that are put over the others, one after the other, each shown for its `seconds`. `label` says what
+ * `steps` are options that are put over the others, one after the other, each shown for its `seconds`, with `press`, the key that is pressed next, below the panel. `label` says what
  * the picture shows, for those who cannot see it. `drawing` gives the drawing of an icon: a path in a square from 0, 0 with this side, or a text, such as an emoji.
  * @param {Record<string, any> & { steps?: Record<string, any>[], label?: string, drawing?: (icon: any) => { path?: string, size?: number, text?: string } | null | undefined }} given The options of `create()`, `text`, `selected`, and these
  * @param {any} [files] Reads the themes of VS Code

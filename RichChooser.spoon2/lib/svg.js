@@ -40,6 +40,16 @@ function paint(name, color) {
     return { [name === "stop" ? "stop-color" : name]: solid ?? color, [`${name}-opacity`]: alpha && parseInt(alpha, 16) / 255 }
 }
 
+/** An icon without a drawing: a ring for a symbol, and for an app or a file a tile in a colour of its own with its first letter. */
+function plain(icon, color, { x, y, side }, opacity) {
+    if (icon.symbol) return tag("circle", { cx: x + side / 2, cy: y + side / 2, r: side * 0.42, fill: "none", opacity, ...paint("stroke", color), "stroke-width": side * 0.09 })
+    // `com.apple.Safari` and `/Applications/Safari.app` are both Safari.
+    const name = String(icon.app ?? icon.file ?? icon.path ?? "").replace(/\.app$/, "").split(/[./]/).filter(Boolean).at(-1) ?? ""
+    const hue = [...name].reduce((sum, letter) => sum + (letter.codePointAt(0) ?? 0), 0) * 47 % 360
+    return tag("g", { opacity }, tag("rect", { x, y, width: side, height: side, rx: side * 0.24, fill: `hsl(${hue} 52% 48%)` })
+        + tag("text", { x: x + side / 2, y: y + side * 0.7, "font-size": side * 0.56, "font-weight": 600, "text-anchor": "middle", fill: "#FFFFFF" }, escape(name.slice(0, 1).toUpperCase())))
+}
+
 /** The elements as SVG. `define` keeps what is named by others, such as a gradient, and gives its name. */
 function shapes(elements, define) {
     const colors = (one) => ({
@@ -80,8 +90,7 @@ function shapes(elements, define) {
             const at = { x: x + (w - size) / 2, y: y + (h - size) / 2 }
             const opacity = imageAlpha === 1 ? undefined : imageAlpha
             if (drawn?.text) return tag("text", { x: x + w / 2, y: at.y + size * 0.84, "font-size": size * 0.9, "text-anchor": "middle", opacity, ...paint("fill", color) }, escape(drawn.text))
-            // Without a drawing: a plain tile, a ring for a symbol.
-            if (!drawn) return tag("rect", { x: at.x + size * 0.14, y: at.y + size * 0.14, width: size * 0.72, height: size * 0.72, rx: size * (icon.symbol ? 0.36 : 0.18), opacity, ...icon.symbol ? { fill: "none", ...paint("stroke", color), "stroke-width": size * 0.08 } : { ...paint("fill", color), "fill-opacity": 0.35 } })
+            if (!drawn) return plain(icon, color, { x: at.x + size * 0.1, y: at.y + size * 0.1, side: size * 0.8 }, opacity)
             const name = define("i", (id) => tag("path", { id, d: drawn.path }), drawn.path)
             return tag("use", { href: `#${name}`, transform: `translate(${short(at.x)} ${short(at.y)}) scale(${(size / drawn.size).toFixed(4)})`, opacity, ...paint("fill", color) })
         },
@@ -106,7 +115,7 @@ function film(seconds) {
 }
 
 /**
- * `steps` are options that are put over the others, one after the other, each shown for its `seconds`. `label` says what
+ * `steps` are options that are put over the others, one after the other, each shown for its `seconds`, with `press`, the key that is pressed next, below the panel. `label` says what
  * the picture shows, for those who cannot see it. `drawing` gives the drawing of an icon: a path in a square from 0, 0 with this side, or a text, such as an emoji.
  * @param {Record<string, any> & { steps?: Record<string, any>[], label?: string, drawing?: (icon: any) => { path?: string, size?: number, text?: string } | null | undefined }} given The options of `create()`, `text`, `selected`, and these
  * @param {any} [files] Reads the themes of VS Code
@@ -123,11 +132,17 @@ function draw({ steps = [{}], label = "", drawing, ...options }, files = NO_THEM
     const guards = createGuard("RichChooser", (message) => { throw new Error(message) })
     const image = (icon, color) => ({ icon, color, drawn: drawing?.(icon) })
     const sheets = (options.appearance ? [options.appearance] : ["light", "dark"]).map((appearance) => {
-        const views = steps.map(({ seconds, ...step }) => {
+        const views = steps.map(({ seconds, press, ...step }) => {
             const { elements, look, field, size } = still({ ...options, ...step }, { appearance, files, guards, width, image, shadow: false })
             // On the screen the field of macOS draws the caret.
             const caret = { type: "rectangle", action: "fill", name: "caret", fillColor: look.colors.accent, roundedRectRadii: 0.75, frame: { x: field.x + (step.text ?? options.text ? width(step.text ?? options.text, { textSize: look.fieldSize }) + 1 : 0), y: field.y + field.h / 2 - look.fieldSize * 0.62, w: 1.5, h: look.fieldSize * 1.24 } }
-            return { size, body: shapes([...elements, caret], define) }
+            // The key that is pressed next, below the panel.
+            const long = press && width(press, { textSize: 13 }) + 20
+            const key = press ? [
+                { type: "rectangle", action: "strokeAndFill", fillColor: [look.colors.background].flat()[0], strokeColor: look.colors.accent, strokeWidth: 1, roundedRectRadii: 6, frame: { x: (size.w - long) / 2, y: size.h + 9, w: long, h: 24 } },
+                { type: "text", text: press, textSize: 13, textColor: look.colors.text, textAlignment: "center", frame: { x: (size.w - long) / 2, y: size.h + 9, w: long, h: 24 } },
+            ] : []
+            return { size: { w: size.w, h: size.h + (press ? 34 : 0) }, body: shapes([...elements, caret, ...key], define) }
         })
         return { appearance, views }
     })

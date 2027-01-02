@@ -383,10 +383,10 @@ function picture(options = {}) {
  * ```
  *
  * It takes what `picture()` takes, and:
- * - `steps`: a list of options that are put over the others, shown one after the other without end, each for its `seconds`, or 1. Who has less motion set in macOS sees the last one
+ * - `steps`: a list of options that are put over the others, shown one after the other without end, each for its `seconds`, or 1. `press` is the key that is pressed next, such as `↩`, and stands below the panel. Who has less motion set in macOS sees the last one
  * - `selected`: the index of the highlighted row
  * - `label`: what the picture shows, for those who cannot see it
- * - `drawing(icon)`: the drawing of an icon as `{ path, size }`, a path of SVG in a square with this side, or as `{ text }`, such as an emoji. Without one, a symbol is a ring and another icon a tile
+ * - `drawing(icon)`: the drawing of an icon as `{ path, size }`, a path of SVG in a square with this side, or as `{ text }`, such as an emoji. Without one, a symbol is a ring, and an app or a file a coloured tile with its first letter
  *
  * Without `appearance` it has both, light and dark, and shows the one of the reader. Widths come from a table of macOS's
  * font, so in a script in Node it works without Hammerspoon: `require("RichChooser.spoon2/lib/svg.js").draw(options)`,

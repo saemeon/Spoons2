@@ -803,3 +803,4 @@ Asked by the owner for the documentation of CommandLayer: pictures of the launch
 - It is pure and works in Node, so widths come from a table (`lib/widths.js`, read from SFNS.ttf). Above 17 points the font sets letters closer: a text has 0.902 of the width at 24 points, and 0.88 at 28.
 - Simpler than the screen: no shadow, and plain icons unless the caller gives drawings.
 - Beside `picture()` on the Mac with seven rows: the places, sizes and colours look the same. Compared by eye, in Chrome.
+- 0.25.1: an app is a coloured tile with its first letter, as its real icon needs a Mac and is not ours to give on, and the key that is pressed next stands below the panel. The pictures should show what something does, and the code for them should stay small (owner).

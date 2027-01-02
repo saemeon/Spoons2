@@ -45,6 +45,15 @@ describe("an SVG", () => {
         assert.ok(!draw({ rows, appearance: "dark" }).includes("<use "))
         assert.equal(count(draw({ rows, appearance: "dark", drawing: () => ({ text: "😀" }) }), ">😀</text>"), 2)
     })
+    it("has a tile with a letter for an app, and the key that is pressed next below the panel", () => {
+        const tile = (icon) => draw({ rows: [{ label: "row", icon }], appearance: "dark" })
+        assert.match(tile({ app: "com.example.Mail" }), /fill="hsl\(\d+ 52% 48%\)".*>M<\/text>/)
+        assert.match(tile({ file: "/Applications/Notes.app" }), />N<\/text>/)
+        // The panel is 92 high with one row, and the key takes 34.
+        const pressed = draw({ layout: PLAIN, rows: ["a"], steps: [{}, { press: "↩" }] })
+        assert.match(pressed, /viewBox="0 0 302 126"/)
+        assert.equal(count(pressed, ">↩</text>"), 2, "in light and dark")
+    })
     it("highlights the row that is given", () => {
         const at = (selected) => draw({ layout: PLAIN, rows: ["a", "b"], appearance: "dark", selected })
         assert.notEqual(at(1), at(0))
