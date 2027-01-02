@@ -251,6 +251,7 @@ module.exports = {
  * - `logo`: an icon in the header, given like that of a row
  * - `title`, `placeholder`, and `empty`, the message when there are no rows
  * - `hint(text, row)`: the whole text that Tab would complete it to. It shows when it begins with what is typed
+ * - `takesTab`: with false, the completion is only drawn, for whoever has Tab as a hotkey already. `setText()` then completes it
  * - `chips(text)`: `{ from, to, color }` for each part of the text to tint. `to` is the place behind it, and `color` can be left out
  * - `footer(row)`: `{ text, buttons: [{ id, label, icon, keys }] }`, or that object itself when it never changes. Keys with ⌘, ⌥ or ⌃, and function
  *   keys, run their button while the chooser is open. Others, such as `["↩"]`, are only drawn

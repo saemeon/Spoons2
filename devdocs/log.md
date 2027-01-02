@@ -807,3 +807,6 @@ Asked by the owner for the documentation of CommandLayer: pictures of the launch
 
 ## [2027-01-02] decision | A Spoon says itself what it does in Command Layer
 Asked by the owner: the website of Command Layer should keep nothing about a Spoon. The comment at the top of `lib/commandlayer.js`, or of one file in `lib/commandlayer/`, is the text of its page there, in Markdown with the headings of a plugin of the launcher: "Before you start", then any other. MediaStack 0.2.1, ScreenEffects 0.22.1, Timers 0.1.1 and WiiM 0.3.1 have one. For a Spoon without it the page takes the start of the overview in `init.js`.
+
+## [2027-01-02] done | RichChooser 0.26.0 leaves Tab to somebody else
+Asked by the owner, for the completion in CommandLayer. The launcher has Tab as a hotkey of its own, so RichChooser was refused it at each completion, and Hammerspoon reports every refusal. With `takesTab: false` the completion is only drawn.

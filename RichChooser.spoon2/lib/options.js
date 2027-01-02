@@ -16,6 +16,7 @@ const TYPES = {
     empty: ["string"],
     rows: ["function", "array"],
     hint: ["function"],
+    takesTab: ["boolean"],
     chips: ["function"],
     footer: ["function", "object"],
     fieldButtons: ["array"],

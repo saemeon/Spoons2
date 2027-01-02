@@ -196,7 +196,7 @@ function create(options) {
         model.dress({ completion: call("hint", text, model.row), chips: call("chips", text), footer: withButton(footer, actions, options.actionsButton) })
         // One of these may have closed it.
         if (!open) return
-        keys?.setTab(model.state.hint !== "")
+        keys?.setTab(model.state.hint !== "" && (options.takesTab ?? true))
         // An input method has uses of its own for keys such as F6 while a letter is unfinished.
         guard("footer", () => model.state.composing ? setShortcuts([], []) : setShortcuts([...model.state.footer?.buttons ?? [], ...model.state.fieldButtons], actions))
         keys?.setArrows(arrowsNow())

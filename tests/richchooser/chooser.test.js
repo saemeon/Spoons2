@@ -107,6 +107,11 @@ describe("a chooser", () => {
         world.keys.tab.pressed()
         assert.deepEqual([chooser.text, world.native.query, world.keys.tab], ["safari", "safari", undefined])
     })
+    it("only draws a completion when Tab is somebody else's", () => {
+        create({ rows: many(2), hint: () => "Safari", takesTab: false }).show()
+        world.native.type("sa")
+        assert.deepEqual([world.keys.tab, world.texts.includes("fari")], [undefined, true])
+    })
     it("asks for no tab at opening without a completion, and works when somebody else has it", () => {
         const { bind } = globalThis.hs.hotkey
         const asked = []
