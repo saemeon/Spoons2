@@ -33,7 +33,7 @@ const isMiddle = (slot) => Boolean(slot.lines || slot.input)
 /** Whether one of the marks has a value in `row`. */
 const hasContent = (slots, row) => slots
     .flatMap((slot) => slot.first ?? slot.lines?.flat() ?? [slot])
-    .some((mark) => valueOf(mark.text ?? mark.image ?? mark.badge ?? mark.keys, row))
+    .some((mark) => valueOf(mark.text ?? mark.image ?? mark.badge ?? mark.keys ?? mark.checkbox, row))
 
 /** Where the slots of a line begin and end. A button has room inside its box, so it goes nearer to the edge. */
 function edges(slots, frame, look, padding) {

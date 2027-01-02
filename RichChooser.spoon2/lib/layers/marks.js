@@ -1,11 +1,11 @@
-// What can be drawn in a slot: a text, an image, key caps, a badge or buttons. A mark is made
+// What can be drawn in a slot: a text, an image, key caps, a badge, a checkbox or buttons. A mark is made
 // into a piece once: the piece knows its size and draws itself in a frame. It does not know where in the row it is. Pure.
 
 "use strict"
 
 const { flat } = require("../drawing/objects.js")
 const { FAINT, SPARE, icon, keycap, row: rowOf, text: textOf } = require("../drawing/elements.js")
-const { lineHeight } = require("../drawing/shapes.js")
+const { box, lineHeight } = require("../drawing/shapes.js")
 const { button } = require("./composed.js")
 const { typeface, runs } = require("./texts.js")
 
@@ -31,6 +31,22 @@ const CLEAR = "#00000000"
 function boxOf(style, height, look) {
     const { fill, border, borderWidth, radius } = styleOf(style, look)
     return { fill: fill ?? CLEAR, radius: Math.min(radius, height / 2), ...border ? { border, borderWidth } : {} }
+}
+
+// A tick, in a square with a side of 24.
+const TICK = [[6, 12], [10.5, 16.5], [18.5, 8], [16.7, 6.3], [10.5, 13], [7.7, 10.3]]
+const isSolid = (color) => /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{6}ff)$/i.test(color)
+
+/** A checkbox: an empty box, or one that is filled, with a tick in the colour of what is behind the row. */
+function checkboxOf(checked, { colors, checkbox: { size, radius } }, selected) {
+    const frame = box(0.5, 0.5, size - 1, size - 1)
+    if (!checked) return { w: size, h: size, layers: [{ box: frame, radius, border: colors.text, borderWidth: 1.5 }] }
+    const [highlight, ground] = [colors.selection, colors.background].map((color) => [color].flat()[0])
+    const tick = TICK.map(([x, y]) => [x * size / 24, y * size / 24])
+    return { w: size, h: size, layers: [
+        { box: frame, radius, fill: colors.text, border: colors.text, borderWidth: 1.5 },
+        { outline: tick, fill: selected && isSolid(highlight) ? highlight : ground },
+    ] }
 }
 
 // The most that a button gets by itself, however high its line is.
@@ -78,6 +94,10 @@ const kinds = {
         const piece = pieceOf(keycap(value, styleOf(look.badge, look), width))
         // It is left out when it does not fit.
         return { ...piece, draw: (frame) => piece.w > frame.w ? [] : piece.draw(frame) }
+    },
+    checkbox(mark, { row, selected }, { look }) {
+        const value = valueOf(mark.checkbox, row)
+        return typeof value === "boolean" && row.enabled !== false ? pieceOf(checkboxOf(value, look, selected)) : { w: 0, h: 0, draw: () => [] }
     },
     buttons(mark, place, context) {
         const all = buttonsOf(mark, place, context)

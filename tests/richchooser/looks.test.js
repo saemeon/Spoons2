@@ -75,7 +75,7 @@ describe("a layout", () => {
         const input = { input: true }
         const wrong = [
             [{ footer: { slots: [{ buttons: "buttons" }] } }, /"footer" of a layout: exactly one slot must have "lines"/],
-            [{ footer: { slots: [{ lines: [[{ buttons: "buttons" }]] }] } }, /"footer" of a layout: a mark needs one of: text, image, keys, badge$/],
+            [{ footer: { slots: [{ lines: [[{ buttons: "buttons" }]] }] } }, /"footer" of a layout: a mark needs one of: text, image, keys, badge, checkbox$/],
             [{ footer: { floating: "yes" } }, /"footer.floating" of a layout must be true or false/],
             [{ field: { slots: [{ buttons: "buttons" }, input] } }, /"field" of a layout: buttons can only be at the right/],
             [{ field: { slots: [{ lines: [[]] }] } }, /exactly one slot must have "input"/],

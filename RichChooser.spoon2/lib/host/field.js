@@ -22,12 +22,16 @@ const leftOf = (size) => BESIDE + (GLASS[Math.round(size) - SMALLEST] ?? Math.ro
  * @property {(on: boolean) => void} onCompose A letter is unfinished, as with Japanese or an accent, or no longer
  * @property {(index: number) => void} onHighlight The highlight is on another row
  * @property {(index: number) => void} onPick Return; the field is closed already
+ * @property {(index: number) => void} onCheck Return on a row with a checkbox; the field stays open
  * @property {() => void} onDismiss Escape, or a click elsewhere; the field is closed already
  * @property {() => void} onClose It closed, for whatever reason. Comes before the two above
  */
 
 // The only choice when there are no rows and Return shall not close: one that cannot be picked.
 const NOTHING = { text: "", valid: false, index: 0 }
+
+/** Whether Return ticks a row in place of picking it. */
+const canCheck = (row) => row.enabled !== false && typeof row.checked === "boolean"
 
 // Seconds between two looks at the text on the screen. One takes about 0.1 ms.
 const LOOK = 0.05
@@ -43,6 +47,8 @@ function createField(events, stay = false) {
     const native = hs.chooser.create()
     /** @type {{ text: string, valid: boolean, index: number }[]} */
     let choices = stay ? [NOTHING] : []
+    /** @type {Set<number>} The rows with a checkbox */
+    let checkable = new Set()
     // The highlighted row. The native one goes back to the first at every change.
     let selected = 0
     // The text that the native field had when we last knew.
@@ -141,6 +147,11 @@ function createField(events, stay = false) {
         stopLooking()
         events.onClose()
     }
+    // A row that cannot be picked, natively, is the one way for Return to leave it open.
+    native.onInvalid = (choice) => {
+        const { index } = /** @type {any} */ (choice)
+        if (checkable.has(index)) events.onCheck(index)
+    }
     native.onSelect = (choice) => {
         if (choice) events.onPick(/** @type {any} */ (choice).index)
         else events.onDismiss()
@@ -169,7 +180,8 @@ function createField(events, stay = false) {
 
         /** Hands the rows over, so that the arrow keys know them. */
         setRows(rows, index) {
-            choices = rows.map((row, place) => ({ text: row.label, valid: row.enabled !== false, index: place }))
+            choices = rows.map((row, place) => ({ text: row.label, valid: row.enabled !== false && !canCheck(row), index: place }))
+            checkable = new Set(rows.flatMap((row, place) => canCheck(row) ? [place] : []))
             if (stay && !choices.length) choices = [NOTHING]
             selected = index
             quietly(() => native.refreshChoices())

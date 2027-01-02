@@ -5,12 +5,13 @@
 
 const { STATES } = require("./layers/slots.js")
 
-const MARKS = ["text", "image", "keys", "badge", "buttons"]
+const MARKS = ["text", "image", "keys", "badge", "checkbox", "buttons"]
 const FIELDS = {
     text: ["text", "when", "size", "weight", "design", "color", "matched", "gap"],
     image: ["image", "when", "size", "gap"],
     keys: ["keys", "when", "gap"],
     badge: ["badge", "when", "gap"],
+    checkbox: ["checkbox", "when", "gap"],
     buttons: ["buttons", "when", "gap"],
     behind: ["fill", "line", "radius", "when"],
     lines: ["lines", "align", "gap"],

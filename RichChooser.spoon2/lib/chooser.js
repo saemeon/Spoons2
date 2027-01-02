@@ -4,7 +4,7 @@
 "use strict"
 
 const geometry = require("./geometry.js")
-const { check } = require("./options.js")
+const { check: checkOptions } = require("./options.js")
 const { clean } = require("./rows.js")
 const { compose, placeText } = require("./layers/index.js")
 const { createGuard } = require("./drawing/report.js")
@@ -37,7 +37,7 @@ const restOf = new WeakMap()
  * @param {Record<string, any>} options
  */
 function create(options) {
-    check(options)
+    checkOptions(options)
     const lookFor = (appearance) => resolve(options, appearance, themeFiles)
     // A mistake in the layout or the theme shows now, not when it is opened.
     lookFor(options.appearance ?? "light")
@@ -96,6 +96,7 @@ function create(options) {
             if (menu) call("onAction", idOf(menu.actions[index]), menu.row)
             else call("onPick", rows[index], guard("modifiers", heldModifiers, []))
         },
+        onCheck: check,
         onDismiss: () => call("onDismiss"),
     }, options.stayOpenWhenEmpty ?? true)
 
@@ -127,6 +128,21 @@ function create(options) {
         changed()
     }
 
+    /** Tells of a tick. With a modifier the row is picked, so that one can go on with all that are ticked. */
+    function check(index) {
+        const row = rows[index]
+        const modifiers = guard("modifiers", heldModifiers, [])
+        if (modifiers.length) {
+            handle.hide()
+            call("onPick", row, modifiers)
+            return
+        }
+        const before = asked
+        call("onCheck", row, !row.checked)
+        // Whoever keeps the ticks may have asked for the rows already.
+        if (asked === before) ask(true)
+    }
+
     // --- Menu
 
     const idOf = (action) => action.id ?? action.label
@@ -134,7 +150,7 @@ function create(options) {
     /** The actions for the highlighted row. */
     function actionsNow() {
         const row = open?.model.row
-        return row && options.actions ? clean(call("actions", row), (_, error) => report("actions", error)) : []
+        return row && options.actions ? clean(call("actions", row), (_, error) => report("actions", error)).map(({ checked, ...action }) => action) : []
     }
 
     function toggleMenu() {

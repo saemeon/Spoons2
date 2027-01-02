@@ -810,3 +810,11 @@ Asked by the owner: the website of Command Layer should keep nothing about a Spo
 
 ## [2027-01-02] done | RichChooser 0.26.0 leaves Tab to somebody else
 Asked by the owner, for the completion in CommandLayer. The launcher has Tab as a hotkey of its own, so RichChooser was refused it at each completion, and Hammerspoon reports every refusal. With `takesTab: false` the completion is only drawn.
+
+## [2027-01-02] done | RichChooser 0.27.0: rows with a checkbox
+Owner: "having checkbox sound like a feature a rich choose rcould use".
+- A row with `checked` as `true` or `false` has a checkbox, in every layout without a change to it. Return and a click call `onCheck(row, checked)` and the list stays open. The caller keeps the ticks, as it keeps the rows.
+- A modifier with Return picks the row as always, so a list needs no second key of its own to finish.
+- Return leaves the list open only with native rows that have `valid: false`: `hs.chooser` then calls `onInvalid`.
+- The box is filled with the colour of the text, and its tick has the colour behind the row, so it can be read in each theme as the text can.
+- A layout can place it with the mark `{ checkbox: "checked" }`. A tile has it in its corner.

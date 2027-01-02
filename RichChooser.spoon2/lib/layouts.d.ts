@@ -51,6 +51,11 @@ declare const _exports: {
             border: null;
             borderWidth: number;
         };
+        checkbox: {
+            size: number;
+            radius: number;
+            gap: number;
+        };
         button: {
             size: string;
             height: number;

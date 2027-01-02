@@ -4,6 +4,7 @@
  *
  * - **Rows** with an icon, a description, key caps, matched letters and sections
  * - **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
+ * - **Checkboxes**, to choose several rows: Return or a click ticks one, and the list stays open
  * - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
  * - **Six layouts**: `standard`, `large`, `compact`, `spacious`, `plain` and `grid`, which shows tiles in place of a list. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of
  * - **Themes** for the colours, light and dark: `Amber`, `Violet` and `Graphite`, those of VS Code on your Mac, or your own. Each goes with each layout
@@ -76,6 +77,7 @@ declare const _exports: {
      * - a key cap and a badge: `keycap` and `badge`, each `{ size, height, padding, radius, color, fill, border, borderWidth }`,
      *   and `gap` between key caps. `border` and `fill` can be `null`: `keycap: { fill: null, border: "dim" }`
      *   has only an outline
+     * - a checkbox: `checkbox`, with `{ size, radius, gap }`
      * - a button: `button`, with `{ size, height, padding, gap, space, radius, iconSize, color, fill, hover, border, borderWidth }`.
      *   `space` is the room between two buttons, and a `height` of 0 is what the line has room for. With only an
      *   icon and `radius: 99` it is round
@@ -111,6 +113,7 @@ declare const _exports: {
      *
      * - a mark in a slot: `{ text, size, weight, design, color, matched }`, `{ image, size }`, `{ keys }` or
      *   `{ badge }`. `text`, `image`, `keys` and `badge` name a field of the row, or are a function of the row
+     * - `{ checkbox: "checked" }`: where the checkbox of a row goes. Without it, it is before the other slots, or in the corner of a tile
      * - `{ first: [mark, ...] }`: the first mark that has something to draw
      * - `{ lines: [[mark, ...], ...] }`: lines one below the other; an empty line is left out.
      *   With `align: "center"` they are in the middle of the whole width
@@ -224,7 +227,7 @@ import chooserModule = require("./lib/chooser.js");
 /**
  * Makes a chooser. It is not shown yet.
  *
- * **A row** is `{ label, description, icon, section, keys, accessory, positions, enabled, picked, id }`, or
+ * **A row** is `{ label, description, icon, section, keys, accessory, positions, enabled, checked, picked, id }`, or
  * only a text. `label` is needed; fields of your own are handed back to you. `icon` is an
  * `HSImage`, `{ app: bundleID }`, `{ file: path }`, `{ path: imageFile }` or `{ symbol: name }`.
  * A symbol has the colour of the text beside it; an `HSImage` of one is light or dark as macOS is.
@@ -233,6 +236,7 @@ import chooserModule = require("./lib/chooser.js");
  * - `section` begins a section where it differs from that of the row before, so keep the rows of one together
  * - `positions` are the places of the matched letters in `label`, from 0
  * - `enabled: false` makes a row grey, and it cannot be picked
+ * - `checked` is `true` or `false` for a row with a checkbox. Return and a click then call `onCheck` and the chooser stays open
  * - `picked: true` puts a check mark on a tile of the layout `grid`, for rows that are chosen already
  * - `id` tells rows with the same label apart when `refresh()` keeps the highlighted one
  *
@@ -271,6 +275,9 @@ import chooserModule = require("./lib/chooser.js");
  * **What it calls:**
  * - `onPick(row, modifiers)`: Return or a click. `modifiers` is a list of `"cmd"`, `"alt"`, `"ctrl"` and `"shift"`, those
  *   held down. The chooser is closed already
+ * - `onCheck(row, checked)`: Return or a click on a row with a checkbox, and whether it is ticked now. The chooser stays open and asks
+ *   for the rows again, so you keep the tick: `row.checked = checked`. With ⌘, ⌥, ⌃ or ⇧ held, such a row is picked like any other, and
+ *   `onPick` can go on with all that are ticked
  * - `onAction(id, row)`: an action, by the menu or its keys. The chooser is closed already. An action without an `id` is known by its label
  * - `onButton(id, row)`: a button. The chooser stays open
  * - `onHighlight(row)`: another row is highlighted, the first one too; null when there is none
@@ -284,6 +291,18 @@ import chooserModule = require("./lib/chooser.js");
  * - `setText(text)` puts a text in the field, as if it was typed
  * - `select(index)` highlights a row
  * - `text`, `selected` (the highlighted row, or null) and `isVisible` tell how it is now
+ *
+ * A list to choose several from. Return ticks, and ⌘Return takes them:
+ *
+ * ```js
+ * const cities = ["Rome", "Oslo", "Lima"].map((label) => ({ label, checked: false }))
+ * spoon.create({
+ *     rows: (text) => cities.filter(({ label }) => label.toLowerCase().includes(text.toLowerCase())),
+ *     footer: () => ({ text: `${cities.filter(({ checked }) => checked).length} selected`, buttons: [{ id: "tick", label: "Select", keys: ["↩"] }, { id: "done", label: "Done", keys: ["⌘↩"] }] }),
+ *     onCheck: (row, checked) => { row.checked = checked },
+ *     onPick: () => hs.alert.show(cities.filter(({ checked }) => checked).map(({ label }) => label).join(", ")),
+ * }).show()
+ * ```
  *
  * A second list for a row, with a search. Escape goes back to the first one:
  *

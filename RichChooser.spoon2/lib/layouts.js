@@ -32,6 +32,8 @@ const BASE = {
     // Objects: a short text in a box. A colour is one of the theme by its name, or a value.
     keycap: { size: 11, height: 18, gap: 3, padding: 5, radius: 4, color: "text", fill: "keycap", border: null, borderWidth: 1 },
     badge: { size: 10.5, height: 16, padding: 7, radius: 8, color: "accent", fill: "chip", border: null, borderWidth: 1 },
+    // In front of each row that is `checked` or not.
+    checkbox: { size: 18, radius: 4, gap: 12 },
     // A height of 0 is what the line has room for.
     button: {
         size: "descriptionSize", height: 0, padding: 6, gap: 6, space: 6, radius: 6, iconSize: 16,
@@ -111,6 +113,7 @@ const layouts = {
         width: 600, radius: 8, inset: 6, fieldHeight: 38, fieldSize: 13, fieldPadding: 14,
         listHeight: 440, listPadding: 4, rowHeight: 24, rowRadius: 3, rowPadding: 8,
         headingHeight: 0, titleSize: 12, labelSize: 13, labelWeight: "regular", descriptionSize: 12, footerHeight: 30,
+        checkbox: { size: 14, radius: 3, gap: 8 },
         menu: { shift: { x: 26 }, width: 260, radius: 6, rowHeight: 24, rowRadius: 3, listPadding: 4, over: { fieldHeight: 30, fieldPadding: 12 } },
         layers: [
             "panel", "header", "fieldBox", "fieldSlots", "chips", "placeholder", "hint", "empty",

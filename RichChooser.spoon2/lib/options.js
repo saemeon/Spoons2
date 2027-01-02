@@ -28,6 +28,7 @@ const TYPES = {
     stayOpenWhenEmpty: ["boolean"],
     scrollSpeed: ["number"],
     onPick: ["function"],
+    onCheck: ["function"],
     onDismiss: ["function"],
     onHighlight: ["function"],
     onButton: ["function"],

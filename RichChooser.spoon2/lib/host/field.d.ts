@@ -20,6 +20,10 @@ export type Events = {
      */
     onPick: (index: number) => void;
     /**
+     * Return on a row with a checkbox; the field stays open
+     */
+    onCheck: (index: number) => void;
+    /**
      * Escape, or a click elsewhere; the field is closed already
      */
     onDismiss: () => void;

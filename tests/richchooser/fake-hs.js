@@ -28,7 +28,7 @@ function fakeChooser(world) {
 
     const native = {
         visibleRows: 10, querySize: 20, place: null,
-        onSelect: null, onQueryChange: null, onSelectionChange: null, onHide: null,
+        onSelect: null, onInvalid: null, onQueryChange: null, onSelectionChange: null, onHide: null,
         setChoices(run) { choices = run; load() },
         refreshChoices() { load() },
         get isVisible() { return shown },
@@ -60,7 +60,7 @@ function fakeChooser(world) {
         select(index) {
             // Without a number it takes the highlighted row.
             const item = filtered[typeof index === "number" ? index : selected]
-            if (item && !item.valid) return
+            if (item && !item.valid) { this.onInvalid?.(item); return }
             this.hide()
             this.onSelect?.(item ?? null)
         },
