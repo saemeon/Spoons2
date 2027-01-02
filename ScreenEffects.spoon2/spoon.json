@@ -1,7 +1,7 @@
 {
     "name": "ScreenEffects",
     "author": "Simon Niederberger",
-    "version": "0.22.1",
+    "version": "0.22.2",
     "description": "37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.",
     "minimumHSVersion": "2.0.1"
 }

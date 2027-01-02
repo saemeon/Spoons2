@@ -20,22 +20,22 @@
         ],
         "ScreenEffects": [
             [
-                { "file": "pictures/screeneffects/confetti.jpg", "alt": "confetti: paper in many colours", "caption": "`confetti`", "width": 180 },
-                { "file": "pictures/screeneffects/balloons.jpg", "alt": "balloons: balloons that rise", "caption": "`balloons`", "width": 180 },
-                { "file": "pictures/screeneffects/fruit.jpg", "alt": "fruit: fruit cut in halves", "caption": "`fruit`", "width": 180 },
-                { "file": "pictures/screeneffects/disco.jpg", "alt": "disco: a disco ball, a DJ and dancers", "caption": "`disco`", "width": 180 }
+                { "file": "ScreenEffects.spoon2/pictures/effects/confetti.jpg", "alt": "confetti: paper in many colours", "caption": "`confetti`", "width": 180 },
+                { "file": "ScreenEffects.spoon2/pictures/effects/balloons.jpg", "alt": "balloons: balloons that rise", "caption": "`balloons`", "width": 180 },
+                { "file": "ScreenEffects.spoon2/pictures/effects/fruit.jpg", "alt": "fruit: fruit cut in halves", "caption": "`fruit`", "width": 180 },
+                { "file": "ScreenEffects.spoon2/pictures/effects/disco.jpg", "alt": "disco: a disco ball, a DJ and dancers", "caption": "`disco`", "width": 180 }
             ],
             [
-                { "file": "pictures/screeneffects/zoo.jpg", "alt": "zoo: an elephant, a crocodile, kangaroos, penguins and fish", "caption": "`zoo`", "width": 180 },
-                { "file": "pictures/screeneffects/spider.jpg", "alt": "spider: a spider in its web", "caption": "`spider`", "width": 180 },
-                { "file": "pictures/screeneffects/horserace.jpg", "alt": "horserace: jockeys at the finish, with a cup", "caption": "`horserace`", "width": 180 },
-                { "file": "pictures/screeneffects/blizzard.jpg", "alt": "blizzard: snow on the windows and high on the ground", "caption": "`blizzard`", "width": 180 }
+                { "file": "ScreenEffects.spoon2/pictures/effects/zoo.jpg", "alt": "zoo: an elephant, a crocodile, kangaroos, penguins and fish", "caption": "`zoo`", "width": 180 },
+                { "file": "ScreenEffects.spoon2/pictures/effects/spider.jpg", "alt": "spider: a spider in its web", "caption": "`spider`", "width": 180 },
+                { "file": "ScreenEffects.spoon2/pictures/effects/horserace.jpg", "alt": "horserace: jockeys at the finish, with a cup", "caption": "`horserace`", "width": 180 },
+                { "file": "ScreenEffects.spoon2/pictures/effects/blizzard.jpg", "alt": "blizzard: snow on the windows and high on the ground", "caption": "`blizzard`", "width": 180 }
             ],
             [
-                { "file": "pictures/screeneffects/glass.jpg", "alt": "glass: a hole in broken glass", "caption": "`glass`", "width": 180 },
-                { "file": "pictures/screeneffects/beer.jpg", "alt": "beer: beer that rises, with foam", "caption": "`beer`", "width": 180 },
-                { "file": "pictures/screeneffects/concert.jpg", "alt": "concert: a band on a stage, before a crowd", "caption": "`concert`", "width": 180 },
-                { "file": "pictures/screeneffects/rocket.jpg", "alt": "rocket: a rocket in its smoke", "caption": "`rocket`", "width": 180 }
+                { "file": "ScreenEffects.spoon2/pictures/effects/glass.jpg", "alt": "glass: a hole in broken glass", "caption": "`glass`", "width": 180 },
+                { "file": "ScreenEffects.spoon2/pictures/effects/beer.jpg", "alt": "beer: beer that rises, with foam", "caption": "`beer`", "width": 180 },
+                { "file": "ScreenEffects.spoon2/pictures/effects/concert.jpg", "alt": "concert: a band on a stage, before a crowd", "caption": "`concert`", "width": 180 },
+                { "file": "ScreenEffects.spoon2/pictures/effects/rocket.jpg", "alt": "rocket: a rocket in its smoke", "caption": "`rocket`", "width": 180 }
             ]
         ],
         "KeyPanel": [

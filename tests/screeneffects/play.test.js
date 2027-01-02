@@ -312,10 +312,10 @@ describe("playing an effect", () => {
     })
     it("shows pictures of real effects in the README, and has no others", () => {
         const root = `${__dirname}/../..`
-        const shown = [...fs.readFileSync(`${root}/README.md`, "utf8").matchAll(/pictures\/screeneffects\/([a-z]+)\.jpg/g)].map(([, name]) => name)
+        const shown = [...fs.readFileSync(`${root}/README.md`, "utf8").matchAll(/pictures\/effects\/([a-z]+)\.jpg/g)].map(([, name]) => name)
         assert.ok(shown.includes("confetti"))
         assert.deepEqual(shown.filter((name) => !Object.hasOwn(known, name)), [])
-        assert.deepEqual(fs.readdirSync(`${root}/pictures/screeneffects`).sort(), shown.sort().map((name) => `${name}.jpg`))
+        assert.deepEqual(fs.readdirSync(`${root}/ScreenEffects.spoon2/pictures/effects`).sort(), shown.sort().map((name) => `${name}.jpg`))
     })
     it("gives each action a title of its own, for a launcher", () => {
         const titles = Object.values(effects.bindings).map(({ message }) => message)

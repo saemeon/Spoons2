@@ -1,4 +1,19 @@
 /**
+ * Type the name of an effect and press `return`. It plays over the whole screen, and you go on working under it.
+ *
+ * ```launcher
+ * # Confetti flies over the screen
+ * type confetti
+ * press return
+ * result pictures/effects/confetti.jpg
+ * ```
+ *
+ * | Balloons | Disco | Zoo |
+ * | --- | --- | --- |
+ * | ![Balloons rise over the screen](pictures/effects/balloons.jpg) | ![A disco ball, a DJ and dancers](pictures/effects/disco.jpg) | ![An elephant, kangaroos, penguins and fish cross the screen](pictures/effects/zoo.jpg) |
+ * | **Broken Glass** | **Blizzard** | **Spider Web** |
+ * | ![A hole in broken glass](pictures/effects/glass.jpg) | ![Snow lies on the windows](pictures/effects/blizzard.jpg) | ![A spider in its web](pictures/effects/spider.jpg) |
+ *
  * An effect can end a command of your own, here on a key:
  *
  * ```json

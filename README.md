@@ -6,8 +6,6 @@ Spoons for [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2): buildin
 
 ## The Spoons
 
-📖 **[Read the documentation for all of these Spoons](https://saemeon.github.io/Spoons2/)**: every setting, hotkey action and method, with examples.
-
 <details>
 <summary><h3><a id="richchooser"></a>RichChooser <sub>0.29.0</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
 
@@ -37,7 +35,6 @@ Accessibility permission; typing, the arrow keys in a list and picking work with
 
 ```js
 hs.spoons.use("RichChooser", {
-    source: "saemeon/Spoons2",
     fn: (spoon) => {
         const fruits = ["Apple", "Banana", "Cherry"]
         const chooser = spoon.create({
@@ -51,7 +48,7 @@ hs.spoons.use("RichChooser", {
 })
 ```
 
-[Documentation](https://saemeon.github.io/Spoons2/RichChooser.html) · [Source](RichChooser.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Source](RichChooser.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -86,7 +83,6 @@ The layout `guide` in Violet, for the keys that can come next. A pin keeps the p
 
 ```js
 hs.spoons.use("KeyPanel", {
-    source: "saemeon/Spoons2",
     fn: (spoon) => {
         const panel = spoon.create({
             title: "Open",
@@ -101,7 +97,7 @@ hs.spoons.use("KeyPanel", {
 })
 ```
 
-[Documentation](https://saemeon.github.io/Spoons2/KeyPanel.html) · [Source](KeyPanel.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Source](KeyPanel.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -110,7 +106,7 @@ The layout `tiles` in Amber, a menu. An arrow leads to more tiles:
 <img src="pictures/keypanel-tiles.png" alt="KeyPanel with the layout tiles: a dark panel of six tiles, each with an icon, a name and its key" width="596">
 
 <details>
-<summary><h3><a id="screeneffects"></a>ScreenEffects <sub>0.22.1</sub></h3><br>37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.</summary>
+<summary><h3><a id="screeneffects"></a>ScreenEffects <sub>0.22.2</sub></h3><br>37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.</summary>
 
 Plays short effects over the whole screen, for fun or to celebrate something. You go on working under
 them: an effect takes no clicks and no keys, and it goes away by itself.
@@ -136,27 +132,26 @@ music. The sound is not kept.
 
 | `zoo` | `spider` | `horserace` | `blizzard` |
 | --- | --- | --- | --- |
-| <img src="pictures/screeneffects/zoo.jpg" alt="zoo: an elephant, a crocodile, kangaroos, penguins and fish" width="180"> | <img src="pictures/screeneffects/spider.jpg" alt="spider: a spider in its web" width="180"> | <img src="pictures/screeneffects/horserace.jpg" alt="horserace: jockeys at the finish, with a cup" width="180"> | <img src="pictures/screeneffects/blizzard.jpg" alt="blizzard: snow on the windows and high on the ground" width="180"> |
+| <img src="ScreenEffects.spoon2/pictures/effects/zoo.jpg" alt="zoo: an elephant, a crocodile, kangaroos, penguins and fish" width="180"> | <img src="ScreenEffects.spoon2/pictures/effects/spider.jpg" alt="spider: a spider in its web" width="180"> | <img src="ScreenEffects.spoon2/pictures/effects/horserace.jpg" alt="horserace: jockeys at the finish, with a cup" width="180"> | <img src="ScreenEffects.spoon2/pictures/effects/blizzard.jpg" alt="blizzard: snow on the windows and high on the ground" width="180"> |
 
 | `glass` | `beer` | `concert` | `rocket` |
 | --- | --- | --- | --- |
-| <img src="pictures/screeneffects/glass.jpg" alt="glass: a hole in broken glass" width="180"> | <img src="pictures/screeneffects/beer.jpg" alt="beer: beer that rises, with foam" width="180"> | <img src="pictures/screeneffects/concert.jpg" alt="concert: a band on a stage, before a crowd" width="180"> | <img src="pictures/screeneffects/rocket.jpg" alt="rocket: a rocket in its smoke" width="180"> |
+| <img src="ScreenEffects.spoon2/pictures/effects/glass.jpg" alt="glass: a hole in broken glass" width="180"> | <img src="ScreenEffects.spoon2/pictures/effects/beer.jpg" alt="beer: beer that rises, with foam" width="180"> | <img src="ScreenEffects.spoon2/pictures/effects/concert.jpg" alt="concert: a band on a stage, before a crowd" width="180"> | <img src="ScreenEffects.spoon2/pictures/effects/rocket.jpg" alt="rocket: a rocket in its smoke" width="180"> |
 
 ```js
 hs.spoons.use("ScreenEffects", {
-    source: "saemeon/Spoons2",
     config: { emoji: "🎉🥳" },
     hotkeys: { confetti: [["cmd", "alt", "ctrl"], "c"], listen: [["cmd", "alt", "ctrl"], "d"] },
 })
 ```
 
-[Documentation](https://saemeon.github.io/Spoons2/ScreenEffects.html) · [Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Source](ScreenEffects.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
 | `confetti` | `balloons` | `fruit` | `disco` |
 | --- | --- | --- | --- |
-| <img src="pictures/screeneffects/confetti.jpg" alt="confetti: paper in many colours" width="180"> | <img src="pictures/screeneffects/balloons.jpg" alt="balloons: balloons that rise" width="180"> | <img src="pictures/screeneffects/fruit.jpg" alt="fruit: fruit cut in halves" width="180"> | <img src="pictures/screeneffects/disco.jpg" alt="disco: a disco ball, a DJ and dancers" width="180"> |
+| <img src="ScreenEffects.spoon2/pictures/effects/confetti.jpg" alt="confetti: paper in many colours" width="180"> | <img src="ScreenEffects.spoon2/pictures/effects/balloons.jpg" alt="balloons: balloons that rise" width="180"> | <img src="ScreenEffects.spoon2/pictures/effects/fruit.jpg" alt="fruit: fruit cut in halves" width="180"> | <img src="ScreenEffects.spoon2/pictures/effects/disco.jpg" alt="disco: a disco ball, a DJ and dancers" width="180"> |
 
 <details>
 <summary><h3><a id="autoquit"></a>AutoQuit <sub>0.1.0</sub></h3><br>Quits the apps you name when you have not used them for some minutes.</summary>
@@ -171,13 +166,12 @@ It needs no permission.
 
 ```js
 hs.spoons.use("AutoQuit", {
-    source: "saemeon/Spoons2",
     config: { apps: { "com.apple.Preview": 30, "com.apple.Dictionary": 10 } },
     start: true,
 })
 ```
 
-[Documentation](https://saemeon.github.io/Spoons2/AutoQuit.html) · [Source](AutoQuit.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Source](AutoQuit.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -195,7 +189,6 @@ The Spoon is young: a new version may rename a function or a setting.
 
 ```js
 hs.spoons.use("CanvasElements", {
-    source: "saemeon/Spoons2",
     fn: ({ text, keycap, row, framed, show }) => {
         const card = framed(row([
             text("Search with", { size: 15, color: "#FFFFFF" }),
@@ -207,7 +200,7 @@ hs.spoons.use("CanvasElements", {
 })
 ```
 
-[Documentation](https://saemeon.github.io/Spoons2/CanvasElements.html) · [Source](CanvasElements.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Source](CanvasElements.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -222,12 +215,11 @@ It needs the Accessibility permission. Every keyboard is blocked, not only the b
 
 ```js
 hs.spoons.use("KeyboardLock", {
-    source: "saemeon/Spoons2",
     hotkeys: { lock: [["cmd", "alt", "ctrl"], "k"] },
 })
 ```
 
-[Documentation](https://saemeon.github.io/Spoons2/KeyboardLock.html) · [Source](KeyboardLock.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Source](KeyboardLock.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -250,7 +242,6 @@ your config. Every Spoon you load can read what Hammerspoon has there.
 
 ```js
 hs.spoons.use("MediaStack", {
-    source: "saemeon/Spoons2",
     fn: (spoon) => {
         const media = spoon.create({
             plex: "http://10.0.0.1:32400",
@@ -276,7 +267,7 @@ hs.spoons.use("MediaStack", {
 })
 ```
 
-[Documentation](https://saemeon.github.io/Spoons2/MediaStack.html) · [Source](MediaStack.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Source](MediaStack.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -293,7 +284,6 @@ settings; the sound plays without it.
 
 ```js
 hs.spoons.use("Timers", {
-    source: "saemeon/Spoons2",
     config: { sound: "Glass" },
     hotkeys: {
         start: [["cmd", "alt"], "t"],
@@ -303,7 +293,7 @@ hs.spoons.use("Timers", {
 })
 ```
 
-[Documentation](https://saemeon.github.io/Spoons2/Timers.html) · [Source](Timers.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Source](Timers.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -328,7 +318,6 @@ that listens is a small Swift program, which `build()` makes on your Mac in some
 
 ```js
 hs.spoons.use("VoiceInput", {
-    source: "saemeon/Spoons2",
     fn: async (spoon) => {
         await spoon.build()
         // Hold the keys, speak, and let them go.
@@ -346,7 +335,7 @@ hs.spoons.use("VoiceInput", {
 })
 ```
 
-[Documentation](https://saemeon.github.io/Spoons2/VoiceInput.html) · [Source](VoiceInput.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Source](VoiceInput.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 
@@ -363,7 +352,6 @@ Hammerspoon may use the local network. It uses
 
 ```js
 hs.spoons.use("WiiM", {
-    source: "saemeon/Spoons2",
     fn: (spoon) => {
         const wiim = spoon.create({
             onState: (speaker, change) => {
@@ -378,7 +366,7 @@ hs.spoons.use("WiiM", {
 })
 ```
 
-[Documentation](https://saemeon.github.io/Spoons2/WiiM.html) · [Source](WiiM.spoon2) · Needs Hammerspoon 2 2.0.1 or later
+[Source](WiiM.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 </details>
 

@@ -29,7 +29,7 @@ An effect is a function in `lib/effects/`. It gets the size of the screen, a `ra
 3. It starts and ends out of sight, within 120 seconds. Add it to the list in `tests/screeneffects/tricks.test.js`, or in `scene.test.js` when it crosses the screen.
 4. What covers much of the screen changes its light over 0.8 seconds or more.
 5. Measure it on the screen until it is over, not only its start: no gap over 50 ms.
-6. The README shows a selection of the effects. For a new one that looks good as a still, add `pictures/screeneffects/name.jpg`, 420 by 263, and name it in `tools/readme.json`. Those that are there were saved in the app with `imageFromCanvas()` of the canvas in `player.js`, and laid over two drawn windows, so that nothing of the real screen is in them.
+6. The README shows a selection of the effects. For a new one that looks good as a still, add `pictures/effects/name.jpg` in the Spoon, 420 by 263, and name it in `tools/readme.json`. Those that are there were saved in the app with `imageFromCanvas()` of the canvas in `player.js`, and laid over two drawn windows, so that nothing of the real screen is in them. The page of the Spoon on Command Layer's website shows some too, as the comment of `lib/commandlayer.js` says: the line `result` of its example is what comes after the launcher closed.
 
 ## When something is wrong, look there
 | What you see | File |
