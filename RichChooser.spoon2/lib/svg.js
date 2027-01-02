@@ -131,12 +131,12 @@ function film(seconds) {
 
 /**
  * `steps` are options that are put over the others, one after the other, each shown for its `seconds`, with `press`, the key that is pressed next, below the panel. `label` says what
- * the picture shows, for those who cannot see it. `drawing` gives the drawing of an icon: a path in a square from 0, 0 with this side, a text, such as an emoji, or an image as a `data:` address. `shadow` draws the shadow of the panel too.
- * @param {Record<string, any> & { steps?: Record<string, any>[], label?: string, shadow?: boolean, drawing?: (icon: any, color: string) => { path?: string, size?: number, text?: string, image?: string } | null | undefined }} given The options of `create()`, `text`, `selected`, and these
+ * the picture shows, for those who cannot see it. `drawing` gives the drawing of an icon: a path in a square from 0, 0 with this side, a text, such as an emoji, or an image as a `data:` address. `shadow` draws the shadow of the panel too, and without `caret` nothing blinks.
+ * @param {Record<string, any> & { steps?: Record<string, any>[], label?: string, shadow?: boolean, caret?: boolean, drawing?: (icon: any, color: string) => { path?: string, size?: number, text?: string, image?: string } | null | undefined }} given The options of `create()`, `text`, `selected`, and these
  * @param {any} [files] Reads the themes of VS Code
  * @returns {string}
  */
-function draw({ steps = [{}], label = "", drawing, shadow = false, ...options }, files = NO_THEMES) {
+function draw({ steps = [{}], label = "", drawing, shadow = false, caret: hasCaret = true, ...options }, files = NO_THEMES) {
     /** @type {Map<string, { id: string, text: string }>} */
     const defined = new Map()
     function define(letter, make, key = make("")) {
@@ -157,7 +157,7 @@ function draw({ steps = [{}], label = "", drawing, shadow = false, ...options },
                 { type: "rectangle", action: "strokeAndFill", fillColor: [look.colors.background].flat()[0], strokeColor: look.colors.accent, strokeWidth: 1, roundedRectRadii: 6, frame: { x: (size.w - long) / 2, y: size.h + 9, w: long, h: 24 } },
                 { type: "text", text: press, textSize: 13, textColor: look.colors.text, textAlignment: "center", frame: { x: (size.w - long) / 2, y: size.h + 9, w: long, h: 24 } },
             ] : []
-            return { size: { w: size.w, h: size.h + (press ? 34 : 0) }, body: shapes([...elements, caret, ...key], define, shadow) }
+            return { size: { w: size.w, h: size.h + (press ? 34 : 0) }, body: shapes([...elements, ...(hasCaret ? [caret] : []), ...key], define, shadow) }
         })
         return { appearance, views }
     })

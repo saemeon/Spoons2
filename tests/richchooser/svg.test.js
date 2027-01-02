@@ -72,6 +72,10 @@ describe("an SVG", () => {
         assert.deepEqual([count(text, "data:image/png;base64,AAAA"), count(text, "<use ")], [1, 2])
         assert.deepEqual(asked.at(-1), ["star", resolve({}, "light").colors.text])
     })
+    it("has a caret that blinks, or none", () => {
+        const carets = (more) => count(draw({ rows: ["a"], appearance: "dark", ...more }), 'class="caret"')
+        assert.deepEqual([carets({}), carets({ caret: false })], [1, 0])
+    })
     it("highlights the row that is given", () => {
         const at = (selected) => draw({ layout: PLAIN, rows: ["a", "b"], appearance: "dark", selected })
         assert.notEqual(at(1), at(0))

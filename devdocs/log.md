@@ -834,3 +834,6 @@ Owner: "we could maybe even drop the picture, this additional helper, and only k
 
 ## [2027-01-02] done | The pictures of the effects are in ScreenEffects, for its page on Command Layer's website; ScreenEffects 0.22.2
 They were in `pictures/screeneffects/`, where only the README could show them. `lib/commandlayer.js` has an example that ends with the confetti (`result pictures/effects/confetti.jpg`), and a table of six others. The choice for the README is still in `tools/readme.json`.
+
+## [2027-01-02] done | RichChooser 0.30.0: svg() without a caret
+For the gallery of themes in the settings window of CommandLayer: with 20 and more SVGs on one page, as many carets would blink. `caret: false` leaves it out.
