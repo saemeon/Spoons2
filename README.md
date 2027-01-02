@@ -104,7 +104,7 @@ The layout `tiles` in Amber, a menu. An arrow leads to more tiles:
 <img src="pictures/keypanel-tiles.png" alt="KeyPanel with the layout tiles: a dark panel of six tiles, each with an icon, a name and its key" width="596">
 
 <details>
-<summary><h3><a id="screeneffects"></a>ScreenEffects <sub>0.22.0</sub></h3><br>37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.</summary>
+<summary><h3><a id="screeneffects"></a>ScreenEffects <sub>0.22.1</sub></h3><br>37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.</summary>
 
 Plays short effects over the whole screen, for fun or to celebrate something. You go on working under
 them: an effect takes no clicks and no keys, and it goes away by itself.
@@ -222,7 +222,7 @@ hs.spoons.use("KeyboardLock", {
 </details>
 
 <details>
-<summary><h3><a id="mediastack"></a>MediaStack <sub>0.2.0</sub></h3><br>Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next.</summary>
+<summary><h3><a id="mediastack"></a>MediaStack <sub>0.2.1</sub></h3><br>Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next.</summary>
 
 Asks the servers of a home media stack: what [Plex](https://www.plex.tv) has and plays, what
 [qBittorrent](https://www.qbittorrent.org) downloads, and what [Radarr](https://radarr.video) and
@@ -270,7 +270,7 @@ hs.spoons.use("MediaStack", {
 </details>
 
 <details>
-<summary><h3><a id="timers"></a>Timers <sub>0.1.0</sub></h3><br>Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar.</summary>
+<summary><h3><a id="timers"></a>Timers <sub>0.1.1</sub></h3><br>Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar.</summary>
 
 Countdown timers in the menu bar, several at once, each with a name. At the end macOS shows a
 notification and a sound plays. Pomodoro rounds, work and breaks in turn, are one more timer.
@@ -338,7 +338,7 @@ hs.spoons.use("VoiceInput", {
 </details>
 
 <details>
-<summary><h3><a id="wiim"></a>WiiM <sub>0.3.0</sub></h3><br>Finds WiiM network speakers and streamers, reads what they play and steers them.</summary>
+<summary><h3><a id="wiim"></a>WiiM <sub>0.3.1</sub></h3><br>Finds WiiM network speakers and streamers, reads what they play and steers them.</summary>
 
 Finds the WiiM speakers and streamers on your network, reads what they play, and steers them:
 play, volume, input, presets, equaliser, repeat, output and sleep timer.

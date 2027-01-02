@@ -1,3 +1,19 @@
+/**
+ * ## Before you start
+ *
+ * - Set the address of each service that you have, such as `"plex.address": "http://localhost:32400"`. For the key of a service, run its command Set Token… or Set API Key…: it is kept in the macOS Keychain.
+ *
+ * ## How to use it
+ *
+ * | You type | What you get |
+ * | --- | --- |
+ * | `watch ` and a title | Its page in Plex, for a series that of the next episode |
+ * | `plex ` | What is playing on your server |
+ * | `qbittorrent ` | The downloads with their speed. Pick one to pause or resume it |
+ * | `radarr `, `sonarr ` | What is downloading, what comes next and what is missing. Type a title to see whether you have it, or to add it |
+ *
+ * On an IMDb page, `cmd+.` finds the title in Radarr or Sonarr.
+ */
 declare const _exports: {
     common: typeof common;
     sizeOf: typeof sizeOf;

@@ -1,3 +1,19 @@
+/**
+ * ## Before you start
+ *
+ * - Allow Local Network when macOS asks, to find the speakers.
+ *
+ * ## How to use it
+ *
+ * `wiim ` lists the speakers on your network with what they play. Pick one for its volume, source, presets, equaliser, repeat, output and sleep timer.
+ *
+ * Each option is a command too, such as "WiiM: Play or Pause". With more than one speaker it asks which one. `wiim.defaultSpeaker` sets the one that is meant. A key can name a speaker:
+ *
+ * ```json
+ * { "key": "ctrl+alt+up", "global": true, "command": "wiim.volume.increase", "args": { "entry": "Kitchen" } }
+ * ```
+ */
+
 // How the speakers appear in the launcher Command Layer: a list with the prefix `wiim `, a panel for
 // each speaker and commands. It only asks the client and tells it; the launcher calls it.
 

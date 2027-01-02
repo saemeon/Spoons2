@@ -804,3 +804,6 @@ Asked by the owner for the documentation of CommandLayer: pictures of the launch
 - Simpler than the screen: no shadow, and plain icons unless the caller gives drawings.
 - Beside `picture()` on the Mac with seven rows: the places, sizes and colours look the same. Compared by eye, in Chrome.
 - 0.25.1: an app is a coloured tile with its first letter, as its real icon needs a Mac and is not ours to give on, and the key that is pressed next stands below the panel. The pictures should show what something does, and the code for them should stay small (owner).
+
+## [2027-01-02] decision | A Spoon says itself what it does in Command Layer
+Asked by the owner: the website of Command Layer should keep nothing about a Spoon. The comment at the top of `lib/commandlayer.js`, or of one file in `lib/commandlayer/`, is the text of its page there, in Markdown with the headings of a plugin of the launcher: "Before you start", then any other. MediaStack 0.2.1, ScreenEffects 0.22.1, Timers 0.1.1 and WiiM 0.3.1 have one. For a Spoon without it the page takes the start of the overview in `init.js`.

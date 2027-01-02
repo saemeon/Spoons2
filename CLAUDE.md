@@ -42,7 +42,7 @@ A collection of small, reusable Spoons, made from Hammerspoon's Spoons2Template.
 - Send nothing to a real server without the owner's yes. Never put a key or a real address into code, tests, documents or chat.
 
 ## Timers
-- Which part does what: `devdocs/timers.md`. Only `lib/host/` touches `hs`, only `lib/commandlayer.js` knows the launcher.
+- Which part does what: `devdocs/timers.md`. Only `lib/host/` touches `hs`, only `lib/commandlayer.js` knows the launcher. The comment at the top of it is the text of the Spoon's page on Command Layer's website.
 
 ## Facts
 - The tests prove the pure logic and the wiring against a fake `hs`. How it looks has to be seen on screen.

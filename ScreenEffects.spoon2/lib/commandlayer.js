@@ -1,3 +1,22 @@
+/**
+ * An effect can end a command of your own, here on a key:
+ *
+ * ```json
+ * { "key": "ctrl+alt+f", "global": true, "command": "runCommands", "args": { "commands": [
+ *     "system.emptyTrash",
+ *     { "command": "spoons.run", "args": { "spoon": "ScreenEffects", "action": "fireworks" } }
+ * ] } }
+ * ```
+ *
+ * **ScreenEffects: Banner…** asks what the banner says. Type a text, or pick a preset. The presets are the setting `screeneffects.banners`:
+ *
+ * ```json
+ * "screeneffects.banners": ["Happy Birthday", "Well done", "Ship it"]
+ * ```
+ *
+ * For a key that always shows the same text, give it: `{ "command": "screeneffects.banner", "args": { "text": "Ship it" } }`.
+ */
+
 // The banner in the launcher Command Layer: a question that takes a typed text or one of the presets.
 // It only tells the Spoon; the launcher calls it.
 
