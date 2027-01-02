@@ -7,7 +7,7 @@
  * - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
  * - **Six layouts**: `standard`, `large`, `compact`, `spacious`, `plain` and `grid`, which shows tiles in place of a list. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of
  * - **Themes** for the colours, light and dark: `Amber`, `Violet` and `Graphite`, those of VS Code on your Mac, or your own. Each goes with each layout
- * - **A picture** of any layout and theme without opening it, for a preview in your settings
+ * - **A picture** of any layout and theme without opening it, for a preview in your settings, or an SVG for a web page
  *
  * It filters and ranks nothing: which rows fit a text is up to you. The search field is Hammerspoon's own
  * Chooser, so typing, accents, input methods and the arrow keys work as there. The mouse wheel, the page keys, `wrap` and the arrow keys of a grid need the
@@ -222,7 +222,7 @@ module.exports = {
      */
     layers,
 
-    create, themes, onRows: rowLayer, demo, picture, shutdown,
+    create, themes, onRows: rowLayer, demo, picture, svg, shutdown,
 }
 
 /**
@@ -372,6 +372,30 @@ function themes() {
  */
 function picture(options = {}) {
     return require("./lib/picture.js").draw(withDemo(options))
+}
+
+/**
+ * Writes a panel as an SVG, for a web page: a small text in place of a picture, sharp at any size. It is simpler than
+ * `picture()`: without shadows, with plain icons, and with a caret. It opens nothing.
+ *
+ * ```js
+ * const text = spoon.svg({ label: "A search for notes", rows: ["Notes", "Notion"], steps: [{ text: "" }, { text: "no", seconds: 3 }] })
+ * ```
+ *
+ * It takes what `picture()` takes, and:
+ * - `steps`: a list of options that are put over the others, shown one after the other without end, each for its `seconds`, or 1. Who has less motion set in macOS sees the last one
+ * - `selected`: the index of the highlighted row
+ * - `label`: what the picture shows, for those who cannot see it
+ * - `drawing(icon)`: the drawing of an icon as `{ path, size }`, a path of SVG in a square with this side, or as `{ text }`, such as an emoji. Without one, a symbol is a ring and another icon a tile
+ *
+ * Without `appearance` it has both, light and dark, and shows the one of the reader. Widths come from a table of macOS's
+ * font, so in a script in Node it works without Hammerspoon: `require("RichChooser.spoon2/lib/svg.js").draw(options)`,
+ * there without the rows of the demo and the themes of VS Code.
+ * @param {Record<string, any>} [options]
+ * @returns {string} The text of the file
+ */
+function svg(options = {}) {
+    return require("./lib/svg.js").draw(withDemo(options), themeFiles)
 }
 
 /**

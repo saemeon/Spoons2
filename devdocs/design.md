@@ -11,14 +11,16 @@ init.js  ->  lib/chooser.js  connects the parts, knows the order of things
                |-- layers/                         what is drawn there
                |-- drawing/                        the shared core, a copy: objects, elements, themes, reports, icons
                `-- host/                           one file for each piece of Hammerspoon
-         |->  lib/picture.js  the same model and layers, drawn as a picture
+         |->  lib/picture.js  a picture, and lib/svg.js an SVG, of what lib/still.js works out with the same model and layers
          `->  lib/looks.js    puts a layout (layouts.js) and a theme (drawing/theming.js) together: the look
 ```
 
 ## What each part may know
 | Part | Does | Must not |
 | --- | --- | --- |
-| `lib/picture.js`, with `lib/host/page.js` for the canvas | draw a panel as a picture without opening it | know a rule of its own: it uses the model and the layers of the chooser |
+| `lib/still.js` | work out the elements of a panel that is not opened | touch `hs`, know a rule of its own: it uses the model and the layers of the chooser |
+| `lib/picture.js`, with `lib/host/page.js` for the canvas | make an image of them | place anything |
+| `lib/svg.js`, with `lib/widths.js` for the widths of letters | write them as an SVG, also in Node | touch `hs`, place anything but the caret |
 | `lib/layouts.js` | sizes, and what the panel is made of | have a colour |
 | `lib/options.js`, `rows.js`, `looks.js`, `rowcheck.js`, `shortcut.js` | check options and rows, put a layout and a theme together to a look, check what the layout says about rows, read the keys of a button | touch `hs` |
 | `lib/model.js` | all rules about the highlight, scrolling and hovering | touch `hs`, draw |

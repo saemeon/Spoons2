@@ -796,3 +796,10 @@ Owner: it should ask each time and have a set of presets; a banner that only say
 - The action in `bindings` asks through the launcher when that has loaded the Spoon, else in a dialog. So the launcher shows one row for it, not one that asks and one that does not, and its contract stays as it is.
 - The presets are a setting of the launcher, `screeneffects.banners`. The dialog has only the setting `banner` in its field.
 - `play("banner")` without a text still takes the setting `banner`: a scene, a link and the clock cannot ask.
+
+## [2027-01-02] decision | RichChooser 0.25.0 writes a panel as an SVG
+Asked by the owner for the documentation of CommandLayer: pictures of the launcher that are made when its website is built, and a helper in RichChooser for it, no Spoon.
+- `svg()` takes what `picture()` takes, and steps. `lib/still.js` has what both share: the elements of a panel that is not opened.
+- It is pure and works in Node, so widths come from a table (`lib/widths.js`, read from SFNS.ttf). Above 17 points the font sets letters closer: a text has 0.902 of the width at 24 points, and 0.88 at 28.
+- Simpler than the screen: no shadow, and plain icons unless the caller gives drawings.
+- Beside `picture()` on the Mac with seven rows: the places, sizes and colours look the same. Compared by eye, in Chrome.
