@@ -54,6 +54,23 @@ describe("an SVG", () => {
         assert.match(pressed, /viewBox="0 0 302 126"/)
         assert.equal(count(pressed, ">↩</text>"), 2, "in light and dark")
     })
+    it("has the shadow that is asked for, with room for it and in the colour it has on the screen", () => {
+        const layout = { ...PLAIN, shadow: 10, shadowDrop: 4 }
+        const given = { layout, rows: ["a", "b"], appearance: "dark", theme: { dark: "Graphite", light: "Graphite" } }
+        // 10 and 4 on each side of 300 x 120
+        const text = draw({ ...given, shadow: true })
+        assert.match(text, /viewBox="0 0 328 148"/)
+        assert.match(text, /color-interpolation-filters="sRGB".*<feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#[0-9a-f]{6}" flood-opacity="0?\.\d+"/i)
+        assert.equal(count(text, 'filter="url(#'), 1)
+        assert.ok(!draw(given).includes("filter"))
+    })
+    it("takes an image for an icon, once in the file, and tells the colour of a symbol", () => {
+        const asked = []
+        const drawing = (icon, color) => { asked.push([icon.symbol, color]); return { image: "data:image/png;base64,AAAA" } }
+        const text = draw({ rows: ["a", "b"].map((label) => ({ label, icon: { symbol: "star" } })), appearance: "light", drawing })
+        assert.deepEqual([count(text, "data:image/png;base64,AAAA"), count(text, "<use ")], [1, 2])
+        assert.deepEqual(asked.at(-1), ["star", resolve({}, "light").colors.text])
+    })
     it("highlights the row that is given", () => {
         const at = (selected) => draw({ layout: PLAIN, rows: ["a", "b"], appearance: "dark", selected })
         assert.notEqual(at(1), at(0))

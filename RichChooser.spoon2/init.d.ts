@@ -9,7 +9,7 @@
  * - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
  * - **Six layouts**: `standard`, `large`, `compact`, `spacious`, `plain` and `grid`, which shows tiles in place of a list. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of
  * - **Themes** for the colours, light and dark: `Amber`, `Violet` and `Graphite`, those of VS Code on your Mac, or your own. Each goes with each layout
- * - **A picture** of any layout and theme without opening it, for a preview in your settings, or an SVG for a web page
+ * - **An SVG** of any layout and theme without opening it, for a web page or a preview in your settings
  *
  * It filters and ranks nothing: which rows fit a text is up to you. The search field is Hammerspoon's own
  * Chooser, so typing, accents, input methods and the arrow keys work as there. The mouse wheel, the page keys, `wrap` and the arrow keys of a grid need the
@@ -219,7 +219,6 @@ declare const _exports: {
     themes: typeof themes;
     onRows: typeof rowLayer;
     demo: typeof demo;
-    picture: typeof picture;
     svg: typeof svg;
     shutdown: typeof shutdown;
 };
@@ -365,33 +364,26 @@ declare function themes(): {
     type: "both" | "dark" | "light";
 }[];
 /**
- * Draws a panel as a picture, for a preview. It opens nothing: no window, no keys, and a chooser that is open stays.
- *
- * ```js
- * const image = spoon.picture({ layout: "large", theme: "Violet", appearance: "light", text: "s" })
- * ```
- *
- * It is the panel as it opens, with its shadow on a clear ground, without a caret and without the menu of actions.
- * Rows and all else are made up, as in `demo()`, unless you give your own. The rows have to be there at once: a
- * promise throws, and so does a mistake in the layout or the theme. A large list is cut as in a chooser, but the
- * panel is not cut down to a screen.
- * @param {Record<string, any>} [options] Options of `create()`, put over those of the demo, and `text`: what is typed in the search field
- * @returns {HSImage | null} The picture, with two pixels for a point, or null when Hammerspoon cannot make one
- */
-declare function picture(options?: Record<string, any>): HSImage | null;
-/**
- * Writes a panel as an SVG, for a web page: a small text in place of a picture, sharp at any size. It is simpler than
- * `picture()`: without shadows, with plain icons, and with a caret. It opens nothing.
+ * Writes a panel as an SVG, for a web page or a preview in your settings: a text in place of a picture, sharp at any size.
+ * It opens nothing: no window, no keys, and a chooser that is open stays.
  *
  * ```js
  * const text = spoon.svg({ label: "A search for notes", rows: ["Notes", "Notion"], steps: [{ text: "" }, { text: "no", seconds: 3 }] })
+ * // as it is on the screen, as the address of an image:
+ * const address = `data:image/svg+xml,${encodeURIComponent(spoon.svg({ theme: "Violet", appearance: "light", realIcons: true, shadow: true }))}`
  * ```
  *
- * It takes what `picture()` takes, and:
+ * It is the panel as it opens, without the menu of actions. Rows and all else are made up, as in `demo()`, unless you give your own.
+ * The rows have to be there at once: a promise throws, and so does a mistake in the layout or the theme. A large list is cut as in a chooser.
+ *
+ * It takes the options of `create()`, put over those of the demo, and:
+ * - `text`: what is typed in the search field
+ * - `realIcons`: with true, the icons of macOS in place of plain ones. Each has up to 100 KB, and those of apps belong to their makers, so this is for a preview on your Mac
+ * - `shadow`: with true, the shadow of the panel, and the room that it needs
  * - `steps`: a list of options that are put over the others, shown one after the other without end, each for its `seconds`, or 1. `press` is the key that is pressed next, such as `↩`, and stands below the panel. Who has less motion set in macOS sees the last one
  * - `selected`: the index of the highlighted row
  * - `label`: what the picture shows, for those who cannot see it
- * - `drawing(icon)`: the drawing of an icon as `{ path, size }`, a path of SVG in a square with this side, or as `{ text }`, such as an emoji. Without one, a symbol is a ring, and an app or a file a coloured tile with its first letter
+ * - `drawing(icon)`: the drawing of an icon as `{ path, size }`, a path of SVG in a square with this side, as `{ text }`, such as an emoji, or as `{ image }`, a `data:` address. Without one, a symbol is a ring, and an app or a file a coloured tile with its first letter
  *
  * Without `appearance` it has both, light and dark, and shows the one of the reader. Widths come from a table of macOS's
  * font, so in a script in Node it works without Hammerspoon: `require("RichChooser.spoon2/lib/svg.js").draw(options)`,

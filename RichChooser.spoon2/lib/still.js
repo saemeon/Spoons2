@@ -1,5 +1,5 @@
-// Works out what a panel that is not opened looks like: the canvas elements of a chooser as it opens. What makes
-// a picture of them is in `picture.js` and `svg.js`.
+// Works out what a panel that is not opened looks like: the canvas elements of a chooser as it opens. `svg.js` writes
+// them as an SVG.
 
 "use strict"
 
@@ -20,10 +20,10 @@ const { resolve } = require("./looks.js")
  * @param {{ guard: (part: string, run: () => any, fallback?: any) => any, report: (part: string, error: unknown) => void }} tools.guards
  * @param {(text: string, font: any) => number} tools.width Measures a text on one line
  * @param {(icon: any, color: string) => any} tools.image Makes the image of an icon
- * @param {boolean} [tools.shadow] Whether there is room for the shadow
+ * @param {boolean} tools.shadow Whether there is room for the shadow
  * @returns {{ elements: any[], look: any, field: any, size: { w: number, h: number } }}
  */
-function still({ text = "", selected, ...options }, { appearance, files, guards: { guard, report }, width, image, shadow = true }) {
+function still({ text = "", selected, ...options }, { appearance, files, guards: { guard, report }, width, image, shadow }) {
     check(options)
     if (typeof text !== "string") throw new Error('RichChooser: the option "text" must be: string')
     const look = resolve(options, options.appearance ?? appearance, files)

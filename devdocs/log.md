@@ -824,3 +824,10 @@ Owner: "we could make it an option also in RichChooser ? since the nrmal Chooser
 - The native field takes ⌘1 to ⌘0 itself (`ChooserCommand.swift`, 2.0.1), so they worked already, but nothing showed them, and the pick looked like ⌘Return: `currentModifiers()` has `cmd` for both, and no call says which key is down.
 - So a row with a checkbox was picked in place of ticked. The chooser now takes the ten keys as hotkeys with `rowKeys: true`, and by itself when one of the first ten rows has a checkbox.
 - `rowKeys: false` is for whoever has the keys already, as CommandLayer does: Hammerspoon reports each refused hotkey.
+
+## [2027-01-02] decision | RichChooser 0.29.0: an SVG in place of picture()
+Owner: "we could maybe even drop the picture, this additional helper, and only keep SVG", then "Build it".
+- `svg()` has `realIcons` (macOS's icons as PNG data) and `shadow`. Both are off for a web page: real icons belong to their makers, and seven of them have about 540 KB.
+- Compared in Hammerspoon, six pairs of layout and theme, median of 9, each with text and real icons: `picture()` as a PNG at 0.6 of its size 36 to 43 ms, `svg()` 0 to 1 ms. The first one takes 49 ms, as the icons are encoded once.
+- Beside each other in Chrome, large, standard and spacious: the same places, icons and shadow, and sharper texts. The shadow first made a dark panel greenish, as SVG filters count in linear colours: `color-interpolation-filters="sRGB"`.
+- A hard cut: `picture()` is gone. Only the settings preview of CommandLayer used it. Who needs a PNG has none from a script now.

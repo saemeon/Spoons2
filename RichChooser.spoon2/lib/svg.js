@@ -1,4 +1,4 @@
-// Writes a panel as an SVG, simpler than it is on the screen: without shadows, and with plain icons. It is pure, so a
+// Writes a panel as an SVG, simpler than it is on the screen unless it gets the drawings of the icons and is asked for the shadow. It is pure, so a
 // script in Node can use it without Hammerspoon, to draw the pictures of a documentation.
 
 "use strict"
@@ -34,10 +34,10 @@ const attributes = (given) => Object.entries(given).filter(([, value]) => value 
     .map(([name, value]) => ` ${name}="${escape(typeof value === "number" ? short(value) : value)}"`).join("")
 const tag = (name, given, inside) => `<${name}${attributes(given)}${inside === undefined ? "/>" : `>${inside}</${name}>`}`
 
-/** A colour, `#RRGGBB` or `#RRGGBBAA`, as the attributes of `fill`, `stroke` or `stop`. */
+/** A colour, `#RRGGBB` or `#RRGGBBAA`, as the attributes of `fill`, `stroke`, `stop` or `flood`. */
 function paint(name, color) {
     const [, solid, alpha] = /^(#[0-9a-f]{6})([0-9a-f]{2})$/i.exec(color) ?? []
-    return { [name === "stop" ? "stop-color" : name]: solid ?? color, [`${name}-opacity`]: alpha && parseInt(alpha, 16) / 255 }
+    return { [name === "stop" || name === "flood" ? `${name}-color` : name]: solid ?? color, [`${name}-opacity`]: alpha && parseInt(alpha, 16) / 255 }
 }
 
 /** An icon without a drawing: a ring for a symbol, and for an app or a file a tile in a colour of its own with its first letter. */
@@ -50,8 +50,15 @@ function plain(icon, color, { x, y, side }, opacity) {
         + tag("text", { x: x + side / 2, y: y + side * 0.7, "font-size": side * 0.56, "font-weight": 600, "text-anchor": "middle", fill: "#FFFFFF" }, escape(name.slice(0, 1).toUpperCase())))
 }
 
+/** The shadow of a shape, as the name of a filter. A canvas blurs with twice the deviation. Without sRGB a dark colour changes a little. */
+function shadowOf({ shadow: { blurRadius, color, offset }, frame: { x, y, w, h } }, define) {
+    const room = 2 * blurRadius
+    const area = { "color-interpolation-filters": "sRGB", filterUnits: "userSpaceOnUse", x: x - room, y: y - room, width: w + 2 * room, height: h + 2 * room + offset.y }
+    return `url(#${define("f", (id) => tag("filter", { id, ...area }, tag("feDropShadow", { dx: offset.x, dy: offset.y, stdDeviation: blurRadius / 2, ...paint("flood", color) })))})`
+}
+
 /** The elements as SVG. `define` keeps what is named by others, such as a gradient, and gives its name. */
-function shapes(elements, define) {
+function shapes(elements, define, hasShadow) {
     const colors = (one) => ({
         ...one.action === "stroke" || one.action === "skip" ? { fill: "none" }
             : one.fillGradientColors ? { fill: `url(#${define("g", (id) => tag("linearGradient", { id }, one.fillGradientColors.map((color, index, all) => tag("stop", { offset: index / (all.length - 1), ...paint("stop", color) })).join("")))})` }
@@ -63,7 +70,7 @@ function shapes(elements, define) {
             const { x, y, w, h } = one.frame
             if (one.action === "clip") return `<g clip-path="url(#${define("c", (id) => tag("clipPath", { id }, tag("rect", { x, y, width: w, height: h })))})">`
             const radius = Math.min(one.roundedRectRadii?.xRadius ?? one.roundedRectRadii ?? 0, h / 2)
-            return one.action === "skip" ? "" : tag("rect", { x, y, width: w, height: h, rx: radius || undefined, class: one.name, ...colors(one) })
+            return one.action === "skip" ? "" : tag("rect", { x, y, width: w, height: h, rx: radius || undefined, class: one.name, filter: hasShadow && one.withShadow ? shadowOf(one, define) : undefined, ...colors(one) })
         },
         resetClip: () => "</g>",
         segments: (one) => {
@@ -91,6 +98,7 @@ function shapes(elements, define) {
             const opacity = imageAlpha === 1 ? undefined : imageAlpha
             if (drawn?.text) return tag("text", { x: x + w / 2, y: at.y + size * 0.84, "font-size": size * 0.9, "text-anchor": "middle", opacity, ...paint("fill", color) }, escape(drawn.text))
             if (!drawn) return plain(icon, color, { x: at.x + size * 0.1, y: at.y + size * 0.1, side: size * 0.8 }, opacity)
+            if (drawn.image) return tag("use", { href: `#${define("i", (id) => tag("image", { id, width: 100, height: 100, href: drawn.image }), drawn.image)}`, transform: `translate(${short(at.x)} ${short(at.y)}) scale(${(size / 100).toFixed(4)})`, opacity })
             const name = define("i", (id) => tag("path", { id, d: drawn.path }), drawn.path)
             return tag("use", { href: `#${name}`, transform: `translate(${short(at.x)} ${short(at.y)}) scale(${(size / drawn.size).toFixed(4)})`, opacity, ...paint("fill", color) })
         },
@@ -116,12 +124,12 @@ function film(seconds) {
 
 /**
  * `steps` are options that are put over the others, one after the other, each shown for its `seconds`, with `press`, the key that is pressed next, below the panel. `label` says what
- * the picture shows, for those who cannot see it. `drawing` gives the drawing of an icon: a path in a square from 0, 0 with this side, or a text, such as an emoji.
- * @param {Record<string, any> & { steps?: Record<string, any>[], label?: string, drawing?: (icon: any) => { path?: string, size?: number, text?: string } | null | undefined }} given The options of `create()`, `text`, `selected`, and these
+ * the picture shows, for those who cannot see it. `drawing` gives the drawing of an icon: a path in a square from 0, 0 with this side, a text, such as an emoji, or an image as a `data:` address. `shadow` draws the shadow of the panel too.
+ * @param {Record<string, any> & { steps?: Record<string, any>[], label?: string, shadow?: boolean, drawing?: (icon: any, color: string) => { path?: string, size?: number, text?: string, image?: string } | null | undefined }} given The options of `create()`, `text`, `selected`, and these
  * @param {any} [files] Reads the themes of VS Code
  * @returns {string}
  */
-function draw({ steps = [{}], label = "", drawing, ...options }, files = NO_THEMES) {
+function draw({ steps = [{}], label = "", drawing, shadow = false, ...options }, files = NO_THEMES) {
     /** @type {Map<string, { id: string, text: string }>} */
     const defined = new Map()
     function define(letter, make, key = make("")) {
@@ -130,10 +138,10 @@ function draw({ steps = [{}], label = "", drawing, ...options }, files = NO_THEM
     }
     // A part that fails would be missing in the picture, and nobody would see it.
     const guards = createGuard("RichChooser", (message) => { throw new Error(message) })
-    const image = (icon, color) => ({ icon, color, drawn: drawing?.(icon) })
+    const image = (icon, color) => ({ icon, color, drawn: drawing?.(icon, color) })
     const sheets = (options.appearance ? [options.appearance] : ["light", "dark"]).map((appearance) => {
         const views = steps.map(({ seconds, press, ...step }) => {
-            const { elements, look, field, size } = still({ ...options, ...step }, { appearance, files, guards, width, image, shadow: false })
+            const { elements, look, field, size } = still({ ...options, ...step }, { appearance, files, guards, width, image, shadow })
             // On the screen the field of macOS draws the caret.
             const caret = { type: "rectangle", action: "fill", name: "caret", fillColor: look.colors.accent, roundedRectRadii: 0.75, frame: { x: field.x + (step.text ?? options.text ? width(step.text ?? options.text, { textSize: look.fieldSize }) + 1 : 0), y: field.y + field.h / 2 - look.fieldSize * 0.62, w: 1.5, h: look.fieldSize * 1.24 } }
             // The key that is pressed next, below the panel.
@@ -142,7 +150,7 @@ function draw({ steps = [{}], label = "", drawing, ...options }, files = NO_THEM
                 { type: "rectangle", action: "strokeAndFill", fillColor: [look.colors.background].flat()[0], strokeColor: look.colors.accent, strokeWidth: 1, roundedRectRadii: 6, frame: { x: (size.w - long) / 2, y: size.h + 9, w: long, h: 24 } },
                 { type: "text", text: press, textSize: 13, textColor: look.colors.text, textAlignment: "center", frame: { x: (size.w - long) / 2, y: size.h + 9, w: long, h: 24 } },
             ] : []
-            return { size: { w: size.w, h: size.h + (press ? 34 : 0) }, body: shapes([...elements, caret, ...key], define) }
+            return { size: { w: size.w, h: size.h + (press ? 34 : 0) }, body: shapes([...elements, caret, ...key], define, shadow) }
         })
         return { appearance, views }
     })

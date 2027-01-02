@@ -245,7 +245,7 @@ describe("the parts", () => {
     const read = (dir) => fs.readdirSync(path.join(LIB, dir)).filter((name) => name.endsWith(".js")).map((name) => [name, fs.readFileSync(path.join(LIB, dir, name), "utf8").replace(/^\s*(\/\/|\/?\*).*$/gm, "")])
 
     it("that are pure do not touch Hammerspoon or the files that do", () => {
-        const pure = [...read("."), ...read("layers")].filter(([name]) => !["chooser.js", "demo.js", "picture.js"].includes(name))
+        const pure = [...read("."), ...read("layers")].filter(([name]) => !["chooser.js", "demo.js", "icondata.js"].includes(name))
         assert.ok(pure.length >= 11)
         for (const [name, code] of pure) assert.doesNotMatch(code, /\bhs\.|\bHS[A-Z]\w+|host\//, name)
     })
