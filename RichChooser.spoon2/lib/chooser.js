@@ -59,6 +59,8 @@ function create(options) {
     // The rows in the list. They outlive the closing, which comes before the pick.
     /** @type {any[]} */
     let rows = []
+    // Set while a row is picked by its number: ⌘ belongs to that key, and says nothing about the pick.
+    let byNumber = false
     // The menu of actions, or none. While it is there, the field has its rows and not those of the
     // list, so that the arrow keys, Return and a click work in it. It outlives the closing too.
     /** @type {ReturnType<typeof createMenu> | null} */
@@ -94,7 +96,7 @@ function create(options) {
         onClose: release,
         onPick(index) {
             if (menu) call("onAction", idOf(menu.actions[index]), menu.row)
-            else call("onPick", rows[index], guard("modifiers", heldModifiers, []))
+            else call("onPick", rows[index], modifiersNow())
         },
         onCheck: check,
         onDismiss: () => call("onDismiss"),
@@ -128,10 +130,25 @@ function create(options) {
         changed()
     }
 
+    const modifiersNow = () => byNumber ? [] : guard("modifiers", heldModifiers, [])
+
+    /** Picks a row by its number, as Return alone would. */
+    function pickNumber(index) {
+        if (!front()?.model.state.rows[index]) return
+        byNumber = true
+        try { field.pick(index) } finally { byNumber = false }
+    }
+
+    /**
+     * Whether ⌘1 to ⌘0 are ours. The native field has them too, but tells them from ⌘Return no more than we can,
+     * and that would pick a row with a checkbox in place of ticking it.
+     */
+    const takesNumbers = () => options.rowKeys ?? rows.slice(0, 10).some(({ checked }) => typeof checked === "boolean")
+
     /** Tells of a tick. With a modifier the row is picked, so that one can go on with all that are ticked. */
     function check(index) {
         const row = rows[index]
-        const modifiers = guard("modifiers", heldModifiers, [])
+        const modifiers = modifiersNow()
         if (modifiers.length) {
             handle.hide()
             call("onPick", row, modifiers)
@@ -314,6 +331,13 @@ function create(options) {
             if (same) report("footer", `two buttons or actions have the keys ${name({ keys })}`)
             else wanted.push({ id: run, keys, ...hotkey })
         }
+        // A button or an action can have such a key for itself.
+        if (open && !open.model.state.composing && takesNumbers()) {
+            for (let index = 0; index < 10; index++) {
+                const key = String((index + 1) % 10)
+                if (!wanted.some((one) => one.key === key && one.mods.join() === "cmd")) wanted.push({ id: () => pickNumber(index), keys: ["⌘", key], mods: ["cmd"], key })
+            }
+        }
         for (const index of open?.shortcuts?.set(wanted) ?? []) report("footer", `the keys ${name(wanted[index])} are taken already`)
     }
 
@@ -338,7 +362,7 @@ function create(options) {
         if (!screen) throw new Error("RichChooser: there is no screen")
         const fitted = geometry.fit(lookFor(options.appearance ?? systemAppearance()), screen)
         const look = below ? overOf(fitted) : fitted
-        const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results", fieldButtons: options.fieldButtons ?? [] })
+        const model = createModel(look, { text, title: options.title, logo: options.logo, placeholder: options.placeholder, empty: options.empty ?? "No results", fieldButtons: options.fieldButtons ?? [], rowKeys: Boolean(options.rowKeys) })
         open = { look, model, surface: createSurface(geometry.placeOn(look, screen), onMouse, mode?.scale === 2), buttons: [], pressed: null }
         open.keys = takeKeys({ onPage: movePage, onTab: takeHint, onEscape: closeMenu, onArrow: moveBy })
         open.shortcuts = takeShortcuts((run) => { if (open) run() })

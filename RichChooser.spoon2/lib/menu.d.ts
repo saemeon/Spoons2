@@ -24,6 +24,7 @@ declare function createMenu(look: any, actions: any[], row: any): {
             logo: any;
             placeholder: string;
             fieldButtons: any[];
+            rowKeys: boolean;
             empty: string;
             rows: any[];
             selected: number;

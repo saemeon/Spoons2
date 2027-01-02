@@ -4,6 +4,7 @@
  *
  * - **Rows** with an icon, a description, key caps, matched letters and sections
  * - **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
+ * - **Number keys**: ⌘1 to ⌘0 pick one of the first ten rows, and the rows can show them
  * - **Checkboxes**, to choose several rows: Return or a click ticks one, and the list stays open
  * - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
  * - **Six layouts**: `standard`, `large`, `compact`, `spacious`, `plain` and `grid`, which shows tiles in place of a list. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of
@@ -252,6 +253,9 @@ import chooserModule = require("./lib/chooser.js");
  * - `title`, `placeholder`, and `empty`, the message when there are no rows
  * - `hint(text, row)`: the whole text that Tab would complete it to. It shows when it begins with what is typed
  * - `takesTab`: with false, the completion is only drawn, for whoever has Tab as a hotkey already. `setText()` then completes it
+ * - `rowKeys`: with true, the first ten rows show ⌘1 to ⌘9 and ⌘0, in a layout that shows `keys`, and in place of their own. Such a key picks the row as Return does,
+ *   without modifiers. Left out, the keys work too, but are not shown, and `onPick` gets `["cmd"]` as with ⌘Return. With false
+ *   the chooser does not take them as hotkeys, for whoever has them already
  * - `chips(text)`: `{ from, to, color }` for each part of the text to tint. `to` is the place behind it, and `color` can be left out
  * - `footer(row)`: `{ text, buttons: [{ id, label, icon, keys }] }`, or that object itself when it never changes. Keys with ⌘, ⌥ or ⌃, and function
  *   keys, run their button while the chooser is open. Others, such as `["↩"]`, are only drawn

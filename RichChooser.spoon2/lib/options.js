@@ -17,6 +17,7 @@ const TYPES = {
     rows: ["function", "array"],
     hint: ["function"],
     takesTab: ["boolean"],
+    rowKeys: ["boolean"],
     chips: ["function"],
     footer: ["function", "object"],
     fieldButtons: ["array"],

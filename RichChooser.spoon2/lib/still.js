@@ -33,7 +33,7 @@ function still({ text = "", selected, ...options }, { appearance, files, guards:
     if (typeof answer?.then === "function") throw new Error("RichChooser: a picture cannot wait for the rows, so give them as a list")
 
     const { title, logo, placeholder, empty = "No results", fieldButtons = [] } = options
-    const model = createModel(look, { text, title, logo, placeholder, empty, fieldButtons: fieldButtons ?? [] })
+    const model = createModel(look, { text, title, logo, placeholder, empty, fieldButtons: fieldButtons ?? [], rowKeys: Boolean(options.rowKeys) })
     // Only the room that the shadow needs.
     const edge = shadow ? Math.ceil(look.shadow + look.shadowDrop) : 1
     model.state.origin = { x: edge, y: edge }

@@ -21,11 +21,13 @@ const identity = (row) => row?.id ?? row?.label
 
 /**
  * @param {any} look
- * @param {{ text?: string, title?: string, logo?: any, placeholder?: string, empty?: string, fieldButtons?: any[] }} [start]
+ * @param {{ text?: string, title?: string, logo?: any, placeholder?: string, empty?: string, fieldButtons?: any[], rowKeys?: boolean }} [start]
  */
-function createModel(look, { text = "", title = "", logo = null, placeholder = "", empty = "", fieldButtons = [] } = {}) {
+function createModel(look, { text = "", title = "", logo = null, placeholder = "", empty = "", fieldButtons = [], rowKeys = false } = {}) {
     const state = {
         text, title, logo, placeholder, fieldButtons,
+        // Whether the first ten rows show the key that picks them.
+        rowKeys,
         // Stays empty until there was an answer, so that "No results" does not flash while waiting.
         empty: "",
         /** @type {any[]} */

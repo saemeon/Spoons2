@@ -35,6 +35,9 @@ function withCheckbox(place, context) {
     return { slots, over: guard("row", () => piece.draw(box(x + CORNER, y + CORNER, piece.w, piece.h)), []) }
 }
 
+/** The place with the key that picks the row, in place of those of its own. */
+const numbered = (place) => place.index < 10 && place.row.enabled !== false ? { ...place, row: { ...place.row, keys: [`⌘${(place.index + 1) % 10}`] } } : place
+
 function drawRow(place, given) {
     const context = place.selected ? { ...given, look: onHighlight(given.look) } : given
     const { look: { row, rowPadding }, guard } = given
@@ -48,6 +51,6 @@ function drawRow(place, given) {
     ]
 }
 
-const rows = Object.assign((context) => context.geometry.rows.flatMap((place) => drawRow(place, context)), { area: "list" })
+const rows = Object.assign((context) => context.geometry.rows.flatMap((place) => drawRow(context.state.rowKeys ? numbered(place) : place, context)), { area: "list" })
 
 module.exports = { rows }

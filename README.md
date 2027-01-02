@@ -9,13 +9,14 @@ Spoons for [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2): buildin
 📖 **[Read the documentation for all of these Spoons](https://saemeon.github.io/Spoons2/)**: every setting, hotkey action and method, with examples.
 
 <details>
-<summary><h3><a id="richchooser"></a>RichChooser <sub>0.27.0</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
+<summary><h3><a id="richchooser"></a>RichChooser <sub>0.28.0</sub></h3><br>A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend.</summary>
 
 A list with a search field, to build a launcher, a picker or a command palette with. You give the rows for a
 text and say what happens with the one that is picked; the chooser draws them and takes the keys and the mouse.
 
 - **Rows** with an icon, a description, key caps, matched letters and sections
 - **While you type**: a grey completion that Tab takes, tinted parts of the text, and rows that may come later, as a promise
+- **Number keys**: ⌘1 to ⌘0 pick one of the first ten rows, and the rows can show them
 - **Checkboxes**, to choose several rows: Return or a click ticks one, and the list stays open
 - **Actions** for the highlighted row, in a small menu on ⌘K or by keys of their own, and buttons in the footer and beside the field
 - **Six layouts**: `standard`, `large`, `compact`, `spacious`, `plain` and `grid`, which shows tiles in place of a list. Or one of your own, as data: sizes, and what a row, the header, the footer and the field are made of

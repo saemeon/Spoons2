@@ -818,3 +818,9 @@ Owner: "having checkbox sound like a feature a rich choose rcould use".
 - Return leaves the list open only with native rows that have `valid: false`: `hs.chooser` then calls `onInvalid`.
 - The box is filled with the colour of the text, and its tick has the colour behind the row, so it can be read in each theme as the text can.
 - A layout can place it with the mark `{ checkbox: "checked" }`. A tile has it in its corner.
+
+## [2027-01-02] done | RichChooser 0.28.0: the option rowKeys
+Owner: "we could make it an option also in RichChooser ? since the nrmal Chooser offers it ?"
+- The native field takes ⌘1 to ⌘0 itself (`ChooserCommand.swift`, 2.0.1), so they worked already, but nothing showed them, and the pick looked like ⌘Return: `currentModifiers()` has `cmd` for both, and no call says which key is down.
+- So a row with a checkbox was picked in place of ticked. The chooser now takes the ten keys as hotkeys with `rowKeys: true`, and by itself when one of the first ten rows has a checkbox.
+- `rowKeys: false` is for whoever has the keys already, as CommandLayer does: Hammerspoon reports each refused hotkey.
