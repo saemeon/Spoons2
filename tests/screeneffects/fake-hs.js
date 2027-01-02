@@ -42,7 +42,15 @@ function fakeHs() {
         return canvas
     }
 
+    /** The dialogs that were shown, each with the text in its field and `press(button, typed)` */
+    const prompts = []
+    function textPrompt(question) {
+        const prompt = { question, text: "", press: /** @type {any} */ (null), defaultText: (text) => { prompt.text = text; return prompt }, buttons: () => prompt, onButton: (run) => { prompt.press = run; return prompt }, show: () => { prompts.push(prompt) } }
+        return prompt
+    }
+
     const hs = {
+        ui: { textPrompt },
         screen: { main: () => focused },
         canvas: {
             create: createCanvas,
@@ -81,7 +89,7 @@ function fakeHs() {
         now = until
     }
 
-    return { hs, screen, mouse, windows, links, get canvases() { return canvases.filter(({ shown }) => shown) }, animations, advance, waiting: () => timers.filter((timer) => timer.waiting).length, open: () => canvases.filter((canvas) => !canvas.destroyed) }
+    return { hs, screen, mouse, windows, links, prompts, get canvases() { return canvases.filter(({ shown }) => shown) }, animations, advance, waiting: () => timers.filter((timer) => timer.waiting).length, open: () => canvases.filter((canvas) => !canvas.destroyed) }
 }
 
 module.exports = { fakeHs, FakeImage }

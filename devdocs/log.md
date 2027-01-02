@@ -790,3 +790,9 @@ One run each, sound files made with `say`, invented sentences.
 - "Keep the speaker's own words and their order" in the instruction brought the new words in eight texts from 10 to 4. A stricter sentence was no better (8).
 - It often leaves a spoken correction as it is ("to Tuesday no wait to Wednesday").
 - A sentence took 1.6 to 2 seconds from the start of a sound file to the cleaned text.
+
+## [2027-01-02] decision | ScreenEffects 0.22.0: the action Banner asks for its text
+Owner: it should ask each time and have a set of presets; a banner that only says "Happy Birthday" makes no sense.
+- The action in `bindings` asks through the launcher when that has loaded the Spoon, else in a dialog. So the launcher shows one row for it, not one that asks and one that does not, and its contract stays as it is.
+- The presets are a setting of the launcher, `screeneffects.banners`. The dialog has only the setting `banner` in its field.
+- `play("banner")` without a text still takes the setting `banner`: a scene, a link and the clock cannot ask.

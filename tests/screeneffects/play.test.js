@@ -355,6 +355,8 @@ describe("playing an effect", () => {
         const names = Object.keys(effects.bindings).filter((name) => !["tap", "listen", "listenConcert", "surprise"].includes(name))
         assert.deepEqual(names, Object.keys(known))
         for (const name of names) effects.bindings[name].pressed()
+        // The banner asks first.
+        world.prompts[0].press(0, "Well done")
         assert.deepEqual(world.canvases.map(({ elements }) => elements[0].type), ["rectangle", "rectangle", "oval", "segments", "rectangle", "image", "segments", "segments", "segments", "segments", "segments", "segments", "segments", "rectangle", "rectangle", "segments", "segments", "image", "segments", "segments", "oval", "segments", "segments", "segments", "oval", "segments", "segments", "segments", "segments", "segments", "segments", "segments", "rectangle", "segments", "rectangle", "oval", "segments"])
     })
 })

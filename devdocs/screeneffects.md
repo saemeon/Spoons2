@@ -11,7 +11,8 @@ An effect is a function in `lib/effects/`. It gets the size of the screen, a `ra
 | `lib/sprites/` | makes the elements and their changes from a kind | know an effect |
 | `lib/engine/` | entities, steering, states, messages; see its `README.md` | know what is drawn |
 | `lib/player.js` | the canvas, the one timer, the pictures | know what it plays |
-| `lib/host/` | hears the music (`ear.js`), reads where the windows are (`windows.js`) | know an effect |
+| `lib/host/` | hears the music (`ear.js`), reads where the windows are (`windows.js`), asks for a text (`prompt.js`) | know an effect |
+| `lib/commandlayer.js` | the question for the text of a banner in the launcher, with presets; the only part that knows the launcher | touch `hs` |
 | `init.js` | connects them; the settings and actions; the clock and the links | hold rules of its own |
 
 ## A cast

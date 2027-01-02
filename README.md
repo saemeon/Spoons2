@@ -108,7 +108,7 @@ The layout `tiles` in Amber, a menu. An arrow leads to more tiles:
 <img src="pictures/keypanel-tiles.png" alt="KeyPanel with the layout tiles: a dark panel of six tiles, each with an icon, a name and its key" width="596">
 
 <details>
-<summary><h3><a id="screeneffects"></a>ScreenEffects <sub>0.21.2</sub></h3><br>37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.</summary>
+<summary><h3><a id="screeneffects"></a>ScreenEffects <sub>0.22.0</sub></h3><br>37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.</summary>
 
 Plays short effects over the whole screen, for fun or to celebrate something. You go on working under
 them: an effect takes no clicks and no keys, and it goes away by itself.

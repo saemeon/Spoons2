@@ -81,6 +81,11 @@
  * They look once where your windows are, when they start. If you move a window after
  * that, the animals and the snow stay where they were.
  *
+ * ### The text of a banner
+ *
+ * The action `banner` asks for the text each time, in a dialog. The launcher Command Layer asks in its own
+ * field and offers presets, which are its setting `screeneffects.banners`. `play("banner", { text })` asks nothing.
+ *
  * ### Flashing light
  *
  * Fast flashing can harm people with photosensitive epilepsy. So the lights of the disco, the concert, the
@@ -115,6 +120,8 @@ const { moments } = require("./lib/moments.js")
 const { surprises } = require("./lib/surprise.js")
 const ear = require("./lib/host/ear.js")
 const windows = require("./lib/host/windows.js")
+const { ask } = require("./lib/host/prompt.js")
+const layer = require("./lib/commandlayer.js")
 
 // The effects that must not overlap with themselves.
 const ALONE = ["thunder"]
@@ -131,6 +138,9 @@ const surprise = surprises(Object.keys(known), () => Math.random())
 // How long the music is heard, and how long before a beat the disco has to be started to be drawn on it.
 const LISTEN = 9
 const DRAWING = 0.03
+
+/** What asks for the text of a banner in a launcher that has loaded this Spoon. @type {(() => void) | null} */
+let askInLauncher = null
 
 /** The run of `listen()` that is going on, with its timer once the beat is known. @type {{ timer?: HSTimer } | null} */
 let listening = null
@@ -151,7 +161,7 @@ const effects = module.exports = {
     emoji: "🎉",
 
     /**
-     * What stands on `banner` when `play()` gets no text.
+     * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
      * @type {string}
      */
     banner: "Happy Birthday",
@@ -406,14 +416,24 @@ const effects = module.exports = {
             pressed: () => play("surprise"), message: "Surprise Me",
             icon: { symbol: "dice" }, keywords: ["random", "any", "shuffle"],
         },
-        /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+        /** Asks for a text, and lets people carry it over the screen, behind a band. */
         banner: {
-            pressed: () => play("banner"), message: "Banner",
+            pressed: () => askForBanner(), message: "Banner…",
             icon: { symbol: "flag" }, keywords: ["birthday", "congratulations", "sign", "band"],
         },
     },
 
-    play, tap, listen, start, stop, shutdown,
+    /**
+     * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+     * @param {any} cl What the launcher gives a plugin
+     * @returns {any} The plugin
+     */
+    commandLayer: (cl) => layer.commandLayer(cl, effects, (asking) => {
+        askInLauncher = asking
+        return () => { if (askInLauncher === asking) askInLauncher = null }
+    }),
+
+    play, askForBanner, tap, listen, start, stop, shutdown,
 }
 
 /**
@@ -464,6 +484,15 @@ function check(wanted) {
     }
     const unknown = wanted.find(({ when }) => when !== undefined && when !== "middle" && when !== "end")
     if (unknown) throw new Error(`ScreenEffects: "${unknown.when}" is not a time to wait for, only middle, end`)
+}
+
+/**
+ * Asks what a banner says, and plays it: in the launcher Command Layer when it has loaded this Spoon,
+ * else in a dialog with the setting `banner` in its field.
+ */
+function askForBanner() {
+    if (askInLauncher) askInLauncher()
+    else ask("What does the banner say?", effects.banner, (text) => { play("banner", { text }) })
 }
 
 /**

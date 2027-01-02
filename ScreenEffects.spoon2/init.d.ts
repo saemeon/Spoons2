@@ -81,6 +81,11 @@
  * They look once where your windows are, when they start. If you move a window after
  * that, the animals and the snow stay where they were.
  *
+ * ### The text of a banner
+ *
+ * The action `banner` asks for the text each time, in a dialog. The launcher Command Layer asks in its own
+ * field and offers presets, which are its setting `screeneffects.banners`. `play("banner", { text })` asks nothing.
+ *
  * ### Flashing light
  *
  * Fast flashing can harm people with photosensitive epilepsy. So the lights of the disco, the concert, the
@@ -112,7 +117,7 @@ declare const _exports: {
      */
     emoji: string;
     /**
-     * What stands on `banner` when `play()` gets no text.
+     * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
      * @type {string}
      */
     banner: string;
@@ -167,7 +172,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -573,9 +578,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => /*elided*/ any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -583,7 +588,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -605,7 +617,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -1011,9 +1023,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -1021,7 +1033,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -1043,7 +1062,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -1449,9 +1468,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -1459,7 +1478,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -1481,7 +1507,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -1887,9 +1913,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -1897,7 +1923,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -1919,7 +1952,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -2325,9 +2358,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -2335,7 +2368,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -2357,7 +2397,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -2763,9 +2803,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -2773,7 +2813,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -2795,7 +2842,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -3201,9 +3248,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -3211,7 +3258,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -3233,7 +3287,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -3639,9 +3693,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -3649,7 +3703,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -3671,7 +3732,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -4077,9 +4138,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -4087,7 +4148,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -4109,7 +4177,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -4515,9 +4583,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -4525,7 +4593,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -4547,7 +4622,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -4953,9 +5028,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -4963,7 +5038,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -4985,7 +5067,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -5391,9 +5473,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -5401,7 +5483,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -5423,7 +5512,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -5829,9 +5918,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -5839,7 +5928,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -5861,7 +5957,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -6267,9 +6363,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -6277,7 +6373,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -6299,7 +6402,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -6705,9 +6808,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -6715,7 +6818,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -6737,7 +6847,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -7143,9 +7253,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -7153,7 +7263,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -7175,7 +7292,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -7581,9 +7698,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -7591,7 +7708,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -7613,7 +7737,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -8019,9 +8143,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -8029,7 +8153,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -8051,7 +8182,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -8457,9 +8588,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -8467,7 +8598,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -8489,7 +8627,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -8895,9 +9033,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -8905,7 +9043,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -8927,7 +9072,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -9333,9 +9478,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -9343,7 +9488,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -9365,7 +9517,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -9771,9 +9923,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -9781,7 +9933,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -9803,7 +9962,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -10209,9 +10368,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -10219,7 +10378,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -10241,7 +10407,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -10647,9 +10813,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -10657,7 +10823,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -10679,7 +10852,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -11085,9 +11258,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -11095,7 +11268,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -11117,7 +11297,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -11523,9 +11703,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -11533,7 +11713,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -11555,7 +11742,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -11961,9 +12148,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -11971,7 +12158,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -11993,7 +12187,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -12399,9 +12593,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -12409,7 +12603,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -12431,7 +12632,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -12837,9 +13038,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -12847,7 +13048,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -12869,7 +13077,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -13275,9 +13483,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -13285,7 +13493,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -13307,7 +13522,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -13713,9 +13928,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -13723,7 +13938,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -13745,7 +13967,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -14151,9 +14373,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -14161,7 +14383,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -14183,7 +14412,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -14589,9 +14818,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -14599,7 +14828,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -14621,7 +14857,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -15027,9 +15263,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -15037,7 +15273,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -15059,7 +15302,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -15465,9 +15708,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -15475,7 +15718,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -15497,7 +15747,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -15903,9 +16153,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -15913,7 +16163,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -15935,7 +16192,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -16341,9 +16598,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -16351,7 +16608,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -16373,7 +16637,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -16779,9 +17043,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -16789,7 +17053,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -16811,7 +17082,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -17217,9 +17488,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -17227,7 +17498,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -17249,7 +17527,7 @@ declare const _exports: {
                  */
                 emoji: string;
                 /**
-                 * What stands on `banner` when `play()` gets no text.
+                 * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
                  * @type {string}
                  */
                 banner: string;
@@ -17655,9 +17933,9 @@ declare const _exports: {
                         };
                         keywords: string[];
                     };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+                    /** Asks for a text, and lets people carry it over the screen, behind a band. */
                     banner: {
-                        pressed: () => any;
+                        pressed: () => void;
                         message: string;
                         icon: {
                             symbol: string;
@@ -17665,7 +17943,14 @@ declare const _exports: {
                         keywords: string[];
                     };
                 };
+                /**
+                 * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+                 * @param {any} cl What the launcher gives a plugin
+                 * @returns {any} The plugin
+                 */
+                commandLayer: (cl: any) => any;
                 play: typeof play;
+                askForBanner: typeof askForBanner;
                 tap: typeof tap;
                 listen: typeof listen;
                 start: typeof start;
@@ -17678,438 +17963,9 @@ declare const _exports: {
             };
             keywords: string[];
         };
-        /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+        /** Asks for a text, and lets people carry it over the screen, behind a band. */
         banner: {
-            pressed: () => {
-                /**
-                 * What falls in `emoji` when `play()` gets no text. Each sign of it is one emoji.
-                 * @type {string}
-                 */
-                emoji: string;
-                /**
-                 * What stands on `banner` when `play()` gets no text.
-                 * @type {string}
-                 */
-                banner: string;
-                /**
-                 * The slogans of `protest` when `play()` gets no text, with `|` between them.
-                 * @type {string}
-                 */
-                protest: string;
-                /**
-                 * The present in `gift` when `play()` gets no text. It is one of these emoji.
-                 * @type {string}
-                 */
-                gift: string;
-                /**
-                 * The name of the band at the `concert` when `play()` gets no text.
-                 * @type {string}
-                 */
-                concert: string;
-                /**
-                 * The tempo of `disco`, `concert` and `dancers` in beats per minute, 40 to 220, when `play()` gets none.
-                 * `tap()` and `listen()` set it.
-                 * @type {number}
-                 */
-                bpm: number;
-                /**
-                 * How many seconds later than the Mac your loudspeaker plays, for `listen()`. One over Bluetooth is
-                 * often about 0.2 seconds late, and one in the network up to some seconds. If the dancers are
-                 * early, make it larger.
-                 * @type {number}
-                 */
-                soundDelay: number;
-                /**
-                 * What `start()` plays each day, by the time: the name of an effect, or a scene for `play()`, such as
-                 * `{ "17:30": "beer", "12:00": [{ name: "zoo", type: "penguin" }] }`.
-                 * @type {Record<string, string | Entry[]>}
-                 */
-                clock: Record<string, string | Entry[]>;
-                /**
-                 * Whether an effect plays when a link such as `hammerspoon2://screeneffects?play=confetti` is opened,
-                 * once `start()` was called. The link can also have `text` and `type`. A web page could open such a
-                 * link too, so it is off at first.
-                 * @type {boolean}
-                 */
-                links: boolean;
-                bindings: {
-                    /** Throws confetti up from the lower corners. */
-                    confetti: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets ten rockets climb and burst over a dark sky. */
-                    fireworks: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets snow fall. */
-                    snow: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets rain fall. */
-                    rain: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Plays a storm with three strikes of lightning. */
-                    thunder: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets the emoji of the setting `emoji` fall. */
-                    emoji: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets a flock of birds fly over the screen. */
-                    birds: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets some horses gallop along the lower edge. */
-                    horses: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets six horses with jockeys race along the lower edge. */
-                    horserace: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets six greyhounds race after a lure. */
-                    dograce: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets a beaver walk along the lower edge. */
-                    beaver: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets some people walk along the lower edge, and wave. */
-                    people: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets people run along the lower edge. */
-                    runners: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets a DJ, a crowd and a star in a white suit dance under a disco ball. */
-                    disco: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets a rock band play on a stage, before a crowd. */
-                    concert: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** One beat of the song that you hear: press it eight times, and the disco starts in time with it. */
-                    tap: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Listens for nine seconds to the music that the Mac plays, and starts the disco in time with it. */
-                    listen: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Listens in the same way, and starts the concert. */
-                    listenConcert: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets people run in, dance in a row and run on. */
-                    dancers: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets people protest before a line of police, with slogans and flying tomatoes. */
-                    protest: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets a dog run after a cat. */
-                    chase: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets someone give a present to someone else. */
-                    gift: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets elephants, a giraffe, a lion, kangaroos and other animals cross the screen. */
-                    zoo: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets a rocket take off out of its smoke. */
-                    rocket: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets balloons rise. One that the mouse touches bursts. */
-                    balloons: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets hearts rise. */
-                    hearts: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Throws fruit up, which a quick move of the mouse cuts. */
-                    fruit: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets much snow fall, which lies on the windows and melts. */
-                    blizzard: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets a cat run after the mouse. */
-                    cat: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets animals walk along the upper edges of the windows. */
-                    rooftops: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets ants and ladybirds walk over the screen. */
-                    insects: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets a spider spin a web. */
-                    spider: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets someone break the screen with a stone. It heals. */
-                    glass: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets termites eat holes into the screen, which close again. */
-                    termites: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Fills the screen up with beer. */
-                    beer: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets grass grow, and someone mow it. */
-                    mower: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets toasters and toast fly by. */
-                    toasters: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets thin beams of light sweep over a dark screen. */
-                    lasers: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Darkens the screen but for a light around the mouse. */
-                    spotlight: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Plays any one of the effects, never the same twice in a row. */
-                    surprise: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                    /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
-                    banner: {
-                        pressed: () => any;
-                        message: string;
-                        icon: {
-                            symbol: string;
-                        };
-                        keywords: string[];
-                    };
-                };
-                play: typeof play;
-                tap: typeof tap;
-                listen: typeof listen;
-                start: typeof start;
-                stop: typeof stop;
-                shutdown: typeof shutdown;
-            };
+            pressed: () => void;
             message: string;
             icon: {
                 symbol: string;
@@ -18117,7 +17973,14 @@ declare const _exports: {
             keywords: string[];
         };
     };
+    /**
+     * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+     * @param {any} cl What the launcher gives a plugin
+     * @returns {any} The plugin
+     */
+    commandLayer: (cl: any) => any;
     play: typeof play;
+    askForBanner: typeof askForBanner;
     tap: typeof tap;
     listen: typeof listen;
     start: typeof start;
@@ -18132,7 +17995,7 @@ declare const effects: {
      */
     emoji: string;
     /**
-     * What stands on `banner` when `play()` gets no text.
+     * What stands on `banner` when `play()` gets no text, and at first in the dialog of `askForBanner()`.
      * @type {string}
      */
     banner: string;
@@ -18538,9 +18401,9 @@ declare const effects: {
             };
             keywords: string[];
         };
-        /** Lets people carry the text of the setting `banner` over the screen, behind a band. */
+        /** Asks for a text, and lets people carry it over the screen, behind a band. */
         banner: {
-            pressed: () => /*elided*/ any;
+            pressed: () => void;
             message: string;
             icon: {
                 symbol: string;
@@ -18548,7 +18411,14 @@ declare const effects: {
             keywords: string[];
         };
     };
+    /**
+     * What the launcher Command Layer loads with this Spoon: the question for the text of a banner, with presets.
+     * @param {any} cl What the launcher gives a plugin
+     * @returns {any} The plugin
+     */
+    commandLayer: (cl: any) => any;
     play: typeof play;
+    askForBanner: typeof askForBanner;
     tap: typeof tap;
     listen: typeof listen;
     start: typeof start;
@@ -18592,6 +18462,11 @@ declare function play(what: string | Entry[], options?: {
     bpm?: number;
     screen?: HSScreen;
 }): typeof effects;
+/**
+ * Asks what a banner says, and plays it: in the launcher Command Layer when it has loaded this Spoon,
+ * else in a dialog with the setting `banner` in its field.
+ */
+declare function askForBanner(): void;
 /**
  * Takes one beat of the song that you hear. After eight of them in time it sets `bpm`, and starts a
  * disco on that beat. After a pause of 1.6 seconds it begins to count anew.

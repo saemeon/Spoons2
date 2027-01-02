@@ -164,6 +164,7 @@ done when: `play("banner", { text: "Happy Birthday" })` can be read on screen in
 - [x] a person that walks, and texts that read from the left, also when they walk to the left
 - [x] types: a letter for each walker, a cloth between two people, a cloth that a plane pulls
 - [x] nicer banners: a border, a fringe and tails on the cloth, signs as if made by hand, a string of flags (`bunting`), four sets of colours (`colors`)
+- [ ] the question for the text, in the launcher with the presets and in the dialog, seen on screen (owner)
 
 #### Humans
 done when: the owner has seen people, the banner with its band, and says what to change (owner)
