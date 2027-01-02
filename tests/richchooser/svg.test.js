@@ -54,14 +54,15 @@ describe("an SVG", () => {
         assert.match(pressed, /viewBox="0 0 302 126"/)
         assert.equal(count(pressed, ">↩</text>"), 2, "in light and dark")
     })
-    it("has the shadow that is asked for, with room for it and in the colour it has on the screen", () => {
+    it("has the shadow that is asked for, with room for it and leaves the panel its colour", () => {
         const layout = { ...PLAIN, shadow: 10, shadowDrop: 4 }
         const given = { layout, rows: ["a", "b"], appearance: "dark", theme: { dark: "Graphite", light: "Graphite" } }
         // 10 and 4 on each side of 300 x 120
         const text = draw({ ...given, shadow: true })
         assert.match(text, /viewBox="0 0 328 148"/)
-        assert.match(text, /color-interpolation-filters="sRGB".*<feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#[0-9a-f]{6}" flood-opacity="0?\.\d+"/i)
-        assert.equal(count(text, 'filter="url(#'), 1)
+        // Behind the panel, which has no filter: that would change its colour in WebKit.
+        assert.match(text, /<feGaussianBlur stdDeviation="5"\/>/)
+        assert.match(text, /<rect x="14" y="18" width="300" height="120" [^>]*filter="url\(#f\d+\)" fill="#000000" fill-opacity="0.4"\/><rect x="14" y="14" width="300" height="120" (?![^>]*filter)[^>]*>/)
         assert.ok(!draw(given).includes("filter"))
     })
     it("takes an image for an icon, once in the file, and tells the colour of a symbol", () => {

@@ -34,10 +34,10 @@ const attributes = (given) => Object.entries(given).filter(([, value]) => value 
     .map(([name, value]) => ` ${name}="${escape(typeof value === "number" ? short(value) : value)}"`).join("")
 const tag = (name, given, inside) => `<${name}${attributes(given)}${inside === undefined ? "/>" : `>${inside}</${name}>`}`
 
-/** A colour, `#RRGGBB` or `#RRGGBBAA`, as the attributes of `fill`, `stroke`, `stop` or `flood`. */
+/** A colour, `#RRGGBB` or `#RRGGBBAA`, as the attributes of `fill`, `stroke` or `stop`. */
 function paint(name, color) {
     const [, solid, alpha] = /^(#[0-9a-f]{6})([0-9a-f]{2})$/i.exec(color) ?? []
-    return { [name === "stop" || name === "flood" ? `${name}-color` : name]: solid ?? color, [`${name}-opacity`]: alpha && parseInt(alpha, 16) / 255 }
+    return { [name === "stop" ? "stop-color" : name]: solid ?? color, [`${name}-opacity`]: alpha && parseInt(alpha, 16) / 255 }
 }
 
 /** An icon without a drawing: a ring for a symbol, and for an app or a file a tile in a colour of its own with its first letter. */
@@ -50,11 +50,16 @@ function plain(icon, color, { x, y, side }, opacity) {
         + tag("text", { x: x + side / 2, y: y + side * 0.7, "font-size": side * 0.56, "font-weight": 600, "text-anchor": "middle", fill: "#FFFFFF" }, escape(name.slice(0, 1).toUpperCase())))
 }
 
-/** The shadow of a shape, as the name of a filter. A canvas blurs with twice the deviation. Without sRGB a dark colour changes a little. */
-function shadowOf({ shadow: { blurRadius, color, offset }, frame: { x, y, w, h } }, define) {
+/**
+ * The shadow of a rectangle, as a shape of its own behind it: a filter on the rectangle itself changes a dark colour
+ * a little in WebKit. A canvas blurs with twice the deviation.
+ */
+function shadowOf({ shadow: { blurRadius, color, offset }, frame: { x, y, w, h } }, rx, define) {
+    const at = { x: x + offset.x, y: y + offset.y, width: w, height: h }
     const room = 2 * blurRadius
-    const area = { "color-interpolation-filters": "sRGB", filterUnits: "userSpaceOnUse", x: x - room, y: y - room, width: w + 2 * room, height: h + 2 * room + offset.y }
-    return `url(#${define("f", (id) => tag("filter", { id, ...area }, tag("feDropShadow", { dx: offset.x, dy: offset.y, stdDeviation: blurRadius / 2, ...paint("flood", color) })))})`
+    const area = { filterUnits: "userSpaceOnUse", x: at.x - room, y: at.y - room, width: w + 2 * room, height: h + 2 * room }
+    const filter = define("f", (id) => tag("filter", { id, ...area }, tag("feGaussianBlur", { stdDeviation: blurRadius / 2 })))
+    return tag("rect", { ...at, rx, filter: `url(#${filter})`, ...paint("fill", color) })
 }
 
 /** The elements as SVG. `define` keeps what is named by others, such as a gradient, and gives its name. */
@@ -70,7 +75,9 @@ function shapes(elements, define, hasShadow) {
             const { x, y, w, h } = one.frame
             if (one.action === "clip") return `<g clip-path="url(#${define("c", (id) => tag("clipPath", { id }, tag("rect", { x, y, width: w, height: h })))})">`
             const radius = Math.min(one.roundedRectRadii?.xRadius ?? one.roundedRectRadii ?? 0, h / 2)
-            return one.action === "skip" ? "" : tag("rect", { x, y, width: w, height: h, rx: radius || undefined, class: one.name, filter: hasShadow && one.withShadow ? shadowOf(one, define) : undefined, ...colors(one) })
+            const rx = radius || undefined
+            const shadow = hasShadow && one.withShadow ? shadowOf(one, rx, define) : ""
+            return one.action === "skip" ? "" : shadow + tag("rect", { x, y, width: w, height: h, rx, class: one.name, ...colors(one) })
         },
         resetClip: () => "</g>",
         segments: (one) => {

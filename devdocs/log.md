@@ -829,5 +829,5 @@ Owner: "we could make it an option also in RichChooser ? since the nrmal Chooser
 Owner: "we could maybe even drop the picture, this additional helper, and only keep SVG", then "Build it".
 - `svg()` has `realIcons` (macOS's icons as PNG data) and `shadow`. Both are off for a web page: real icons belong to their makers, and seven of them have about 540 KB.
 - Compared in Hammerspoon, six pairs of layout and theme, median of 9, each with text and real icons: `picture()` as a PNG at 0.6 of its size 36 to 43 ms, `svg()` 0 to 1 ms. The first one takes 49 ms, as the icons are encoded once.
-- Beside each other in Chrome, large, standard and spacious: the same places, icons and shadow, and sharper texts. The shadow first made a dark panel greenish, as SVG filters count in linear colours: `color-interpolation-filters="sRGB"`.
+- Beside each other in Chrome, large, standard and spacious: the same places, icons and shadow, and sharper texts. Measured in Amber, dark: a filter on the panel gave it 28 28 22 in place of 31 27 24, in WebKit also with `color-interpolation-filters="sRGB"`. So the shadow is a shape of its own behind the panel.
 - A hard cut: `picture()` is gone. Only the settings preview of CommandLayer used it. Who needs a PNG has none from a script now.
